@@ -129,9 +129,9 @@ def held(scale, bow=3.0, turn=(0,-90,55)):
     fist=np.array([-1.0,9.0,0.0]); item=np.linalg.inv(rot(-90,0,0)@rot(0,180,0))@fist      # the arm's own space to the item's
     t=item-np.array([1.0,2.0,-10.0])-rot(*turn)@(grip*scale)
     return [round(float(v),3) for v in t]
-THIRD,FIRST=1.55,1.1
+THIRD,FIRST=1.36,0.97
 def hand(bow):
-    t=held(THIRD,bow); first=[1.13,6.4,-1.2]
+    t=held(THIRD,bow); first=[1.13,5.7,-0.8]
     d={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":t,"scale":[THIRD]*3},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":t,"scale":[THIRD]*3},
        "firstperson_righthand":{"rotation":[0,-90,32],"translation":first,"scale":[FIRST]*3},"firstperson_lefthand":{"rotation":[0,90,-32],"translation":first,"scale":[FIRST]*3}}
     return {**d,"ground":{"translation":[0,2,0],"scale":[0.7,0.7,0.7]},"fixed":{"rotation":[0,180,0]}}

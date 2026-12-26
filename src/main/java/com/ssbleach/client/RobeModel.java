@@ -93,7 +93,8 @@ public final class RobeModel extends HumanoidModel<LivingEntity> {
             // It bends away from the hip instead of swinging like a board.
             float bend = Math.min(1, below / 7);
             push = Math.max(-1.35f, Math.min(1.1f, push * 0.95f)) * bend * (2 - bend) + hang;
-            p.z += (float) Math.sin(push) * below;
+            // Crouching sets the legs further back than the hips: leave them room.
+            p.z += (float) Math.sin(push) * below + (crouching && front < 0 ? 1.5f * -front * Math.min(1, below / 3) : 0);
             p.y -= (1 - (float) Math.cos(push)) * below;
         };
     }
