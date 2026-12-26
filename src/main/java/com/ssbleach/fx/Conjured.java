@@ -25,14 +25,16 @@ import net.minecraftforge.network.NetworkHooks;
 /** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
 public final class Conjured extends Entity {
     public enum Kind {
-        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK;
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO;
 
         /** Follows whoever it is on. */
         boolean follows() {
-            return this == CASE || this == FLOWER || this == WINGS;
+            return this == CASE || this == FLOWER || this == WINGS || this == FLAME_RING || this == EMBERS || this == BLADE_FIRE || this == RODS || this == HALO;
         }
     }
 
+    /** Its colours come a moment after it does. Until then it isn't drawn. */
+    private static final int UNPAINTED = -1;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ON = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
@@ -84,6 +86,19 @@ public final class Conjured extends Entity {
         return this;
     }
 
+    public boolean waits() {
+        return edge() == UNPAINTED && switch (kind()) {
+            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO -> true;
+            default -> false;
+        };
+    }
+
+    /** For waves: made of fire. */
+    public Conjured burning() {
+        entityData.set(TURN, 1f);
+        return this;
+    }
+
     public int edge() {
         return entityData.get(EDGE);
     }
@@ -101,6 +116,10 @@ public final class Conjured extends Entity {
         entityData.set(TURN, (float) Mth.atan2(dir.x, dir.z));
         entityData.set(TILT, (float) Math.asin(Mth.clamp(dir.y, -1, 1)));
         entityData.set(TALL, length);
+    }
+
+    public void setTall(float t) {
+        entityData.set(TALL, t);
     }
 
     public float turn() {
@@ -144,7 +163,7 @@ public final class Conjured extends Entity {
         entityData.define(ON, -1);
         entityData.define(LIFE, 100);
         entityData.define(SIZE, 1f);
-        entityData.define(EDGE, 0xFFFFFF);
+        entityData.define(EDGE, UNPAINTED);
         entityData.define(CORE, 0xFFFFFF);
         entityData.define(TALL, 1f);
         entityData.define(TURN, 0f);
@@ -236,6 +255,7 @@ public final class Conjured extends Entity {
             case FROST, SWORD_RING, GREAT_SWORD, WAVE -> size() + 6;
             case DRAGON -> 9;
             case BEAM -> tall() + 2;
+            case FLAMES, EMBERS, EMBERS_STILL, RIPPLE, COFFIN -> size() + tall() + 2;
             default -> 4;
         });
     }

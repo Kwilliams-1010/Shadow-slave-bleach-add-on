@@ -33,11 +33,11 @@ final class AsauchiScreen extends Screen {
 
     @Override
     protected void init() {
-        int n = Asauchi.PATHS.size(), wide = Math.min(128, (width - 24 - GAP * (n - 1)) / n), high = Math.min(168, height - 86), left = (width - n * wide - (n - 1) * GAP) / 2;
+        int n = Asauchi.PATHS.size(), wide = Math.min(128, (width - 24 - GAP * (n - 1)) / n), high = 76, left = (width - n * wide - (n - 1) * GAP) / 2;
         for (int i = 0; i < n; i++) {
             addRenderableWidget(new Card(left + i * (wide + GAP), 26, wide, high, i));
         }
-        int y = 26 + high + 26;
+        int y = 26 + 76 + 74;
         Button yes = addRenderableWidget(Button.builder(Component.translatable("item.ssbleach.asauchi.take"), b -> {
             onClose();
             Net.chooseAsauchi(picked);
@@ -52,8 +52,21 @@ final class AsauchiScreen extends Screen {
         g.drawCenteredString(font, title, width / 2, 10, 0xF2D68A);
         super.render(g, mx, my, partial);
         ResourceLocation now = minecraft.player == null ? null : ShadowSlaveApi.aspect(minecraft.player);
+        int shown = picked;
+        for (int i = 0; i < children().size(); i++) {
+            if (children().get(i) instanceof Card c && c.isHoveredOrFocused() && (c.isHovered() || picked < 0)) {
+                shown = c.path;
+            }
+        }
+        if (shown >= 0) {
+            int ty = 26 + 76 + 9;
+            for (FormattedCharSequence line : font.split(Component.translatable("item.ssbleach.asauchi.path." + Asauchi.PATHS.get(shown).aspect().getPath()), Math.min(width - 40, 330))) {
+                g.drawCenteredString(font, line, width / 2, ty, 0xE2E4EE);
+                ty += 11;
+            }
+        }
         Component warning = picked < 0 ? Component.translatable("item.ssbleach.asauchi.pick") : already() ? Component.translatable("item.ssbleach.asauchi.same") : now == null ? Component.translatable("item.ssbleach.asauchi.ask.none") : Component.translatable("item.ssbleach.asauchi.ask.lose", name(now));
-        int y = 26 + Math.min(168, height - 86) + 5;
+        int y = 26 + 76 + 48;
         for (FormattedCharSequence line : font.split(warning, Math.min(width - 20, 400))) {
             g.drawCenteredString(font, line, width / 2, y, picked < 0 ? 0xA0A6B8 : 0xFFB070);
             y += 10;
@@ -94,15 +107,7 @@ final class AsauchiScreen extends Screen {
             g.pose().scale(3, 3, 1);
             g.renderItem(blade, 0, 0);
             g.pose().popPose();
-            g.drawCenteredString(font, getMessage(), x + width / 2, y + 58, 0xFF000000 | color);
-            int ty = y + 71;
-            for (FormattedCharSequence line : font.split(Component.translatable("item.ssbleach.asauchi.path." + Asauchi.PATHS.get(path).aspect().getPath()), width - 12)) {
-                if (ty + 9 > y + height - 2) {
-                    break;
-                }
-                g.drawString(font, line, x + 6, ty, 0xC9CCD8);
-                ty += 10;
-            }
+            g.drawCenteredString(font, getMessage(), x + width / 2, y + 60, 0xFF000000 | color);
         }
 
         private static int mix(int rgb, float k) {

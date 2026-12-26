@@ -33,6 +33,10 @@ public final class ModItems {
     public static final RegistryObject<Item> SENBONZAKURA = ITEMS.register("senbonzakura", () -> new SwordItem(Tiers.NETHERITE, 2, -2.2f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> HYORINMARU = ITEMS.register("hyorinmaru", () -> new SwordItem(Tiers.NETHERITE, 3, -2.4f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
+    /** The bodies of Ryujin Jakka and Kyoka Suigetsu. */
+    public static final RegistryObject<Item> RYUJIN_JAKKA = ITEMS.register("ryujin_jakka", () -> new SwordItem(Tiers.NETHERITE, 4, -2.5f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> KYOKA_SUIGETSU = ITEMS.register("kyoka_suigetsu", () -> new SwordItem(Tiers.NETHERITE, 3, -2.3f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
     /** The body of the forest king's Memory: light, and the quickest of them all. */
     public static final RegistryObject<Item> SHIROTSUNO_BLADE = ITEMS.register("shirotsuno_blade", () -> new SwordItem(Tiers.NETHERITE, 3, -1.8f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
@@ -67,7 +71,7 @@ public final class ModItems {
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
             .displayItems((params, out) -> {
-                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, SHIROTSUNO_BLADE, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
+                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, RYUJIN_JAKKA, KYOKA_SUIGETSU, SHIROTSUNO_BLADE, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
                             LESSER_EGG, WINGED_EGG, FISHER_EGG, MENOS_EGG, ADJUCHAS_EGG, KING_EGG)
                     .forEach(i -> out.accept(i.get()));
                 ModBlocks.BLOCKS.getEntries().stream().filter(b -> b != ModBlocks.MENOS_TRUNK).forEach(b -> out.accept(b.get()));

@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert and the Forest of Menos under it, three captains' Aspects with their Bankai and Memories (Ichigo, Byakuya and Hitsugaya), and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert and the Forest of Menos under it, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -139,13 +139,15 @@
         {
           "title": "The Asauchi",
           "lines": [
-            "A blade with no name. Right-click it, then choose one of three Aspects, and it gives you that Aspect and its Memory:",
+            "A blade with no name. Right-click it, then choose one of five Aspects, and it gives you that Aspect and its Memory:",
             "",
             "- **Ichigo** and Zangetsu: fast, heavy slashes",
             "- **Byakuya** and Senbonzakura: a cloud of petals you steer with your eyes",
             "- **Hitsugaya** and Hyōrinmaru: ice that stops things where they stand",
+            "- **Yamamoto** and Ryūjin Jakka: fire that spreads and stays",
+            "- **Aizen** and Kyōka Suigetsu: copies, lies and a black box",
             "",
-            "It replaces the Aspect you have now, so think first. Yamamoto and Aizen come later."
+            "It replaces the Aspect you have now, so think first."
           ]
         }
       ]
@@ -295,6 +297,59 @@
             "",
             "Anyone else can use them as good swords."
           ]
+        },
+        {
+          "title": "Yamamoto",
+          "lines": [
+            "A rare Aspect: he burns ground and makes you fight on it. Fire can't hurt him.",
+            "",
+            "1. **Flame Slash** (Dormant): charge, then release a wide arc of fire.",
+            "2. **Flash Step** (Awakened): dash where you look.",
+            "3. **Fire Wall** (Ascended): burns whatever crosses it for 9 seconds, arrows too.",
+            "4. **Burning Aura** (Transcendent): burns everything within 5 blocks for 10 seconds.",
+            "5. **Jōkaku Enjō** (Supreme): a cage of fire where you're looking. After 8 seconds it falls in."
+          ]
+        },
+        {
+          "title": "Yamamoto: Burning Low",
+          "lines": [
+            "His flaw. Every fire he keeps going (the wall, the aura, the cage and his Bankai) drains 2% of his full essence a second. That's a little more than comes back, so one fire he can nearly afford and two he can't. At zero it hurts him instead.",
+            "",
+            "In water or rain his fire does half damage. Pick one fire at a time and stay dry."
+          ]
+        },
+        {
+          "title": "Aizen",
+          "lines": [
+            "A rare Aspect: he makes his enemies do the work.",
+            "",
+            "1. **Decoy** (Dormant): a copy of you that enemies chase instead.",
+            "2. **Flash Step** (Awakened): dash where you look.",
+            "3. **Kyōka Suigetsu** (Ascended): enemies within 12 blocks attack each other for 10 seconds.",
+            "4. **Bakudō** (Transcendent): pins the enemy you're looking at for 5 seconds.",
+            "5. **Kurohitsugi** (Supreme): charge, and a black box crushes the place you're looking at.",
+            "",
+            "**Bosses see through Kyōka Suigetsu in about 3 seconds, and Bakudō only slows them.**"
+          ]
+        },
+        {
+          "title": "Aizen: Nothing Up Your Sleeve",
+          "lines": [
+            "His flaw. He does 40% less damage until an illusion works: an enemy goes for the Decoy, or Kyōka Suigetsu catches one.",
+            "",
+            "Then he does **25% more for 12 seconds**. So start with a lie, and strike right after it."
+          ]
+        },
+        {
+          "title": "Ryūjin Jakka and Kyōka Suigetsu",
+          "lines": [
+            "Memories that come with the Asauchi, and sometimes drop from Adjuchas and Shirotsuno.",
+            "",
+            "- **Ryūjin Jakka**, held by Yamamoto: whatever catches fire burns twice as long.",
+            "- **Kyōka Suigetsu**, held by Aizen: illusions last 40% longer.",
+            "",
+            "Anyone else can use them as good swords."
+          ]
         }
       ]
     },
@@ -316,7 +371,7 @@
           "lines": [
             "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.",
             "",
-            "- Ichigo's, Byakuya's and Hitsugaya's Bankai drain half as much essence",
+            "- The Bankai of all five Aspects drains half as much essence",
             "- Your own zanpakutō's Bankai lasts half again as long",
             "- It counts as the robe for the full set"
           ]
@@ -406,6 +461,31 @@
             "- 20% faster, 5 more attack damage and 4 more armor",
             "",
             "The wings grow clearer as they run out, after 45 seconds at most. It costs 45 essence to start and 3.5 a second."
+          ]
+        },
+        {
+          "title": "Zanka no Tachi",
+          "lines": [
+            "Yamamoto's transformation, from Transcendent.",
+            "",
+            "- Your sword's blows ignore armor and set enemies alight",
+            "- Your fire hits 30% harder",
+            "- Arrows and other shots burn up before they reach you",
+            "- 7 more attack damage and 4 more armor",
+            "",
+            "It costs 50 essence to start and 4.5 a second, on top of what your flaw takes. It lasts up to 50 seconds."
+          ]
+        },
+        {
+          "title": "Hōgyoku",
+          "lines": [
+            "Aizen's transformation, from Transcendent.",
+            "",
+            "- Heals you every second",
+            "- Every 12 seconds it grows, up to four times: 10% more damage and faster healing each time",
+            "- 10% faster and 4 more armor",
+            "",
+            "It starts slowly, so use it early in a long fight. It costs 50 essence to start and 4 a second, and lasts up to a minute. Each ring of light behind you is one step."
           ]
         }
       ]

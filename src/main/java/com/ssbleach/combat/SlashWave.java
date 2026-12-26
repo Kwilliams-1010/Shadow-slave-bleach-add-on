@@ -32,6 +32,7 @@ public final class SlashWave {
     private final ParticleOptions edge;
     private final int edgeColor, coreColor;
     private Conjured body;
+    private boolean burning;
     private final Consumer<LivingEntity> onHit;
     private final Set<UUID> struck = new HashSet<>();
     private Vec3 pos;
@@ -83,6 +84,9 @@ public final class SlashWave {
         if (body == null) {
             body = Conjured.make(level, Conjured.Kind.WAVE, pos, 0, owner, 60, (float) shape.halfWidth, null).painted(edgeColor, coreColor, (float) shape.halfHeight);
             body.aim(dir);
+            if (burning) {
+                body.burning();
+            }
         }
         strike(step);
         draw(next);
@@ -126,12 +130,22 @@ public final class SlashWave {
         }
     }
 
+    /** Trails flames instead of sparks. */
+    public SlashWave burning() {
+        burning = true;
+        return this;
+    }
+
     /** The crescent itself is drawn by ConjuredRenderer. These are the sparks it sheds. */
     private void draw(Vec3 at) {
         int n = Math.max(4, (int) (shape.halfWidth * 2.5));
         for (int i = 0; i < n; i++) {
             double t = level.random.nextDouble() * 2 - 1;
             Vec3 p = at.add(side.scale(t * shape.halfWidth)).add(dir.scale(-t * t * shape.halfWidth * 0.7 - 0.5));
+            if (burning) {
+                level.sendParticles(Spark.flame(1.7f), p.x, p.y, p.z, 1, 0.25, shape.halfHeight * 0.3, 0.25, 0.03);
+                continue;
+            }
             level.sendParticles(edge, p.x, p.y, p.z, 1, 0.1, shape.halfHeight * 0.2, 0.1, 0.01);
         }
     }

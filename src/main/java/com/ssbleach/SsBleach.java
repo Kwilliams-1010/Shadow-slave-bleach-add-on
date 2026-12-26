@@ -41,6 +41,8 @@ public final class SsBleach {
             Ichigo.register();
             Byakuya.register();
             Hitsugaya.register();
+            com.ssbleach.captain.Yamamoto.register();
+            com.ssbleach.captain.Aizen.register();
             com.ssbleach.forest.MenosForest.register();
         });
         Net.register();

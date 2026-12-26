@@ -38,6 +38,7 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.MENOS_GRANDE.get(), ForestRenderers.Grande::new);
             e.registerEntityRenderer(ModEntities.ADJUCHAS.get(), ForestRenderers.Quick::new);
             e.registerEntityRenderer(ModEntities.SHIROTSUNO.get(), ForestRenderers.King::new);
+            e.registerEntityRenderer(ModEntities.DECOY.get(), DecoyRenderer::new);
             e.registerEntityRenderer(ModEntities.CONJURED.get(), ConjuredRenderer::new);
             e.registerEntityRenderer(ModEntities.STRAW_DUMMY.get(), FolkRenderers.Dummy::new);
         });
@@ -45,6 +46,8 @@ public final class ClientSetup {
             e.registerSpriteSet(Spark.GLOW.get(), SparkParticle.Provider::new);
             e.registerSpriteSet(Spark.PETAL.get(), SparkParticle.Provider::new);
             e.registerSpriteSet(Spark.FLAKE.get(), SparkParticle.Provider::new);
+            e.registerSpriteSet(Spark.FLAME.get(), SparkParticle.Provider::new);
+            e.registerSpriteSet(Spark.SHARD.get(), SparkParticle.Provider::new);
         });
         bus.addListener(BladeModels::replace);
         if (Boolean.getBoolean("ssbleach.screens")) {
@@ -84,5 +87,7 @@ public final class ClientSetup {
         e.register((s, layer) -> layer == 2 ? 0xFF9EC4 : 0xFFFFFF, ModItems.SENBONZAKURA.get());
         e.register((s, layer) -> layer == 2 ? 0x86D8FF : 0xFFFFFF, ModItems.HYORINMARU.get());
         e.register((s, layer) -> layer == 2 ? 0xFF6A5A : 0xFFFFFF, ModItems.SHIROTSUNO_BLADE.get());
+        e.register((s, layer) -> layer == 2 ? 0xFF7A2E : 0xFFFFFF, ModItems.RYUJIN_JAKKA.get());
+        e.register((s, layer) -> layer == 2 ? 0xC9A6FF : 0xFFFFFF, ModItems.KYOKA_SUIGETSU.get());
     }
 }

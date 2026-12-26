@@ -28,7 +28,7 @@ import org.joml.Matrix4f;
 /** Draws everything a power can bring into the world. */
 final class ConjuredRenderer extends EntityRenderer<Conjured> {
     private static final ResourceLocation ICE = SsBleach.id("textures/entity/ice.png"), FROST = SsBleach.id("textures/entity/frost.png"),
-            DRAGON = SsBleach.id("textures/entity/ice_dragon.png"), BEAM = SsBleach.id("textures/entity/beam.png"), GLOW = SsBleach.id("textures/particle/glow.png"), ANTLER = SsBleach.id("textures/entity/antler_burst.png"), SLASH = SsBleach.id("textures/entity/slash.png"), DRAGON_GLOW = SsBleach.id("textures/entity/ice_dragon_glow.png");
+            DRAGON = SsBleach.id("textures/entity/ice_dragon.png"), BEAM = SsBleach.id("textures/entity/beam.png"), GLOW = SsBleach.id("textures/particle/glow.png"), ANTLER = SsBleach.id("textures/entity/antler_burst.png"), FIRE = SsBleach.id("textures/entity/fire.png"), EMBERS = SsBleach.id("textures/entity/embers.png"), RING = SsBleach.id("textures/entity/ring.png"), COFFIN = SsBleach.id("textures/entity/coffin.png"), COFFIN_GLOW = SsBleach.id("textures/entity/coffin_glow.png"), SLASH = SsBleach.id("textures/entity/slash.png"), DRAGON_GLOW = SsBleach.id("textures/entity/ice_dragon_glow.png");
     private final ItemStack blade = new ItemStack(ModItems.SENBONZAKURA.get());
 
     ConjuredRenderer(EntityRendererProvider.Context c) {
@@ -48,6 +48,9 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
 
     @Override
     public void render(Conjured e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (e.waits()) {
+            return;
+        }
         float age = e.tickCount + partial;
         int lit = LightTexture.pack(Math.max(12, LightTexture.block(light)), LightTexture.sky(light));
         pose.pushPose();
@@ -72,7 +75,8 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             });
             case WINGS -> wings(e, age, partial, pose, buffers, lit);
             case DRAGON -> dragon(e, age, partial, pose, buffers);
-            case FROST -> frost(e, age, partial, pose, buffers, light);
+            case FROST -> frost(e, age, partial, pose, buffers, light, FROST, false);
+            case EMBERS, EMBERS_STILL -> frost(e, age, partial, pose, buffers, light, EMBERS, true);
             case SWORD_RING -> ring(e, age, pose, buffers);
             case WAVE -> wave(e, age, partial, pose, buffers);
             case BEAM -> beam(e, age, partial, pose, buffers);
@@ -93,6 +97,42 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 }
             }
             case WEAK -> { }
+            case FLAMES -> {
+                float h = e.tall() * presence(e, age, 8), w = e.size(), now = e.level().getGameTime() % 100000 + partial;
+                pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
+                for (int l = -1; l <= 1; l++) { // three sheets, each a little out of step with the others
+                    flame(pose, buffers, -w, l * 0.28f, w, l * 0.28f, h * (l == 0 ? 1 : 0.8f), now + l * 8.3f, 0.92f, l != 0 ^ (e.getId() & 1) == 0); // every other stretch mirrored: they still join, and it doesn't repeat
+                }
+            }
+            case FLAME_RING -> on(e, partial, pose, who -> {
+                boolean mine = who == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+                float h = e.tall() * presence(e, age, 8) * (mine ? 0.45f : 1), r = e.size(), spin = age * 0.012f, now = e.level().getGameTime() % 100000 + partial;
+                int n = 8;
+                for (int i = 0; i < n; i++) {
+                    float a = spin + Mth.TWO_PI * i / n, b = spin + Mth.TWO_PI * (i + 1) / n;
+                    flame(pose, buffers, Mth.cos(a) * r, Mth.sin(a) * r, Mth.cos(b) * r, Mth.sin(b) * r, h, now, 0.85f, i % 2 == 0);
+                }
+            });
+            case BLADE_FIRE -> on(e, partial, pose, who -> bladeFire(e, (LivingEntity) who, presence(e, age, 10), partial, pose, buffers));
+            case RIPPLE -> {
+                float t = Mth.clamp(age / e.life(), 0, 1), r = e.size() * (1 - (1 - t) * (1 - t));
+                flat(pose, buffers, RING, r, 0.06f, age * 0.02f, e.edge(), 1 - t * t);
+                flat(pose, buffers, RING, r * 0.62f, 0.05f, -age * 0.03f, e.edge(), 0.7f * (1 - t));
+            }
+            case RODS -> on(e, partial, pose, who -> {
+                float w = who.getBbWidth(), h = who.getBbHeight(), far = 0.45f + w * 0.5f, long_ = 1.5f + w;
+                Vec3 eye = entityRenderDispatcher.camera.getPosition().subtract(Mth.lerp(partial, who.xOld, who.getX()), Mth.lerp(partial, who.yOld, who.getY()), Mth.lerp(partial, who.zOld, who.getZ()));
+                float out = Mth.clamp((e.life() - age) / 6, 0, 1);
+                for (int i = 0; i < 6; i++) {
+                    float in = Mth.clamp((age - i * 0.7f) / 4, 0, 1), a = Mth.TWO_PI * i / 6 + 0.4f, gap = far + (1 - in) * (1 - in) * 5;
+                    if (in > 0) {
+                        Vec3 way = new Vec3(Mth.cos(a), 0.10 * (i % 2 == 0 ? 1 : -1), Mth.sin(a)), mid = new Vec3(0, h * 0.58, 0);
+                        strip(pose, buffers, mid.add(way.scale(gap - w * 0.35)), mid.add(way.scale(gap + long_)), eye, 0.15f, e.edge(), e.core(), out);
+                    }
+                }
+            });
+            case COFFIN -> coffin(e, age, pose, buffers);
+            case HALO -> on(e, partial, pose, who -> halo(e, (LivingEntity) who, age, partial, pose, buffers));
             case GREAT_SWORD -> {
                 float k = presence(e, age, 12);
                 pose.translate(0, -e.size() * (0.24f + 0.85f * (1 - k)), 0); // buried to the guard
@@ -173,6 +213,19 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         float w = e.size(), fade = Mth.clamp((e.life() - age) / 6f, 0, 1) * Mth.clamp(age / 1.5f, 0.2f, 1);
         pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, e.yRotO, e.getYRot())));
         pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, e.xRotO, e.getXRot())));
+        if (e.turn() > 0.5f) { // a front of standing flames, following the same curve
+            float now = e.level().getGameTime() % 100000 + partial, h = (1.2f + e.tall()) * fade;
+            int n = 2 * Math.max(2, Math.round(w * 0.9f));
+            pose.pushPose();
+            pose.translate(0, -0.55f * h, 0);
+            for (int back = 1; back >= 0; back--) {
+                for (int i = 0; i < n; i++) {
+                    float a = -1 + 2f * i / n, b = -1 + 2f * (i + 1) / n, d = back * 0.55f;
+                    flame(pose, buffers, a * w, -a * a * w * 0.7f - d, b * w, -b * b * w * 0.7f - d, h * (back == 0 ? 1 : 1.35f) * (1 - 0.35f * Math.max(a * a, b * b)), now * 1.6f + back * 7, 0.95f * fade, i % 2 == 0);
+                }
+            }
+            pose.popPose();
+        }
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(SLASH));
         float deep = 0.7f + w * 0.55f, tall = e.tall() * 0.55f;
         for (int sheet = -1; sheet <= 1; sheet++) {
@@ -195,6 +248,119 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 out.vertex(pose.last().pose(), t * w, v * high * body, -t * t * w * 0.7f - v * deep * body).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (alpha * 255)).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
             }
         }
+    }
+
+    /** One sheet of fire standing between two points on the ground. The picture has sixteen frames and runs on into its neighbours. */
+    private static void flame(PoseStack pose, MultiBufferSource buffers, float x1, float z1, float x2, float z2, float h, float time, float alpha, boolean mirrored) {
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(FIRE));
+        float t = Math.max(0, time) * 0.62f, mix = t - Mth.floor(t);
+        for (int k = 0; k < 2; k++) { // two frames, one fading into the next
+            int f = (Mth.floor(t) + k) & 15;
+            float a = alpha * (k == 0 ? 1 - mix * mix : 1 - (1 - mix) * (1 - mix)), u0 = (f % 4) / 4f + 0.001f, u1 = u0 + 0.248f, v0 = (f / 4) / 4f + 0.001f, v1 = v0 + 0.248f;
+            for (int c = 0; c < 4; c++) {
+                boolean right = c == 1 || c == 2, top = c >= 2;
+                out.vertex(pose.last().pose(), right ? x2 : x1, top ? h : 0, right ? z2 : z1).color(255, 255, 255, (int) (255 * a)).uv(right != mirrored ? u1 : u0, top ? v0 : v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
+            }
+        }
+    }
+
+    /** A picture lying on the ground. */
+    private static void flat(PoseStack pose, MultiBufferSource buffers, ResourceLocation tex, float r, float y, float turn, int rgb, float alpha) {
+        pose.pushPose();
+        pose.translate(0, y, 0);
+        pose.mulPose(Axis.YP.rotation(turn));
+        pose.mulPose(Axis.XP.rotationDegrees(90));
+        square(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(tex)), r, rgb, alpha);
+        pose.popPose();
+    }
+
+    private static void square(PoseStack pose, VertexConsumer out, float r, int rgb, float alpha) {
+        for (int c = 0; c < 4; c++) {
+            float x = c == 1 || c == 2 ? 1 : -1, y = c >= 2 ? 1 : -1;
+            out.vertex(pose.last().pose(), x * r, y * r, 0).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (Mth.clamp(alpha, 0, 1) * 255)).uv(x / 2 + 0.5f, 0.5f - y / 2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
+        }
+    }
+
+    /** A bar of light from one point to another, turned to face you. */
+    private void strip(PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to, Vec3 eye, float w, int edge, int core, float alpha) {
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM));
+        Vec3 dir = to.subtract(from).normalize();
+        float[][] layers = {{2.4f, 0.55f}, {1.2f, 1}, {0.6f, 1}};
+        for (int l = 0; l < 3; l++) {
+            int rgb = l == 2 ? core : edge;
+            for (int c = 0; c < 4; c++) {
+                Vec3 p = c == 1 || c == 2 ? to : from, v = p.add(dir.cross(eye.subtract(p)).normalize().scale((c >= 2 ? 1 : -1) * w * layers[l][0])).add(eye.subtract(p).normalize().scale(0.03 * l));
+                out.vertex(pose.last().pose(), (float) v.x, (float) v.y, (float) v.z).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (255 * layers[l][1] * alpha)).uv(c == 1 || c == 2 ? 1 : 0, c >= 2 ? 1 : 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
+            }
+        }
+        blob(pose, buffers, from, w * 3, edge, 0.8f * alpha);
+    }
+
+    /** Fire licking along a sword held at the side. Your own arm would be in the way, so it isn't drawn when you look through your own eyes. */
+    private void bladeFire(Conjured e, LivingEntity who, float k, float partial, PoseStack pose, MultiBufferSource buffers) {
+        Minecraft mc = Minecraft.getInstance();
+        if (who == mc.player && mc.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+        float now = e.level().getGameTime() % 100000 + partial, swing = Mth.sin(Mth.sqrt(who.getAttackAnim(partial)) * Mth.PI);
+        pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot)));
+        pose.translate(-0.37, 0.80 + swing * 0.55, 0.30 + swing * 0.35);
+        pose.mulPose(Axis.XP.rotationDegrees(68 - swing * 60));
+        for (int i = 0; i < 2; i++) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(45 + i * 90));
+            flame(pose, buffers, -0.30f, 0, 0.30f, 0, 1.75f * k, now + i * 6.5f, 0.75f, i == 1);
+            pose.popPose();
+        }
+    }
+
+    /** Four walls and a lid rise, shut, and fold in on whatever is inside. */
+    private void coffin(Conjured e, float age, PoseStack pose, MultiBufferSource buffers) {
+        float up = Mth.clamp(age / com.ssbleach.captain.Aizen.BOX_SHUT, 0, 1), in = Mth.clamp((age - com.ssbleach.captain.Aizen.BOX_CRUSH + 3) / 5, 0, 1), gone = Mth.clamp((e.life() - age) / 7, 0, 1);
+        up = up * up * (3 - 2 * up);
+        float r = e.size() * (1 - in * in * 0.86f), h = e.tall() * up * (1 - 0.25f * in);
+        pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
+        for (int pass = 0; pass < 2; pass++) {
+            VertexConsumer out = buffers.getBuffer(pass == 0 ? RenderType.entityTranslucent(COFFIN) : RenderType.entityTranslucentEmissive(COFFIN_GLOW));
+            float s = r + pass * 0.02f, a = (pass == 0 ? 1 : 0.8f + 0.2f * Mth.sin(age * 0.5f)) * gone;
+            float[][] c = {{-s, -s}, {s, -s}, {s, s}, {-s, s}};
+            for (int i = 0; i < 4; i++) {
+                float[] p = c[i], q = c[(i + 1) % 4];
+                face(pose, out, a, p[0], 0, p[1], q[0], 0, q[1], q[0], h, q[1], p[0], h, p[1], up);
+            }
+            if (up >= 1) {
+                face(pose, out, a, -s, h, -s, s, h, -s, s, h, s, -s, h, s, 1);
+            }
+        }
+    }
+
+    private static void face(PoseStack pose, VertexConsumer out, float alpha, float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz, float shown) {
+        float[][] p = {{ax, ay, az, 0, shown}, {bx, by, bz, 1, shown}, {cx, cy, cz, 1, 0}, {dx, dy, dz, 0, 0}};
+        for (float[] v : p) {
+            out.vertex(pose.last().pose(), v[0], v[1], v[2]).color(1, 1, 1, alpha).uv(v[3], v[4]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
+        }
+    }
+
+    /** A light at the breastbone, and behind the back one more ring for each time it has grown. */
+    private void halo(Conjured e, LivingEntity who, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
+        Minecraft mc = Minecraft.getInstance();
+        if (who == mc.player && mc.options.getCameraType().isFirstPerson() && mc.screen == null) {
+            return;
+        }
+        float k = presence(e, age, 12), down = who.isCrouching() ? 0.25f : 0;
+        pose.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot)));
+        for (int i = 0; i <= Math.round(e.tall()); i++) {
+            pose.pushPose();
+            pose.translate(0, 1.35 - down, 0.42 + i * 0.06);
+            pose.mulPose(Axis.ZP.rotation(age * (i % 2 == 0 ? 0.02f : -0.026f) / (1 + i * 0.3f)));
+            square(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(RING)), k * (0.52f + i * 0.30f), e.edge(), 0.9f * k);
+            pose.popPose();
+        }
+        pose.translate(0, 1.22 - down, -0.24);
+        pose.mulPose(Axis.YP.rotationDegrees(180 + Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot)));
+        float beat = 1 + 0.12f * Mth.sin(age * 0.15f);
+        blob(pose, buffers, Vec3.ZERO, 0.30f * k * beat, e.edge(), 0.9f);
+        blob(pose, buffers, Vec3.ZERO, 0.13f * k * beat, e.core(), 1);
     }
 
     /** A soft point of light that always faces you. */
@@ -258,15 +424,18 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
     }
 
     /** Lies on whatever ground is there, block by block. */
-    private void frost(Conjured e, float age, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+    private void frost(Conjured e, float age, float partial, PoseStack pose, MultiBufferSource buffers, int light, ResourceLocation tex, boolean hot) {
         float r = e.size(), grow = Mth.clamp(age / 12, 0, 1), a = presence(e, age, 6) * 0.95f;
         r *= 1 - (1 - grow) * (1 - grow);
         if (r < 0.1f) {
             return;
         }
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(FROST));
+        VertexConsumer out = buffers.getBuffer(hot ? RenderType.entityTranslucentEmissive(tex) : RenderType.entityTranslucent(tex));
         Matrix4f m = pose.last().pose();
-        double ex = e.getX(), ey = e.getY(), ez = e.getZ();
+        double ex = Mth.lerp(partial, e.xOld, e.getX()), ey = Mth.lerp(partial, e.yOld, e.getY()), ez = Mth.lerp(partial, e.zOld, e.getZ());
+        if (hot) {
+            a *= 0.88f + 0.12f * Mth.sin(age * 0.13f);
+        }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = Mth.floor(ex - r); x <= Mth.floor(ex + r); x++) {
             for (int z = Mth.floor(ez - r); z <= Mth.floor(ez + r); z++) {

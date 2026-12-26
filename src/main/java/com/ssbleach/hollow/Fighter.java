@@ -1,6 +1,7 @@
 package com.ssbleach.hollow;
 
 import com.ssbleach.SsBleach;
+import com.ssbleach.captain.Aizen;
 import com.ssbleach.fx.Conjured;
 import com.ssbleach.fx.Spark;
 import java.util.List;
@@ -94,8 +95,9 @@ public abstract class Fighter extends Hollow {
         return Vec3.directionFromRotation(0, yBodyRot);
     }
 
-    private static boolean fair(LivingEntity e) {
-        return e.isAlive() && !(e instanceof Hollow) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()));
+    private boolean fair(LivingEntity e) {
+        // Under Kyoka Suigetsu it can't tell its own kind apart.
+        return e != this && e.isAlive() && (!(e instanceof Hollow) || Aizen.deceived(this)) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()));
     }
 
     protected final List<LivingEntity> near(Vec3 at, double r) {
@@ -156,7 +158,7 @@ public abstract class Fighter extends Hollow {
         }
         beam.setPos(from);
         beam.point(dir, length);
-        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(wide + 0.5), Fighter::fair)) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(wide + 0.5), this::fair)) {
             if (e.getBoundingBox().inflate(wide * 0.8).clip(from, to).isPresent() || e.getBoundingBox().inflate(wide * 0.8).contains(from)) {
                 if (e.hurt(cero(), damage)) {
                     e.setSecondsOnFire(2);

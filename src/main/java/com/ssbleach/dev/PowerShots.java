@@ -30,12 +30,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class PowerShots {
     private static final int X = 900, Z = 900;
 
-    private static void run(Minecraft mc, Consumer<ServerPlayer> what) {
+    static void run(Minecraft mc, Consumer<ServerPlayer> what) {
         var server = mc.getSingleplayerServer();
         server.execute(() -> what.accept(server.getPlayerList().getPlayers().get(0)));
     }
 
-    private static void scene(Minecraft mc, ResourceLocation aspect, Item sword, double... foes) {
+    static void scene(Minecraft mc, ResourceLocation aspect, Item sword, double... foes) {
         run(mc, sp -> {
             Ongoing.stop(sp, null);
             TransformationApi.end(sp, "shots");
@@ -68,7 +68,7 @@ final class PowerShots {
         });
     }
 
-    private static void use(Minecraft mc, int slot) {
+    static void use(Minecraft mc, int slot) {
         run(mc, sp -> Abilities.tryUse(sp, slot));
     }
 

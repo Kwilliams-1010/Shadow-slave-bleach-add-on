@@ -133,7 +133,7 @@ def guard_tex(path, style, light, dark, S=512):
     """Turned metal with a pattern cut into it. The cut has a dark side and a bright side, so it reads as depth."""
     metal_tex(path, light, dark, S); img = cv2.cvtColor(cv2.imread(path, -1), cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
     k = (np.arange(S) + 0.5) / S * 2 - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(x, y); field = lambda d, w: np.clip(1 - np.abs(d) / w, 0, 1)
-    cut = {"disc": field(r - 0.52, 0.02), "blank": 0 * r, "snow": np.maximum(np.maximum(field(np.sin(3 * a), 0.07), field(r - 0.36 - 0.34 * np.abs(np.sin(3 * a)), 0.03)), field(r - 0.6 - 0.2 * np.abs(np.sin(3 * a)), 0.026)), "sakura": np.maximum(field(r - 0.34 - 0.34 * np.abs(np.cos(2.5 * a)) ** 0.6, 0.03), field(np.sin(2.5 * a), 0.035) * (r < 0.62)), "zangetsu": np.maximum(field(r - 0.5, 0.018), field(np.sin(4 * a), 0.12) * (r > 0.5)),
+    cut = {"disc": field(r - 0.52, 0.02), "blank": 0 * r, "snow": np.maximum(np.maximum(field(np.sin(3 * a), 0.07), field(r - 0.36 - 0.34 * np.abs(np.sin(3 * a)), 0.03)), field(r - 0.6 - 0.2 * np.abs(np.sin(3 * a)), 0.026)), "sakura": np.maximum(field(r - 0.34 - 0.34 * np.abs(np.cos(2.5 * a)) ** 0.6, 0.03), field(np.sin(2.5 * a), 0.035) * (r < 0.62)), "sun": np.maximum(np.maximum(field(r - 0.34, 0.03), field(np.sin(8 * a), 0.16) * (r > 0.40) * (r < 0.40 + 0.26 * np.abs(np.cos(4 * a)) ** 0.7)), field(r - 0.70, 0.018)), "mirror": np.maximum(np.maximum(field(np.hypot(x - 0.12, y) - 0.46, 0.022), field(np.hypot(x + 0.12, y) - 0.46, 0.022)), np.maximum(field(np.abs(y) - 0.62, 0.02), field(r - 0.20, 0.018))), "zangetsu": np.maximum(field(r - 0.5, 0.018), field(np.sin(4 * a), 0.12) * (r > 0.5)),
            "fang": field(np.sin(3 * a + 9 * r), 0.16), "bloom": np.maximum(field(r - 0.36 - 0.2 * np.abs(np.cos(3 * a)), 0.03), field(np.sin(3 * a), 0.05)),
            "step": field(np.sin(16 * y + 2.2 * np.sin(3 * x)), 0.2), "ward": np.maximum(field(((x + y) * 3.2) % 1 - 0.5, 0.09), field(((x - y) * 3.2) % 1 - 0.5, 0.09))}[style] * (r > 0.3) * (r < 0.76)
     cut = cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 1.6); gy, gx = np.gradient(cut); rel = np.clip((gx + gy) * 5, -0.5, 0.5)
@@ -201,6 +201,10 @@ def glyph(d, element, r):
     elif element == "blossom":
         for i in range(5): c.save(); c.rotate(i * math.pi * 0.4); d.path("M 0.12 0 C 0.35 -0.5 0.8 -0.42 0.98 -0.16 L 0.84 0 L 0.98 0.16 C 0.8 0.42 0.35 0.5 0.12 0 Z").pen((255,255,255), 0.12); P("M 0.2 0 L 0.5 0", 0.07); c.restore()
         d.circle(0, 0, 0.13).fill((255,255,255), (255,255,255))
+    elif element == "sunfire":
+        d.path("M -0.9 0.5 C -0.7 -0.1 -0.5 0.2 -0.35 -0.45 C -0.1 0.05 0.05 -0.2 0.15 -0.8 C 0.4 -0.1 0.6 0 0.9 -0.35 C 0.85 0.3 0.6 0.55 0 0.6 C -0.4 0.62 -0.7 0.6 -0.9 0.5 Z").pen((255,255,255), 0.11); P("M -0.3 0.42 C -0.1 0.1 0.1 0.2 0.2 -0.2 C 0.35 0.1 0.4 0.3 0.3 0.42", 0.08)
+    elif element == "mirror":
+        P("M 0 -0.85 L 0.5 0 L 0 0.85 L -0.5 0 Z", 0.1); P("M 0.28 -0.85 L 0.78 0 L 0.28 0.85", 0.07); P("M -0.28 -0.85 L -0.78 0 L -0.28 0.85", 0.07); P("M -0.2 0.05 L 0.18 -0.36", 0.07)
     elif element == "antler":
         P("M -0.95 0.1 C -0.4 0.3 0.3 0.2 1 -0.35", 0.13); P("M -0.45 0.2 L -0.15 -0.5", 0.1); P("M 0.05 0.2 L 0.4 0.75", 0.1); P("M 0.35 0.05 L 0.55 -0.65", 0.08)
     elif element == "zangetsu":
@@ -308,6 +312,10 @@ def build(root):
     for n, e, how, tint, wide in (("senbonzakura", "blossom", 3, (226,92,142), 1.02), ("hyorinmaru", "ice", 1, (56,132,206), 1.28)): rgb, al = carve(carving_mask(e, how, wide=wide)); write(t + f"carving_{n}.png", rgb * col(*tint), al)
     guard_tex(t + "guard_senbonzakura.png", "sakura", (250,226,190), (186,132,98)); guard_tex(t + "guard_hyorinmaru.png", "snow", (226,240,250), (104,140,176)); metal_tex(t + "metal_rose.png", (252,226,196), (176,120,92)); metal_tex(t + "metal_frost.png", (232,244,252), (96,132,170))
     wrap_tex(t + "wrap_senbonzakura.png", (150,110,168)); wrap_tex(t + "wrap_hyorinmaru.png", (150,196,226))
+    sword(f, "ryujin_jakka", "fang", None, 1.36, 2.2, 0.42, carved=True); sword(f, "kyoka_suigetsu", "step", None, 1.08, 3.7, 0.34, carved=True)
+    steel_tex(t + "steel_ryujin_jakka.png", (38,24,22), (150,112,96), (84,60,54), (255,196,128)); steel_tex(t + "steel_kyoka_suigetsu.png", (122,112,158), (250,248,255), (208,200,232), (255,255,255))
+    for n, e, how, tint, wide in (("ryujin_jakka", "sunfire", 0, (255,138,40), 1.36), ("kyoka_suigetsu", "mirror", 3, (128,84,196), 1.08)): rgb, al = carve(carving_mask(e, how, wide=wide)); write(t + f"carving_{n}.png", rgb * col(*tint), al)
+    guard_tex(t + "guard_ryujin_jakka.png", "sun", (226,150,84), (112,52,26)); guard_tex(t + "guard_kyoka_suigetsu.png", "mirror", (236,232,248), (120,108,152)); metal_tex(t + "metal_ember.png", (232,156,88), (116,54,28)); metal_tex(t + "metal_mirror.png", (240,236,250), (124,112,158)); wrap_tex(t + "wrap_ryujin_jakka.png", (120,30,24)); wrap_tex(t + "wrap_kyoka_suigetsu.png", (92,70,132))
     sword(f, "shirotsuno_blade", "bloom", None, 1.1, 4.0, 0.36, carved=True); steel_tex(t + "steel_shirotsuno_blade.png", (150,140,132), (255,250,240), (224,216,202), (255,255,255)); rgb, al = carve(carving_mask("antler", 2, wide=1.1)); write(t + "carving_shirotsuno_blade.png", rgb * col(200,44,40), al)
     guard_tex(t + "guard_shirotsuno_blade.png", "snow", (236,228,208), (150,134,108)); metal_tex(t + "metal_bone.png", (240,232,214), (142,126,104)); wrap_tex(t + "wrap_shirotsuno_blade.png", (150,40,46))
     skin_tex(t + "grip.png", (236,230,214))

@@ -31,7 +31,7 @@ public final class ScreenShots {
         }
         switch (++ticks) {
             case 40 -> {
-                if (Boolean.getBoolean("ssbleach.forest") || Boolean.getBoolean("ssbleach.powers") || Boolean.getBoolean("ssbleach.desert") || Boolean.getBoolean("ssbleach.town")) {
+                if (Boolean.getBoolean("ssbleach.elders") || Boolean.getBoolean("ssbleach.forest") || Boolean.getBoolean("ssbleach.powers") || Boolean.getBoolean("ssbleach.desert") || Boolean.getBoolean("ssbleach.town")) {
                     ticks = 140;
                 } else {
                     mc.setScreen(new QuizScreen());
@@ -71,6 +71,10 @@ public final class ScreenShots {
         mc.options.pauseOnLostFocus = false;
         mc.gui.getChat().clearMessages(true);
         mc.getToasts().clear();
+        if (Boolean.getBoolean("ssbleach.elders")) {
+            ElderShots.tick(mc, ++world);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.forest")) {
             ForestShots.tick(mc, ++world);
             return;

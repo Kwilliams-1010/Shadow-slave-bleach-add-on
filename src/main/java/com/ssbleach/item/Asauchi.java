@@ -3,8 +3,10 @@ package com.ssbleach.item;
 import com.shadowslavemod.api.ShadowSlaveApi;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.soul.Rank;
+import com.ssbleach.captain.Aizen;
 import com.ssbleach.captain.Byakuya;
 import com.ssbleach.captain.Hitsugaya;
+import com.ssbleach.captain.Yamamoto;
 import com.ssbleach.client.ClientQuiz;
 import com.ssbleach.combat.SlashWave;
 import com.ssbleach.ichigo.Ichigo;
@@ -32,7 +34,7 @@ public final class Asauchi extends Item {
     public record Path(ResourceLocation aspect, ResourceLocation blade, int color) {
     }
 
-    public static final List<Path> PATHS = List.of(new Path(Ichigo.ASPECT, Ichigo.ZANGETSU, 0x5CC4FF), new Path(Byakuya.ASPECT, Byakuya.SENBONZAKURA, 0xFFB3D1), new Path(Hitsugaya.ASPECT, Hitsugaya.HYORINMARU, 0xBFE8FF));
+    public static final List<Path> PATHS = List.of(new Path(Ichigo.ASPECT, Ichigo.ZANGETSU, 0x5CC4FF), new Path(Byakuya.ASPECT, Byakuya.SENBONZAKURA, 0xFFB3D1), new Path(Hitsugaya.ASPECT, Hitsugaya.HYORINMARU, 0xBFE8FF), new Path(Yamamoto.ASPECT, Yamamoto.RYUJIN_JAKKA, 0xFF8A3C), new Path(Aizen.ASPECT, Aizen.KYOKA, 0xC9A6FF));
 
     public Asauchi(Properties p) {
         super(p);

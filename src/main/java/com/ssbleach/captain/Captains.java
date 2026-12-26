@@ -46,13 +46,18 @@ public final class Captains {
     public static final Set<ResourceLocation> BANKAIS = new HashSet<>(Set.of(Ichigo.BANKAI));
 
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, SsBleach.ID);
-    public static final RegistryObject<MobEffect> FROZEN = EFFECTS.register("frozen", () -> new Frozen()
+    public static final RegistryObject<MobEffect> FROZEN = EFFECTS.register("frozen", () -> new Frozen(0xBFE9FF)
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, "7d2f2c5e-5a0c-4bd8-93f1-2b0d7c1f6a11", -1, Operation.MULTIPLY_TOTAL)
             .addAttributeModifier(Attributes.FLYING_SPEED, "7d2f2c5e-5a0c-4bd8-93f1-2b0d7c1f6a12", -1, Operation.MULTIPLY_TOTAL));
 
+    public static final RegistryObject<MobEffect> BOUND = EFFECTS.register("bound", () -> new Frozen(0xFFE08A)
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, "7d2f2c5e-5a0c-4bd8-93f1-2b0d7c1f6a13", -1, Operation.MULTIPLY_TOTAL)
+            .addAttributeModifier(Attributes.FLYING_SPEED, "7d2f2c5e-5a0c-4bd8-93f1-2b0d7c1f6a14", -1, Operation.MULTIPLY_TOTAL));
+
+    /** Can't move at all, whatever the reason. */
     private static final class Frozen extends MobEffect {
-        Frozen() {
-            super(MobEffectCategory.HARMFUL, 0xBFE9FF);
+        Frozen(int color) {
+            super(MobEffectCategory.HARMFUL, color);
         }
 
         @Override
@@ -102,7 +107,7 @@ public final class Captains {
         return Foes.around(sp, at, r);
     }
 
-    private static boolean strong(LivingEntity e) {
+    static boolean strong(LivingEntity e) {
         try {
             CreatureDef d = e instanceof Mob m ? Creatures.def(m) : null;
             return d != null && d.boss();
@@ -128,10 +133,20 @@ public final class Captains {
         e.playSound(SoundEvents.GLASS_PLACE, 1, 0.7f);
     }
 
+    /** Pins someone where they stand. @return false for a boss, which only slows down */
+    static boolean bind(ServerPlayer sp, LivingEntity e, int ticks) {
+        if (strong(e)) {
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 2), sp);
+            return false;
+        }
+        e.addEffect(new MobEffectInstance(BOUND.get(), e instanceof Player ? Math.min(40, ticks) : ticks, 0, false, false), sp);
+        return true;
+    }
+
     /** Someone who can't move can't hit either. */
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent e) {
-        if (e.getSource().getDirectEntity() instanceof LivingEntity by && by.hasEffect(FROZEN.get())) {
+        if (e.getSource().getDirectEntity() instanceof LivingEntity by && (by.hasEffect(FROZEN.get()) || by.hasEffect(BOUND.get()))) {
             e.setCanceled(true);
         }
     }

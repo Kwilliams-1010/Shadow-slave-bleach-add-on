@@ -30,6 +30,7 @@ final class Desert {
         }
         switch (t) {
             case 40 -> run(mc, sp -> {
+                sp.server.overworld().setDayTime(1000); // nothing about to kill him before he leaves
                 sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 sp.removeAllEffects();
                 if (sp.level().dimension() != HuecoMundo.LEVEL) {
@@ -129,6 +130,9 @@ final class Desert {
 
     /** What only a real, connected player can check. */
     private static void real(Minecraft mc, int t) {
+        if (t > 1056 && t < 1190 && t % 5 == 0) { // Shadow Slave's own monsters roam this old test world: they'd kill him while he waits
+            run(mc, sp -> sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(48)).forEach(Mob::discard));
+        }
         switch (t) {
             case 1056 -> run(mc, sp -> {
                 sp.removeAllEffects();

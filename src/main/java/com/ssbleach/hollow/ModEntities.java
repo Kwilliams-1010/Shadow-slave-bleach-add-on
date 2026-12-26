@@ -22,6 +22,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<WingedHollow>> WINGED_HOLLOW = TYPES.register("winged_hollow", () -> EntityType.Builder.<WingedHollow>of(WingedHollow::new, MobCategory.MONSTER).sized(1.5f, 1.3f).clientTrackingRange(10).updateInterval(2).build("winged_hollow"));
     public static final RegistryObject<EntityType<GrandFisher>> GRAND_FISHER = TYPES.register("grand_fisher", () -> EntityType.Builder.<GrandFisher>of(GrandFisher::new, MobCategory.MONSTER).sized(3.6f, 3.1f).clientTrackingRange(12).fireImmune().build("grand_fisher"));
 
+    /** Aizen's copy of himself. */
+    public static final RegistryObject<EntityType<com.ssbleach.captain.Decoy>> DECOY = TYPES.register("decoy", () -> EntityType.Builder.<com.ssbleach.captain.Decoy>of(com.ssbleach.captain.Decoy::new, MobCategory.MISC).sized(0.6f, 1.8f).clientTrackingRange(8).noSave().noSummon().build("decoy"));
+
     // The Forest of Menos
     public static final RegistryObject<EntityType<MenosGrande>> MENOS_GRANDE = TYPES.register("menos_grande", () -> EntityType.Builder.<MenosGrande>of(MenosGrande::new, MobCategory.MONSTER).sized(2.6f, 11.2f).clientTrackingRange(12).fireImmune().build("menos_grande"));
     public static final RegistryObject<EntityType<Adjuchas>> ADJUCHAS = TYPES.register("adjuchas", () -> EntityType.Builder.<Adjuchas>of(Adjuchas::new, MobCategory.MONSTER).sized(1.1f, 2.7f).clientTrackingRange(10).updateInterval(2).build("adjuchas"));
@@ -44,6 +47,7 @@ public final class ModEntities {
             e.put(MENOS_GRANDE.get(), MenosGrande.attributes().build());
             e.put(ADJUCHAS.get(), Adjuchas.attributes().build());
             e.put(SHIROTSUNO.get(), Shirotsuno.attributes().build());
+            e.put(DECOY.get(), com.ssbleach.captain.Decoy.attributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());
             e.put(STRAW_DUMMY.get(), StrawDummy.attributes().build());
         });
