@@ -2,12 +2,16 @@ package com.ssbleach.item;
 
 import com.ssbleach.SsBleach;
 import com.ssbleach.zanpakuto.ZanpakutoItem;
-import net.minecraft.world.item.CreativeModeTabs;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -23,12 +27,31 @@ public final class ModItems {
     public static final RegistryObject<Item> ZANPAKUTO = ITEMS.register("zanpakuto",
             () -> new ZanpakutoItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
-    private ModItems() {
+    public static final RegistryObject<Item> MASK_SHARD = material("mask_shard", Rarity.COMMON);
+    public static final RegistryObject<Item> REISHI_DUST = material("reishi_dust", Rarity.COMMON);
+    public static final RegistryObject<Item> MENOS_CLOTH = material("menos_cloth", Rarity.UNCOMMON);
+    public static final RegistryObject<Item> INTACT_MASK = material("intact_mask", Rarity.RARE);
+    public static final RegistryObject<Item> SOUL_CANDY = ITEMS.register("soul_candy", () -> new SoulCandy(new Item.Properties().stacksTo(16)));
+
+    public static final RegistryObject<Item> ROBE = robes("shihakusho_robe", ArmorItem.Type.CHESTPLATE, false, Rarity.UNCOMMON);
+    public static final RegistryObject<Item> HAKAMA = robes("shihakusho_hakama", ArmorItem.Type.LEGGINGS, false, Rarity.UNCOMMON);
+    public static final RegistryObject<Item> SANDALS = robes("shihakusho_sandals", ArmorItem.Type.BOOTS, false, Rarity.UNCOMMON);
+    public static final RegistryObject<Item> CAPTAINS_HAORI = robes("captains_haori", ArmorItem.Type.CHESTPLATE, true, Rarity.EPIC);
+
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SsBleach.ID);
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
+            .displayItems((params, out) -> List.of(ZANGETSU, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK)
+                    .forEach(i -> out.accept(i.get()))).build());
+
+    private static RegistryObject<Item> material(String name, Rarity rarity) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties().rarity(rarity)));
     }
 
-    public static void addToTabs(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == CreativeModeTabs.COMBAT) {
-            e.accept(ZANGETSU);
-        }
+    private static RegistryObject<Item> robes(String name, ArmorItem.Type type, boolean haori, Rarity rarity) {
+        return ITEMS.register(name, () -> new Shihakusho(type, haori, new Item.Properties().rarity(rarity)));
+    }
+
+    private ModItems() {
     }
 }

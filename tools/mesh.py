@@ -1,0 +1,200 @@
+"""Builds the 3D models (OBJ) that show in the hand, on the ground and in frames, with the textures made for them."""
+import math, os
+import numpy as np, cv2
+import art
+from art import L, G, GRIP, col, mix, smooth, width_at, wave
+
+class Mesh:
+    def __init__(self): self.v, self.t, self.n, self.f = [], [], [], {}
+    def grid(self, mat, pos, uv, flip=False, keep=None):
+        """A sheet of quads through pos[i][j] (32-unit space, y down), smooth-shaded."""
+        pos = np.asarray(pos, float); uv = np.asarray(uv, float); P = np.stack([pos[..., 0] / 32, 1 - pos[..., 1] / 32, 0.5 + pos[..., 2] / 32], -1)
+        du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(du, dv) * (-1 if flip else 1)
+        N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+        a, b = P.shape[:2]; base = len(self.v); self.v += P.reshape(-1, 3).tolist(); self.t += uv.reshape(-1, 2).tolist(); self.n += N.reshape(-1, 3).tolist()
+        out = self.f.setdefault(mat, [])
+        for i in range(a - 1):
+            for j in range(b - 1):
+                if keep is not None and not keep[i, j]: continue
+                q = [base + i * b + j, base + (i + 1) * b + j, base + (i + 1) * b + j + 1, base + i * b + j + 1]
+                out.append(q[::-1] if flip else q)
+    def save(self, folder, name, mats):
+        with open(os.path.join(folder, name + ".mtl"), "w") as m:
+            for k, tint in mats.items(): m.write(f"newmtl {k}\nKd 1 1 1\nmap_Kd #{k}\n" + (f"forge_TintIndex {tint}\n" if tint is not None else "") + "\n")
+        with open(os.path.join(folder, name + ".obj"), "w") as o:
+            o.write(f"mtllib {name}.mtl\n")
+            for p in self.v: o.write("v %.5f %.5f %.5f\n" % tuple(p))
+            for p in self.t: o.write("vt %.5f %.5f\n" % tuple(p))
+            for p in self.n: o.write("vn %.4f %.4f %.4f\n" % tuple(p))
+            for k in mats:                                    # in this order: see-through layers go last
+                if k in self.f:
+                    o.write(f"o {k}\nusemtl {k}\n")
+                    for q in self.f[k]: o.write("f " + " ".join(f"{i+1}/{i+1}/{i+1}" for i in q) + "\n")
+
+def place(u, s, z, bow):
+    """From sword space (along, across, thickness) to the icon's own square, so both line up."""
+    f = np.clip(2 * u / L - 1, -1, 1); slope = np.arctan(-4 * bow * f / L)
+    v = -(bow * (1 - f * f) - bow * 0.35 + s / np.cos(slope)); z = -z          # half a turn about its length: in the hand the edge leads
+    return np.stack([(u + v) / math.sqrt(2) + 2, (v - u) / math.sqrt(2) + 30, z + 0 * u], -1)
+def ring(m, mat, us, rs, rz, bow, sides=20, uv=lambda i, n, k, s: (i / n, k / s)):
+    """A tube along the sword: rs and rz are its half-widths at each of us."""
+    a = np.linspace(0, 2 * math.pi, sides + 1); n = len(us) - 1
+    pos = [[place(np.float64(us[i]), rs[i] * math.sin(t), rz[i] * math.cos(t), bow) for t in a] for i in range(n + 1)]
+    m.grid(mat, pos, [[uv(i, n, k, sides) for k in range(sides + 1)] for i in range(n + 1)], flip=True)
+
+def guard(m, style, bow, metal="metal"):
+    a = np.linspace(0, 2 * math.pi, 49)
+    c, s = np.cos(a), np.sin(a)
+    r, thick, bend = {"disc": (3.2 + 0 * a, 0.42, lambda q, w: 0 * q),
+                      "fang": (1 / np.sqrt((s / 4.3) ** 2 + (c / 2.2) ** 2), 0.42, lambda q, w: 0.16 * np.maximum(0, abs(q) - 1.4) ** 1.6),
+                      "bloom": (2.95 + 0.6 * np.cos(6 * a), 0.45, lambda q, w: 0 * q),
+                      "step": (1 / np.sqrt((s / 3.8) ** 2 + (c / 2.7) ** 2), 0.42, lambda q, w: 0.36 * q),
+                      "ward": (1 / ((np.abs(s) / 4.3) ** 5 + (np.abs(c) / 3.1) ** 5) ** 0.2, 0.8, lambda q, w: 0 * q)}[style]
+    prof = [(0.0, -1), (0.55, -1), (0.8, -1.25), (0.94, -1.1), (1.0, -0.5), (1.0, 0.5), (0.94, 1.1), (0.8, 1.25), (0.55, 1), (0.0, 1)]   # a raised rim
+    pos, uv = [], []
+    for k, h in prof:
+        q, w = r * k * s, r * k * c
+        pos.append(place(G + bend(q, w) + h * thick, q, w, bow)); uv.append(np.stack([0.5 + 0.48 * k * s, 0.5 + 0.48 * k * c], -1))
+    m.grid(metal, pos, uv, flip=True)
+
+def sword(folder, name, style, w=1.15, bow=3.0, thick=0.36, tempered=True):
+    m = Mesh(); tip = L - 0.6; start = tip - 3.4 * w
+    u = np.concatenate([np.linspace(G + 0.2, start, 34), start + (tip - start) * np.sin(np.linspace(0, math.pi / 2, 14))[1:]])
+    wd = width_at(u, w); top = wd * np.where(u > start, 2 * np.sqrt(np.clip(1 - ((u - start) / (tip - start)) ** 2, 0, 1)) - 1, 1)
+    fade = np.where(u > start, np.clip((top + wd) / (2 * wd), 0, 1), 1)
+    ridge = np.minimum(-0.24 * wd, top); T = lambda q: np.stack([(u - G) / (L - G), np.clip((q / wd + 1) / 2, 0.01, 0.99)], -1)
+    for side in (1, -1):
+        def strip(mat, qa, za, qb, zb, lift=0.0):
+            m.grid(mat, np.stack([place(u, qa, side * (za + lift), bow), place(u, qb, side * (zb + lift), bow)], 1), np.stack([T(qa), T(qb)], 1), flip=side > 0)
+        strip("steel", -wd, thick * 0.62 * fade, ridge, thick * fade); strip("steel", ridge, thick * fade, top, 0 * u)
+        if tempered: strip("temper", ridge, thick * fade, top, 0 * u, 0.02)
+    m.grid("steel", np.stack([place(u, -wd, thick * 0.62 * fade, bow), place(u, -wd, -thick * 0.62 * fade, bow)], 1), np.stack([T(-wd), T(-wd)], 1))
+    g = np.linspace(0.9, G - 0.35, 16); bulge = 1 - 0.07 * np.sin((g - 0.9) / (G - 1.25) * math.pi)
+    ring(m, "grip", g, GRIP * 0.95 * bulge, 0.8 * bulge, bow)
+    k = np.linspace(-1, 0.75, 9); cap = np.sqrt(np.clip(1 - np.minimum(k, 0) ** 2, 0, 1)); flat = lambda i, n, a, s: (0.3 + 0.4 * i / n, 0.1 + 0.8 * a / s)
+    ring(m, "metal", 1.0 + k * 0.95, cap * 1.42, cap * 1.0, bow, uv=flat)
+    c = np.array([-0.8, -0.78, 0.78, 0.8]) + G + 1.15; cr = np.array([0, 1, 1, 0])
+    ring(m, "collar", c, cr * w * 1.09 + cr * 0.05, cr * (thick + 0.16), bow, uv=flat)
+    guard(m, style, bow)
+    ring(m, "wrap", g, GRIP * 1.03 * bulge, 0.88 * bulge, bow)
+    mats = {"steel": 1, "grip": None, "metal": None, "collar": None, "wrap": 2, "temper": 2}
+    m.save(folder, name, {k: t for k, t in mats.items() if k in m.f})
+
+def write(path, rgb, a=None):
+    a = np.ones(rgb.shape[:2]) if a is None else a
+    cv2.imwrite(path, cv2.cvtColor((np.clip(np.dstack([rgb, a]), 0, 1) * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGBA2BGRA))
+def blade_space(W=512, H=64, ss=3):
+    x, y = np.meshgrid((np.arange(W * ss) + 0.5) / (W * ss), (np.arange(H * ss) + 0.5) / (H * ss)); return x * (L - G), y * 2 - 1, lambda i: cv2.resize(i.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
+def steel_tex(path, back, ridge, flat, edge):
+    n, q, down = blade_space(); r = np.random.default_rng(3)
+    c = mix(np.broadcast_to(col(*back), n.shape + (3,)), col(*[(b + 2 * f) / 3 for b, f in zip(back, flat)]), smooth(-1, -0.3, q))
+    c = mix(c, col(*flat), smooth(-0.28, -0.22, q)); c = mix(c, col(*ridge), np.exp(-((q + 0.24) / 0.05) ** 2)); c = mix(c, col(*edge), smooth(0.4, 0.95, q))
+    grain = cv2.GaussianBlur(r.normal(0, 1, n.shape).astype(np.float32), (0, 0), 14, sigmaY=1.2); grain /= grain.std()                   # folded steel
+    write(path, down(c * (1 + 0.025 * grain * (q < 0.5))[..., None]))
+def temper_tex(path, element):
+    n, q, down = blade_space(); h = wave(element, n)
+    band = smooth(h - 0.12, h + 0.04, q) * (1 - 0.6 * smooth(0.82, 1, q)); mist = 0.35 * smooth(h - 0.5, h, q) * (1 - band)
+    write(path, down(np.repeat((0.86 + 0.14 * np.exp(-((q - h - 0.05) / 0.07) ** 2))[..., None], 3, 2)), down(np.maximum(band, mist)))
+def wrap_tex(path, color=None, W=256, H=256, ss=2):
+    x, y = np.meshgrid((np.arange(W * ss) + 0.5) / (W * ss) * (G - 1.25) * 0.62, (np.arange(H * ss) + 0.5) / (H * ss) * 3.2)
+    a, b = (x + y) % 1.6, (x - y) % 1.6; ma, mb = np.abs(a - 0.8), np.abs(b - 0.8); on = lambda t: np.clip((0.56 - t) / 0.03, 0, 1)
+    first = ((x / 1.6) % 1) < 0.5; t = np.where(first & (ma < 0.56) | (mb >= 0.56), ma, mb)
+    weave = 0.94 + 0.06 * np.sin((np.where(t == ma, x - y, x + y)) * 60)
+    c = np.repeat(((1 - 0.4 * np.clip(t / 0.56, 0, 1) ** 2.2) * weave)[..., None], 3, 2)
+    if color: c = c * col(*color)
+    d = lambda i: cv2.resize(i.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA); write(path, d(c), d(np.maximum(on(ma), on(mb))))
+def metal_tex(path, light, dark, S=256):
+    k = (np.arange(S) + 0.5) / S * 2 - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(y, x)
+    c = mix(np.broadcast_to(col(*light), (S, S, 3)), col(*dark), 0.5 + 0.32 * np.sin(a * 2 + 0.6) + 0.1 * np.sin(r * 90))        # turned metal
+    c = c * (1 - 0.35 * np.exp(-((r - 0.66) / 0.05) ** 2))[..., None]; c = mix(c, col(*light), 0.7 * np.exp(-((r - 0.8) / 0.07) ** 2)); write(path, c)
+def skin_tex(path, light, S=128):
+    r = np.random.default_rng(5); n = cv2.GaussianBlur(r.normal(0, 1, (S, S)).astype(np.float32), (0, 0), 1.6); n /= n.std(); write(path, col(*light) * (0.92 + 0.07 * n)[..., None])
+
+def puffed(folder, name, icon, half=1.5, reach=3.2, N=72):
+    """Turns an icon into a rounded solid: thick in the middle, meeting at its outline."""
+    img = cv2.imread(icon, -1); S = img.shape[0]; solid = (img[..., 3] > 90).astype(np.uint8)
+    dist = cv2.distanceTransform(solid, cv2.DIST_L2, 5) * 32 / S; dist = cv2.GaussianBlur(dist, (0, 0), S / 80) * solid
+    k = np.linspace(0, 32, N + 1); i = np.clip((k / 32 * S).astype(int), 0, S - 1); d = np.clip(dist[np.ix_(i, i)] / reach, 0, 1); z = half * np.sqrt(1 - (1 - d) ** 2)
+    x, y = np.meshgrid(k, k); uv = np.stack([x / 32, y / 32], -1); step = S // N + 1
+    keep = np.array([[img[i[r]:i[r] + step, i[c]:i[c] + step, 3].max() > 40 for c in range(N)] for r in range(N)])
+    m = Mesh(); m.grid("skin", np.stack([x, y, z + 0.03], -1), uv, flip=False, keep=keep); m.grid("skin", np.stack([x, y, -z - 0.03], -1), uv, flip=True, keep=keep); m.save(folder, name, {"skin": None})
+
+def solid_tex(icon, path):
+    """The icon without its ink outline: colour from just inside runs out over the rounded sides."""
+    img = cv2.imread(icon, -1); solid = (img[..., 3] > 90).astype(np.uint8); S = len(img)
+    core = cv2.erode(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (S // 14 | 1,) * 2)); keep = core if core.sum() > 0.25 * solid.sum() else cv2.erode(solid, np.ones((7, 7)))
+    keep = np.maximum(keep, (solid & (cv2.distanceTransform(solid, cv2.DIST_L2, 5) > S / 32)).astype(np.uint8))
+    d, lab = cv2.distanceTransformWithLabels(1 - keep, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(keep); at = np.zeros((lab.max() + 1, 2), int); at[lab[ys, xs]] = np.stack([ys, xs], 1)
+    out = img.copy(); out[..., :3] = cv2.GaussianBlur(img[at[lab][..., 0], at[lab][..., 1], :3], (0, 0), 1.5) * (d > 0)[..., None] + img[..., :3] * (d == 0)[..., None]
+    cv2.imwrite(path, out)
+ITEMS = {"mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+def build(root):
+    t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
+    for g in art.STYLES: sword(f, "katana_" + g, g)
+    sword(f, "katana_blank", "disc", tempered=False); sword(f, "zangetsu", "disc", 2.15, 1.9, 0.6)
+    steel_tex(t + "steel.png", (104,110,124), (224,229,240), (174,180,194), (252,253,255)); steel_tex(t + "steel_blank.png", (74,78,88), (170,174,184), (130,135,146), (208,212,220)); steel_tex(t + "steel_zangetsu.png", (22,24,34), (126,136,160), (54,59,77), (228,240,253))
+    for e in art.ELEMENTS + ["line"]: temper_tex(t + f"temper_{e}.png", e)
+    wrap_tex(t + "wrap.png"); wrap_tex(t + "wrap_blank.png", (164,150,130)); wrap_tex(t + "wrap_zangetsu.png", (62,64,80))
+    metal_tex(t + "metal.png", (238,240,244), (132,138,152)); metal_tex(t + "metal_dark.png", (136,142,156), (58,62,74)); metal_tex(t + "gold.png", (242,212,136), (160,120,54))
+    skin_tex(t + "grip.png", (236,230,214))
+    for n, h in ITEMS.items():
+        solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)
+
+# ---- worn cloth: 1024-pixel sheets, unrolled so the front is in the middle. RobeModel.java holds the same places.
+def fabric(w, h, top, mid, bottom, seed, depth=0.16, wraps=True):
+    """Soft vertical folds that deepen towards the hem, over a fine weave."""
+    r = np.random.default_rng(seed); x, y = np.meshgrid(np.arange(w) / w, np.arange(h) / h); f = np.zeros((h, w))
+    for k in range(1, 15):                                                       # whole waves only, so the back seam doesn't show
+        f += np.sin(2 * math.pi * (k * x + r.random()) + 1.3 * np.sin(2.2 * y + r.random() * 6) * (0.5 + 0.06 * k)) * r.random() / k ** 0.45
+    f /= np.abs(f).max(); f = np.sign(f) * np.abs(f) ** 1.25
+    c = mix(np.broadcast_to(col(*top), (h, w, 3)), col(*mid), smooth(0, 0.35, y)); c = mix(c, col(*bottom), smooth(0.5, 1, y))
+    weave = 1 + 0.018 * np.sin(np.arange(w) * 1.6)[None] * np.sin(np.arange(h) * 1.6)[:, None]
+    return np.clip(c * (weave * (1 + depth * f * (0.35 + 0.65 * y)))[..., None], 0, 1)
+def robes(root):
+    from art import TEAL, WHITE, WHITE_D, INK, CLOTH, Draw, over
+    out = os.path.join(root, "textures/models/armor/"); B = ((50,52,66), (35,36,48), (23,24,33)); W = ((250,251,254), (242,244,249), (216,221,234)); S = ((252,252,254), (238,240,246), (206,211,224))
+    def region(img, x, y, w, h, base, draw=None):
+        layer = np.dstack([base, np.ones(base.shape[:2])]).astype(np.float32)
+        if draw:
+            d = Draw(w * 2, h * 2, 2); draw(d); o = d.rgba(); o = cv2.resize(np.dstack([o[..., :3] * o[..., 3:], o[..., 3:]]), (w, h), interpolation=cv2.INTER_AREA)
+            al = o[..., 3:]; layer[..., :3] = layer[..., :3] * (1 - al) + o[..., :3]
+        img[y:y + h, x:x + w] = layer
+    def finish(img, name): write(out + name, img[..., :3], img[..., 3])
+    flat = lambda w, h, *c: np.broadcast_to(mix(np.broadcast_to(col(*c[0]), (h, w, 3)), col(*c[-1]), np.linspace(0, 1, h)[:, None] * np.ones((1, w))), (h, w, 3))
+    def robe_front(d):                                    # the two halves of the robe crossing, over a white under-collar
+        d.path("M 214 0 L 298 0 L 258 150 Z").fill((255,255,255), WHITE_D, a=(256,0), b=(256,150))
+        d.path("M 204 0 C 216 60 236 110 262 158").pen((255,255,255), 17); d.path("M 192 0 C 206 64 228 118 256 168").pen(INK, 2)
+        d.path("M 308 0 C 290 90 250 200 196 372").pen((255,255,255), 17); d.path("M 320 0 C 302 92 262 202 208 374").pen(INK, 2.5); d.path("M 303 0 C 285 90 245 200 191 372").pen((176,184,204), 2)
+        for x in (150, 362): d.path(f"M {x} 20 C {x+8} 60 {x-6} 100 {x} 150").pen((10,10,16,0.35), 5)
+    def robe_parts(img):
+        region(img, 0, 0, 512, 512, fabric(512, 512, *B, 11), robe_front)
+        region(img, 0, 512, 512, 96, fabric(512, 96, *S, 12, 0.05), lambda d: [d.path(f"M 0 {y} C 130 {y+5} 380 {y-5} 512 {y}").pen((160,168,190,0.8), 2) for y in (30, 48, 66)])
+        region(img, 512, 768, 512, 256, fabric(512, 256, B[1], B[1], B[2], 16, 0.24), lambda d: [d.path(f"M {x} 0 L {x} 256").pen((92,96,122,0.8), 5) for x in (3, 509)])
+        region(img, 512, 512, 128, 128, fabric(128, 128, *S, 13, 0.14)); region(img, 640, 512, 64, 64, flat(64, 64, (12,12,18), (12,12,18)))
+    img = np.zeros((1024, 1024, 4), np.float32); robe_parts(img)
+    region(img, 512, 0, 512, 512, fabric(512, 512, *B, 14))
+    def tabi(d):
+        d.path("M 256 40 L 256 256").pen((170,178,198), 3); d.path("M 60 236 C 130 190 210 130 256 96 C 302 130 382 190 452 236").pen(CLOTH, 20)
+        d.path("M 0 60 L 512 60").pen((196,202,218), 2)
+    region(img, 0, 640, 512, 256, fabric(512, 256, *S, 15, 0.05), tabi)
+    region(img, 512, 640, 512, 128, flat(512, 128, (230,196,134), (150,108,60)), lambda d: [d.path(f"M {x} 0 L {x+6} 128").pen((120,84,44,0.5), 2.5) for x in range(0, 512, 11)]); finish(img, "robe.png")
+    img = np.zeros((1024, 1024, 4), np.float32)
+    region(img, 0, 0, 512, 256, fabric(512, 256, *B, 21), lambda d: (d.path("M 0 0 L 512 0 L 512 62 L 0 62 Z").fill((255,255,255), WHITE_D, a=(0,0), b=(0,62)), d.path("M 0 63 L 512 63").pen(INK, 3)))
+    def pleats(d):
+        for x in (150, 195, 240, 285, 330): d.path(f"M {x} 0 C {x-4} 250 {(x-240)*1.12+240} 500 {(x-240)*1.25+240} 768").pen((8,8,13,0.75), 5); d.path(f"M {x+7} 0 C {x+3} 250 {(x-240)*1.12+247} 500 {(x-240)*1.25+247} 768").pen((92,96,122,0.7), 3)
+    region(img, 0, 256, 512, 768, fabric(512, 768, B[1], B[1], B[2], 22, 0.2), pleats)
+    region(img, 512, 0, 128, 256, fabric(128, 256, *S, 23, 0.1)); region(img, 640, 0, 64, 64, flat(64, 64, (10,10,15), (10,10,15))); finish(img, "hakama.png")
+    img = np.zeros((1024, 1024, 4), np.float32); robe_parts(img)
+    def hem(y0, y1, w):                                   # rolling waves along the edge, this add-on's own pattern
+        def draw(d):
+            n = 8; s = w / n; p = f"M 0 {y0+14}" + "".join(f" C {(i+0.3)*s} {y0-12} {(i+0.55)*s} {y0-6} {(i+0.62)*s} {y0+12} C {(i+0.75)*s} {y0+24} {(i+0.9)*s} {y0+22} {(i+1)*s} {y0+14}" for i in range(n)) + f" L {w} {y1} L 0 {y1} Z"
+            d.path(p).fill(*TEAL, a=(0, y0), b=(0, y1), line=(24,64,78), lw=2.5)
+        return draw
+    region(img, 512, 0, 512, 512, fabric(512, 512, *W, 31, 0.09), hem(452, 512, 512))
+    def coat(d):
+        hem(346, 384, 512)(d)
+        for i in range(6):
+            a = i * math.pi / 3; d.c.save(); d.c.translate(256 + math.cos(a) * 15, 92 + math.sin(a) * 19); d.c.scale(1, 1.28); d.circle(0, 0, 9).fill((90,170,188), (34,92,110), a=(-3,-3), r=12, line=(22,60,74), lw=1.5); d.c.restore()
+        d.c.save(); d.c.translate(256, 92); d.c.scale(1, 1.28); d.circle(0, 0, 6).fill((255,255,255), (214,220,234), a=(0,0), r=7); d.c.restore()
+        for x, m in ((0, 1), (512, -1)): d.path(f"M {x+m*8} 0 L {x+m*8} 384").pen((255,255,255), 16); d.path(f"M {x+m*17} 0 L {x+m*17} 384").pen((140,150,176), 2)
+    region(img, 0, 640, 512, 384, fabric(512, 384, *W, 32, 0.1), coat); region(img, 640, 512, 64, 64, flat(64, 64, (150,158,180), (150,158,180))); finish(img, "haori.png")

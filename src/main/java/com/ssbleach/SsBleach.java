@@ -23,7 +23,7 @@ public final class SsBleach {
     public SsBleach() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(bus);
-        bus.addListener(ModItems::addToTabs);
+        ModItems.TABS.register(bus);
         bus.addListener((ShadowSlaveRegisterEvent e) -> Ichigo.register());
         Net.register();
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientSetup.init(bus));

@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 0.1.1, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 0.1.2, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -31,10 +31,12 @@ Operators can use `/ssbleach quiz reset <player>`.
 - `gradle test`: checks the quiz and the blade maker.
 - `gradle runServer -Pselftest`: plays through the add-on on a real server, then stops. Create `run-selftest/eula.txt` with `eula=true` first.
 - `gradle runClient -Pscreens`: takes pictures of the add-on's screens.
-- `python3 tools/gen_assets.py src/main/resources`: rewrites the text, guide pages and textures. Edit the words there.
+- `python3 tools/gen_assets.py src/main/resources`: rewrites the text, guide pages, recipes and textures (needs numpy, opencv-python and cairocffi). The words are in `gen_assets.py`, the inventory drawings in `art.py`, and the 3D models and worn cloth in `mesh.py`.
 
 ## Where things are
 
+- `item/`: Zangetsu, the robes, the Captain's Haori, Soul Candy and the materials.
 - `ichigo/`: the Aspect, its Bankai, the Hollow and the seal. Damage, costs and cooldowns are in `Ichigo.java`.
 - `zanpakuto/`: the quiz, the blade maker, the sword and its powers.
+- `client/`: the quiz screen, and the robes as worn (`RobeModel.java` has every length and width).
 - `combat/`: flying slashes, Flash Step and rank scaling, shared by every later Aspect.

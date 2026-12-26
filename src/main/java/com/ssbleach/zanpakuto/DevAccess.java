@@ -34,6 +34,13 @@ public final class DevAccess {
         }).toList();
     }
 
+    /** A blade the store knows, so it doesn't fade out of the hand. */
+    public static net.minecraft.world.item.ItemStack realBlade(ServerPlayer sp) {
+        ZanpakutoStore store = ZanpakutoStore.get(sp.server);
+        store.put(sp.getUUID(), oneOfEach().get(1));
+        return ZanpakutoItem.create(oneOfEach().get(1), sp, store.serial(sp.getUUID()));
+    }
+
     public static boolean shikai(ServerPlayer sp, Zanpakuto z) {
         return Release.shikai(sp, z);
     }

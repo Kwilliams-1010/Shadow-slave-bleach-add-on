@@ -1,6 +1,6 @@
 """Writes the add-on's text, item models, guide pages and (original) item textures."""
 import json, os, sys
-from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 root = os.path.join(sys.argv[1], "assets/ssbleach")
 def dump(path, obj):
     with open(os.path.join(root, path), "w", encoding="utf-8") as f:
@@ -76,6 +76,12 @@ L[Z+"resting"] = "It's resting for %ss more."
 L[Z+"essence"] = "You need %s essence to release it."
 L[Z+"here"] = "Your zanpakutō is already with you."
 L[Z+"none"] = "You don't have a zanpakutō yet. Type /ssbleach quiz to find its name."
+L["itemGroup.ssbleach"] = "Shadow Slave: Bleach"
+for k,n in {"mask_shard":"Mask Shard","reishi_dust":"Reishi Dust","menos_cloth":"Menos Cloth","intact_mask":"Intact Mask","soul_candy":"Soul Candy","shihakusho_robe":"Shihakushō Robe","shihakusho_hakama":"Shihakushō Hakama","shihakusho_sandals":"Shihakushō Sandals","captains_haori":"Captain's Haori"}.items(): L["item.ssbleach."+k]=n
+L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quarter sooner."
+L["item.ssbleach.captains_haori.desc"] = "Ichigo's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
+L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
+L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
 dump("lang/en_us.json", L)
 
 def entry(t, *lines): return {"title": t, "lines": list(lines)}
@@ -90,112 +96,50 @@ dump("guide/en_us.json", {"chapters": [
   entry("Ichigo: The Hollow Within", "His flaw. Below a quarter of your health, the Hollow can take over for 4 seconds. You hit harder, but no ability answers.", "", "Heal early, or save Flash Step for before you get that low."),
   entry("Zangetsu", "A Memory that sometimes drops from Shadow Stalkers. While you hold it, a full Getsuga charge takes 1 second instead of 1.5."),
  ]},
+ {"id": "ssbleach_gear", "title": "Gear", "icon": "ssbleach:captains_haori", "entries": [
+  entry("The Shihakushō", "The black robes of a Shinigami: robe, hakama and sandals, made of Menos Cloth in the **Soul Forge**.", "", "Wear all three and Flash Step is ready again a quarter sooner."),
+  entry("The Captain's Haori", "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.", "", "- Ichigo's Bankai drains half as much essence", "- Your own zanpakutō's Bankai lasts half again as long", "- It counts as the robe for the full set"),
+  entry("Soul Candy", "Restores 60 essence at once. Craft two from a Reishi Dust, a sugar and a paper."),
+  entry("Materials", "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks will drop from Hollows. Until Hueco Mundo opens, they're only in the creative menu."),
+ ]},
  {"id": "ssbleach_bankai", "title": "Bankai", "icon": "minecraft:nether_star", "entries": [
   entry("Tensa Zangetsu", "Ichigo's transformation, from Transcendent. Press your **Transformation** key.", "", "- 40% faster and 6 more attack damage", "- Getsuga turns black and red and hits 30% harder", "- Flash Step is ready again in under a second", "", "It costs 40 essence to start and 4 a second to hold, lasts up to a minute, and then rests for two."),
  ]}]})
 
-# Item textures, 32x32. Every sword starts from one blank katana; only the guard, the temper line and the colours change.
-import math
-ELEMENTS=["flame","ice","storm","wind","shadow","moon","blood","stone"]
-STYLES=["fang","bloom","step","ward"]
-S=32
-T=os.path.join(root,"textures/item/")
-for d in (T, os.path.join(root,"models/item/")):
-    for f in os.listdir(d): os.remove(os.path.join(d,f))
-def blank(): return Image.new("RGBA",(S,S),(0,0,0,0))
-def spine(t, bow=2.6):
-    """The sword's centre line: t=0 at the pommel, 1 at the tip, bending gently like a katana."""
-    x,y=2+t*28, 29-t*28
-    b=bow*math.sin(math.pi*min(1,max(0,(t-0.1)/0.9)))
-    return x+b*0.7071, y+b*0.7071
-GUARD=0.335
-def across(x, y, width=1.0, bow=2.6):
-    """Where a pixel lies: (t along the sword, signed distance from its centre; positive is the edge side)."""
-    best=min((( (spine(k/400,bow)[0]-x)**2+(spine(k/400,bow)[1]-y)**2, k/400) for k in range(401)))
-    cx,cy=spine(best[1],bow)
-    return best[1], ((x-cx)+(y-cy))*0.7071/width, math.sqrt(best[0])/width
-def put(p,x,y,c):
-    if 0<=x<S and 0<=y<S: p[x,y]=tuple(c)+(255,)
-def blade_and_temper(element, width=1.0, bow=2.6):
-    """Steel (greys, tinted lightly in game) and the temper line plus grip wrap (greys, tinted fully)."""
-    steel,temper=blank(),blank(); ps,pt=steel.load(),temper.load()
-    for x in range(S):
-        for y in range(S):
-            t,side,dist=across(x,y,width,bow)
-            if dist>1.75: continue
-            if t>GUARD+0.02:
-                if t>0.87 and side>1.5-(t-0.87)/0.13*2.6: continue          # the edge sweeps up to the point
-                if side<-1.0: ps[x,y]=(104,108,120,255)                       # dark back
-                elif side<0.1: ps[x,y]=(188,193,204,255)
-                else: ps[x,y]=(246,248,252,255)                               # bright edge
-                n=(t-GUARD)*30
-                wave={None:None,"line":1.05,"flame":0.35+0.75*abs(math.sin(n*1.1)),"ice":0.7 if int(n)%3 else -0.4,"storm":(n%2.6)/2.6*1.6-0.4,
-                      "wind":0.45+0.5*math.sin(n*0.55),"shadow":-0.35,"moon":0.1+1.0*abs(math.cos(n*0.33)),"blood":0.9 if int(n*0.8)%4 else -0.8,
-                      "stone":0.75 if int(n)%4<2 else 0.0}[element]
-                if wave is not None and side>=wave-0.35 and side<1.35: pt[x,y]=(255,255,255,255)
-            elif t<GUARD-0.03 and dist<=1.35 and element is not None:
-                if (int(x-y+64)//2)%2==0 and t>0.05: pt[x,y]=(200,200,200,255)
-    return steel,temper
-CLOTH=((222,220,212),(176,173,166)); METAL=((226,228,232),(150,154,164)); DARK=(74,72,78)
-def hilt(guard, cloth=CLOTH, metal=METAL, width=1.0, bow=2.6):
-    im=blank(); p=im.load()
-    for x in range(S):
-        for y in range(S):
-            t,side,dist=across(x,y,1.0,bow)
-            if t<GUARD-0.02 and dist<=1.35:
-                p[x,y]=(cloth[0] if (int(x-y+64)//2)%2==0 else cloth[1])+(255,)
-                if side<-0.9: p[x,y]=DARK+(255,)
-                if t<0.05: p[x,y]=metal[1]+(255,)
-    gx,gy=spine(GUARD,bow)
-    for x in range(S):
-        for y in range(S):
-            u=((x-gx)-(y-gy))*0.7071; v=((x-gx)+(y-gy))*0.7071; a=abs(v)   # u: towards the tip, v: along the guard
-            on={"disc": (u/1.0)**2+(v/3.7)**2<=1.05,
-                "fang": a<=3.9 and abs(u-max(0,a-1.8)*0.75)<=0.85,         # both ends curve towards the tip
-                "bloom": a<=4.3 and abs(u)<=(1.55 if 2.3<=a<=4.0 or a<0.7 else 0.7),
-                "step": a<=3.8 and abs(u-v*0.42)<=0.85,                     # swept to one side
-                "ward": a<=4.9 and -0.8<=u<=1.6}[guard]
-            if on: p[x,y]=(metal[0] if v<0.4 else metal[1])+(255,)
-    return im
-def flat(*layers):
-    im=blank()
-    for l in layers: im.alpha_composite(l)
-    return im
-def model(name, *layers):
-    # A little longer in the hand than a normal sword.
-    dump(f"models/item/{name}.json", {"parent":"minecraft:item/handheld","textures":{f"layer{i}":f"ssbleach:item/{l}" for i,l in enumerate(layers)},
-      "display":{"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,5.5,1.2],"scale":[1.15,1.15,1.15]},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":[0,5.5,1.2],"scale":[1.15,1.15,1.15]},
-                 "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,4.2,1.13],"scale":[0.88,0.88,0.88]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,4.2,1.13],"scale":[0.88,0.88,0.88]}}})
-
-steel,_=blade_and_temper(None)
-def dull(im, f=0.8):
-    out=im.copy(); p=out.load()
-    for x in range(S):
-        for y in range(S):
-            if p[x,y][3]: p[x,y]=tuple(int(c*f) for c in p[x,y][:3])+(255,)
-    return out
-# Blank: unpolished grey steel, undyed ash-brown cloth, a plain iron disc.
-flat(dull(steel),hilt("disc",((168,158,142),(118,109,97)),((112,116,124),(80,84,92)))).save(T+"zanpakuto_blank.png")
-steel.save(T+"zanpakuto_steel.png")
-for g in STYLES: hilt(g).save(T+f"zanpakuto_hilt_{g}.png")
-for e in ELEMENTS: blade_and_temper(e)[1].save(T+f"zanpakuto_temper_{e}.png")
+# Models. The pictures themselves come from art.py.
+from art import draw_all, ELEMENTS, STYLES
+draw_all(root)
+HAND={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,10.1,-0.55],"scale":[1.7,1.7,1.7]},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":[0,10.1,-0.55],"scale":[1.7,1.7,1.7]},
+ "firstperson_righthand":{"rotation":[0,-90,32],"translation":[1.13,6.4,-1.2],"scale":[1.1,1.1,1.1]},"firstperson_lefthand":{"rotation":[0,90,-32],"translation":[1.13,6.4,-1.2],"scale":[1.1,1.1,1.1]}}
+import mesh
+mesh.build(root); mesh.robes(root)
+def obj(m, display, **tex):
+    t={k:"ssbleach:item/"+v for k,v in tex.items()}; t["particle"]=next(iter(t.values()))
+    return {"loader":"forge:obj","model":f"ssbleach:models/item/mesh/{m}.obj","flip_v":False,"automatic_culling":False,"render_type":"minecraft:translucent","gui_light":"front","textures":t,"display":display}
+def model(name, solid, *layers, **extra):
+    """3D in the world, the crisp drawing in the inventory."""
+    dump(f"models/item/{name}.json", {"loader":"forge:separate_transforms","gui_light":"front","base":solid,
+      "perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{f"layer{i}":f"ssbleach:item/{l}" for i,l in enumerate(layers)}}}, **extra})
+HAND={**HAND,"ground":{"translation":[0,2,0],"scale":[0.7,0.7,0.7]},"fixed":{"rotation":[0,180,0]}}
+def katana(m, steel, metal, collar, wrap, temper=None):
+    return obj(m, HAND, steel="mesh/"+steel, metal="mesh/"+metal, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}))
 over=[]
 for i,g in enumerate(STYLES):
     for j,e in enumerate(ELEMENTS):
-        model(f"zanpakuto_{g}_{e}", f"zanpakuto_hilt_{g}", "zanpakuto_steel", f"zanpakuto_temper_{e}")
+        model(f"zanpakuto_{g}_{e}", katana("katana_"+g,"steel","metal","gold","wrap",e), f"zanpakuto_hilt_{g}", "zanpakuto_steel", f"zanpakuto_temper_{e}")
         over.append({"predicate":{"ssbleach:look":(1+i*8+j)/64},"model":f"ssbleach:item/zanpakuto_{g}_{e}"})
-model("zanpakuto_blank","zanpakuto_blank")
-dump("models/item/zanpakuto.json", {"parent":"ssbleach:item/zanpakuto_blank","overrides":over})
+model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank"), "zanpakuto_blank", overrides=over)
+model("zangetsu", katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line"), "zangetsu")
+PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},"thirdperson_lefthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
+ "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},
+ "ground":{"translation":[0,2,0],"scale":[0.5,0.5,0.5]},"fixed":{"rotation":[0,180,0]},"head":{"rotation":[0,180,0],"translation":[0,13,7]}}
+for n in mesh.ITEMS: model(n, obj(n, PLAIN, skin="mesh/"+n), n)
 
-# Zangetsu: the same katana, forged broad and dark, with blue in its temper.
-ws,wt=blade_and_temper("line",1.75,1.6)
-def tint(im,f):
-    out=im.copy(); p=out.load()
-    for x in range(S):
-        for y in range(S):
-            if p[x,y][3]: p[x,y]=f(p[x,y][0])+(255,)
-    return out
-ws=tint(ws,lambda v:(40,44,58) if v<150 else (74,81,100) if v<220 else (206,216,230))
-wt=tint(wt,lambda v:(92,196,255) if v>220 else (58,62,78))
-flat(ws,wt,hilt("disc",((196,196,200),(58,60,72)),((120,126,142),(62,66,80)),bow=1.6)).save(T+"zangetsu.png")
-model("zangetsu","zangetsu")
+# Recipes
+data=os.path.join(sys.argv[1],"data/ssbleach/recipes"); os.makedirs(data,exist_ok=True)
+def recipe(name,obj): json.dump(obj,open(os.path.join(data,name+".json"),"w"),indent=2)
+def forge(name,pattern,key,shards): recipe(name,{"type":"shadowslave:soul_forge","pattern":pattern,"key":{k:{"item":v} for k,v in key.items()},"fuel":{"item":"shadowslave:fallen_soul_shard","count":shards},"result":{"item":"ssbleach:"+name,"count":1}})
+C={"C":"ssbleach:menos_cloth"}
+forge("shihakusho_robe",["C C","CCC","CCC"],C,2); forge("shihakusho_hakama",["CCC","C C","C C"],C,2); forge("shihakusho_sandals",["C C","C C"],C,1)
+forge("captains_haori",["CMC","CRC","C C"],{**C,"M":"ssbleach:intact_mask","R":"ssbleach:shihakusho_robe"},3)
+recipe("soul_candy",{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"ssbleach:reishi_dust"},{"item":"minecraft:sugar"},{"item":"minecraft:paper"}],"result":{"item":"ssbleach:soul_candy","count":2}})

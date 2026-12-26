@@ -1,0 +1,21 @@
+{
+  "type": "shadowslave:soul_forge",
+  "pattern": [
+    "CCC",
+    "C C",
+    "C C"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:menos_cloth"
+    }
+  },
+  "fuel": {
+    "item": "shadowslave:fallen_soul_shard",
+    "count": 2
+  },
+  "result": {
+    "item": "ssbleach:shihakusho_hakama",
+    "count": 1
+  }
+}

@@ -18,6 +18,7 @@ public final class ClientSetup {
     public static void init(IEventBus bus) {
         bus.addListener(ClientSetup::setup);
         bus.addListener(ClientSetup::colors);
+        bus.addListener(RobeClient::bake);
         if (Boolean.getBoolean("ssbleach.screens")) {
             try {
                 Class.forName("com.ssbleach.dev.ScreenShots").getMethod("attach").invoke(null);
@@ -40,12 +41,15 @@ public final class ClientSetup {
 
     private static void colors(RegisterColorHandlersEvent.Item e) {
         e.register((s, layer) -> {
-            Zanpakuto z = layer == 0 ? null : ZanpakutoItem.of(s);
+            // The numbers match the layers of the flat picture and the tint indexes of the 3D model.
+            Zanpakuto z = layer <= 0 ? null : ZanpakutoItem.of(s);
             if (z == null) {
                 return 0xFFFFFF;
             }
             // The steel only takes a hint of the colour; the temper line and the grip take all of it.
             return layer == 1 ? FastColor.ARGB32.lerp(0.65f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF : z.color();
         }, ModItems.ZANPAKUTO.get());
+        // Only its 3D model has this layer: the flat picture is already coloured.
+        e.register((s, layer) -> layer == 2 ? 0x5CC4FF : 0xFFFFFF, ModItems.ZANGETSU.get());
     }
 }

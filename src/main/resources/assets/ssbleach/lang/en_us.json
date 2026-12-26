@@ -109,5 +109,19 @@
   "zanpakuto.ssbleach.resting": "It's resting for %ss more.",
   "zanpakuto.ssbleach.essence": "You need %s essence to release it.",
   "zanpakuto.ssbleach.here": "Your zanpakutō is already with you.",
-  "zanpakuto.ssbleach.none": "You don't have a zanpakutō yet. Type /ssbleach quiz to find its name."
+  "zanpakuto.ssbleach.none": "You don't have a zanpakutō yet. Type /ssbleach quiz to find its name.",
+  "itemGroup.ssbleach": "Shadow Slave: Bleach",
+  "item.ssbleach.mask_shard": "Mask Shard",
+  "item.ssbleach.reishi_dust": "Reishi Dust",
+  "item.ssbleach.menos_cloth": "Menos Cloth",
+  "item.ssbleach.intact_mask": "Intact Mask",
+  "item.ssbleach.soul_candy": "Soul Candy",
+  "item.ssbleach.shihakusho_robe": "Shihakushō Robe",
+  "item.ssbleach.shihakusho_hakama": "Shihakushō Hakama",
+  "item.ssbleach.shihakusho_sandals": "Shihakushō Sandals",
+  "item.ssbleach.captains_haori": "Captain's Haori",
+  "item.ssbleach.shihakusho.set": "Full set: Flash Step is ready again a quarter sooner.",
+  "item.ssbleach.captains_haori.desc": "Ichigo's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe.",
+  "item.ssbleach.soul_candy.desc": "Restores %s essence.",
+  "item.ssbleach.soul_candy.full": "Your soul is already full."
 }

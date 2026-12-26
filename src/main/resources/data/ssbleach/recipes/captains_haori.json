@@ -1,0 +1,27 @@
+{
+  "type": "shadowslave:soul_forge",
+  "pattern": [
+    "CMC",
+    "CRC",
+    "C C"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:menos_cloth"
+    },
+    "M": {
+      "item": "ssbleach:intact_mask"
+    },
+    "R": {
+      "item": "ssbleach:shihakusho_robe"
+    }
+  },
+  "fuel": {
+    "item": "shadowslave:fallen_soul_shard",
+    "count": 3
+  },
+  "result": {
+    "item": "ssbleach:captains_haori",
+    "count": 1
+  }
+}

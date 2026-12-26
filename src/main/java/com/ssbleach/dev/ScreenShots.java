@@ -26,7 +26,7 @@ public final class ScreenShots {
 
     private static void tick(TickEvent.ClientTickEvent e) {
         Minecraft mc = Minecraft.getInstance();
-        if (e.phase != TickEvent.Phase.END || mc.getOverlay() != null || ticks == 0 && mc.screen == null) {
+        if (e.phase != TickEvent.Phase.END || mc.getOverlay() != null && ticks < 142 || ticks == 0 && mc.screen == null) {
             return;
         }
         switch (++ticks) {
@@ -40,9 +40,114 @@ public final class ScreenShots {
             case 120 -> shot(mc, "guide");
             case 121 -> openHandbook();
             case 140 -> shot(mc, "handbook");
-            case 141 -> mc.stop();
+            case 141 -> mc.createWorldOpenFlows().loadLevel(new TitleScreen(), "shots");
+            default -> inWorld(mc);
+        }
+    }
+
+    private static int world;
+
+    /** Dresses the player up and takes pictures from the front, the back and their own eyes. */
+    private static void inWorld(Minecraft mc) {
+        if (ticks < 142) {
+            return;
+        }
+        if (mc.player == null || mc.getSingleplayerServer() == null) {
+            if (ticks % 40 == 0 && mc.screen != null) {
+                SsBleach.LOG.info("[screens] waiting on {}", mc.screen);
+                if (mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen || mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen) {
+                    int skip = mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen ? 1 : 0;
+                    mc.screen.children().stream().filter(AbstractButton.class::isInstance).map(AbstractButton.class::cast).skip(skip).findFirst().ifPresent(AbstractButton::onPress);
+                }
+            }
+            return;
+        }
+        mc.options.pauseOnLostFocus = false;
+        mc.gui.getChat().clearMessages(true);
+        mc.getToasts().clear();
+        switch (++world) {
+            case 60 -> dress(mc, ModItems.ROBE.get(), 0);
+            case 61, 122 -> mc.setScreen(null);
+            case 90 -> shot(mc, "world_robe_hand");
+            case 91, 151 -> mc.setScreen(new Mannequin());
+            case 110 -> shot(mc, "model_robe");
+            case 121 -> dress(mc, ModItems.CAPTAINS_HAORI.get(), 1);
+            case 150 -> shot(mc, "world_haori_hand");
+            case 170 -> shot(mc, "model_haori");
+            case 171 -> mc.setScreen(new Solids());
+            case 190 -> shot(mc, "solids");
+            case 200 -> mc.stop();
             default -> { }
         }
+    }
+
+    /** The player from four sides, the last in the middle of a stride. */
+    private static final class Mannequin extends Screen {
+        private Mannequin() {
+            super(Component.literal("mannequin"));
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mx, int my, float t) {
+            g.fill(0, 0, width, height, 0xFF59616E);
+            var p = minecraft.player;
+            float[] turn = {180 + 25, 20, 180 - 88, 180 - 60};
+            for (int i = 0; i < 4; i++) {
+                p.yBodyRot = p.yBodyRotO = turn[i];
+                p.setYRot(turn[i]);
+                p.yRotO = turn[i];
+                p.yHeadRot = p.yHeadRotO = turn[i];
+                p.walkAnimation.setSpeed(i < 3 ? 0 : 0.9f);
+                p.walkAnimation.update(i < 3 ? 0 : 0.9f, 1);
+                net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, width / 8 + i * width / 4, height - 14, 98,
+                        new org.joml.Quaternionf().rotateZ((float) Math.PI), null, p);
+            }
+        }
+    }
+
+    /** The 3D models at an angle, large. */
+    private static final class Solids extends Screen {
+        private Solids() {
+            super(Component.literal("solids"));
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mx, int my, float t) {
+            g.fill(0, 0, width, height, 0xFF59616E);
+            List<ItemStack> all = new java.util.ArrayList<>(List.of(new ItemStack(ModItems.ZANPAKUTO.get()), new ItemStack(ModItems.ZANGETSU.get())));
+            for (int i : new int[]{0, 9, 18, 27, 5, 6}) {
+                all.add(DevAccess.stacks().get(i));
+            }
+            for (var i : List.of(ModItems.INTACT_MASK, ModItems.MASK_SHARD, ModItems.SOUL_CANDY, ModItems.MENOS_CLOTH)) {
+                all.add(new ItemStack(i.get()));
+            }
+            for (int i = 0; i < all.size(); i++) {
+                g.pose().pushPose();
+                g.pose().translate(52 + i % 4 * 106, 40 + i / 4 * 80, 200);
+                g.pose().scale(92, -92, 92);
+                g.pose().mulPose(com.mojang.math.Axis.YP.rotationDegrees(180 + 38));
+                g.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees(-12));
+                minecraft.getItemRenderer().renderStatic(all.get(i), net.minecraft.world.item.ItemDisplayContext.FIXED, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        g.pose(), g.bufferSource(), minecraft.level, 0);
+                g.flush();
+                g.pose().popPose();
+            }
+        }
+    }
+
+    private static void dress(Minecraft mc, net.minecraft.world.item.Item chest, int sword) {
+        mc.options.fov().set(60);
+        mc.options.hideGui = false;
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            var p = server.getPlayerList().getPlayers().get(0);
+            server.overworld().setDayTime(6000);
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(chest));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.HAKAMA.get()));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.SANDALS.get()));
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword == 0 ? DevAccess.realBlade(p) : new ItemStack(ModItems.ZANGETSU.get()));
+        });
     }
 
     /** Picks our book the way GuideScreen's own constructor does: by its place on the shelf. */
@@ -82,6 +187,11 @@ public final class ScreenShots {
             }
             g.renderItem(new ItemStack(ModItems.ZANPAKUTO.get()), 4 + 9 * 18, 4);
             g.renderItem(new ItemStack(ModItems.ZANGETSU.get()), 4 + 9 * 18, 22);
+            List<net.minecraft.world.item.Item> rest = List.of(ModItems.ROBE.get(), ModItems.HAKAMA.get(), ModItems.SANDALS.get(), ModItems.CAPTAINS_HAORI.get(), ModItems.SOUL_CANDY.get(),
+                    ModItems.MASK_SHARD.get(), ModItems.REISHI_DUST.get(), ModItems.MENOS_CLOTH.get(), ModItems.INTACT_MASK.get());
+            for (int i = 0; i < rest.size(); i++) {
+                g.renderItem(new ItemStack(rest.get(i)), 4 + i * 20, 84);
+            }
             g.pose().popPose();
         }
     }

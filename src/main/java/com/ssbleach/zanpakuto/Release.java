@@ -8,6 +8,7 @@ import com.ssbleach.combat.FlashStep;
 import com.ssbleach.combat.Power;
 import com.ssbleach.combat.SlashWave;
 import com.ssbleach.combat.SlashWaves;
+import com.ssbleach.item.Shihakusho;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -100,7 +101,7 @@ public final class Release {
             return false;
         }
         PlayerSoulApi.spend(sp, BANKAI_COST, BANKAI);
-        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, sp.server.overworld().getGameTime() + BANKAI_TICKS);
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, sp.server.overworld().getGameTime() + Math.round(BANKAI_TICKS * (Shihakusho.wearsHaori(sp) ? Shihakusho.HAORI_BANKAI : 1f)));
         PlayerSoulApi.setCooldown(sp, BANKAI, BANKAI_COOLDOWN);
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);

@@ -6,6 +6,7 @@ import com.shadowslavemod.api.event.AbilityActivateEvent;
 import com.shadowslavemod.api.event.TransformationEvent;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.ssbleach.SsBleach;
+import com.ssbleach.item.Shihakusho;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -105,8 +106,14 @@ public final class IchigoPassive implements AspectPassive {
 
     @SubscribeEvent
     public static void afterAbility(AbilityActivateEvent.Post e) {
-        if (Ichigo.FLASH_STEP.equals(e.getAbility()) && e.getSlot() >= 0 && Ichigo.inBankai(e.player())) {
-            PlayerSoulApi.setSlotCooldown(e.player(), e.getSlot(), Ichigo.FLASH_STEP_BANKAI_COOLDOWN);
+        ServerPlayer sp = e.player();
+        if (!Ichigo.FLASH_STEP.equals(e.getAbility()) || e.getSlot() < 0) {
+            return;
+        }
+        boolean bankai = Ichigo.inBankai(sp), robes = Shihakusho.wearsSet(sp);
+        if (bankai || robes) {
+            int rest = bankai ? Ichigo.FLASH_STEP_BANKAI_COOLDOWN : PlayerSoulApi.slotCooldown(sp, e.getSlot());
+            PlayerSoulApi.setSlotCooldown(sp, e.getSlot(), Math.max(1, Math.round(rest * (robes ? Shihakusho.FLASH_STEP_REST : 1f))));
         }
     }
 }

@@ -290,6 +290,35 @@ public final class SelfTest {
             PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
             check("sealed: no Bankai", TransformationApi.start(sp, Ichigo.BANKAI) == ActivationResult.CANCELED, "");
         });
+        // Robes, haori, candy, recipes
+        step(1, () -> {
+            net.minecraft.nbt.CompoundTag mine = PlayerSoulApi.addonData(sp, SsBleach.ID);
+            mine.remove("seal_until");
+            fresh();
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.CAPTAINS_HAORI.get()));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.HAKAMA.get()));
+            Abilities.tryUse(sp, 1);
+            check("two of three robes do nothing", PlayerSoulApi.slotCooldown(sp, 1) == 80, PlayerSoulApi.slotCooldown(sp, 1));
+            fresh();
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.SANDALS.get()));
+            Abilities.tryUse(sp, 1);
+            check("the full set rests Flash Step less", PlayerSoulApi.slotCooldown(sp, 1) == 60, PlayerSoulApi.slotCooldown(sp, 1));
+            com.shadowslavemod.api.event.EssenceSpendEvent up = new com.shadowslavemod.api.event.EssenceSpendEvent(sp,
+                    com.shadowslavemod.api.event.EssenceSpendEvent.Source.TRANSFORMATION_UPKEEP, Ichigo.BANKAI, 4);
+            MinecraftForge.EVENT_BUS.post(up);
+            check("the Haori halves Bankai's drain", up.getAmount() == 2, up.getAmount());
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SOUL_CANDY.get(), 2));
+            Abilities.refill(sp);
+            sp.getMainHandItem().use(level, sp, InteractionHand.MAIN_HAND);
+            check("Soul Candy isn't wasted when full", sp.getMainHandItem().getCount() == 2, sp.getMainHandItem());
+            PlayerSoulApi.setEssence(sp, 100);
+            sp.getMainHandItem().use(level, sp, InteractionHand.MAIN_HAND);
+            check("Soul Candy restores 60", Math.abs(PlayerSoulApi.essence(sp) - 160) < 0.1 && sp.getMainHandItem().getCount() == 1, PlayerSoulApi.essence(sp));
+            for (String r : List.of("shihakusho_robe", "shihakusho_hakama", "shihakusho_sandals", "captains_haori", "soul_candy")) {
+                check("recipe " + r, level.getRecipeManager().byKey(SsBleach.id(r)).isPresent(), "");
+            }
+            sp.getInventory().clearContent();
+        });
         // The quiz and the blade it makes
         step(3, () -> {
             fresh();

@@ -70,6 +70,43 @@
       ]
     },
     {
+      "id": "ssbleach_gear",
+      "title": "Gear",
+      "icon": "ssbleach:captains_haori",
+      "entries": [
+        {
+          "title": "The Shihakushō",
+          "lines": [
+            "The black robes of a Shinigami: robe, hakama and sandals, made of Menos Cloth in the **Soul Forge**.",
+            "",
+            "Wear all three and Flash Step is ready again a quarter sooner."
+          ]
+        },
+        {
+          "title": "The Captain's Haori",
+          "lines": [
+            "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.",
+            "",
+            "- Ichigo's Bankai drains half as much essence",
+            "- Your own zanpakutō's Bankai lasts half again as long",
+            "- It counts as the robe for the full set"
+          ]
+        },
+        {
+          "title": "Soul Candy",
+          "lines": [
+            "Restores 60 essence at once. Craft two from a Reishi Dust, a sugar and a paper."
+          ]
+        },
+        {
+          "title": "Materials",
+          "lines": [
+            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks will drop from Hollows. Until Hueco Mundo opens, they're only in the creative menu."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_bankai",
       "title": "Bankai",
       "icon": "minecraft:nether_star",

@@ -1,0 +1,238 @@
+"""Draws every texture: 256x256 item art and high-resolution worn armour. All of it original."""
+import math, os
+import numpy as np, cv2, cairocffi as cairo
+SIZE, SS = 256, 3
+ELEMENTS = ["flame","ice","storm","wind","shadow","moon","blood","stone"]
+STYLES = ["fang","bloom","step","ward"]
+
+def save(path, rgba):
+    """rgba: float image 0..1 with straight alpha. Faint fringe pixels go, or the game would give them thick sides."""
+    a = rgba[..., 3]; rgba = rgba.copy(); rgba[..., 3] = np.where(a < 0.16, 0, a)
+    img = (np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8)
+    cv2.imwrite(path, cv2.cvtColor(img, cv2.COLOR_RGBA2BGRA))
+def down(rgb, a):
+    """Averages the oversized drawing down, weighting colour by coverage so edges don't go dark."""
+    pm = cv2.resize(np.dstack([rgb * a[..., None], a]).astype(np.float32), (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+    al = pm[..., 3:]; return np.dstack([pm[..., :3] / np.maximum(al, 1e-4), al])
+def over(*layers):
+    out = np.zeros((SIZE, SIZE, 4), np.float32)
+    for l in layers:
+        a, b = l[..., 3:], out[..., 3:]; oa = a + b * (1 - a)
+        out = np.dstack([(l[..., :3] * a + out[..., :3] * b * (1 - a)) / np.maximum(oa, 1e-4), oa])
+    return out
+def tinted(l, rgb, white=0.0):
+    c = np.array(rgb, np.float32) / 255; c = c + (1 - c) * white
+    return np.dstack([l[..., :3] * c, l[..., 3:]])
+
+# ---- swords: u runs from pommel to tip, s across the blade (positive is the edge)
+L = 28 * math.sqrt(2); G = 0.315 * L
+def grid(bow):
+    k = np.arange(SIZE * SS, dtype=np.float32) / (SIZE * SS) * 32 + 32 / (SIZE * SS) / 2
+    x, y = np.meshgrid(k, k); x, y = x - 2, y - 30
+    u, v = (x - y) / math.sqrt(2), (x + y) / math.sqrt(2)
+    f = np.clip(2 * u / L - 1, -1, 1)
+    slope = np.arctan(-4 * bow * f / L)
+    return u, (v - bow * (1 - f * f) + bow * 0.35) * np.cos(slope)
+def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def mix(a, b, t): return a + (b - a) * t[..., None]
+def col(*c): return np.array(c, np.float32) / 255
+AA = 32 / (SIZE * SS)
+def inside(d): return np.clip(0.5 - d / AA, 0, 1)            # d < 0 is inside
+
+def wave(element, n):
+    """Height of the temper line (0 = middle of the blade, 1 = the edge) at n along it."""
+    return {"flame": 0.12 + 0.62 * np.abs(np.sin(n * 1.0)) ** 1.6, "ice": 0.42 + 0.42 * (2 * np.abs((n * 0.55) % 1 - 0.5)),
+            "storm": 0.1 + 0.7 * ((n * 0.33) % 1), "wind": 0.4 + 0.22 * np.sin(n * 0.62) + 0.08 * np.sin(n * 1.7),
+            "shadow": np.full_like(n, -0.12), "moon": 0.1 + 0.68 * np.abs(np.cos(n * 0.42)) ** 0.7,
+            "blood": 0.5 + 0.3 * np.sin(n * 1.15) * np.sin(n * 0.31 + 1), "stone": 0.28 + 0.34 * smooth(-0.25, 0.25, np.sin(n * 0.8)),
+            "line": np.full_like(n, 0.66)}[element]
+def width_at(u, w):
+    return w * (1.12 - 0.3 * smooth(G, L, u))
+def blade(w=1.15, bow=3.0, back=(92,98,112), ridge=(212,217,228), flat=(168,174,188), edge=(250,252,255)):
+    u, s = grid(bow); wd = width_at(u, w); tip = L - 0.6; start = tip - 3.4 * w
+    top = wd * np.where(u > start, 2 * np.sqrt(np.clip(1 - ((u - start) / (tip - start)) ** 2, 0, 1)) - 1, 1)
+    q = s / wd
+    c = mix(np.broadcast_to(col(*back), u.shape + (3,)), col(*[(b + f) / 2 for b, f in zip(back, flat)]), smooth(-1, -0.3, q))
+    c = mix(c, col(*flat), smooth(-0.32, -0.2, q))
+    c = mix(c, col(*ridge), np.exp(-((q + 0.24) / 0.07) ** 2))                      # the ridge catches the light
+    c = mix(c, col(*edge), smooth(0.45, 0.98, q))
+    sheen = 0.93 + 0.12 * np.exp(-((u - 0.62 * L) / 4.5) ** 2) + 0.07 * np.exp(-((u - 0.88 * L) / 2) ** 2)
+    c = c * sheen[..., None]
+    c = mix(c, col(*ridge), 0.8 * np.exp(-((u - start - 0.2 * s) / 0.16) ** 2) * (q > -0.25))   # where the point begins
+    c = c * (1 - 0.45 * np.exp(-((q + 1) / 0.13) ** 2))[..., None]
+    return down(c, inside(np.maximum(np.maximum(s - top, -wd - s), np.maximum(G + 0.2 - u, u - tip)))), (u, s, wd, top)
+def temper(element, geo, wrap=True):
+    u, s, wd, top = geo; q = s / wd
+    h = wave(element, (u - G) * 1.0)
+    band = smooth(h - 0.1, h + 0.06, q) * (1 - 0.65 * smooth(0.8, 1.0, q)) * inside(np.maximum(s - top, G + 1.6 - u))
+    glow = 0.86 + 0.14 * np.exp(-((q - h - 0.05) / 0.09) ** 2)
+    c = np.repeat(glow[..., None], 3, 2); a = band
+    if wrap:
+        m, shade = grip_wrap(u, s); c = np.where(m[..., None] > a[..., None], np.repeat(shade[..., None], 3, 2), c); a = np.maximum(a, m)
+    return down(c, a)
+GRIP = 1.22
+def grip_wrap(u, s):
+    """Two cloth bands crossing over each other, leaving diamonds of the grip showing."""
+    a, b = (u * 0.62 + s * 0.52) % 1.6, (u * 0.62 - s * 0.52) % 1.6
+    band = lambda t: np.clip((0.56 - np.abs(t - 0.8)) / (AA * 0.8) + 0.5, 0, 1)
+    m = np.maximum(band(a), band(b)) * inside(np.maximum(np.abs(s) - GRIP, np.maximum(1.4 - u, u - G + 0.55)))
+    top = np.where(((u * 0.62 / 1.6) % 1) < 0.5, np.abs(a - 0.8), np.abs(b - 0.8))
+    shade = (0.98 - 0.34 * np.clip(top / 0.56, 0, 1) ** 2) * (1 - 0.42 * (s / GRIP) ** 2)
+    return m, np.clip(shade, 0.3, 1)
+def hilt(guard, bow=3.0, wrap=None, metal=((236,238,242),(128,134,148)), skin=(236,230,214), collar=((238,206,128),(158,118,52))):
+    u, s = grid(bow); shape = u.shape + (3,)
+    # grip
+    cyl = 1 - 0.5 * (s / GRIP) ** 2
+    dots = 0.94 + 0.06 * np.sin(u * 14) * np.sin(s * 14)
+    grip = down(np.broadcast_to(col(*skin), shape) * (cyl * dots)[..., None], inside(np.maximum(np.abs(s) - GRIP * 0.94, np.maximum(0.9 - u, u - G + 0.4))))
+    layers = [grip]
+    if wrap is not None:
+        m, sh = grip_wrap(u, s); layers.append(down(np.broadcast_to(col(*wrap), shape) * sh[..., None], m))
+    def met(d, light, dark, t):
+        c = mix(np.broadcast_to(col(*light), shape), col(*dark), np.clip(t, 0, 1))
+        rim = np.exp(-((d + 0.13) / 0.12) ** 2)
+        return down(c * (1 - 0.4 * rim)[..., None], inside(d))
+    # pommel cap and collar
+    d = np.sqrt(((u - 1.0) / 1.0) ** 2 + (s / 1.42) ** 2) - 1
+    layers.append(met(np.maximum(d, u - 1.75), *metal, 0.5 + s / 2.6))
+    layers.append(met(np.maximum(np.abs(s) - 1.18, np.abs(u - G - 1.05) - 0.75), *collar, 0.5 + s / 2.2))
+    # guard, seen almost edge-on
+    g, a = u - G, np.abs(s)
+    ell = lambda uu, ru, rv: (np.sqrt((uu / ru) ** 2 + (s / rv) ** 2) - 1) * ru
+    d = {"disc": ell(g, 0.62, 3.6),
+         "fang": np.minimum(ell(g - 0.16 * np.maximum(0, a - 1.4) ** 1.6, 0.66, 4.1), 9),
+         "bloom": np.minimum(ell(g, 0.5, 4.0), np.minimum(np.sqrt(g ** 2 + (a - 2.9) ** 2) - 1.0, ell(g, 0.95, 1.7))),
+         "step": ell(g - 0.38 * s, 0.62, 3.7),
+         "ward": np.maximum(np.abs(g - 0.15) - 1.0 + 0.09 * a, a - 4.5) }[guard]
+    layers.append(met(d, *metal, 0.5 + s / 7))
+    return over(*layers)
+def rim(img, strength=0.55):
+    """A thin dark outline, so pale steel still reads against a pale sky."""
+    a = img[..., 3]; big = cv2.GaussianBlur(cv2.dilate(a, np.ones((5, 5))), (5, 5), 0) * strength
+    return over(np.dstack([np.full_like(a, 0.07), np.full_like(a, 0.08), np.full_like(a, 0.12), big]), img)
+
+def swords(out):
+    steel, geo = blade()
+    save(out + "zanpakuto_steel.png", rim(steel))
+    for g in STYLES: save(out + f"zanpakuto_hilt_{g}.png", rim(hilt(g)))
+    for e in ELEMENTS: save(out + f"zanpakuto_temper_{e}.png", temper(e, geo))
+    grey, _ = blade(back=(70,74,84), ridge=(166,170,180), flat=(128,133,144), edge=(206,210,218))
+    save(out + "zanpakuto_blank.png", rim(over(grey, hilt("disc", wrap=(150,136,116), metal=((132,136,146),(66,70,80)), skin=(206,196,176), collar=((150,154,164),(84,88,98))))))
+    z, zg = blade(2.15, 1.9, back=(20,22,32), ridge=(120,130,152), flat=(52,57,74), edge=(226,238,252))
+    save(out + "zangetsu.png", rim(over(z, tinted(temper("line", zg, False), (92,196,255)), hilt("disc", 1.9, wrap=(52,54,68), metal=((140,146,162),(52,56,70)), skin=(222,220,214), collar=((120,126,142),(56,60,74))))))
+
+# ---- everything else is drawn with cairo on a 32-unit square
+class Draw:
+    def __init__(self, w=SIZE, h=SIZE, unit=SIZE / 32):
+        self.s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h); self.c = cairo.Context(self.s); self.c.scale(unit, unit); self.w, self.h = w, h
+        self.c.set_line_join(cairo.LINE_JOIN_ROUND); self.c.set_line_cap(cairo.LINE_CAP_ROUND)
+    def path(self, d):
+        """A small SVG-like path: M, L, C, Z with absolute numbers."""
+        c, t = self.c, d.replace(",", " ").split(); i = 0; c.new_path()
+        n = lambda k: [float(v) for v in t[i + 1:i + 1 + k]]
+        while i < len(t):
+            if t[i] == "M": c.move_to(*n(2)); i += 3
+            elif t[i] == "L": c.line_to(*n(2)); i += 3
+            elif t[i] == "C": c.curve_to(*n(6)); i += 7
+            else: c.close_path(); i += 1
+        return self
+    def fill(self, *stops, a=(0, 0), b=(0, 32), r=None, line=None, lw=0.5, keep=False):
+        """stops: colours spread evenly from a to b (or out from a, if r is given)."""
+        g = cairo.RadialGradient(*a, 0, *a, r) if r else cairo.LinearGradient(*a, *b)
+        for i, s in enumerate(stops):
+            s = tuple(v / 255 for v in s[:3]) + ((s[3],) if len(s) > 3 else (1,)); g.add_color_stop_rgba(i / max(1, len(stops) - 1), *s)
+        self.c.set_source(g); self.c.fill_preserve()
+        if line: self.pen(line, lw, True)
+        if not keep: self.c.new_path()
+        return self
+    def pen(self, rgb, lw=0.5, keep=False):
+        self.c.set_source_rgba(*[v / 255 for v in rgb[:3]], rgb[3] if len(rgb) > 3 else 1); self.c.set_line_width(lw)
+        self.c.stroke_preserve() if keep else self.c.stroke(); return self
+    def circle(self, x, y, r): self.c.new_path(); self.c.arc(x, y, r, 0, 2 * math.pi); return self
+    def rgba(self):
+        b = np.ndarray((self.h, self.w, 4), np.uint8, self.s.get_data()).astype(np.float32) / 255
+        a = b[..., 3:]; return np.dstack([b[..., 2::-1] / np.maximum(a, 1e-4), a])
+
+BONE, BONE_D, INK = (250,247,238), (186,176,160), (34,30,40)
+CLOTH, CLOTH_L, CLOTH_D = (34,35,46), (66,68,86), (14,14,20)
+WHITE, WHITE_D = (248,249,252), (190,197,214)
+def items(out):
+    d = Draw()                                                                       # Mask Shard
+    d.path("M 9 5 C 15 3 22 5 26 10 L 21 14 L 24 19 L 17 21 L 15 28 C 9 24 5 17 6 10 Z").fill(BONE, BONE_D, a=(9,5), b=(22,26), line=INK, lw=0.6)
+    d.path("M 11 12 C 13 10 16 10 18 13 C 16 16 13 16 11 12 Z").fill((40,28,36), (12,8,14), line=INK, lw=0.4)
+    d.path("M 20 7 C 17 10 19 12 16 18").pen((176,34,52), 1.1); d.path("M 8 10 C 8 15 10 20 13 23").pen((255,255,255,0.8), 0.7)
+    save(out + "mask_shard.png", rim(d.rgba()))
+    d = Draw()                                                                       # Reishi Dust
+    d.path("M 5 25 C 7 20 12 20 14 16 C 16 13 18 14 19 17 C 21 20 26 21 27 25 C 24 28 8 28 5 25 Z").fill((226,247,255), (112,196,246), (48,120,200), a=(14,14), b=(17,28), line=(28,70,130), lw=0.5)
+    for x, y, r in ((9,14,1.0),(22,11,1.4),(16,7,1.1),(25,16,0.9),(12,9,0.7),(20,5,0.7)):
+        d.circle(x, y, r * 2.2).fill((160,225,255,0.7), (160,225,255,0), a=(x,y), r=r*2.2); d.circle(x, y, r).fill((255,255,255), (176,230,255), a=(x,y), r=r)
+    for x, y in ((11,23),(16,20),(20,24),(14,25),(23,25)): d.circle(x, y, 0.6).fill((255,255,255), (220,244,255), a=(x,y), r=0.6)
+    save(out + "reishi_dust.png", d.rgba())
+    d = Draw()                                                                       # Menos Cloth
+    d.path("M 4 11 C 9 7 21 6 28 9 L 28 23 C 21 27 10 27 4 24 Z").fill(CLOTH_L, CLOTH, CLOTH_D, a=(8,7), b=(20,27), line=(6,6,10), lw=0.6)
+    d.path("M 4 11 C 10 14 21 14 28 9 C 22 6 10 7 4 11 Z").fill((92,95,118), (52,54,70), a=(10,7), b=(20,14), line=(6,6,10), lw=0.4)
+    for y in (15.5, 19.5): d.path(f"M 4.4 {y} C 11 {y+3} 21 {y+2.6} 27.6 {y-1.4}").pen((112,116,142,0.75), 0.5)
+    d.path("M 22 24 C 23 20 23 15 22.4 12.4").pen((6,6,10,0.6), 0.5); d.path("M 6 24.6 L 7 27 L 9 25.6 L 10.4 28 L 12.4 26.2").pen((6,6,10), 0.8)
+    save(out + "menos_cloth.png", rim(d.rgba()))
+    d = Draw()                                                                       # Intact Mask: a horned beast mask of our own
+    for m in (1, -1):
+        X = lambda x: 16 + m * (x - 16)
+        d.path(f"M {X(9)} 10 C {X(5)} 9 {X(3)} 5 {X(4)} 1.5 C {X(7)} 4 {X(11)} 5 {X(13)} 8 Z").fill(BONE, BONE_D, a=(X(4),2), b=(X(12),10), line=INK, lw=0.5)
+    d.path("M 16 6 C 23 6 27 11 26 17 C 25 22 22 25 20 30 L 12 30 C 10 25 7 22 6 17 C 5 11 9 6 16 6 Z").fill((255,255,252), BONE, BONE_D, a=(12,6), b=(20,30), line=INK, lw=0.6)
+    for m in (1, -1):
+        X = lambda x: 16 + m * (x - 16)
+        d.path(f"M {X(8.4)} 15 C {X(10)} 12.6 {X(13)} 14 {X(14.4)} 17.6 C {X(12)} 18.6 {X(9.4)} 18 {X(8.4)} 15 Z").fill((60,20,30), (10,6,12), a=(X(10),13), b=(X(12),18), line=INK, lw=0.4)
+        d.circle(X(11.7), 16.2, 0.8).fill((255,214,90), (240,150,30), a=(X(11.7),16.2), r=0.8)
+        d.path(f"M {X(8)} 20 C {X(10)} 21 {X(11)} 23 {X(11.6)} 26").pen((58,104,150), 1.0)
+    d.path("M 16 8 L 17.4 12 L 16 14.6 L 14.6 12 Z").fill((74,126,176), (44,84,130), a=(16,8), b=(16,15))
+    for x in (12.6, 14.3, 16, 17.7, 19.4): d.path(f"M {x} 25 L {x} 29.6").pen(INK, 0.45)
+    d.path("M 11.6 25 C 14 24 18 24 20.4 25").pen(INK, 0.5)
+    save(out + "intact_mask.png", rim(d.rgba()))
+    d = Draw()                                                                       # Soul Candy
+    for m in (1, -1):
+        X = lambda x: 16 + m * (x - 16)
+        d.path(f"M {X(10)} 16 C {X(7)} 13 {X(5)} 10 {X(3)} 10 C {X(4)} 13 {X(2)} 15 {X(3.4)} 16.6 C {X(2)} 18 {X(4)} 20 {X(3)} 23 C {X(6)} 22 {X(8)} 19 {X(10)} 16 Z").fill((255,255,255), (150,214,250), a=(X(3),12), b=(X(10),18), line=(36,76,128), lw=0.5)
+    d.circle(16, 16, 7.2).fill((235,252,255), (112,206,255), (30,110,200), a=(13.4,13), r=10.5, line=(24,60,116), lw=0.6)
+    d.path("M 11 19 C 14 14 18 18 21 13").pen((255,255,255,0.85), 1.3); d.path("M 11.4 12.6 C 12.4 11 14 10.2 15.4 10.2").pen((255,255,255,0.95), 1.0)
+    save(out + "soul_candy.png", rim(d.rgba()))
+    robe(out + "shihakusho_robe.png", False); robe(out + "captains_haori.png", True)
+    d = Draw()                                                                       # Shihakusho hakama
+    d.path("M 9 4 L 23 4 L 28 28 L 17.4 28 L 16 15 L 14.6 28 L 4 28 Z").fill(CLOTH_L, CLOTH, CLOTH_D, a=(8,4), b=(24,28), line=(6,6,10), lw=0.6)
+    for a, b in (((11,8),(8,27)),((13.4,8),(12,27)),((18.6,8),(20,27)),((21,8),(24,27))): d.path(f"M {a[0]} {a[1]} L {b[0]} {b[1]}").pen((104,108,134,0.7), 0.5)
+    d.path("M 8.8 4 L 23.2 4 L 23.6 7.4 L 8.4 7.4 Z").fill(WHITE, WHITE_D, a=(9,4), b=(9,8), line=INK, lw=0.4); d.path("M 15 7 L 13.6 13 L 15.4 12.4 L 16 8 L 16.8 12 L 18.4 12.6 L 17 7 Z").fill(WHITE, WHITE_D, a=(14,7), b=(18,13), line=INK, lw=0.35)
+    save(out + "shihakusho_hakama.png", rim(d.rgba()))
+    d = Draw()                                                                       # Shihakusho sandals
+    for ox, oy in ((0, 0), (11, 3)):
+        P = lambda *v: " ".join(str(q + (ox if i % 2 == 0 else oy)) for i, q in enumerate(v))
+        d.path(f"M {P(4,23)} C {P(3,14)} {' '.join(P(5,6).split())} {P(9,5)} C {P(14,5)} {P(16,13)} {P(15,23)} C {P(13,27)} {P(6,27)} {P(4,23)} Z").fill((224,190,128), (164,120,66), a=(5+ox,6+oy), b=(14+ox,26+oy), line=(70,46,24), lw=0.6)
+        d.path(f"M {P(5.6,22)} C {P(5,14)} {P(6.6,8)} {P(9.2,7.4)} C {P(12.6,8)} {P(14,14)} {P(13.4,22)} C {P(11.6,24.6)} {P(7.4,24.6)} {P(5.6,22)} Z").fill(WHITE, WHITE_D, a=(6+ox,8+oy), b=(13+ox,24+oy), line=(120,126,146), lw=0.35)
+        d.path(f"M {P(5.2,16)} C {P(7,14)} {P(8.6,12)} {P(9.4,9.6)} C {P(10.4,12)} {P(12,14)} {P(13.9,16)}").pen(CLOTH, 1.3)
+    save(out + "shihakusho_sandals.png", rim(d.rgba()))
+def robe(path, haori):
+    d = Draw(); main, light, dark, line = (WHITE, (255,255,255), WHITE_D, (70,76,98)) if haori else (CLOTH, CLOTH_L, CLOTH_D, (6,6,10))
+    for m in (1, -1):
+        X = lambda x: 16 + m * (x - 16)
+        d.path(f"M {X(10)} 5 C {X(6)} 6 {X(4)} 9 {X(1.6)} 18 L {X(7.6)} 21 L {X(11)} 13 Z").fill(light, main, dark, a=(X(3),8), b=(X(9),21), line=line, lw=0.55)
+        if haori: d.path(f"M {X(2)} 16.6 L {X(8.2)} 19.6 L {X(7.6)} 21 L {X(1.6)} 18 Z").fill((62,132,150), (34,86,104), a=(X(2),17), b=(X(8),21))
+    d.path("M 11 4.6 L 21 4.6 L 23 10 L 24 28.4 C 19 29.6 13 29.6 8 28.4 L 9 10 Z").fill(light, main, dark, a=(10,5), b=(23,29), line=line, lw=0.55)
+    if haori:
+        d.path("M 13.4 4.6 L 18.6 4.6 L 18.4 29 L 13.6 29 Z").fill(CLOTH_L, CLOTH, CLOTH_D, a=(13,5), b=(19,28))
+        d.path("M 13.6 5 L 16 11 L 18.4 5 Z").fill((255,255,255), WHITE_D, a=(14,5), b=(18,11))
+        for m in (1, -1):
+            X = lambda x: 16 + m * (x - 16)
+            d.path(f"M {X(13.8)} 4.4 C {X(12.8)} 12 {X(13)} 20 {X(13.4)} 28.9").pen((255,255,255), 1.7); d.path(f"M {X(14.6)} 5 C {X(13.6)} 12 {X(13.8)} 20 {X(14.2)} 28.9").pen(line, 0.4)
+            d.path(f"M {X(8.2)} 25 C {X(9.6)} 23.6 {X(11)} 26.4 {X(12.7)} 25 L {X(12.7)} 28.9 L {X(8)} 28.4 Z").fill((62,132,150), (34,86,104), a=(X(8),24), b=(X(12),29))
+        for x in (10.6, 21.4): d.path(f"M {x} 12 L {x-0.3 if x<16 else x+0.3} 23").pen((166,176,198,0.8), 0.45)
+    else:
+        d.path("M 12.6 4.6 L 16 11.6 L 19.4 4.6 Z").fill((255,255,255), WHITE_D, a=(14,5), b=(18,11)); d.path("M 19.8 4.8 L 12 18.6").pen(WHITE, 1.1); d.path("M 12.2 4.8 L 16 12").pen(WHITE, 1.1)
+        d.path("M 20.8 5.2 L 12.6 19.4").pen(CLOTH_L, 0.5)
+        d.path("M 8.7 18.4 C 13 19.6 19 19.6 23.3 18.4 L 23.5 22 C 19 23.2 13 23.2 8.5 22 Z").fill(WHITE, WHITE_D, a=(12,18), b=(12,23), line=INK, lw=0.4)
+        for a, b in ((11,10.4),(14.4,14.2),(17.8,18),(21,21.6)): d.path(f"M {a} 23 L {b} 28.6").pen((104,108,134,0.7), 0.5)
+    save(path, rim(d.rgba()))
+
+TEAL = ((74,150,168), (34,86,104))
+
+def draw_all(root):
+    item, armor = os.path.join(root, "textures/item/"), os.path.join(root, "textures/models/armor/")
+    os.makedirs(item, exist_ok=True); os.makedirs(armor, exist_ok=True)
+    swords(item); items(item)
