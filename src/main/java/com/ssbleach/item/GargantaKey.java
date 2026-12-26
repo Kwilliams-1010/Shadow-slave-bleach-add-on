@@ -94,5 +94,6 @@ public final class GargantaKey extends Item {
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
         out.add(Component.translatable("item.ssbleach.garganta_key.desc").withStyle(ChatFormatting.GRAY));
+        out.add(Component.translatable("item.ssbleach.garganta_key.down").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -33,6 +33,9 @@ public final class ModItems {
     public static final RegistryObject<Item> SENBONZAKURA = ITEMS.register("senbonzakura", () -> new SwordItem(Tiers.NETHERITE, 2, -2.2f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> HYORINMARU = ITEMS.register("hyorinmaru", () -> new SwordItem(Tiers.NETHERITE, 3, -2.4f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
+    /** The body of the forest king's Memory: light, and the quickest of them all. */
+    public static final RegistryObject<Item> SHIROTSUNO_BLADE = ITEMS.register("shirotsuno_blade", () -> new SwordItem(Tiers.NETHERITE, 3, -1.8f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
     /** A player's own blade, shaped by the quiz. Never in a creative tab: a blank one belongs to nobody. */
     public static final RegistryObject<Item> ZANPAKUTO = ITEMS.register("zanpakuto",
             () -> new ZanpakutoItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
@@ -56,14 +59,18 @@ public final class ModItems {
     public static final RegistryObject<Item> WINGED_EGG = egg("winged_hollow", ModEntities.WINGED_HOLLOW, 0x3A2C48, 0x8C3044);
     public static final RegistryObject<Item> FISHER_EGG = egg("grand_fisher", ModEntities.GRAND_FISHER, 0x16343C, 0xAAF0FF);
 
+    public static final RegistryObject<Item> MENOS_EGG = egg("menos_grande", ModEntities.MENOS_GRANDE, 0x1C1C26, 0xE6DDC4);
+    public static final RegistryObject<Item> ADJUCHAS_EGG = egg("adjuchas", ModEntities.ADJUCHAS, 0x241F30, 0x7DFFB0);
+    public static final RegistryObject<Item> KING_EGG = egg("shirotsuno", ModEntities.SHIROTSUNO, 0x4A4A56, 0xFF5A48);
+
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SsBleach.ID);
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
             .displayItems((params, out) -> {
-                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
-                            LESSER_EGG, WINGED_EGG, FISHER_EGG)
+                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, SHIROTSUNO_BLADE, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
+                            LESSER_EGG, WINGED_EGG, FISHER_EGG, MENOS_EGG, ADJUCHAS_EGG, KING_EGG)
                     .forEach(i -> out.accept(i.get()));
-                ModBlocks.BLOCKS.getEntries().forEach(b -> out.accept(b.get()));
+                ModBlocks.BLOCKS.getEntries().stream().filter(b -> b != ModBlocks.MENOS_TRUNK).forEach(b -> out.accept(b.get()));
             }).build());
 
     private static RegistryObject<Item> egg(String mob, Supplier<? extends EntityType<? extends Mob>> type, int back, int spots) {

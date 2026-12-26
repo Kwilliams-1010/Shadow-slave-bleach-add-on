@@ -156,7 +156,7 @@ public final class Talk {
     /** How far along the player is, for the captain's advice. */
     static String step(ServerPlayer sp) {
         if (Realms.done(sp, "reported")) {
-            return "rest";
+            return Realms.done(sp, "king") ? "rest" : Realms.done(sp, "forest") ? "king" : "forest";
         }
         return Realms.done(sp, "fisher") ? "report" : Realms.done(sp, "hueco") ? "hunt" : "key";
     }

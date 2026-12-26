@@ -1,0 +1,25 @@
+{
+  "type": "story",
+  "order": 9120,
+  "requires": [
+    "ssbleach:tall_ones"
+  ],
+  "min_rank": "ascended",
+  "icon": "ssbleach:shirotsuno_blade",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "king",
+      "text": "Defeat Shirotsuno"
+    }
+  ],
+  "rewards": {
+    "coins": 250,
+    "items": [
+      {
+        "item": "ssbleach:intact_mask"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "feature": "ssbleach:menos_trunks",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

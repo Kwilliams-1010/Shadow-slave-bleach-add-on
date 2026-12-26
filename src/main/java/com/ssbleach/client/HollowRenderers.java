@@ -26,7 +26,7 @@ final class HollowRenderers {
     private HollowRenderers() {
     }
 
-    private abstract static class Body<T extends Hollow> extends EntityModel<T> {
+    abstract static class Body<T extends Hollow> extends EntityModel<T> {
         private final String name;
 
         Body(String name) {
@@ -60,12 +60,12 @@ final class HollowRenderers {
     }
 
     /** Eyes and the lure shine in the dark. */
-    private static final class Glow<T extends Hollow> extends RenderLayer<T, Body<T>> {
+    static final class Glow<T extends Hollow> extends RenderLayer<T, Body<T>> {
         private final RenderType type;
 
         Glow(RenderLayerParent<T, Body<T>> parent, String name) {
             super(parent);
-            type = RenderType.eyes(SsBleach.id("textures/entity/" + name + "_glow.png"));
+            type = RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + name + "_glow.png"));
         }
 
         @Override
@@ -76,7 +76,7 @@ final class HollowRenderers {
         }
     }
 
-    private abstract static class Base<T extends Hollow> extends MobRenderer<T, Body<T>> {
+    abstract static class Base<T extends Hollow> extends MobRenderer<T, Body<T>> {
         private final ResourceLocation texture;
 
         Base(EntityRendererProvider.Context c, Body<T> body, float shadow) {
@@ -92,7 +92,7 @@ final class HollowRenderers {
     }
 
     /** 0 to 1 and back over an attack, quick to strike and slow to recover. */
-    private static float strike(float t) {
+    static float strike(float t) {
         return t <= 0 ? 0 : t < 0.35f ? Mth.sin(t / 0.35f * Mth.HALF_PI) : Mth.cos((t - 0.35f) / 0.65f * Mth.HALF_PI);
     }
 

@@ -107,7 +107,15 @@ public class Hollow extends Monster {
 
     @Override
     public boolean hurt(DamageSource s, float amount) {
-        boolean mask = !level().isClientSide && hitsMask(s);
+        return hurt(s, amount, !level().isClientSide && hitsMask(s));
+    }
+
+    /** A blow that is known to have landed on the mask. */
+    public final boolean hurtMask(DamageSource s, float amount) {
+        return hurt(s, amount, true);
+    }
+
+    private boolean hurt(DamageSource s, float amount, boolean mask) {
         boolean hurt = super.hurt(s, mask ? amount * MASK_BONUS : amount);
         if (hurt && mask && level() instanceof ServerLevel sl) {
             Vec3 c = mask().getCenter();

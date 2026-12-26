@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "ssbleach:models/block/trunk/90_2.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "ssbleach:block/menos_bark",
+    "particle": "ssbleach:block/menos_bark"
+  }
+}

@@ -21,13 +21,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 
 /** Draws everything a power can bring into the world. */
 final class ConjuredRenderer extends EntityRenderer<Conjured> {
     private static final ResourceLocation ICE = SsBleach.id("textures/entity/ice.png"), FROST = SsBleach.id("textures/entity/frost.png"),
-            DRAGON = SsBleach.id("textures/entity/ice_dragon.png"), SLASH = SsBleach.id("textures/entity/slash.png"), DRAGON_GLOW = SsBleach.id("textures/entity/ice_dragon_glow.png");
+            DRAGON = SsBleach.id("textures/entity/ice_dragon.png"), BEAM = SsBleach.id("textures/entity/beam.png"), GLOW = SsBleach.id("textures/particle/glow.png"), ANTLER = SsBleach.id("textures/entity/antler_burst.png"), SLASH = SsBleach.id("textures/entity/slash.png"), DRAGON_GLOW = SsBleach.id("textures/entity/ice_dragon_glow.png");
     private final ItemStack blade = new ItemStack(ModItems.SENBONZAKURA.get());
 
     ConjuredRenderer(EntityRendererProvider.Context c) {
@@ -74,6 +75,24 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             case FROST -> frost(e, age, partial, pose, buffers, light);
             case SWORD_RING -> ring(e, age, pose, buffers);
             case WAVE -> wave(e, age, partial, pose, buffers);
+            case BEAM -> beam(e, age, partial, pose, buffers);
+            case ORB -> {
+                blob(pose, buffers, Vec3.ZERO, e.size() * 2.6f, e.edge(), 0.9f);
+                blob(pose, buffers, Vec3.ZERO, e.size() * 1.3f, e.core(), 1);
+            }
+            case ANTLER -> {
+                float k = Mth.clamp((age - e.edge()) / 2.5f, 0, 1), down = Mth.clamp((e.life() - age) / 7f, 0, 1);
+                SkinnedMesh m = SkinnedMesh.get("antler_burst");
+                if (k > 0 && m != null) {
+                    m.rest();
+                    m.bend();
+                    pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
+                    pose.scale(e.size(), e.size(), e.size());
+                    pose.translate(0, -2.8f * (1 - k * down), 0);
+                    draw(m, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(ANTLER)), lit, 1);
+                }
+            }
+            case WEAK -> { }
             case GREAT_SWORD -> {
                 float k = presence(e, age, 12);
                 pose.translate(0, -e.size() * (0.24f + 0.85f * (1 - k)), 0); // buried to the guard
@@ -178,6 +197,44 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         }
     }
 
+    /** A soft point of light that always faces you. */
+    private void blob(PoseStack pose, MultiBufferSource buffers, Vec3 at, float r, int rgb, float alpha) {
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(entityRenderDispatcher.cameraOrientation());
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW));
+        for (int c = 0; c < 4; c++) {
+            float x = c == 1 || c == 2 ? 1 : -1, y = c >= 2 ? 1 : -1;
+            out.vertex(pose.last().pose(), x * r, y * r, 0).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (alpha * 255)).uv(x / 2 + 0.5f, 0.5f - y / 2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
+        }
+        pose.popPose();
+    }
+
+    /** A Cero: strips of light along the line, each turned to face you, with a flare at both ends. */
+    private void beam(Conjured e, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
+        float turn = e.turnO + Mth.wrapDegrees((e.turn() - e.turnO) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * partial, tilt = Mth.lerp(partial, e.tiltO, e.tilt()), far = Mth.lerp(partial, e.tallO, e.tall());
+        Vec3 dir = new Vec3(Mth.sin(turn) * Mth.cos(tilt), Mth.sin(tilt), Mth.cos(turn) * Mth.cos(tilt)), to = dir.scale(far);
+        Vec3 eye = entityRenderDispatcher.camera.getPosition().subtract(Mth.lerp(partial, e.xOld, e.getX()), Mth.lerp(partial, e.yOld, e.getY()), Mth.lerp(partial, e.zOld, e.getZ()));
+        float k = Mth.clamp(age / 3, 0, 1) * Mth.clamp((e.life() - age) / 6f, 0, 1), throb = 1 + 0.07f * Mth.sin(age * 1.9f), w = e.size() * k * throb;
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM));
+        int parts = Math.max(1, (int) (far / 4));
+        float[][] layers = {{2.5f, 0.6f}, {1.45f, 0.95f}, {0.8f, 1}};
+        for (int l = 0; l < 3; l++) {
+            int rgb = l == 2 ? e.core() : e.edge();
+            for (int i = 0; i < parts; i++) { // short pieces, so each can face you even when you stand beside it
+                Vec3[] end = {to.scale(i / (double) parts), to.scale((i + 1) / (double) parts)};
+                for (int c = 0; c < 4; c++) {
+                    Vec3 p = end[c == 1 || c == 2 ? 1 : 0], side = dir.cross(eye.subtract(p)).normalize().scale((c >= 2 ? 1 : -1) * w * layers[l][0]), v = p.add(side).add(eye.subtract(p).normalize().scale(0.12 * l)); // the core in front, whatever the order
+                    out.vertex(pose.last().pose(), (float) v.x, (float) v.y, (float) v.z).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (255 * layers[l][1] * k)).uv(c == 1 || c == 2 ? 1 : 0, c >= 2 ? 1 : 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
+                }
+            }
+        }
+        for (Vec3 at : new Vec3[] {Vec3.ZERO, to.scale((far - 0.3) / far)}) {
+            blob(pose, buffers, at, w * 3.6f, e.edge(), 0.9f * k);
+            blob(pose, buffers, at, w * 1.9f, e.core(), k);
+        }
+    }
+
     private void dragon(Conjured e, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
         SkinnedMesh m = SkinnedMesh.get("ice_dragon");
         if (m == null) {
@@ -197,7 +254,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.scale(s, s, s);
         pose.translate(0, -1, 1.4f);
         draw(m, pose, buffers.getBuffer(RenderType.entityTranslucent(DRAGON)), LightTexture.FULL_BRIGHT, 0.95f);
-        draw(m, pose, buffers.getBuffer(RenderType.eyes(DRAGON_GLOW)), LightTexture.FULL_BRIGHT, 1);
+        draw(m, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(DRAGON_GLOW)), LightTexture.FULL_BRIGHT, 1);
     }
 
     /** Lies on whatever ground is there, block by block. */

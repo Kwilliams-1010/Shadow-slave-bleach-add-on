@@ -31,7 +31,7 @@ final class HuecoSky extends DimensionSpecialEffects {
 
     @Override
     public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
-        return color;
+        return new Vec3(0.106, 0.118, 0.173);
     }
 
     @Override

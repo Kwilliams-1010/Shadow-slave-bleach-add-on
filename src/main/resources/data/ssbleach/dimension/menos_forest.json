@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:menos_forest",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:menos_forest",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:menos_forest"
+    }
+  }
+}

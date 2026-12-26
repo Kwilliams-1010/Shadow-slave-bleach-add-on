@@ -4,6 +4,7 @@ import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.lore.LoreAreas;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.SsBleach;
+import com.ssbleach.forest.MenosForest;
 import com.ssbleach.hollow.GrandFisher;
 import com.ssbleach.hollow.Hollow;
 import com.ssbleach.hollow.ModEntities;
@@ -50,6 +51,8 @@ public final class HuecoMundo {
                     out.add("ssbleach:white_desert");
                 } else if (level.dimension() == Seireitei.LEVEL) {
                     out.add("ssbleach:seireitei");
+                } else if (level.dimension() == MenosForest.LEVEL) {
+                    out.add("ssbleach:menos_forest");
                 }
             });
         } catch (LinkageError e) {
@@ -60,6 +63,12 @@ public final class HuecoMundo {
     /** @return the reason it can't open for them here, or null */
     public static String refuses(ServerPlayer sp) {
         ResourceKey<Level> d = sp.level().dimension();
+        if (d == MenosForest.LEVEL) {
+            return null; // the way up is always open
+        }
+        if (d == LEVEL && sp.isShiftKeyDown()) {
+            return MenosForest.refuses(sp);
+        }
         if (d != LEVEL && d != Level.OVERWORLD && d != Seireitei.LEVEL) {
             return "item.ssbleach.garganta_key.not_here"; // no slipping out of a Nightmare
         }
@@ -75,7 +84,14 @@ public final class HuecoMundo {
         if (hueco == null || refuses(sp) != null) {
             return false;
         }
+        if (sp.level().dimension() == MenosForest.LEVEL) {
+            Realms.move(sp, hueco, landing(hueco, sp.getBlockX(), sp.getBlockZ()), sp.getYRot());
+            return true;
+        }
         if (sp.level().dimension() == LEVEL) {
+            if (sp.isShiftKeyDown()) {
+                return MenosForest.descend(sp);
+            }
             Realms.goHome(sp);
             return true;
         }

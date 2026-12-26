@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/menos_wood"
+      },
+      {
+        "model": "ssbleach:block/menos_wood",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/menos_wood",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/menos_wood",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 package com.ssbleach.fx;
 
+import com.ssbleach.hollow.Hollow;
 import com.ssbleach.hollow.ModEntities;
 import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +25,7 @@ import net.minecraftforge.network.NetworkHooks;
 /** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
 public final class Conjured extends Entity {
     public enum Kind {
-        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE;
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK;
 
         /** Follows whoever it is on. */
         boolean follows() {
@@ -40,6 +41,12 @@ public final class Conjured extends Entity {
     private static final EntityDataAccessor<Integer> EDGE = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CORE = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> TALL = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.FLOAT);
+
+    private static final EntityDataAccessor<Float> TURN = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> TILT = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.FLOAT);
+
+    /** For drawing a beam between two ticks. */
+    public float turnO, tiltO, tallO;
 
     private Predicate<Conjured> each;
     private float strength = 24;
@@ -89,6 +96,21 @@ public final class Conjured extends Entity {
         return entityData.get(TALL);
     }
 
+    /** For beams: which way, and how far. Angles in radians, exact, since a degree is a block at this length. */
+    public void point(Vec3 dir, float length) {
+        entityData.set(TURN, (float) Mth.atan2(dir.x, dir.z));
+        entityData.set(TILT, (float) Math.asin(Mth.clamp(dir.y, -1, 1)));
+        entityData.set(TALL, length);
+    }
+
+    public float turn() {
+        return entityData.get(TURN);
+    }
+
+    public float tilt() {
+        return entityData.get(TILT);
+    }
+
     /** Turns to face the way it's going. */
     public void aim(Vec3 dir) {
         setYRot((float) (Mth.atan2(-dir.x, dir.z) * Mth.RAD_TO_DEG));
@@ -125,6 +147,8 @@ public final class Conjured extends Entity {
         entityData.define(EDGE, 0xFFFFFF);
         entityData.define(CORE, 0xFFFFFF);
         entityData.define(TALL, 1f);
+        entityData.define(TURN, 0f);
+        entityData.define(TILT, 0f);
     }
 
     @Override
@@ -137,12 +161,15 @@ public final class Conjured extends Entity {
 
     @Override
     public EntityDimensions getDimensions(Pose p) {
-        return kind() == Kind.PILLAR ? EntityDimensions.fixed(1.05f, 3.1f) : EntityDimensions.fixed(0.4f, 0.4f);
+        return kind() == Kind.WEAK ? EntityDimensions.fixed(size(), size()) : kind() == Kind.PILLAR ? EntityDimensions.fixed(1.05f, 3.1f) : EntityDimensions.fixed(0.4f, 0.4f);
     }
 
     @Override
     public void tick() {
         super.tick();
+        turnO = turn();
+        tiltO = tilt();
+        tallO = tall();
         Entity on = kind().follows() ? on() : null;
         if (on != null) {
             setPos(on.position());
@@ -167,6 +194,10 @@ public final class Conjured extends Entity {
 
     @Override
     public boolean hurt(DamageSource s, float amount) {
+        if (kind() == Kind.WEAK) {
+            // The mask of something too tall to reach any other way: what hits it, hits its owner.
+            return !level().isClientSide && on() instanceof Hollow h && h.isAlive() && h.hurtMask(s, amount);
+        }
         if (kind() != Kind.PILLAR || level().isClientSide || isRemoved()) {
             return false;
         }
@@ -186,12 +217,12 @@ public final class Conjured extends Entity {
 
     @Override
     public boolean isPickable() {
-        return kind() == Kind.PILLAR && isAlive();
+        return (kind() == Kind.PILLAR || kind() == Kind.WEAK) && isAlive();
     }
 
     @Override
     public boolean isAttackable() {
-        return kind() == Kind.PILLAR;
+        return kind() == Kind.PILLAR || kind() == Kind.WEAK;
     }
 
     @Override
@@ -204,6 +235,7 @@ public final class Conjured extends Entity {
         return getBoundingBox().inflate(switch (kind()) {
             case FROST, SWORD_RING, GREAT_SWORD, WAVE -> size() + 6;
             case DRAGON -> 9;
+            case BEAM -> tall() + 2;
             default -> 4;
         });
     }

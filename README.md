@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 0.4.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 0.5.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -44,7 +44,8 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `lore/`: adding books from inside the game.
 - `realm/`: what the realms share.
 - `hueco/`: Hueco Mundo's blocks, trees, ruins, and going there and back. The land itself is written by `tools/world.py`.
-- `hollow/`: the Hollows and Grand Fisher. Their bodies come from `tools/sculpt.py`.
+- `forest/`: the Forest of Menos: its trunks, crystals and camps, the way down and up, and when Shirotsuno comes. The land, text and quests are written by `tools/forest.py`, which also writes `TrunkShape.java`.
+- `hollow/`: the Hollows and both bosses. Their bodies come from `tools/sculpt.py` and `tools/menos.py`. Health, damage and timing are at the top of each one.
 - `item/`: Zangetsu, the robes, the Captain's Haori, Soul Candy and the materials.
 - `captain/`: Byakuya and Hitsugaya, with their Bankai and Memories, and freezing. Damage, costs and cooldowns are in each captain's own file.
 - `fx/`: the add-on's particles, and everything a power brings into the world (ice, swords, the dragon, slash waves).

@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "ssbleach:models/block/cluster/0.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "ssbleach:block/reishi_cluster",
+    "particle": "ssbleach:block/reishi_cluster"
+  }
+}

@@ -201,6 +201,8 @@ def glyph(d, element, r):
     elif element == "blossom":
         for i in range(5): c.save(); c.rotate(i * math.pi * 0.4); d.path("M 0.12 0 C 0.35 -0.5 0.8 -0.42 0.98 -0.16 L 0.84 0 L 0.98 0.16 C 0.8 0.42 0.35 0.5 0.12 0 Z").pen((255,255,255), 0.12); P("M 0.2 0 L 0.5 0", 0.07); c.restore()
         d.circle(0, 0, 0.13).fill((255,255,255), (255,255,255))
+    elif element == "antler":
+        P("M -0.95 0.1 C -0.4 0.3 0.3 0.2 1 -0.35", 0.13); P("M -0.45 0.2 L -0.15 -0.5", 0.1); P("M 0.05 0.2 L 0.4 0.75", 0.1); P("M 0.35 0.05 L 0.55 -0.65", 0.08)
     elif element == "zangetsu":
         for k in (-0.5, 0, 0.5): d.path(f"M -1 {k*0.8+0.3} C -0.2 {k*0.8-0.35} 0.5 {k*0.8-0.4} 1.05 {k*0.6-0.1} C 0.5 {k*0.8-0.16} -0.2 {k*0.8-0.05} -1 {k*0.8+0.3} Z").fill((255,255,255), (255,255,255))
     c.restore()
@@ -306,6 +308,8 @@ def build(root):
     for n, e, how, tint, wide in (("senbonzakura", "blossom", 3, (226,92,142), 1.02), ("hyorinmaru", "ice", 1, (56,132,206), 1.28)): rgb, al = carve(carving_mask(e, how, wide=wide)); write(t + f"carving_{n}.png", rgb * col(*tint), al)
     guard_tex(t + "guard_senbonzakura.png", "sakura", (250,226,190), (186,132,98)); guard_tex(t + "guard_hyorinmaru.png", "snow", (226,240,250), (104,140,176)); metal_tex(t + "metal_rose.png", (252,226,196), (176,120,92)); metal_tex(t + "metal_frost.png", (232,244,252), (96,132,170))
     wrap_tex(t + "wrap_senbonzakura.png", (150,110,168)); wrap_tex(t + "wrap_hyorinmaru.png", (150,196,226))
+    sword(f, "shirotsuno_blade", "bloom", None, 1.1, 4.0, 0.36, carved=True); steel_tex(t + "steel_shirotsuno_blade.png", (150,140,132), (255,250,240), (224,216,202), (255,255,255)); rgb, al = carve(carving_mask("antler", 2, wide=1.1)); write(t + "carving_shirotsuno_blade.png", rgb * col(200,44,40), al)
+    guard_tex(t + "guard_shirotsuno_blade.png", "snow", (236,228,208), (150,134,108)); metal_tex(t + "metal_bone.png", (240,232,214), (142,126,104)); wrap_tex(t + "wrap_shirotsuno_blade.png", (150,40,46))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
         solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)

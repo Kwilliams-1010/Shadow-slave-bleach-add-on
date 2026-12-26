@@ -41,6 +41,7 @@ public final class SsBleach {
             Ichigo.register();
             Byakuya.register();
             Hitsugaya.register();
+            com.ssbleach.forest.MenosForest.register();
         });
         Net.register();
         HuecoMundo.nameForLore();

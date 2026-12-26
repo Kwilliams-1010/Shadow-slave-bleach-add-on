@@ -1,0 +1,88 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 658710,
+    "fog_color": 1383210,
+    "water_color": 4152448,
+    "water_fog_color": 659488,
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.008
+    },
+    "ambient_sound": "minecraft:ambient.warped_forest.loop",
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 5000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "ssbleach:menos_grande",
+        "weight": 26,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "ssbleach:adjuchas",
+        "weight": 26,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "ssbleach:lesser_hollow",
+        "weight": 14,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {
+    "ssbleach:menos_grande": {
+      "charge": 1.0,
+      "energy_budget": 0.12
+    },
+    "ssbleach:adjuchas": {
+      "charge": 1.0,
+      "energy_budget": 0.12
+    },
+    "ssbleach:lesser_hollow": {
+      "charge": 1.0,
+      "energy_budget": 0.08
+    }
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "ssbleach:menos_trunks"
+    ],
+    [
+      "ssbleach:lost_camp"
+    ],
+    [],
+    [
+      "ssbleach:reishi_ore"
+    ],
+    [],
+    [],
+    [
+      "ssbleach:reishi_clusters"
+    ]
+  ]
+}

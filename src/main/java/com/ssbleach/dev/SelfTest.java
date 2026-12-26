@@ -410,6 +410,7 @@ public final class SelfTest {
             check("own Bankai needs Transcendent", !DevAccess.bankai(sp, z), PlayerSoulApi.rank(sp));
         });
         captains();
+        forest(server);
         desert(server);
         town(server);
     }
@@ -602,6 +603,153 @@ public final class SelfTest {
             check("and go with the Bankai", conjured(com.ssbleach.fx.Conjured.Kind.WINGS) == 0, conjured(com.ssbleach.fx.Conjured.Kind.WINGS));
             check("a plain field isn't too hot", !com.ssbleach.captain.Hitsugaya.tooHot(sp), "");
             become(Ichigo.ASPECT, false);
+        });
+    }
+
+    /** Keeps hold of what a fight did while it went on. */
+    private static final java.util.Set<String> MOVES = new java.util.HashSet<>();
+
+    private static <T extends com.ssbleach.hollow.Fighter> T against(EntityType<T> type, double x, LivingEntity foe) {
+        T m = type.create(level);
+        m.moveTo(AT.getX() + x + 0.5, AT.getY(), AT.getZ() + 0.5, 90, 0);
+        m.setTarget(foe);
+        level.addFreshEntity(m);
+        return m;
+    }
+
+    private static void wall(int x, net.minecraft.world.level.block.state.BlockState s) {
+        for (int y = 0; y < 9; y++) {
+            for (int z = -6; z <= 6; z++) {
+                level.setBlockAndUpdate(AT.offset(x, y, z), s);
+            }
+        }
+    }
+
+    private static void watch(int times, int every, java.util.function.Supplier<String> what) {
+        for (int i = 0; i < times; i++) {
+            step(every, () -> MOVES.add(what.get()));
+        }
+    }
+
+    private static void forest(MinecraftServer server) {
+        var forest = com.ssbleach.forest.MenosForest.LEVEL;
+        step(1, () -> {
+            check("the forest exists", server.getLevel(forest) != null, "");
+            for (String q : List.of("going_under", "tall_ones", "the_king")) {
+                check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
+            }
+            for (String l : List.of("menos_forest/roots", "menos_forest/hundreds", "menos_forest/the_one_who_leads", "menos_forest/how_to_sleep", "menos_forest/the_count", "shirotsuno/zero")) {
+                check("lore " + l, com.shadowslavemod.lore.LoreBooks.get(SsBleach.id(l)) != null, "");
+            }
+            check("the king's blade is a Memory", MemoryApi.exists(com.ssbleach.forest.MenosForest.BLADE), "");
+            var cd = com.shadowslavemod.creature.Creatures.def(against(com.ssbleach.hollow.ModEntities.SHIROTSUNO.get(), 30, null));
+            check("the king has a rank and is a boss", cd != null && cd.boss(), cd);
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            b = against(com.ssbleach.hollow.ModEntities.MENOS_GRANDE.get(), 16, a);
+            MOVES.clear();
+        });
+        watch(30, 5, () -> ((com.ssbleach.hollow.MenosGrande) b).state().name());
+        step(1, () -> {
+            check("a Menos gathers, fires and folds over", MOVES.containsAll(List.of("GATHER", "FIRE", "SPENT")), MOVES);
+            check("its Cero burns", hurt(a) > 15, hurt(a));
+            keep[0] = hurt(a);
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            b = against(com.ssbleach.hollow.ModEntities.MENOS_GRANDE.get(), 16, a);
+            MOVES.clear();
+        });
+        watch(16, 5, () -> ((com.ssbleach.hollow.MenosGrande) b).state().name());
+        step(60, () -> {
+            check("it's gathering or firing", MOVES.contains("GATHER"), MOVES + " " + hurt(a));
+            a.setHealth(a.getMaxHealth());
+            wall(3, ModBlocks.MENOS_WOOD.get().defaultBlockState());
+        });
+        step(1, () -> {
+            check("a trunk in the way stops it", hurt(a) < 8, hurt(a) + " against " + keep[0]);
+            wall(3, Blocks.AIR.defaultBlockState());
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            b = against(com.ssbleach.hollow.ModEntities.MENOS_GRANDE.get(), 3, a);
+        });
+        step(1, () -> { });
+        step(40, () -> { });
+        step(1, () -> check("and it stamps on whoever is under it", hurt(a) > 5, hurt(a)));
+        step(1, () -> {
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            b = against(com.ssbleach.hollow.ModEntities.ADJUCHAS.get(), 12, a);
+            MOVES.clear();
+        });
+        watch(40, 5, () -> ((com.ssbleach.hollow.Adjuchas) b).state().name());
+        step(1, () -> {
+            check("an Adjuchas throws and slashes", MOVES.containsAll(List.of("BOLT", "SLASH")) && hurt(a) > 20, MOVES + " " + hurt(a));
+            fresh();
+            b = against(com.ssbleach.hollow.ModEntities.ADJUCHAS.get(), 3, null);
+            Mob pack = com.ssbleach.hollow.ModEntities.LESSER_HOLLOW.get().create(level);
+            pack.setNoAi(true);
+            keep[0] = 0;
+            pack.moveTo(AT.getX() + 6, AT.getY(), AT.getZ() + 4);
+            level.addFreshEntity(pack);
+            keep[1] = 0;
+        });
+        for (int i = 0; i < 90; i++) {
+            step(7, () -> {
+                ((Mob) b).setTarget(null);
+                if (((com.ssbleach.hollow.Adjuchas) b).state() == com.ssbleach.hollow.Adjuchas.Move.HUNT) {
+                    b.invulnerableTime = 0;
+                    b.setHealth(b.getMaxHealth());
+                    b.moveTo(AT.getX() + 3.5, AT.getY(), AT.getZ() + 0.5);
+                    keep[0]++;
+                    keep[1] += b.hurt(level.damageSources().playerAttack(sp), 5) ? 0 : 1;
+                }
+            });
+        }
+        step(1, () -> check("it steps aside, but not always", keep[1] >= 3 && keep[1] < keep[0] * 0.8, keep[1] + " of " + keep[0]));
+        step(1, () -> {
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            a.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            a.setHealth(1000);
+            b = against(com.ssbleach.hollow.ModEntities.SHIROTSUNO.get(), 14, a);
+            MOVES.clear();
+        });
+        watch(100, 5, () -> ((com.ssbleach.hollow.Shirotsuno) b).state().name());
+        step(1, () -> {
+            check("the king charges, claws and stamps", MOVES.containsAll(List.of("PAW", "CHARGE", "CLAWS", "REAR")), MOVES);
+            check("and it hurts", hurt(a) > 40, hurt(a));
+            check("he isn't angry yet", !((com.ssbleach.hollow.Shirotsuno) b).isAngry(), b.getHealth());
+            b.setHealth(b.getMaxHealth() * 0.4f);
+            b.moveTo(AT.getX() + 14.5, AT.getY(), AT.getZ() + 0.5);
+            MOVES.clear();
+        });
+        watch(50, 5, () -> ((com.ssbleach.hollow.Shirotsuno) b).state().name());
+        step(1, () -> {
+            check("at half health his hide splits and he fires", ((com.ssbleach.hollow.Shirotsuno) b).isAngry() && MOVES.containsAll(List.of("SPLIT", "FIRE")), MOVES);
+            wall(-6, Blocks.STONE.defaultBlockState());
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-4, 0, false);
+            a.setPos(AT.getX() - 4, AT.getY(), AT.getZ() + 0.5);
+            b = against(com.ssbleach.hollow.ModEntities.SHIROTSUNO.get(), 6, a);
+            MOVES.clear();
+        });
+        watch(50, 4, () -> ((com.ssbleach.hollow.Shirotsuno) b).state().name());
+        step(1, () -> {
+            check("a charge into a wall leaves him dazed", MOVES.contains("DAZED"), MOVES);
+            wall(-6, Blocks.AIR.defaultBlockState());
+            fresh();
+        });
+        step(12, () -> { });
+        step(1, () -> {
+            for (var k : List.of(com.ssbleach.fx.Conjured.Kind.BEAM, com.ssbleach.fx.Conjured.Kind.WEAK, com.ssbleach.fx.Conjured.Kind.ORB)) {
+                check("no " + k + " left behind", conjured(k) == 0, conjured(k));
+            }
         });
     }
 

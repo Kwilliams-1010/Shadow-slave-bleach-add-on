@@ -22,6 +22,11 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<WingedHollow>> WINGED_HOLLOW = TYPES.register("winged_hollow", () -> EntityType.Builder.<WingedHollow>of(WingedHollow::new, MobCategory.MONSTER).sized(1.5f, 1.3f).clientTrackingRange(10).updateInterval(2).build("winged_hollow"));
     public static final RegistryObject<EntityType<GrandFisher>> GRAND_FISHER = TYPES.register("grand_fisher", () -> EntityType.Builder.<GrandFisher>of(GrandFisher::new, MobCategory.MONSTER).sized(3.6f, 3.1f).clientTrackingRange(12).fireImmune().build("grand_fisher"));
 
+    // The Forest of Menos
+    public static final RegistryObject<EntityType<MenosGrande>> MENOS_GRANDE = TYPES.register("menos_grande", () -> EntityType.Builder.<MenosGrande>of(MenosGrande::new, MobCategory.MONSTER).sized(2.6f, 11.2f).clientTrackingRange(12).fireImmune().build("menos_grande"));
+    public static final RegistryObject<EntityType<Adjuchas>> ADJUCHAS = TYPES.register("adjuchas", () -> EntityType.Builder.<Adjuchas>of(Adjuchas::new, MobCategory.MONSTER).sized(1.1f, 2.7f).clientTrackingRange(10).updateInterval(2).build("adjuchas"));
+    public static final RegistryObject<EntityType<Shirotsuno>> SHIROTSUNO = TYPES.register("shirotsuno", () -> EntityType.Builder.<Shirotsuno>of(Shirotsuno::new, MobCategory.MONSTER).sized(3.1f, 3.7f).clientTrackingRange(12).updateInterval(2).fireImmune().build("shirotsuno"));
+
     public static final RegistryObject<EntityType<Townsfolk>> TOWNSFOLK = TYPES.register("townsfolk", () -> EntityType.Builder.<Townsfolk>of(Townsfolk::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).fireImmune().build("townsfolk"));
     public static final RegistryObject<EntityType<StrawDummy>> STRAW_DUMMY = TYPES.register("straw_dummy", () -> EntityType.Builder.<StrawDummy>of(StrawDummy::new, MobCategory.MISC).sized(0.9f, 2.1f).clientTrackingRange(8).fireImmune().build("straw_dummy"));
 
@@ -36,11 +41,16 @@ public final class ModEntities {
             e.put(LESSER_HOLLOW.get(), Hollow.attributes().build());
             e.put(WINGED_HOLLOW.get(), WingedHollow.attributes().build());
             e.put(GRAND_FISHER.get(), GrandFisher.attributes().build());
+            e.put(MENOS_GRANDE.get(), MenosGrande.attributes().build());
+            e.put(ADJUCHAS.get(), Adjuchas.attributes().build());
+            e.put(SHIROTSUNO.get(), Shirotsuno.attributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());
             e.put(STRAW_DUMMY.get(), StrawDummy.attributes().build());
         });
         bus.addListener((SpawnPlacementRegisterEvent e) -> {
             e.register(LESSER_HOLLOW.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+            e.register(MENOS_GRANDE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+            e.register(ADJUCHAS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
             e.register(WINGED_HOLLOW.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         });
     }

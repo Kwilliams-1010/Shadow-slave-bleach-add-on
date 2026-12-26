@@ -37,6 +37,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> REISHI_ORE = add("reishi_ore", () -> new DropExperienceBlock(stone().lightLevel(s -> 5), UniformInt.of(1, 4)));
     public static final RegistryObject<Block> DEAD_QUARTZ = add("dead_quartz", () -> new DeadQuartz(Properties.of().mapColor(MapColor.QUARTZ).strength(1.6f, 3).sound(SoundType.CALCITE).noOcclusion()));
 
+    // The Forest of Menos
+    public static final RegistryObject<Block> MENOS_WOOD = add("menos_wood", () -> new Block(Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.5f, 4).sound(SoundType.NETHER_WOOD)));
+    public static final RegistryObject<Block> MENOS_TRUNK = BLOCKS.register("menos_trunk", () -> new com.ssbleach.forest.MenosTrunk(Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.5f, 4).sound(SoundType.NETHER_WOOD).noOcclusion()));
+    public static final RegistryObject<Block> ASHEN_SOIL = add("ashen_soil", () -> new Block(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6f).sound(SoundType.SOUL_SOIL)));
+    public static final RegistryObject<Block> REISHI_CLUSTER = add("reishi_cluster", () -> new com.ssbleach.forest.ReishiCluster(Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.8f).sound(SoundType.AMETHYST_CLUSTER).noOcclusion().noCollission().lightLevel(s -> 12)));
+
     // The Seireitei
     public static final RegistryObject<Block> PLASTER = add("white_plaster", () -> new Block(stone()));
     public static final RegistryObject<Block> TIMBER = add("dark_timber", () -> new RotatedPillarBlock(wood()));

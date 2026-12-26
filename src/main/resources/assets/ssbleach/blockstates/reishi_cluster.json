@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=up": [
+      {
+        "model": "ssbleach:block/cluster/0"
+      },
+      {
+        "model": "ssbleach:block/cluster/1"
+      },
+      {
+        "model": "ssbleach:block/cluster/2"
+      }
+    ],
+    "facing=down": [
+      {
+        "model": "ssbleach:block/cluster/0",
+        "x": 180
+      },
+      {
+        "model": "ssbleach:block/cluster/1",
+        "x": 180
+      },
+      {
+        "model": "ssbleach:block/cluster/2",
+        "x": 180
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "ssbleach:block/cluster/0",
+        "x": 90
+      },
+      {
+        "model": "ssbleach:block/cluster/1",
+        "x": 90
+      },
+      {
+        "model": "ssbleach:block/cluster/2",
+        "x": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "ssbleach:block/cluster/0",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/cluster/1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/cluster/2",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "ssbleach:block/cluster/0",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/cluster/1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/cluster/2",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "ssbleach:block/cluster/0",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "ssbleach:block/cluster/1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "ssbleach:block/cluster/2",
+        "x": 90,
+        "y": 270
+      }
+    ]
+  }
+}

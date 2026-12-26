@@ -28,12 +28,16 @@ public final class ClientSetup {
         bus.addListener(RobeClient::bake);
         bus.addListener(BladeModels::ask);
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
+        bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("menos_forest"), new ForestSky()));
         bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SkinnedMesh::reload));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.LESSER_HOLLOW.get(), HollowRenderers.Lesser::new);
             e.registerEntityRenderer(ModEntities.WINGED_HOLLOW.get(), HollowRenderers.Winged::new);
             e.registerEntityRenderer(ModEntities.GRAND_FISHER.get(), HollowRenderers.Fisher::new);
             e.registerEntityRenderer(ModEntities.TOWNSFOLK.get(), FolkRenderers.Folk::new);
+            e.registerEntityRenderer(ModEntities.MENOS_GRANDE.get(), ForestRenderers.Grande::new);
+            e.registerEntityRenderer(ModEntities.ADJUCHAS.get(), ForestRenderers.Quick::new);
+            e.registerEntityRenderer(ModEntities.SHIROTSUNO.get(), ForestRenderers.King::new);
             e.registerEntityRenderer(ModEntities.CONJURED.get(), ConjuredRenderer::new);
             e.registerEntityRenderer(ModEntities.STRAW_DUMMY.get(), FolkRenderers.Dummy::new);
         });
@@ -79,5 +83,6 @@ public final class ClientSetup {
         e.register((s, layer) -> layer == 2 ? 0x5CC4FF : 0xFFFFFF, ModItems.ZANGETSU.get());
         e.register((s, layer) -> layer == 2 ? 0xFF9EC4 : 0xFFFFFF, ModItems.SENBONZAKURA.get());
         e.register((s, layer) -> layer == 2 ? 0x86D8FF : 0xFFFFFF, ModItems.HYORINMARU.get());
+        e.register((s, layer) -> layer == 2 ? 0xFF6A5A : 0xFFFFFF, ModItems.SHIROTSUNO_BLADE.get());
     }
 }

@@ -29,6 +29,9 @@ def sheet(points, thick, edge=1.0):
     return lambda p: np.min([tri(p, P[0], P[i], P[i + 1]) for i in range(1, len(P) - 1)], axis=0) - thick
 def mirror(v): return (-v[0], *v[1:])
 
+def shine(rgb):
+    """A glow with its brightness as its opacity, ready to lie over the skin."""
+    a = np.clip(rgb.max(-1, keepdims=True), 0, 255); return np.dstack([(rgb / np.maximum(a, 1) * 255)[..., ::-1], a]).clip(0, 255).astype(np.uint8)
 class Figure:
     def __init__(self, blend=1.8): self.bones, self.soft, self.hard, self.glow, self.cuts, self.blend = [], [], [], [], [], blend
     def bone(self, name, parent, pivot): self.bones.append((name, parent, A(*pivot))); return name
@@ -37,6 +40,7 @@ class Figure:
     def light(self, bone, f): self.glow.append((bone, f))
     def cut(self, f, only=None): self.cuts.append((f, only))              # only: "horn" or "flesh"
     def groups(self, p):
+        if len(p) > 40000: return tuple(np.concatenate(k) for k in zip(*(self.groups(p[i:i + 40000]) for i in range(0, len(p), 40000))))   # in slices, or it needs gigabytes
         def soft(items, k): d = np.stack([f(p) for _, f in items]); m = d.min(0); return m - k * np.log(np.exp(-(d - m) / k).sum(0))
         s = soft(self.soft, self.blend); h = soft(self.hard, 0.22) if self.hard else np.full(len(p), 99.0); g = np.min([f(p) for _, f in self.glow], axis=0) if self.glow else np.full(len(p), 99.0)
         for f, only in self.cuts:
@@ -46,11 +50,12 @@ class Figure:
         return s, h, g
     def dist(self, p):
         out = np.empty(len(p))
-        for i in range(0, len(p), 200000): out[i:i + 200000] = np.min(self.groups(p[i:i + 200000]), axis=0)
+        for i in range(0, len(p), 40000): out[i:i + 40000] = np.min(self.groups(p[i:i + 40000]), axis=0)
         return out
     def normal(self, p, e=0.08): return unit(np.stack([self.dist(p + np.eye(3)[i] * e) - self.dist(p - np.eye(3)[i] * e) for i in range(3)], 1))
     def weights(self, p):
         """Up to three bones for each point, by how close each bone's own shapes are."""
+        if len(p) > 40000: return tuple(np.concatenate(k) for k in zip(*(self.weights(p[i:i + 40000]) for i in range(0, len(p), 40000))))
         names = [b[0] for b in self.bones]; d = np.full((len(names), len(p)), 1e3)
         for b, f in [i for i in self.soft + self.hard + self.glow if i[0]] + getattr(self, 'rig', []): k = names.index(b); d[k] = np.minimum(d[k], f(p))
         d = d - d.min(0); w = np.exp(-np.minimum(d, 60) / max(0.5, self.blend * 1.1)); w = np.vstack([w, np.zeros((max(0, 3 - len(w)), w.shape[1]))]); top = np.argsort(-w, 0)[:3]; v = np.take_along_axis(w, top, 0); v[v < 0.04 * v[0]] = 0; return top.T, (v / v.sum(0)).T
@@ -88,12 +93,13 @@ def build(fig, paint, lo, hi, step, tris, size, out, name):
     nh = fig.normal(p); ao = np.ones(len(p))
     for h in (0.7, 1.6, 3.4): ao -= np.clip(h - fig.dist(p + nh * h), 0, h) / h * 0.3                          # corners are darker
     s, h, gl = fig.groups(p); kind = np.argmin([s, h, gl], axis=0); edge = np.abs(s - h)
-    c, glow = paint(p, nh, kind, edge); light = 0.62 + 0.38 * np.clip(ao, 0, 1) + 0.16 * np.einsum("ij,ij->i", nh - nlow, np.broadcast_to(A(-0.3, 0.85, -0.45), nh.shape)); c = np.where((kind == 2)[:, None] & (not getattr(fig, 'matte', False)), c, c * np.clip(ao, 0.15, 1)[:, None] ** 0.8 * np.clip(light, 0.3, 1.25)[:, None])
+    c, glow, *more = paint(p, nh, kind, edge); light = 0.62 + 0.38 * np.clip(ao, 0, 1) + 0.16 * np.einsum("ij,ij->i", nh - nlow, np.broadcast_to(A(-0.3, 0.85, -0.45), nh.shape)); c = np.where((kind == 2)[:, None] & (not getattr(fig, 'matte', False)), c, c * np.clip(ao, 0.15, 1)[:, None] ** 0.8 * np.clip(light, 0.3, 1.25)[:, None])
     img = np.zeros((size, size, 3)); img[hit] = np.clip(c, 0, 255); em = np.zeros((size, size, 3)); em[hit] = np.clip(glow, 0, 255)
     i = ndimage.distance_transform_edt(~hit, return_distances=False, return_indices=True); img, em = img[i[0], i[1]], em[i[0], i[1]]           # no seams at the edges of the pieces
     os.makedirs(out + "textures/entity", exist_ok=True); os.makedirs(out + "meshes", exist_ok=True)
     cv2.imwrite(out + f"textures/entity/{name}.png", img[..., ::-1].astype(np.uint8))
-    if fig.glow and not getattr(fig, "matte", False): cv2.imwrite(out + f"textures/entity/{name}_glow.png", em[..., ::-1].astype(np.uint8))
+    if fig.glow and not getattr(fig, "matte", False): cv2.imwrite(out + f"textures/entity/{name}_glow.png", shine(em))
+    if more: em2 = np.zeros((size, size, 3)); em2[hit] = np.clip(more[0], 0, 255); cv2.imwrite(out + f"textures/entity/{name}_wrath.png", shine(em2[i[0], i[1]]))   # shown when it's angry
     idx, w = fig.weights(P); names = [b[0] for b in fig.bones]
     with open(out + f"meshes/{name}.bin", "wb") as o:
         o.write(struct.pack(">i", len(names)))

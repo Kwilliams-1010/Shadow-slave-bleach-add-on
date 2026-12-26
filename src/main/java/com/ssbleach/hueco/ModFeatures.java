@@ -31,6 +31,10 @@ public final class ModFeatures {
     public static final RegistryObject<Feature<?>> TOWN = FEATURES.register("seireitei", com.ssbleach.seireitei.TownFeature::new);
     public static final RegistryObject<Feature<?>> BLOSSOM = FEATURES.register("blossom_tree", com.ssbleach.seireitei.BlossomTree::new);
 
+    public static final RegistryObject<Feature<?>> TRUNKS = FEATURES.register("menos_trunks", com.ssbleach.forest.ForestFeatures.Trunks::new);
+    public static final RegistryObject<Feature<?>> CLUSTERS = FEATURES.register("reishi_clusters", com.ssbleach.forest.ForestFeatures.Clusters::new);
+    public static final RegistryObject<Feature<?>> CAMP = FEATURES.register("lost_camp", com.ssbleach.forest.ForestFeatures.Camp::new);
+
     private ModFeatures() {
     }
 

@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert, three captains' Aspects with their Bankai and Memories (Ichigo, Byakuya and Hitsugaya), and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert and the Forest of Menos under it, three captains' Aspects with their Bankai and Memories (Ichigo, Byakuya and Hitsugaya), and a zanpakutō of your own. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -151,6 +151,68 @@
       ]
     },
     {
+      "id": "ssbleach_forest",
+      "title": "The Forest of Menos",
+      "icon": "ssbleach:reishi_cluster",
+      "entries": [
+        {
+          "title": "Going Down",
+          "lines": [
+            "Under the White Desert is a cave so wide that a forest grew in it. You can go once you've **beaten Grand Fisher** and you're **Ascended**.",
+            "",
+            "Stand in the White Desert, **sneak** and hold right-click with your Garganta Key. Use the key in the forest to climb back up to the desert."
+          ]
+        },
+        {
+          "title": "The Forest",
+          "lines": [
+            "It's dark, and the only light comes from the crystals.",
+            "",
+            "- **Reishi Clusters** glow blue. Break one for Reishi Dust.",
+            "- **Lost camps** belonged to people who came down before you. Each has a chest.",
+            "- The trunks go all the way up to the roof. Keep one between you and anything that's charging up."
+          ]
+        },
+        {
+          "title": "Menos Grande",
+          "lines": [
+            "A Hollow taller than a house (Fallen). It's slow, but it can reach you from very far away.",
+            "",
+            "- When light gathers at its mouth, **get behind a trunk**. Two seconds later it fires a **Cero**, and the Cero follows you slowly.",
+            "- Afterwards it's worn out and **bends down for three seconds**. That's when you can reach its mask.",
+            "- Stay out from under its feet: it stamps.",
+            "",
+            "It drops a lot of Menos Cloth."
+          ]
+        },
+        {
+          "title": "Adjuchas",
+          "lines": [
+            "Smaller, quicker and much smarter (Corrupted). It leads Lesser Hollows and lets them go first.",
+            "",
+            "- It **steps aside** when you swing. Wait for it to attack, then hit it.",
+            "- From a distance it throws a green bolt.",
+            "- With its Hollows dead, it stops dodging as often.",
+            "",
+            "It can drop an Intact Mask, which the Captain's Haori needs."
+          ]
+        },
+        {
+          "title": "Shirotsuno",
+          "lines": [
+            "The king of the forest. Kill **six Menos Grande or Adjuchas** and he comes looking for you.",
+            "",
+            "- **Head down, pawing the ground**: he's about to charge. Step aside and let him hit a trunk. He'll be dazed.",
+            "- **Rearing up**: he's about to stamp, and antlers will burst out of the ground in lines. Stand between the lines.",
+            "- **Claws**: two quick swipes. Back off after the first.",
+            "- At half health his hide splits open. He's faster, and he fires a red Cero from between his antlers.",
+            "",
+            "Everyone who fought him gets his blade, a Memory called **Shirotsuno**."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_blades",
       "title": "The Five Blades",
       "icon": "ssbleach:zangetsu",
@@ -268,7 +330,7 @@
         {
           "title": "Materials",
           "lines": [
-            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts. **Reishi Ore** also gives Reishi Dust."
+            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts and the forest's lost camps. Menos Grande are the best source of Menos Cloth, and Adjuchas of Intact Masks. **Reishi Ore** also gives Reishi Dust."
           ]
         }
       ]

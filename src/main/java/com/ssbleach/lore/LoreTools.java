@@ -38,7 +38,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = SsBleach.ID)
 public final class LoreTools {
     /** Places of ours that books can be found in. Any place Shadow Slave uses works too. */
-    public static final List<String> PLACES = List.of("white_desert", "seireitei", "grand_fisher");
+    public static final List<String> PLACES = List.of("white_desert", "menos_forest", "seireitei", "grand_fisher", "shirotsuno");
     private static final String PACK = "ssbleach_lore", FOLDER = "data/ssbleach_world/lore_books";
 
     private LoreTools() {
