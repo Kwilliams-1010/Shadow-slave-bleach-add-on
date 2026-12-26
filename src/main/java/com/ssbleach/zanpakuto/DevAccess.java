@@ -25,8 +25,32 @@ public final class DevAccess {
         return out;
     }
 
+    /** Blades as the quiz would make them. */
+    public static List<net.minecraft.world.item.ItemStack> made(int count) {
+        java.util.Random r = new java.util.Random(11);
+        List<Zanpakuto> out = new ArrayList<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (int i = 0; i < count; i++) {
+            byte[] a = new byte[Quiz.QUESTIONS];
+            Zanpakuto z;
+            do {
+                for (int k = 0; k < a.length; k++) {
+                    a[k] = (byte) r.nextInt(Quiz.ANSWERS);
+                }
+                z = Zanpakuto.forge(a, r.nextLong(), names::contains);
+            } while (z.element().ordinal() != i % 8);
+            names.add(z.name());
+            out.add(z);
+        }
+        return stacks(out);
+    }
+
     public static List<net.minecraft.world.item.ItemStack> stacks() {
-        return oneOfEach().stream().map(z -> {
+        return stacks(oneOfEach());
+    }
+
+    private static List<net.minecraft.world.item.ItemStack> stacks(List<Zanpakuto> all) {
+        return all.stream().map(z -> {
             net.minecraft.world.item.ItemStack s = new net.minecraft.world.item.ItemStack(com.ssbleach.item.ModItems.ZANPAKUTO.get());
             s.getOrCreateTag().put("zanpakuto", ZanpakutoItem.write(z));
             s.getTag().putString("owner_name", "Tester");

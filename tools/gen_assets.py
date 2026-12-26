@@ -88,7 +88,7 @@ def entry(t, *lines): return {"title": t, "lines": list(lines)}
 dump("guide/en_us.json", {"chapters": [
  {"id": "ssbleach_start", "title": "Start Here", "icon": "ssbleach:zanpakuto", "entries": [
   entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. The Bleach realms come later."),
-  entry("Your Own Zanpakutō", "The first time you enter one of the Bleach realms, a blank sword asks you six questions. Your answers decide what it becomes. Until the realms arrive, type **/ssbleach quiz** to begin.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has. You only get one, so answer honestly."),
+  entry("Your Own Zanpakutō", "The first time you enter one of the Bleach realms, a blank sword asks you six questions. Your answers decide what it becomes. Until the realms arrive, type **/ssbleach quiz** to begin.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has, and that name shapes how it looks: its colors, the grain of its steel, the engraving along the blade, its guard, its fittings and its grip. You only get one, so answer honestly."),
   entry("Using It", "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.", "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.", "", "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."),
  ]},
  {"id": "ssbleach_blades", "title": "The Five Blades", "icon": "ssbleach:zangetsu", "entries": [
@@ -137,13 +137,22 @@ def hand(bow):
     return {**d,"ground":{"translation":[0,2,0],"scale":[0.7,0.7,0.7]},"fixed":{"rotation":[0,180,0]}}
 def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0):
     return obj(m, hand(bow), steel="mesh/"+steel, metal="mesh/"+metal, guard="mesh/guard_"+guard, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}))
-over=[]
-for i,g in enumerate(STYLES):
-    for j,e in enumerate(ELEMENTS):
-        model(f"zanpakuto_{g}_{e}", katana("katana_"+g,"steel","metal","gold","wrap",e,g), f"zanpakuto_hilt_{g}", "zanpakuto_steel", f"zanpakuto_temper_{e}")
-        over.append({"predicate":{"ssbleach:look":(1+i*8+j)/64},"model":f"ssbleach:item/zanpakuto_{g}_{e}"})
-model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank",guard="blank"), "zanpakuto_blank", overrides=over)
-model("zangetsu", katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9), "zangetsu")
+# The players' own blades: one little model for each part, which BladeModels.java puts together.
+def part(name, m, tex, *mats): dump(f"models/item/part/{name}.json", obj(m, {}, **{k: "mesh/"+tex for k in mats}))
+os.makedirs(os.path.join(root,"models/item/part"),exist_ok=True)
+for k in range(mesh.GRAINS): part(f"steel_{k}","part_steel",f"grain_{k}","steel")
+for e in ELEMENTS:
+    part(f"temper_{e}","part_temper",f"temper_{e}","temper")
+    for k in range(mesh.CARVINGS): part(f"carving_{e}_{k}","part_carving",f"carving_{e}_{k}","carving")
+for g in STYLES:
+    for k in range(mesh.CUTS): part(f"guard_{g}_{k}",f"part_guard_{g}",f"cut_{k}","guard")
+for k in range(mesh.WEAVES): part(f"wrap_{k}","part_wrap",f"weave_{k}","wrap")
+part("grip","part_grip","grip","grip"); part("fittings","part_fittings","fitting","metal","collar")
+for f in sorted(os.listdir(os.path.join(root,"textures/item/mesh"))):
+    if f.startswith("icon_"): dump(f"models/item/part/{f[:-4]}.json", {"parent":"minecraft:item/generated","textures":{"layer0":"ssbleach:item/mesh/"+f[:-4]}})
+model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank",guard="blank"), "zanpakuto_blank")
+z=katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9); z["textures"]["carving"]="ssbleach:item/mesh/carving_zangetsu"
+model("zangetsu", z, "zangetsu")
 PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},"thirdperson_lefthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},
  "ground":{"translation":[0,2,0],"scale":[0.5,0.5,0.5]},"fixed":{"rotation":[0,180,0]},"head":{"rotation":[0,180,0],"translation":[0,13,7]}}

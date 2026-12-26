@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "ssbleach:models/item/mesh/part_guard_step.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "render_type": "minecraft:translucent",
+  "gui_light": "front",
+  "textures": {
+    "guard": "ssbleach:item/mesh/cut_1",
+    "particle": "ssbleach:item/mesh/cut_1"
+  },
+  "display": {}
+}

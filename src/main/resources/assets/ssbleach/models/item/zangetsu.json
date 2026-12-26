@@ -16,7 +16,8 @@
       "wrap": "ssbleach:item/mesh/wrap_zangetsu",
       "grip": "ssbleach:item/mesh/grip",
       "temper": "ssbleach:item/mesh/temper_line",
-      "particle": "ssbleach:item/mesh/steel_zangetsu"
+      "particle": "ssbleach:item/mesh/steel_zangetsu",
+      "carving": "ssbleach:item/mesh/carving_zangetsu"
     },
     "display": {
       "thirdperson_righthand": {

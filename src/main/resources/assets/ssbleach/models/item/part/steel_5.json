@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "ssbleach:models/item/mesh/part_steel.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "render_type": "minecraft:translucent",
+  "gui_light": "front",
+  "textures": {
+    "steel": "ssbleach:item/mesh/grain_5",
+    "particle": "ssbleach:item/mesh/grain_5"
+  },
+  "display": {}
+}

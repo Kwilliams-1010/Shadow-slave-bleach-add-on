@@ -50,13 +50,10 @@ public record Zanpakuto(String name, String meaning, String phrase, Element elem
         return end.length() == 1 ? first + "-" + end : first + end;
     }
 
-    /** The element's colour, nudged so two blades of one element still look different. */
+    /** A colour of its own within the element's family: the hue turns up to 25 degrees, and it can be softer or deeper. */
     private static int tint(int base, Random r) {
-        int out = 0;
-        for (int shift = 16; shift >= 0; shift -= 8) {
-            int v = (base >> shift & 255) + r.nextInt(49) - 24;
-            out |= Math.max(0, Math.min(255, v)) << shift;
-        }
-        return out;
+        float[] c = Design.hsv(base);
+        float hue = c[0] + (r.nextFloat() - 0.5f) * 50 / 360f;
+        return Design.rgb(hue, c[1] * (0.75f + 0.5f * r.nextFloat()) + 0.04f, c[2] * (0.8f + 0.3f * r.nextFloat()));
     }
 }

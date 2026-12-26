@@ -2,7 +2,7 @@
 import math, os
 import numpy as np, cv2
 import art
-from art import L, G, GRIP, col, mix, smooth, width_at, wave
+from art import L, G, GRIP, col, mix, smooth, width_at, wave, Draw
 
 class Mesh:
     def __init__(self): self.v, self.t, self.n, self.f = [], [], [], {}
@@ -19,6 +19,10 @@ class Mesh:
                 if keep is not None and not keep[i, j]: continue
                 q = [base + i * b + j, base + (i + 1) * b + j, base + (i + 1) * b + j + 1, base + i * b + j + 1]
                 out.append(q[::-1] if flip else q)
+    def trim(self):
+        """Drops the points nothing uses."""
+        used = sorted({i for fs in self.f.values() for q in fs for i in q}); new = {o: n for n, o in enumerate(used)}
+        self.v, self.t, self.n = [[x[i] for i in used] for x in (self.v, self.t, self.n)]; self.f = {k: [[new[i] for i in q] for q in fs] for k, fs in self.f.items()}; return self
     def save(self, folder, name, mats):
         with open(os.path.join(folder, name + ".mtl"), "w") as m:
             for k, tint in mats.items(): m.write(f"newmtl {k}\nKd 1 1 1\nmap_Kd #{k}\n" + (f"forge_TintIndex {tint}\n" if tint is not None else "") + "\n")
@@ -58,12 +62,12 @@ def guard(m, style, bow, metal="guard"):
         pos.append(place(G + bend(q, w) + h * thick, q, w, bow)); uv.append(np.stack([0.5 + 0.48 * k * s, 0.5 + 0.48 * k * c], -1))
     m.grid(metal, pos, uv, flip=True)
 
-def sword(folder, name, style, w=1.15, bow=3.0, thick=0.36, tempered=True):
+def sword(folder, name, style, parts=None, w=1.15, bow=3.0, thick=0.36, tempered=True, carved=False):
     m = Mesh(); tip = L - 0.6; start = tip - 3.4 * w
     u = np.concatenate([np.linspace(G + 0.2, start, 34), start + (tip - start) * np.sin(np.linspace(0, math.pi / 2, 14))[1:]])
     wd = width_at(u, w); top = wd * np.where(u > start, 2 * np.sqrt(np.clip(1 - ((u - start) / (tip - start)) ** 2, 0, 1)) - 1, 1)
     fade = np.where(u > start, np.clip((top + wd) / (2 * wd), 0, 1), 1)
-    ridge = np.minimum(-0.24 * wd, top); T = lambda q: np.stack([(u - G) / (L - G), np.clip((q / wd + 1) / 2, 0.01, 0.99)], -1)
+    ridge = np.minimum(-0.48 * wd, top); T = lambda q: np.stack([(u - G) / (L - G), np.clip((q / wd + 1) / 2, 0.01, 0.99)], -1)
     body = np.minimum(fade ** 0.6, 1) * (1 - 0.22 * smooth(G, L, u)); mid = np.minimum(0.4 * wd, top)
     # Each face keeps one direction along its whole length, so light runs down the blade without breaking at the point.
     lean = (place(u, 0 * u + 1, 0 * u, bow) - place(u, 0 * u, 0 * u, bow)) * np.array([1, -1, 1]); lean /= np.linalg.norm(lean, axis=-1, keepdims=True)
@@ -74,6 +78,7 @@ def sword(folder, name, style, w=1.15, bow=3.0, thick=0.36, tempered=True):
         zr, zm = thick * body, thick * 0.62 * body
         strip("steel", -wd, thick * 0.62 * body, ridge, zr, (-0.42, -0.3)); strip("steel", ridge, zr, mid, zm, (0.12, 0.2)); strip("steel", mid, zm, top, 0 * u, (0.2, 0.5))
         if tempered: strip("temper", ridge, zr, mid, zm, (0.12, 0.2), 0.02); strip("temper", mid, zm, top, 0 * u, (0.2, 0.5), 0.02)
+        if carved: strip("carving", -wd, thick * 0.62 * body, ridge, zr, (-0.42, -0.3), 0.035); strip("carving", ridge, zr, mid, zm, (0.12, 0.2), 0.035); strip("carving", mid, zm, top, 0 * u, (0.2, 0.5), 0.035)
     m.grid("steel", np.stack([place(u, -wd, thick * 0.62 * body, bow), place(u, -wd, -thick * 0.62 * body, bow)], 1), np.stack([T(-wd), T(-wd)], 1))
     g = np.linspace(0.9, G - 0.5, 20); bulge = 1 - 0.07 * np.sin((g - 0.9) / (G - 1.25) * math.pi)
     ring(m, "grip", g, GRIP * 0.95 * bulge, 0.8 * bulge, bow)
@@ -90,7 +95,11 @@ def sword(folder, name, style, w=1.15, bow=3.0, thick=0.36, tempered=True):
         c0 = G * (0.52 + 0.1 * sd); k2 = np.linspace(-1, 1, 11); r2 = np.sqrt(np.clip(1 - k2 ** 2, 0, 1)); th = np.linspace(-math.pi / 2, math.pi / 2, 9)
         m.grid("collar", [[place(np.float64(c0 + kk * 1.05), 0.34 * rr * math.sin(t), sd * (0.74 + 0.3 * rr * math.cos(t)), bow) for t in th] for kk, rr in zip(k2, r2)], [[(0.35 + 0.03 * i, 0.4 + 0.02 * j) for j in range(9)] for i in range(11)], flip=sd > 0)
     ring(m, "wrap", g, GRIP * 1.03 * bulge, 0.88 * bulge, bow)
-    mats = {"steel": 1, "grip": None, "metal": None, "guard": None, "collar": None, "wrap": 2, "temper": 2}
+    mats = {"steel": 1, "grip": None, "metal": None, "guard": None, "collar": None, "wrap": 2, "temper": 2, "carving": None}
+    if parts:                                                                      # one file per part, for the game to combine
+        for part, inside in parts.items():
+            one = Mesh(); one.v, one.t, one.n = m.v, m.t, m.n; one.f = {k: m.f[k] for k in inside}; one.trim().save(folder, part, {k: None for k in inside})
+        return
     m.save(folder, name, {k: t for k, t in mats.items() if k in m.f})
 
 def write(path, rgb, a=None):
@@ -100,8 +109,8 @@ def blade_space(W=1024, H=128, ss=2):
     x, y = np.meshgrid((np.arange(W * ss) + 0.5) / (W * ss), (np.arange(H * ss) + 0.5) / (H * ss)); return x * (L - G), y * 2 - 1, lambda i: cv2.resize(i.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
 def steel_tex(path, back, ridge, flat, edge):
     n, q, down = blade_space(); r = np.random.default_rng(3)
-    c = mix(np.broadcast_to(col(*back), n.shape + (3,)), col(*[(b + 2 * f) / 3 for b, f in zip(back, flat)]), smooth(-1, -0.3, q))
-    c = mix(c, col(*flat), smooth(-0.28, -0.22, q)); c = mix(c, col(*ridge), np.exp(-((q + 0.24) / 0.05) ** 2)); c = mix(c, col(*edge), smooth(0.4, 0.95, q))
+    c = mix(np.broadcast_to(col(*back), n.shape + (3,)), col(*[(b + 2 * f) / 3 for b, f in zip(back, flat)]), smooth(-1, -0.55, q))
+    c = mix(c, col(*flat), smooth(-0.52, -0.46, q)); c = mix(c, col(*ridge), np.exp(-((q + 0.48) / 0.05) ** 2)); c = mix(c, col(*edge), smooth(0.4, 0.95, q))
     grain = cv2.GaussianBlur(r.normal(0, 1, n.shape).astype(np.float32), (0, 0), 14, sigmaY=1.2); grain /= grain.std()                   # folded steel
     write(path, down(c * (1 + 0.025 * grain * (q < 0.5))[..., None]))
 def temper_tex(path, element):
@@ -149,16 +158,144 @@ def solid_tex(icon, path):
     d, lab = cv2.distanceTransformWithLabels(1 - keep, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(keep); at = np.zeros((lab.max() + 1, 2), int); at[lab[ys, xs]] = np.stack([ys, xs], 1)
     out = img.copy(); out[..., :3] = cv2.GaussianBlur(img[at[lab][..., 0], at[lab][..., 1], :3], (0, 0), 1.5) * (d > 0)[..., None] + img[..., :3] * (d == 0)[..., None]
     cv2.imwrite(path, out)
+# ---- what makes each blade its own: 6 steels, 4 layouts of 8 engravings, 8 guards, 6 grips
+GRAINS, CARVINGS, CUTS, WEAVES = 6, 4, 8, 6
+def noise(x, y, seed):
+    """Smooth random hills, the same every time."""
+    r = np.random.default_rng(seed); out = 0
+    for k in range(9): a = r.random() * 2 * math.pi; f = 0.5 + 1.1 * r.random(); out = out + np.sin((x * math.cos(a) + y * math.sin(a)) * f + r.random() * 7)
+    return out / 3
+def grain(kind, n, q):
+    """The pattern in the steel, about -1 to 1."""
+    w = noise(n * 0.9, q * 1.6, 40 + kind)
+    if kind == 0: return np.sin(q * 26 + w * 2.4 + np.sin(n * 0.5) * 1.5)                                 # long straight layers
+    if kind == 1: return np.sin((noise(n * 1.3, q * 2.4, 51) + 0.6 * w) * 8)                               # swirls, like oil on water
+    if kind == 2: return np.sin(n * 4.6 + np.sin(q * 3.4) * 1.9 + w * 0.6)                                 # ripples across the blade
+    if kind == 3: c = (n % 5.4) - 2.7; return np.sin(np.hypot(c * 1.5, q * 2.3 + 0.4) * 9 + w)             # rings, one after another
+    if kind == 4: k = np.floor(q * 3.2); x = (n * 1.7 + 0.5 * (k % 2)) % 1 - 0.5; return 1 - 2.6 * np.abs(np.hypot(x * 1.25, (q * 3.2) % 1 - 0.1) - 0.56)      # scales
+    return np.sin(n * 3.1 + q * 5.2 + w) * np.sin(n * 3.1 - q * 5.2 - w)                                   # woven diamonds
+def grain_tex(path, kind):
+    n, q, down = blade_space(); flat = (170,176,190)
+    c = mix(np.broadcast_to(col(108,114,128), n.shape + (3,)), col(*[(108+2*f)/3 for f in flat]), smooth(-1, -0.55, q)); c = mix(c, col(*flat), smooth(-0.52, -0.46, q))
+    c = mix(c, col(224,229,240), np.exp(-((q + 0.48) / 0.05) ** 2)); g = np.clip(grain(kind, n, q), -1, 1)
+    c = c * (1 + 0.17 * g * (1 - smooth(0.45, 0.75, q)))[..., None]; write(path, down(mix(c, col(252,253,255), smooth(0.5, 0.96, q))))
+
+def glyph(d, element, r):
+    """One engraved sign, drawn around 0,0 at size r. The blade's point is towards +x and its edge towards +y."""
+    c = d.c; c.save(); c.scale(r, r); lw = 0.17
+    P = lambda s, w=lw: d.path(s).pen((255,255,255), w)
+    if element == "flame": P("M -0.9 0.5 C -0.5 0.9 0.3 0.8 0.5 0.3 C 0.6 -0.1 0.2 -0.3 0.5 -0.8 C -0.1 -0.6 -0.2 -0.2 -0.1 0.1 C -0.3 0 -0.4 -0.2 -0.3 -0.5 C -0.8 -0.2 -1 0.1 -0.9 0.5"); P("M -0.4 0.5 C -0.2 0.6 0.1 0.5 0.1 0.25", 0.12)
+    elif element == "ice":
+        for i in range(6): c.save(); c.rotate(i * math.pi / 3); P("M 0 0 L 0.95 0", 0.13); P("M 0.45 -0.27 L 0.65 0 L 0.45 0.27", 0.1); P("M 0.72 -0.17 L 0.86 0 L 0.72 0.17", 0.08); c.restore()
+    elif element == "storm": d.path("M -1 0.25 L -0.2 -0.75 L -0.1 -0.12 L 1 -0.3 L 0.15 0.78 L 0.05 0.12 Z").fill((255,255,255), (255,255,255))
+    elif element == "wind": P("M -1 0.35 C -0.3 0.55 0.6 0.5 0.75 0 C 0.8 -0.45 0.15 -0.6 0.05 -0.15 C 0.05 0.1 0.35 0.15 0.4 -0.05"); P("M -0.9 -0.15 C -0.6 0 -0.3 0.02 -0.05 -0.05", 0.12); P("M -0.7 0.75 C -0.2 0.9 0.4 0.88 0.8 0.6", 0.12)
+    elif element == "shadow":
+        P("M -1 0.1 C -0.3 0.05 0.4 -0.05 1 -0.25", 0.1)                                                 # a feather
+        d.path("M -0.6 0.06 C -0.3 -0.65 0.5 -0.7 1 -0.25 C 0.5 0.45 -0.1 0.6 -0.6 0.06 Z").pen((255,255,255), 0.12)
+        for x in (-0.3, 0, 0.3, 0.58): P(f"M {x} {0.02-0.12*x} L {x+0.2} {-0.36-0.03*x}", 0.07); P(f"M {x} {0.02-0.12*x} L {x+0.22} {0.3-0.35*x}", 0.07)
+    elif element == "moon": d.path("M 0.35 -0.8 C -0.5 -0.9 -1 -0.3 -0.85 0.25 C -0.7 0.85 0 1 0.5 0.65 C -0.05 0.65 -0.4 0.3 -0.4 -0.1 C -0.4 -0.45 -0.1 -0.75 0.35 -0.8 Z").fill((255,255,255), (255,255,255)); d.path("M 0.5 -0.42 L 0.6 -0.13 L 0.9 -0.05 L 0.6 0.05 L 0.5 0.34 L 0.4 0.05 L 0.1 -0.05 L 0.4 -0.13 Z").fill((255,255,255), (255,255,255))
+    elif element == "blood":
+        for a in (-1.15, -0.55, 0, 0.55, 1.15): c.save(); c.rotate(a); P("M -0.55 0 C 0 -0.12 0.5 -0.2 0.85 0.12 C 0.95 0.28 0.8 0.36 0.7 0.26", 0.11); c.restore()      # a far-shore lily
+        P("M -0.95 0 L -0.5 0", 0.14)
+    elif element == "stone": P("M -1 0.55 L -0.45 -0.45 L -0.1 0.1 L 0.3 -0.75 L 1 0.55 Z", 0.14); P("M -0.62 -0.12 L -0.45 0.08 L -0.3 -0.1", 0.09); P("M 0.12 -0.36 L 0.32 -0.12 L 0.5 -0.36", 0.09)
+    elif element == "zangetsu":
+        for k in (-0.5, 0, 0.5): d.path(f"M -1 {k*0.8+0.3} C -0.2 {k*0.8-0.35} 0.5 {k*0.8-0.4} 1.05 {k*0.6-0.1} C 0.5 {k*0.8-0.16} -0.2 {k*0.8-0.05} -1 {k*0.8+0.3} Z").fill((255,255,255), (255,255,255))
+    c.restore()
+def carving_mask(element, how, W=1024, H=128, wide=1.15):
+    d = Draw(W * 2, H * 2, 1); c = d.c; c.scale(W * 2 / (L - G), H / wide); c.translate(0, wide)                # units along and across the blade
+    def put(x, y, r, turn=0): c.save(); c.translate(x, y * wide); c.rotate(turn); glyph(d, element, r * wide); c.restore()
+    line = lambda s, w: d.path(s).pen((255,255,255), w)
+    if element == "zangetsu":
+        put(4.6, 0.02, 0.46); put(7.9, 0, 0.36); put(10.5, -0.02, 0.27); line(f"M 12.2 {-0.06*wide} L 21.5 {-0.12*wide}", 0.12)
+    elif how == 0:                                                                                        # a marching row
+        for i in range(8): put(3.4 + i * 2.15, 0.02, 0.4)
+        for i in range(7): d.circle(4.48 + i * 2.15, 0.02 * wide, 0.1).fill((255,255,255), (255,255,255))
+    elif how == 1:                                                                                        # large at the guard, fading to nothing
+        x = 3.6
+        for i in range(8): r = 0.44 * 0.9 ** i; put(x, 0.03, r); x += r * 3.1 + 0.25
+        line(f"M {x-0.3} {0.02*wide} L 21 {-0.04*wide}", 0.07)
+    elif how == 2:                                                                                        # a pair of grooves with a panel at the guard
+        for y in (-0.4, 0.46): line(f"M 2.6 {y*wide} L 9.2 {y*wide}", 0.08)
+        for i in range(3): put(3.7 + i * 2.25, 0.03, 0.35)
+        line(f"M 9.2 {-0.4*wide} C 9.9 {-0.4*wide} 9.9 {-0.18*wide} 10.6 {-0.18*wide} L 20.6 {-0.2*wide}", 0.12); line(f"M 9.2 {0.46*wide} C 9.9 {0.46*wide} 9.9 {0.12*wide} 10.6 {0.12*wide} L 18 {0.08*wide}", 0.08)
+        put(19.5, 0.1, 0.24)
+    else:                                                                                                 # a winding stem with signs on either side
+        s = f"M 2.4 {0.04*wide}" + "".join(f" C {2.4+i*2.9+1} {(0.04+(-0.58 if i%2 else 0.56))*wide} {2.4+i*2.9+1.9} {(0.04+(-0.58 if i%2 else 0.56))*wide} {2.4+(i+1)*2.9} {0.04*wide}" for i in range(6)); line(s, 0.09)
+        for i in range(6): put(2.4 + i * 2.9 + 1.45, (0.2 if i % 2 else -0.14), 0.27, 0)
+    a = d.rgba()[..., 3]; return cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)
+def carve(mask):
+    """Cut into the steel: dark on the near wall, bright on the far lip, colour laid in between."""
+    m = np.clip(mask * 1.15, 0, 1); soft = cv2.GaussianBlur(m, (0, 0), 1.7); gy, _ = np.gradient(soft); lip = np.clip(cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 5))), (0, 0), 1.0) - m, 0, 1)
+    v = np.clip(0.86 - gy * 3.2, 0.12, 1.0); v = v * m + (1 - m) * np.where(gy > 0, 0.1, 1.0)
+    return np.repeat(v[..., None], 3, 2), np.clip(m * 0.96 + lip * 0.8, 0, 1)
+def cut_field(kind, x, y, r, a):
+    f = lambda d, w: np.clip(1 - np.abs(d) / w, 0, 1)
+    return [lambda: field_old("fang", x, y, r, a), lambda: field_old("bloom", x, y, r, a), lambda: field_old("step", x, y, r, a), lambda: field_old("ward", x, y, r, a),
+            lambda: np.maximum(f(np.sin(8 * a), 0.14), f(r - 0.53, 0.025)),                               # rays through a ring
+            lambda: f(np.hypot((r * 6 + 0.0) % 1 - 0.1, ((a / (2 * math.pi) * 18 + 0.5 * np.floor(r * 6)) % 1 - 0.5) * 1.6) - 0.52, 0.12),      # scales
+            lambda: f(r - 0.53 - 0.13 * np.sin(6 * a), 0.03) + f(r - 0.53 + 0.13 * np.sin(6 * a), 0.03),      # two rings twisted together
+            lambda: f(np.abs(np.sin(2.5 * a)) * 0.62 - (r - 0.3) * 1.35, 0.07)][kind]()                    # five-pointed star
+def field_old(style, x, y, r, a):
+    f = lambda d, w: np.clip(1 - np.abs(d) / w, 0, 1)
+    return {"fang": f(np.sin(3 * a + 9 * r), 0.16), "bloom": np.maximum(f(r - 0.36 - 0.2 * np.abs(np.cos(3 * a)), 0.03), f(np.sin(3 * a), 0.05)), "step": f(np.sin(16 * y + 2.2 * np.sin(3 * x)), 0.2),
+            "ward": np.maximum(f(((x + y) * 3.2) % 1 - 0.5, 0.09), f(((x - y) * 3.2) % 1 - 0.5, 0.09))}[style]
+def cut_tex(path, kind, S=256):
+    k = (np.arange(S * 2) + 0.5) / S - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(x, y)
+    c = 0.9 - 0.2 * np.sin(np.arctan2(y, x) * 2 + 0.6); c = c * (1 - 0.35 * np.exp(-((r - 0.66 - 0.12) / 0.04) ** 2)) + 0.12 * np.exp(-((r - 0.88) / 0.06) ** 2)
+    m = np.clip(cut_field(kind, x, y, r, a), 0, 1) * (r > 0.3) * (r < 0.76); m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6); gy, gx = np.gradient(m); v = np.clip(c * (1 - 0.62 * m) + np.clip((gx + gy) * 4, -0.4, 0.4), 0, 1)
+    write(path, cv2.resize(np.repeat(v[..., None], 3, 2).astype(np.float32), (S, S), interpolation=cv2.INTER_AREA))
+def weave(kind, x, y):
+    """Grip cloth at x along and y around (0 to 3.2): where it covers, and its shading."""
+    a, b = (x + y) % 1.6, (x - y) % 1.6; ma, mb = np.abs(a - 0.8), np.abs(b - 0.8); on = lambda t, w=0.56, e=0.03: np.clip((w - t) / e, 0, 1); hump = lambda t, w=0.56: 1 - 0.45 * np.clip(t / w, 0, 1) ** 2.2
+    first = ((x / 1.6) % 1) < 0.5
+    def cross(w): t = np.where(first & (ma < w) | (mb >= w), ma, mb); return np.maximum(on(ma, w), on(mb, w)), hump(t, w)
+    if kind == 0: return cross(0.56)                                                                      # wide diamonds
+    if kind == 1:                                                                                         # small tight diamonds
+        a2, b2 = np.abs((x * 2 + y) % 1.6 - 0.8), np.abs((x * 2 - y) % 1.6 - 0.8); t = np.where(((x / 0.8) % 1 < 0.5) & (a2 < 0.6) | (b2 >= 0.6), a2, b2); return np.maximum(on(a2, 0.6), on(b2, 0.6)), hump(t, 0.6)
+    if kind == 2: t = np.abs((x * 1.5 + y * 0.5) % 0.8 - 0.4); return on(t, 0.36), hump(t, 0.36)          # one cord wound round and round
+    if kind == 3: m, sh = cross(0.6); t = np.where(first & (ma < 0.6) | (mb >= 0.6), ma, mb); return m, sh * (1 - 0.5 * np.exp(-(t / 0.05) ** 2))      # paired bands
+    if kind == 4:                                                                                         # rings of cord, crossed at every third
+        t = np.abs((x * 2.4) % 0.8 - 0.4); m, sh = on(t, 0.37), hump(t, 0.37); k = ((x / 2.4) % 1) < 0.42; mc, sc = cross(0.5); return np.where(k, mc, m), np.where(k, sc, sh)
+    p, q = (x * 1.9) % 0.8 - 0.4, y % 0.8 - 0.4; odd = (np.floor(x * 1.9 / 0.8) + np.floor(y / 0.8)) % 2 < 1; t = np.where(odd, np.abs(p), np.abs(q)); return np.clip((0.4 - t) / 0.012, 0, 1), hump(t, 0.4) * (0.94 + 0.06 * odd)      # basket weave
+def weave_tex(path, kind, W=256, H=256, ss=2):
+    x, y = np.meshgrid((np.arange(W * ss) + 0.5) / (W * ss) * (G - 1.25) * 0.62, (np.arange(H * ss) + 0.5) / (H * ss) * 3.2); m, v = weave(kind, x, y); v = v * (0.95 + 0.05 * np.sin((x + y) * 60))
+    d = lambda i: cv2.resize(i.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA); write(path, d(np.repeat(v[..., None], 3, 2)), d(m))
+
+def icons(out):
+    """The same parts drawn flat, for the inventory."""
+    u, s = art.grid(3.0); wd = width_at(u, 1.15); q = s / wd; n = u - G
+    small = lambda i: np.dstack([cv2.resize((i[..., :3] * i[..., 3:]).astype(np.float32), (160, 160), interpolation=cv2.INTER_AREA) / np.maximum(cv2.resize(i[..., 3].astype(np.float32), (160, 160), interpolation=cv2.INTER_AREA)[..., None], 1e-4), cv2.resize(i[..., 3].astype(np.float32), (160, 160), interpolation=cv2.INTER_AREA)])
+    keep = lambda name, i: art.save(os.path.join(out, f"icon_{name}.png"), small(i))
+    base, geo = art.blade()
+    for k in range(GRAINS): g = art.down(np.repeat((1 + 0.2 * np.clip(grain(k, n, q), -1, 1) * (1 - smooth(0.45, 0.75, q)))[..., None], 3, 2), np.ones(u.shape)); keep(f"steel_{k}", art.rim(np.dstack([np.clip(base[..., :3] * g[..., :3], 0, 1), base[..., 3:]])))
+    for e in art.ELEMENTS: keep("temper_" + e, art.temper(e, geo, False))
+    fit = art.inside(np.maximum(s - geo[3], np.maximum(-wd - s, G + 1.9 - u)))
+    for e in art.ELEMENTS:
+        for k in range(CARVINGS):
+            rgb, al = carve(carving_mask(e, k)); mx, my = (n / (L - G) * 1024).astype(np.float32), ((q + 1) / 2 * 128).astype(np.float32)
+            keep(f"carving_{e}_{k}", art.down(cv2.remap(rgb.astype(np.float32), mx, my, cv2.INTER_LINEAR), cv2.remap(al.astype(np.float32), mx, my, cv2.INTER_LINEAR) * fit))
+    grip = art.inside(np.maximum(np.abs(s) - GRIP, np.maximum(1.2 - u, u - G + 0.5))); cyl = 1 - 0.5 * (s / GRIP) ** 2; keep("grip", art.rim(art.down(np.broadcast_to(col(236,230,214), u.shape + (3,)) * np.clip(cyl, 0, 1)[..., None], grip)))
+    turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
+    for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
+    for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
 ITEMS = {"mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
-    for g in art.STYLES: sword(f, "katana_" + g, g)
-    sword(f, "katana_blank", "disc", tempered=False); sword(f, "zangetsu", "disc", 2.15, 1.9, 0.6)
-    steel_tex(t + "steel.png", (104,110,124), (224,229,240), (174,180,194), (252,253,255)); steel_tex(t + "steel_blank.png", (74,78,88), (170,174,184), (130,135,146), (208,212,220)); steel_tex(t + "steel_zangetsu.png", (22,24,34), (126,136,160), (54,59,77), (228,240,253))
+    for i, g in enumerate(art.STYLES):
+        blade = {} if i else {"part_steel": ["steel"], "part_temper": ["temper"], "part_carving": ["carving"], "part_grip": ["grip"], "part_wrap": ["wrap"], "part_fittings": ["metal", "collar"]}
+        sword(f, None, g, {**blade, "part_guard_" + g: ["guard"]}, carved=True)
+    sword(f, "katana_blank", "disc", tempered=False); sword(f, "zangetsu", "disc", None, 2.15, 1.9, 0.6, carved=True)
+    steel_tex(t + "steel_blank.png", (74,78,88), (170,174,184), (130,135,146), (208,212,220)); steel_tex(t + "steel_zangetsu.png", (22,24,34), (126,136,160), (54,59,77), (228,240,253))
+    for k in range(GRAINS): grain_tex(t + f"grain_{k}.png", k)
+    for e in art.ELEMENTS:
+        for k in range(CARVINGS): write(t + f"carving_{e}_{k}.png", *carve(carving_mask(e, k)))
+    rgb, al = carve(carving_mask("zangetsu", 0, wide=2.15)); write(t + "carving_zangetsu.png", rgb * col(120,206,255), al)
+    for k in range(CUTS): cut_tex(t + f"cut_{k}.png", k)
+    for k in range(WEAVES): weave_tex(t + f"weave_{k}.png", k)
+    metal_tex(t + "fitting.png", (255,255,255), (150,150,154)); icons(t)
     for e in art.ELEMENTS + ["line"]: temper_tex(t + f"temper_{e}.png", e)
-    wrap_tex(t + "wrap.png"); wrap_tex(t + "wrap_blank.png", (164,150,130)); wrap_tex(t + "wrap_zangetsu.png", (62,64,80))
-    metal_tex(t + "metal.png", (238,240,244), (132,138,152)); metal_tex(t + "metal_dark.png", (136,142,156), (58,62,74)); metal_tex(t + "gold.png", (242,212,136), (160,120,54))
-    for g in art.STYLES: guard_tex(t + f"guard_{g}.png", g, (238,240,244), (132,138,152))
+    wrap_tex(t + "wrap_blank.png", (164,150,130)); wrap_tex(t + "wrap_zangetsu.png", (62,64,80))
+    metal_tex(t + "metal_dark.png", (136,142,156), (58,62,74))
     guard_tex(t + "guard_blank.png", "blank", (136,142,156), (58,62,74)); guard_tex(t + "guard_zangetsu.png", "zangetsu", (128,136,154), (46,50,64))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
@@ -175,7 +312,7 @@ def fabric(w, h, top, mid, bottom, seed, depth=0.16, wraps=True):
     weave = 1 + 0.018 * np.sin(np.arange(w) * 1.6)[None] * np.sin(np.arange(h) * 1.6)[:, None]
     return np.clip(c * (weave * (1 + depth * f * (0.35 + 0.65 * y)))[..., None], 0, 1)
 def robes(root):
-    from art import TEAL, WHITE, WHITE_D, INK, CLOTH, Draw, over
+    from art import TEAL, WHITE, WHITE_D, INK, CLOTH, over
     out = os.path.join(root, "textures/models/armor/"); B = ((50,52,66), (35,36,48), (23,24,33)); W = ((250,251,254), (242,244,249), (216,221,234)); S = ((252,252,254), (238,240,246), (206,211,224))
     def region(img, x, y, w, h, base, draw=None):
         layer = np.dstack([base, np.ones(base.shape[:2])]).astype(np.float32)

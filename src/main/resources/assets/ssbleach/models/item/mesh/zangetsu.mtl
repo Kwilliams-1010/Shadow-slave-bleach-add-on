@@ -29,3 +29,7 @@ Kd 1 1 1
 map_Kd #temper
 forge_TintIndex 2
 
+newmtl carving
+Kd 1 1 1
+map_Kd #carving
+

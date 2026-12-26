@@ -52,13 +52,13 @@ def blade(w=1.15, bow=3.0, back=(92,98,112), ridge=(212,217,228), flat=(168,174,
     u, s = grid(bow); wd = width_at(u, w); tip = L - 0.6; start = tip - 3.4 * w
     top = wd * np.where(u > start, 2 * np.sqrt(np.clip(1 - ((u - start) / (tip - start)) ** 2, 0, 1)) - 1, 1)
     q = s / wd
-    c = mix(np.broadcast_to(col(*back), u.shape + (3,)), col(*[(b + f) / 2 for b, f in zip(back, flat)]), smooth(-1, -0.3, q))
-    c = mix(c, col(*flat), smooth(-0.32, -0.2, q))
-    c = mix(c, col(*ridge), np.exp(-((q + 0.24) / 0.07) ** 2))                      # the ridge catches the light
+    c = mix(np.broadcast_to(col(*back), u.shape + (3,)), col(*[(b + f) / 2 for b, f in zip(back, flat)]), smooth(-1, -0.55, q))
+    c = mix(c, col(*flat), smooth(-0.54, -0.44, q))
+    c = mix(c, col(*ridge), np.exp(-((q + 0.48) / 0.07) ** 2))                      # the ridge catches the light
     c = mix(c, col(*edge), smooth(0.45, 0.98, q))
     sheen = 0.93 + 0.12 * np.exp(-((u - 0.62 * L) / 4.5) ** 2) + 0.07 * np.exp(-((u - 0.88 * L) / 2) ** 2)
     c = c * sheen[..., None]
-    c = mix(c, col(*ridge), 0.8 * np.exp(-((u - start - 0.2 * s) / 0.16) ** 2) * (q > -0.25))   # where the point begins
+    c = mix(c, col(*ridge), 0.8 * np.exp(-((u - start - 0.2 * s) / 0.16) ** 2) * (q > -0.49))   # where the point begins
     c = c * (1 - 0.45 * np.exp(-((q + 1) / 0.13) ** 2))[..., None]
     return down(c, inside(np.maximum(np.maximum(s - top, -wd - s), np.maximum(G + 0.2 - u, u - tip)))), (u, s, wd, top)
 def temper(element, geo, wrap=True):
@@ -79,13 +79,13 @@ def grip_wrap(u, s):
     top = np.where(((u * 0.62 / 1.6) % 1) < 0.5, np.abs(a - 0.8), np.abs(b - 0.8))
     shade = (0.98 - 0.34 * np.clip(top / 0.56, 0, 1) ** 2) * (1 - 0.42 * (s / GRIP) ** 2)
     return m, np.clip(shade, 0.3, 1)
-def hilt(guard, bow=3.0, wrap=None, metal=((236,238,242),(128,134,148)), skin=(236,230,214), collar=((238,206,128),(158,118,52))):
+def hilt(guard, bow=3.0, wrap=None, metal=((236,238,242),(128,134,148)), skin=(236,230,214), collar=((238,206,128),(158,118,52)), bare=False):
     u, s = grid(bow); shape = u.shape + (3,)
     # grip
     cyl = 1 - 0.5 * (s / GRIP) ** 2
     dots = 0.94 + 0.06 * np.sin(u * 14) * np.sin(s * 14)
     grip = down(np.broadcast_to(col(*skin), shape) * (cyl * dots)[..., None], inside(np.maximum(np.abs(s) - GRIP * 0.94, np.maximum(0.9 - u, u - G + 0.4))))
-    layers = [grip]
+    layers = [] if bare else [grip]
     if wrap is not None:
         m, sh = grip_wrap(u, s); layers.append(down(np.broadcast_to(col(*wrap), shape) * sh[..., None], m))
     def met(d, light, dark, t):
@@ -112,14 +112,13 @@ def rim(img, strength=0.55):
     return over(np.dstack([np.full_like(a, 0.07), np.full_like(a, 0.08), np.full_like(a, 0.12), big]), img)
 
 def swords(out):
-    steel, geo = blade()
-    save(out + "zanpakuto_steel.png", rim(steel))
-    for g in STYLES: save(out + f"zanpakuto_hilt_{g}.png", rim(hilt(g)))
-    for e in ELEMENTS: save(out + f"zanpakuto_temper_{e}.png", temper(e, geo))
     grey, _ = blade(back=(70,74,84), ridge=(166,170,180), flat=(128,133,144), edge=(206,210,218))
     save(out + "zanpakuto_blank.png", rim(over(grey, hilt("disc", wrap=(150,136,116), metal=((132,136,146),(66,70,80)), skin=(206,196,176), collar=((150,154,164),(84,88,98))))))
-    z, zg = blade(2.15, 1.9, back=(20,22,32), ridge=(120,130,152), flat=(52,57,74), edge=(226,238,252))
-    save(out + "zangetsu.png", rim(over(z, tinted(temper("line", zg, False), (92,196,255)), hilt("disc", 1.9, wrap=(52,54,68), metal=((140,146,162),(52,56,70)), skin=(222,220,214), collar=((120,126,142),(56,60,74))))))
+    import mesh
+    z, zg = blade(2.15, 1.9, back=(20,22,32), ridge=(120,130,152), flat=(52,57,74), edge=(226,238,252)); u, s, wd, top = zg
+    rgb, al = mesh.carve(mesh.carving_mask("zangetsu", 0, wide=2.15)); mx, my = ((u - G) / (L - G) * 1024).astype(np.float32), ((s / wd + 1) / 2 * 128).astype(np.float32)
+    cut = down(cv2.remap(rgb.astype(np.float32), mx, my, cv2.INTER_LINEAR), cv2.remap(al.astype(np.float32), mx, my, cv2.INTER_LINEAR) * inside(np.maximum(s - top, np.maximum(-wd - s, G + 1.9 - u))))
+    save(out + "zangetsu.png", rim(over(z, tinted(temper("line", zg, False), (92,196,255)), tinted(cut, (120,206,255)), hilt("disc", 1.9, wrap=(52,54,68), metal=((140,146,162),(52,56,70)), skin=(222,220,214), collar=((120,126,142),(56,60,74))))))
 
 # ---- everything else is drawn with cairo on a 32-unit square
 class Draw:

@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "ssbleach:models/item/mesh/part_carving.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "render_type": "minecraft:translucent",
+  "gui_light": "front",
+  "textures": {
+    "carving": "ssbleach:item/mesh/carving_storm_0",
+    "particle": "ssbleach:item/mesh/carving_storm_0"
+  },
+  "display": {}
+}

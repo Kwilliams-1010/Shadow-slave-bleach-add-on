@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "ssbleach:models/item/mesh/part_temper.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "render_type": "minecraft:translucent",
+  "gui_light": "front",
+  "textures": {
+    "temper": "ssbleach:item/mesh/temper_storm",
+    "particle": "ssbleach:item/mesh/temper_storm"
+  },
+  "display": {}
+}

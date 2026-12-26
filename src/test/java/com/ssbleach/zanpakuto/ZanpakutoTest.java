@@ -49,6 +49,23 @@ class ZanpakutoTest {
     }
 
     @Test
+    void bladesOfOneKindStillLookDifferent() {
+        Set<String> taken = new HashSet<>();
+        Set<Design> looks = new HashSet<>();
+        Set<Object> patterns = new HashSet<>();
+        for (int i = 0; i < 300; i++) { // everyone gives the same answers
+            Zanpakuto z = Zanpakuto.forge(answers(0), i * 7919L, taken::contains);
+            taken.add(z.name());
+            Design d = Design.of(z);
+            assertEquals(d, Design.of(z));
+            looks.add(d);
+            patterns.add(java.util.List.of(d.grain(), d.carving(), d.cut(), d.weave()));
+        }
+        assertEquals(300, looks.size());
+        assertTrue(patterns.size() > 240, "patterns: " + patterns.size());
+    }
+
+    @Test
     void badAnswersAreRefused() {
         assertFalse(Quiz.valid(null));
         assertFalse(Quiz.valid(new byte[5]));

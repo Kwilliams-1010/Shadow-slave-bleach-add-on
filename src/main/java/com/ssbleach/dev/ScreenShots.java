@@ -80,7 +80,11 @@ public final class ScreenShots {
             case 210 -> shot(mc, "poses_haori");
             case 211 -> mc.setScreen(new Poses(false));
             case 235 -> shot(mc, "poses_robe");
-            case 240 -> mc.stop();
+            case 236 -> mc.setScreen(new Rack(0));
+            case 250 -> shot(mc, "rack_1");
+            case 251 -> mc.setScreen(new Rack(8));
+            case 265 -> shot(mc, "rack_2");
+            case 270 -> mc.stop();
             default -> { }
         }
     }
@@ -137,6 +141,33 @@ public final class ScreenShots {
                 net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, i == 0 ? 50 : 70 + i * width / 4 - (i == 1 ? 0 : 20), i == 0 ? 330 : height - 14, i == 0 ? 210 : 92,
                         new org.joml.Quaternionf().rotateZ((float) Math.PI), null, p);
                 g.flush();
+            }
+        }
+    }
+
+    /** Eight blades in 3D, one under the other, big enough to read the engravings. */
+    private static final class Rack extends Screen {
+        private final int from;
+
+        private Rack(int from) {
+            super(Component.literal("rack"));
+            this.from = from;
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mx, int my, float t) {
+            g.fill(0, 0, width, height, 0xFF59616E);
+            List<ItemStack> all = DevAccess.made(16);
+            for (int i = 0; i < 8; i++) {
+                g.pose().pushPose();
+                g.pose().translate(width / 2f - 16, 22 + i * 28, 200);
+                g.pose().scale(290, -290, 290);
+                g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45));
+                g.pose().mulPose(com.mojang.math.Axis.YP.rotationDegrees(180));
+                minecraft.getItemRenderer().renderStatic(all.get(from + i), net.minecraft.world.item.ItemDisplayContext.FIXED, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        g.pose(), g.bufferSource(), minecraft.level, 0);
+                g.flush();
+                g.pose().popPose();
             }
         }
     }
@@ -217,7 +248,7 @@ public final class ScreenShots {
             g.fill(0, 0, width, height, 0xFF30343C);
             g.pose().pushPose();
             g.pose().scale(2, 2, 1);
-            List<ItemStack> all = DevAccess.stacks();
+            List<ItemStack> all = DevAccess.made(32);
             for (int i = 0; i < all.size(); i++) {
                 g.renderItem(all.get(i), 4 + i % 8 * 18, 4 + i / 8 * 18);
             }
