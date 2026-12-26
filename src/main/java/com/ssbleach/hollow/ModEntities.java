@@ -25,6 +25,8 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Townsfolk>> TOWNSFOLK = TYPES.register("townsfolk", () -> EntityType.Builder.<Townsfolk>of(Townsfolk::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).fireImmune().build("townsfolk"));
     public static final RegistryObject<EntityType<StrawDummy>> STRAW_DUMMY = TYPES.register("straw_dummy", () -> EntityType.Builder.<StrawDummy>of(StrawDummy::new, MobCategory.MISC).sized(0.9f, 2.1f).clientTrackingRange(8).fireImmune().build("straw_dummy"));
 
+    public static final RegistryObject<EntityType<com.ssbleach.fx.Conjured>> CONJURED = TYPES.register("conjured", () -> EntityType.Builder.<com.ssbleach.fx.Conjured>of(com.ssbleach.fx.Conjured::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).fireImmune().noSave().noSummon().build("conjured"));
+
     private ModEntities() {
     }
 

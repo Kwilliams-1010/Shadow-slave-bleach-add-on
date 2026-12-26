@@ -120,6 +120,10 @@ def swords(out):
     z, zg = blade(2.15, 1.9, back=(20,22,32), ridge=(120,130,152), flat=(52,57,74), edge=(226,238,252)); u, s, wd, top = zg
     rgb, al = mesh.carve(mesh.carving_mask("zangetsu", 0, wide=2.15)); mx, my = ((u - G) / (L - G) * 1024).astype(np.float32), ((s / wd + 1) / 2 * 128).astype(np.float32)
     cut = down(cv2.remap(rgb.astype(np.float32), mx, my, cv2.INTER_LINEAR), cv2.remap(al.astype(np.float32), mx, my, cv2.INTER_LINEAR) * inside(np.maximum(s - top, np.maximum(-wd - s, G + 1.9 - u))))
+    for n, el, how, w, bow, g, st, tint, cutc, wr, met, wv in (("senbonzakura", "blossom", 3, 1.02, 3.3, "bloom", dict(back=(214,150,176), ridge=(255,250,252), flat=(246,216,228), edge=(255,255,255)), (255,158,196), (226,92,142), (150,96,142), ((252,226,196),(176,120,92)), "wind"), ("hyorinmaru", "ice", 1, 1.28, 2.6, "ward", dict(back=(92,140,188), ridge=(240,252,255), flat=(188,222,242), edge=(255,255,255)), (134,216,255), (56,132,206), (76,146,196), ((232,244,252),(96,132,170)), "ice")):
+        b2, bg = blade(w, bow, **st); u2, s2, wd2, top2 = bg; rgb2, al2 = mesh.carve(mesh.carving_mask(el, how, wide=w)); mx2, my2 = ((u2 - G) / (L - G) * 1024).astype(np.float32), ((s2 / wd2 + 1) / 2 * 128).astype(np.float32)
+        cut2 = down(cv2.remap(rgb2.astype(np.float32), mx2, my2, cv2.INTER_LINEAR), cv2.remap(al2.astype(np.float32), mx2, my2, cv2.INTER_LINEAR) * inside(np.maximum(s2 - top2, np.maximum(-wd2 - s2, G + 1.9 - u2))))
+        save(out + n + ".png", rim(over(b2, tinted(temper(wv, bg, False), tint), tinted(cut2, cutc), hilt(g, bow, wrap=wr, metal=met, skin=(246,240,240), collar=met))))
     save(out + "zangetsu.png", rim(over(z, tinted(temper("line", zg, False), (92,196,255)), tinted(cut, (120,206,255)), hilt("disc", 1.9, wrap=(52,54,68), metal=((140,146,162),(52,56,70)), skin=(222,220,214), collar=((120,126,142),(56,60,74))))))
 
 # ---- everything else is drawn with cairo on a 32-unit square

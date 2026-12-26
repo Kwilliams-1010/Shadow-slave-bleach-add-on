@@ -409,6 +409,7 @@ public final class SelfTest {
             PlayerSoulApi.setRank(sp, Rank.AWAKENED);
             check("own Bankai needs Transcendent", !DevAccess.bankai(sp, z), PlayerSoulApi.rank(sp));
         });
+        captains();
         desert(server);
         town(server);
     }
@@ -420,6 +421,188 @@ public final class SelfTest {
 
     private static net.minecraft.world.level.block.state.BlockState townAt(int x, int y, int z) {
         return com.ssbleach.seireitei.TownProbe.at(x, y, z);
+    }
+
+    private static int conjured(com.ssbleach.fx.Conjured.Kind k) {
+        return level.getEntitiesOfClass(com.ssbleach.fx.Conjured.class, new AABB(AT).inflate(70), e -> e.kind() == k).size();
+    }
+
+    private static boolean conjuredOn(LivingEntity who) {
+        return level.getEntitiesOfClass(com.ssbleach.fx.Conjured.class, new AABB(AT).inflate(70), e -> e.on() == who).size() == 1;
+    }
+
+    private static LivingEntity foe(double x, double z, boolean moves) {
+        LivingEntity e = golem(x, z);
+        ((Mob) e).setNoAi(!moves);
+        return e;
+    }
+
+    private static void become(net.minecraft.resources.ResourceLocation aspect, boolean bankai) {
+        fresh();
+        com.ssbleach.combat.Ongoing.stop(sp, null);
+        TransformationApi.end(sp, "test");
+        PlayerSoulApi.setAspect(sp, aspect);
+        for (int i = 0; i < 5; i++) {
+            PlayerSoulApi.setSlotCooldown(sp, i, 0);
+        }
+        PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
+        Abilities.refill(sp);
+    }
+
+    private static void captains() {
+        var by = com.ssbleach.captain.Byakuya.ASPECT;
+        var hi = com.ssbleach.captain.Hitsugaya.ASPECT;
+        var frozen = com.ssbleach.captain.Captains.FROZEN.get();
+        // Changing Aspect stops whatever is running on the next tick, so give it a moment first.
+        step(5, () -> {
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            become(by, false);
+        });
+        step(12, () -> {
+            check("both captains are registered", AspectRegistryApi.get(by).isPresent() && AspectRegistryApi.get(hi).isPresent() && MemoryApi.exists(com.ssbleach.captain.Byakuya.SENBONZAKURA) && MemoryApi.exists(com.ssbleach.captain.Hitsugaya.HYORINMARU), "");
+            become(by, false);
+            a = golem(12, 0);
+            b = golem(0, 12);
+            Abilities.tryUse(sp, 0);
+            check("Scatter starts", com.ssbleach.captain.Byakuya.SCATTER.equals(AbilityApi.running(sp)), AbilityApi.running(sp));
+        });
+        step(18, () -> check("the petals are on their way", AbilityApi.running(sp) != null && hurt(b) == 0, hurt(a)));
+        step(30, () -> {
+            check("Scatter cuts where you look", hurt(a) > 5, hurt(a));
+            check("and not where you don't", hurt(b) == 0, hurt(b));
+            check("nobody close, nobody cut", sp.getHealth() == sp.getMaxHealth(), sp.getHealth());
+            sp.setYRot(0);
+            sp.setYHeadRot(0); // now towards +z
+        });
+        step(50, () -> {
+            check("it follows the eyes to someone else", hurt(b) > 3, hurt(b));
+            check("and it's still going", AbilityApi.running(sp) != null, AbilityApi.running(sp));
+        });
+        step(30, () -> {
+            check("it's over after five seconds", AbilityApi.running(sp) == null, AbilityApi.running(sp));
+            become(by, false);
+            sp.getAbilities().invulnerable = false;
+            a = golem(2, 0);
+            Abilities.tryUse(sp, 0);
+        });
+        step(2, () -> {
+            check("the flaw: too close, and the petals cut you", sp.getHealth() < sp.getMaxHealth() && sp.getHealth() >= 2, sp.getHealth());
+            become(by, false);
+            Abilities.tryUse(sp, 2);
+        });
+        step(1, () -> {
+            var passive = AspectRegistryApi.get(by).get().passives().get(0);
+            LivingEntity front = golem(3, 0), back = golem(-3, 0);
+            check("Petal Guard stops a blow from the front", passive.onTakeDamage(sp, level.damageSources().mobAttack(front), 10) == 0, "");
+            check("not from behind", passive.onTakeDamage(sp, level.damageSources().mobAttack(back), 10) == 10, "");
+            check("and it can be worn through", passive.onTakeDamage(sp, level.damageSources().mobAttack(front), 1000) > 900, "");
+        });
+        step(24, () -> {
+            become(by, false);
+            a = golem(9, 0);
+            b = golem(10.5, 1.5);
+            Abilities.tryUse(sp, 3);
+        });
+        step(14, () -> check("Sokatsui lets go", AbilityApi.running(sp) == null, ""));
+        step(30, () -> {
+            check("Sokatsui bursts on both", hurt(a) > 10 && hurt(b) > 10 && a.isOnFire(), hurt(a) + " / " + hurt(b));
+            become(by, false);
+            a = golem(8, 0);
+            Abilities.tryUse(sp, 4);
+            check("Senkei raises its ring", conjured(com.ssbleach.fx.Conjured.Kind.SWORD_RING) == 1, "");
+        });
+        step(5, () -> {
+            keep[0] = hurt(a);
+            check("its swords cut", keep[0] > 5, keep[0]);
+            a.teleportTo(a.getX() + 9, a.getY(), a.getZ());
+        });
+        step(150, () -> check("and nothing walks out", a.distanceToSqr(AT.getX() + 8.5, a.getY(), AT.getZ() + 0.5) < 26, a.position()));
+        step(30, () -> {
+            check("the ring goes away", conjured(com.ssbleach.fx.Conjured.Kind.SWORD_RING) == 0, "");
+            become(by, true);
+            a = golem(3, 0);
+            ActivationResult r = TransformationApi.start(sp, com.ssbleach.captain.Byakuya.BANKAI);
+            check("Senbonzakura Kageyoshi starts", com.ssbleach.captain.Byakuya.inBankai(sp), r);
+            check("great swords rise", conjured(com.ssbleach.fx.Conjured.Kind.GREAT_SWORD) > 4, conjured(com.ssbleach.fx.Conjured.Kind.GREAT_SWORD));
+        });
+        step(3, () -> {
+            check("the storm cuts whatever is near", hurt(a) > 5, hurt(a));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.CAPTAINS_HAORI.get()));
+            var spend = new com.shadowslavemod.api.event.EssenceSpendEvent(sp, com.shadowslavemod.api.event.EssenceSpendEvent.Source.TRANSFORMATION_UPKEEP, com.ssbleach.captain.Byakuya.BANKAI, 4);
+            MinecraftForge.EVENT_BUS.post(spend);
+            check("the Haori helps his Bankai too", spend.getAmount() == 2, spend.getAmount());
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
+        });
+        // Hitsugaya
+        step(5, () -> become(hi, false));
+        step(28, () -> {
+            become(hi, false);
+            a = golem(10, 0);
+            b = golem(20, 0);
+            c = foe(15, 7, false);
+            Abilities.tryUse(sp, 0);
+        });
+        step(24, () -> check("the dragon flies", conjured(com.ssbleach.fx.Conjured.Kind.DRAGON) == 1, conjured(com.ssbleach.fx.Conjured.Kind.DRAGON)));
+        step(1, () -> {
+            check("it goes through both in line", hurt(a) > 8 && hurt(b) > 8, hurt(a) + " / " + hurt(b));
+            check("and misses the one beside", hurt(c) == 0, hurt(c));
+            check("what it hit is frozen", b.hasEffect(frozen), b.getActiveEffects());
+            check("a frozen one can't hit back", !sp.hurt(level.damageSources().mobAttack(b), 4), "");
+            check("ice stands around it", conjured(com.ssbleach.fx.Conjured.Kind.CASE) >= 1, conjured(com.ssbleach.fx.Conjured.Kind.CASE));
+        });
+        step(70, () -> { });
+        step(5, () -> {
+            check("it thaws", !b.hasEffect(frozen) && conjured(com.ssbleach.fx.Conjured.Kind.CASE) == 0, b.getActiveEffects());
+            become(hi, false);
+            Abilities.tryUse(sp, 2);
+            check("the wall stands", conjured(com.ssbleach.fx.Conjured.Kind.PILLAR) == 7, conjured(com.ssbleach.fx.Conjured.Kind.PILLAR));
+        });
+        step(1, () -> {
+            var wall = level.getEntitiesOfClass(com.ssbleach.fx.Conjured.class, new AABB(AT).inflate(12), e -> e.kind() == com.ssbleach.fx.Conjured.Kind.PILLAR);
+            a = foe(6, 0, true);
+            net.minecraft.world.phys.Vec3 step = net.minecraft.world.entity.Entity.collideBoundingBox(a, new net.minecraft.world.phys.Vec3(-5, 0, 0), a.getBoundingBox(), level, level.getEntityCollisions(a, a.getBoundingBox().expandTowards(-5, 0, 0)));
+            check("and nothing walks through it", step.x > -4, step);
+            wall.get(0).hurt(level.damageSources().mobAttack(a), 100);
+        });
+        step(200, () -> check("but it can be broken", conjured(com.ssbleach.fx.Conjured.Kind.PILLAR) == 6, conjured(com.ssbleach.fx.Conjured.Kind.PILLAR)));
+        step(50, () -> {
+            check("and melts in the end", conjured(com.ssbleach.fx.Conjured.Kind.PILLAR) == 0, conjured(com.ssbleach.fx.Conjured.Kind.PILLAR));
+            become(hi, false);
+            a = golem(5, 0);
+            b = golem(12, 0);
+            Abilities.tryUse(sp, 3);
+        });
+        step(50, () -> {
+            check("Frozen Ground slows and hurts", hurt(a) > 3 && a.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), hurt(a));
+            check("only near it", hurt(b) == 0, hurt(b));
+            become(hi, false);
+            a = golem(6, 0);
+            for (EntityType<? extends Mob> kind : List.<EntityType<? extends Mob>>of(EntityType.VILLAGER, EntityType.COW)) {
+                Mob m = kind.create(level);
+                m.setNoAi(true);
+                m.moveTo(AT.getX() - 3.5, AT.getY(), AT.getZ() + (kind == EntityType.COW ? 3.5 : -3.5));
+                level.addFreshEntity(m);
+                c = kind == EntityType.VILLAGER ? m : c;
+            }
+            Abilities.tryUse(sp, 4);
+        });
+        step(26, () -> check("the first flakes only slow", hurt(a) < 5, hurt(a)));
+        step(3, () -> {
+            check("villagers and cows are left alone", hurt(c) == 0 && !c.hasEffect(frozen) && level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class, new AABB(AT).inflate(12)).stream().allMatch(x -> hurt(x) == 0), hurt(c));
+            check("the third opens a flower", conjured(com.ssbleach.fx.Conjured.Kind.FLOWER) == 1 && conjuredOn(a) && a.hasEffect(frozen) && hurt(a) > 20, hurt(a) + " " + level.getEntitiesOfClass(com.ssbleach.fx.Conjured.class, new AABB(AT).inflate(70), e -> e.kind() == com.ssbleach.fx.Conjured.Kind.FLOWER).stream().map(e -> e.on() + "@" + e.position()).toList());
+            become(hi, true);
+            ActivationResult r = TransformationApi.start(sp, com.ssbleach.captain.Hitsugaya.BANKAI);
+            check("Daiguren Hyorinmaru starts", com.ssbleach.captain.Hitsugaya.inBankai(sp), r);
+        });
+        step(12, () -> {
+            // The wings need a player who is really in the world: PowerShots looks for them.
+            TransformationApi.end(sp, "test");
+        });
+        step(1, () -> {
+            check("and go with the Bankai", conjured(com.ssbleach.fx.Conjured.Kind.WINGS) == 0, conjured(com.ssbleach.fx.Conjured.Kind.WINGS));
+            check("a plain field isn't too hot", !com.ssbleach.captain.Hitsugaya.tooHot(sp), "");
+            become(Ichigo.ASPECT, false);
+        });
     }
 
     private static void town(MinecraftServer server) {
@@ -666,6 +849,11 @@ public final class SelfTest {
             check("no Asauchi in hand, no Aspect", !Asauchi.choose(sp, 0), PlayerSoulApi.aspect(sp));
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ASAUCHI.get()));
             check("nor for a path that isn't there", !Asauchi.choose(sp, 7), "");
+            for (int path = 2; path > 0; path--) {
+                sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ASAUCHI.get()));
+                check("the Asauchi can give " + Asauchi.PATHS.get(path).aspect(), Asauchi.choose(sp, path) && Asauchi.PATHS.get(path).aspect().equals(PlayerSoulApi.aspect(sp)), PlayerSoulApi.aspect(sp));
+            }
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ASAUCHI.get()));
             check("the Asauchi gives the Aspect", Asauchi.choose(sp, 0) && Ichigo.ASPECT.equals(PlayerSoulApi.aspect(sp)), PlayerSoulApi.aspect(sp));
             check("and is used up", sp.getMainHandItem().getItem() != ModItems.ASAUCHI.get(), sp.getMainHandItem());
         });

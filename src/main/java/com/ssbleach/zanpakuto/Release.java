@@ -1,8 +1,8 @@
 package com.ssbleach.zanpakuto;
 
-import com.shadowslavemod.api.ability.AbilityHelpers;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.soul.Rank;
+import com.ssbleach.combat.Foes;
 import com.ssbleach.SsBleach;
 import com.ssbleach.combat.FlashStep;
 import com.ssbleach.combat.Power;
@@ -58,7 +58,7 @@ public final class Release {
             case FANG -> SlashWaves.launch(new SlashWave(sp, new SlashWave.Shape(1.5, 16 * size, 1.6 * size, 0.9), 8 * power, z.color(), 0xFFFFFF, e -> touch(sp, e, z)));
             case BLOOM -> {
                 double r = 5 * size;
-                hit(sp, z, AbilityHelpers.enemiesAround(sp, sp.position(), r), 7 * power);
+                hit(sp, z, Foes.around(sp, sp.position(), r), 7 * power);
                 ring(level, dust, sp.position(), r);
             }
             case STEP -> {
@@ -72,7 +72,7 @@ public final class Release {
                 int n = Math.max(1, (int) Math.ceil(from.distanceTo(to)));
                 for (int i = 0; i <= n; i++) {
                     Vec3 at = from.lerp(to, i / (double) n);
-                    crossed.addAll(AbilityHelpers.enemiesAround(sp, at, 2));
+                    crossed.addAll(Foes.around(sp, at, 2));
                     level.sendParticles(dust, at.x, at.y + 1, at.z, 6, 0.2, 0.4, 0.2, 0);
                 }
                 hit(sp, z, List.copyOf(crossed), 9 * power);
@@ -81,7 +81,7 @@ public final class Release {
                 double r = 4 * size;
                 sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, bankai ? 1 : 0));
                 sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, bankai ? 1 : 0));
-                List<LivingEntity> near = AbilityHelpers.enemiesAround(sp, sp.position(), r);
+                List<LivingEntity> near = Foes.around(sp, sp.position(), r);
                 hit(sp, z, near, 4 * power);
                 near.forEach(e -> e.knockback(1.2, sp.getX() - e.getX(), sp.getZ() - e.getZ()));
                 ring(level, dust, sp.position(), r);
@@ -140,7 +140,7 @@ public final class Release {
         switch (z.element()) {
             case FLAME -> e.setSecondsOnFire(4);
             case ICE -> give(sp, e, MobEffects.MOVEMENT_SLOWDOWN, 80, 1);
-            case STORM -> AbilityHelpers.enemiesAround(sp, e.position(), 5).stream().filter(o -> o != e).findFirst().ifPresent(o -> {
+            case STORM -> Foes.around(sp, e.position(), 5).stream().filter(o -> o != e).findFirst().ifPresent(o -> {
                 o.hurt(sp.damageSources().indirectMagic(sp, sp), 4 * Power.scale(sp));
                 Vec3 a = e.getBoundingBox().getCenter(), b = o.getBoundingBox().getCenter();
                 for (int i = 0; i <= 8; i++) {

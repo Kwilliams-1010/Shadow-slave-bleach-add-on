@@ -1,0 +1,228 @@
+package com.ssbleach.fx;
+
+import com.ssbleach.hollow.ModEntities;
+import java.util.function.Predicate;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.NetworkHooks;
+
+/** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
+public final class Conjured extends Entity {
+    public enum Kind {
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE;
+
+        /** Follows whoever it is on. */
+        boolean follows() {
+            return this == CASE || this == FLOWER || this == WINGS;
+        }
+    }
+
+    private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ON = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.FLOAT);
+
+    private static final EntityDataAccessor<Integer> EDGE = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> CORE = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> TALL = SynchedEntityData.defineId(Conjured.class, EntityDataSerializers.FLOAT);
+
+    private Predicate<Conjured> each;
+    private float strength = 24;
+
+    public Conjured(EntityType<? extends Conjured> type, Level level) {
+        super(type, level);
+        noPhysics = true;
+        setNoGravity(true);
+    }
+
+    /**
+     * @param on   who it follows or belongs to, or null
+     * @param life ticks until it goes
+     * @param size how big: 1 is as it was made; for frost and rings, the radius
+     * @param each runs every tick on the server; false ends it. May be null
+     */
+    public static Conjured make(ServerLevel level, Kind kind, Vec3 at, float yaw, Entity on, int life, float size, Predicate<Conjured> each) {
+        Conjured c = ModEntities.CONJURED.get().create(level);
+        c.entityData.set(KIND, kind.ordinal());
+        c.entityData.set(ON, on == null ? -1 : on.getId());
+        c.entityData.set(LIFE, life);
+        c.entityData.set(SIZE, size);
+        c.each = each;
+        c.refreshDimensions();
+        c.moveTo(at.x, at.y, at.z, yaw, 0);
+        level.addFreshEntity(c);
+        return c;
+    }
+
+    /** For waves: the colour outside, the colour inside and half its height. */
+    public Conjured painted(int edge, int core, float tall) {
+        entityData.set(EDGE, edge);
+        entityData.set(CORE, core);
+        entityData.set(TALL, tall);
+        return this;
+    }
+
+    public int edge() {
+        return entityData.get(EDGE);
+    }
+
+    public int core() {
+        return entityData.get(CORE);
+    }
+
+    public float tall() {
+        return entityData.get(TALL);
+    }
+
+    /** Turns to face the way it's going. */
+    public void aim(Vec3 dir) {
+        setYRot((float) (Mth.atan2(-dir.x, dir.z) * Mth.RAD_TO_DEG));
+        setXRot((float) (-Mth.atan2(dir.y, dir.horizontalDistance()) * Mth.RAD_TO_DEG));
+    }
+
+    public Kind kind() {
+        return Kind.values()[Math.floorMod(entityData.get(KIND), Kind.values().length)];
+    }
+
+    public Entity on() {
+        return level().getEntity(entityData.get(ON));
+    }
+
+    public int life() {
+        return entityData.get(LIFE);
+    }
+
+    public float size() {
+        return entityData.get(SIZE);
+    }
+
+    /** Ends early, but still gets to melt or fade. */
+    public void finish() {
+        entityData.set(LIFE, Math.min(life(), tickCount + 8));
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        entityData.define(KIND, 0);
+        entityData.define(ON, -1);
+        entityData.define(LIFE, 100);
+        entityData.define(SIZE, 1f);
+        entityData.define(EDGE, 0xFFFFFF);
+        entityData.define(CORE, 0xFFFFFF);
+        entityData.define(TALL, 1f);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (KIND.equals(key) || SIZE.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose p) {
+        return kind() == Kind.PILLAR ? EntityDimensions.fixed(1.05f, 3.1f) : EntityDimensions.fixed(0.4f, 0.4f);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        Entity on = kind().follows() ? on() : null;
+        if (on != null) {
+            setPos(on.position());
+        } else {
+            Vec3 v = getDeltaMovement();
+            if (v.lengthSqr() > 0) {
+                setPos(position().add(v));
+            }
+        }
+        if (level() instanceof ServerLevel sl) {
+            boolean lost = kind().follows() && (on() == null || !on().isAlive());
+            if (tickCount > life() || lost || each != null && !each.test(this)) {
+                if (kind() == Kind.PILLAR || kind() == Kind.CASE || kind() == Kind.FLOWER) {
+                    Vec3 mid = getBoundingBox().getCenter();
+                    sl.sendParticles(Spark.flake(0xDDF4FF, 1.4f), mid.x, mid.y, mid.z, 14, 0.4, 0.6, 0.4, 0.05);
+                    playSound(SoundEvents.GLASS_BREAK, 0.4f, 1.3f);
+                }
+                discard();
+            }
+        }
+    }
+
+    @Override
+    public boolean hurt(DamageSource s, float amount) {
+        if (kind() != Kind.PILLAR || level().isClientSide || isRemoved()) {
+            return false;
+        }
+        strength -= amount;
+        playSound(SoundEvents.GLASS_HIT, 1, 0.9f);
+        ((ServerLevel) level()).sendParticles(Spark.flake(0xDDF4FF, 1.2f), getX(), getY() + 1.4, getZ(), 6, 0.4, 0.7, 0.4, 0.04);
+        if (strength <= 0) {
+            entityData.set(LIFE, 0);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return kind() == Kind.PILLAR && isAlive();
+    }
+
+    @Override
+    public boolean isPickable() {
+        return kind() == Kind.PILLAR && isAlive();
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return kind() == Kind.PILLAR;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(switch (kind()) {
+            case FROST, SWORD_RING, GREAT_SWORD, WAVE -> size() + 6;
+            case DRAGON -> 9;
+            default -> 4;
+        });
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double d) {
+        return d < 128 * 128;
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag t) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag t) {
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+}

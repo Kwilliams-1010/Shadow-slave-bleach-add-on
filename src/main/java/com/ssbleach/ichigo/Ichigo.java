@@ -4,7 +4,6 @@ import com.shadowslavemod.api.RegistrationResult;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.ability.AbilityContext;
 import com.shadowslavemod.api.ability.AbilityDefinition;
-import com.shadowslavemod.api.ability.AbilityHelpers;
 import com.shadowslavemod.api.aspect.AspectDefinition;
 import com.shadowslavemod.api.aspect.AspectRegistryApi;
 import com.shadowslavemod.api.memory.MemoryApi;
@@ -12,6 +11,7 @@ import com.shadowslavemod.api.memory.MemoryDefinition;
 import com.shadowslavemod.api.transform.TransformationApi;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
+import com.ssbleach.combat.Foes;
 import com.ssbleach.SsBleach;
 import com.ssbleach.combat.FlashStep;
 import com.ssbleach.combat.Power;
@@ -122,7 +122,7 @@ public final class Ichigo {
 
     private static boolean reiatsu(AbilityContext c) {
         ServerPlayer sp = c.player();
-        List<LivingEntity> near = AbilityHelpers.enemiesAround(sp, sp.position(), REIATSU_RADIUS);
+        List<LivingEntity> near = Foes.around(sp, sp.position(), REIATSU_RADIUS);
         if (near.isEmpty()) {
             say(sp, "ability.ssbleach.reiatsu.nobody");
             return false;

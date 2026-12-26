@@ -133,7 +133,7 @@ def guard_tex(path, style, light, dark, S=512):
     """Turned metal with a pattern cut into it. The cut has a dark side and a bright side, so it reads as depth."""
     metal_tex(path, light, dark, S); img = cv2.cvtColor(cv2.imread(path, -1), cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
     k = (np.arange(S) + 0.5) / S * 2 - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(x, y); field = lambda d, w: np.clip(1 - np.abs(d) / w, 0, 1)
-    cut = {"disc": field(r - 0.52, 0.02), "blank": 0 * r, "zangetsu": np.maximum(field(r - 0.5, 0.018), field(np.sin(4 * a), 0.12) * (r > 0.5)),
+    cut = {"disc": field(r - 0.52, 0.02), "blank": 0 * r, "snow": np.maximum(np.maximum(field(np.sin(3 * a), 0.07), field(r - 0.36 - 0.34 * np.abs(np.sin(3 * a)), 0.03)), field(r - 0.6 - 0.2 * np.abs(np.sin(3 * a)), 0.026)), "sakura": np.maximum(field(r - 0.34 - 0.34 * np.abs(np.cos(2.5 * a)) ** 0.6, 0.03), field(np.sin(2.5 * a), 0.035) * (r < 0.62)), "zangetsu": np.maximum(field(r - 0.5, 0.018), field(np.sin(4 * a), 0.12) * (r > 0.5)),
            "fang": field(np.sin(3 * a + 9 * r), 0.16), "bloom": np.maximum(field(r - 0.36 - 0.2 * np.abs(np.cos(3 * a)), 0.03), field(np.sin(3 * a), 0.05)),
            "step": field(np.sin(16 * y + 2.2 * np.sin(3 * x)), 0.2), "ward": np.maximum(field(((x + y) * 3.2) % 1 - 0.5, 0.09), field(((x - y) * 3.2) % 1 - 0.5, 0.09))}[style] * (r > 0.3) * (r < 0.76)
     cut = cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 1.6); gy, gx = np.gradient(cut); rel = np.clip((gx + gy) * 5, -0.5, 0.5)
@@ -198,6 +198,9 @@ def glyph(d, element, r):
         for a in (-1.15, -0.55, 0, 0.55, 1.15): c.save(); c.rotate(a); P("M -0.55 0 C 0 -0.12 0.5 -0.2 0.85 0.12 C 0.95 0.28 0.8 0.36 0.7 0.26", 0.11); c.restore()      # a far-shore lily
         P("M -0.95 0 L -0.5 0", 0.14)
     elif element == "stone": P("M -1 0.55 L -0.45 -0.45 L -0.1 0.1 L 0.3 -0.75 L 1 0.55 Z", 0.14); P("M -0.62 -0.12 L -0.45 0.08 L -0.3 -0.1", 0.09); P("M 0.12 -0.36 L 0.32 -0.12 L 0.5 -0.36", 0.09)
+    elif element == "blossom":
+        for i in range(5): c.save(); c.rotate(i * math.pi * 0.4); d.path("M 0.12 0 C 0.35 -0.5 0.8 -0.42 0.98 -0.16 L 0.84 0 L 0.98 0.16 C 0.8 0.42 0.35 0.5 0.12 0 Z").pen((255,255,255), 0.12); P("M 0.2 0 L 0.5 0", 0.07); c.restore()
+        d.circle(0, 0, 0.13).fill((255,255,255), (255,255,255))
     elif element == "zangetsu":
         for k in (-0.5, 0, 0.5): d.path(f"M -1 {k*0.8+0.3} C -0.2 {k*0.8-0.35} 0.5 {k*0.8-0.4} 1.05 {k*0.6-0.1} C 0.5 {k*0.8-0.16} -0.2 {k*0.8-0.05} -1 {k*0.8+0.3} Z").fill((255,255,255), (255,255,255))
     c.restore()
@@ -298,6 +301,11 @@ def build(root):
     metal_tex(t + "metal_dark.png", (136,142,156), (58,62,74))
     guard_tex(t + "guard_blank.png", "blank", (136,142,156), (58,62,74)); guard_tex(t + "guard_zangetsu.png", "zangetsu", (128,136,154), (46,50,64))
     guard_tex(t + "guard_asauchi.png", "disc", (252,253,255), (170,176,190))
+    sword(f, "senbonzakura", "bloom", None, 1.02, 3.3, 0.34, carved=True); sword(f, "hyorinmaru", "ward", None, 1.28, 2.6, 0.4, carved=True)
+    steel_tex(t + "steel_senbonzakura.png", (214,150,176), (255,250,252), (246,216,228), (255,255,255)); steel_tex(t + "steel_hyorinmaru.png", (92,140,188), (240,252,255), (188,222,242), (255,255,255))
+    for n, e, how, tint, wide in (("senbonzakura", "blossom", 3, (226,92,142), 1.02), ("hyorinmaru", "ice", 1, (56,132,206), 1.28)): rgb, al = carve(carving_mask(e, how, wide=wide)); write(t + f"carving_{n}.png", rgb * col(*tint), al)
+    guard_tex(t + "guard_senbonzakura.png", "sakura", (250,226,190), (186,132,98)); guard_tex(t + "guard_hyorinmaru.png", "snow", (226,240,250), (104,140,176)); metal_tex(t + "metal_rose.png", (252,226,196), (176,120,92)); metal_tex(t + "metal_frost.png", (232,244,252), (96,132,170))
+    wrap_tex(t + "wrap_senbonzakura.png", (150,110,168)); wrap_tex(t + "wrap_hyorinmaru.png", (150,196,226))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
         solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)

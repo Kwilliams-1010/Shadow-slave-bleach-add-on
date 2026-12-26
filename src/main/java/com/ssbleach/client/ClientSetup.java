@@ -2,6 +2,7 @@ package com.ssbleach.client;
 
 import com.shadowslavemod.api.GuideBookApi;
 import com.ssbleach.SsBleach;
+import com.ssbleach.fx.Spark;
 import com.ssbleach.hollow.ModEntities;
 import com.ssbleach.item.ModItems;
 import com.ssbleach.zanpakuto.Design;
@@ -13,6 +14,7 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
@@ -32,7 +34,13 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.WINGED_HOLLOW.get(), HollowRenderers.Winged::new);
             e.registerEntityRenderer(ModEntities.GRAND_FISHER.get(), HollowRenderers.Fisher::new);
             e.registerEntityRenderer(ModEntities.TOWNSFOLK.get(), FolkRenderers.Folk::new);
+            e.registerEntityRenderer(ModEntities.CONJURED.get(), ConjuredRenderer::new);
             e.registerEntityRenderer(ModEntities.STRAW_DUMMY.get(), FolkRenderers.Dummy::new);
+        });
+        bus.addListener((RegisterParticleProvidersEvent e) -> {
+            e.registerSpriteSet(Spark.GLOW.get(), SparkParticle.Provider::new);
+            e.registerSpriteSet(Spark.PETAL.get(), SparkParticle.Provider::new);
+            e.registerSpriteSet(Spark.FLAKE.get(), SparkParticle.Provider::new);
         });
         bus.addListener(BladeModels::replace);
         if (Boolean.getBoolean("ssbleach.screens")) {
@@ -69,5 +77,7 @@ public final class ClientSetup {
         }, ModItems.ZANPAKUTO.get());
         // Only its 3D model has this layer: the flat picture is already coloured.
         e.register((s, layer) -> layer == 2 ? 0x5CC4FF : 0xFFFFFF, ModItems.ZANGETSU.get());
+        e.register((s, layer) -> layer == 2 ? 0xFF9EC4 : 0xFFFFFF, ModItems.SENBONZAKURA.get());
+        e.register((s, layer) -> layer == 2 ? 0x86D8FF : 0xFFFFFF, ModItems.HYORINMARU.get());
     }
 }

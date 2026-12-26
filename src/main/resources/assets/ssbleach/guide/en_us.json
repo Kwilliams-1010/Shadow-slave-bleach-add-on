@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert, three captains' Aspects with their Bankai and Memories (Ichigo, Byakuya and Hitsugaya), and a zanpakutō of your own. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -139,9 +139,13 @@
         {
           "title": "The Asauchi",
           "lines": [
-            "A blade with no name. Right-click it, say yes, and it gives you the Aspect of **Ichigo** and his Memory, **Zangetsu**.",
+            "A blade with no name. Right-click it, then choose one of three Aspects, and it gives you that Aspect and its Memory:",
             "",
-            "It replaces the Aspect you have now, so think first. The other four Aspects come later."
+            "- **Ichigo** and Zangetsu: fast, heavy slashes",
+            "- **Byakuya** and Senbonzakura: a cloud of petals you steer with your eyes",
+            "- **Hitsugaya** and Hyōrinmaru: ice that stops things where they stand",
+            "",
+            "It replaces the Aspect you have now, so think first. Yamamoto and Aizen come later."
           ]
         }
       ]
@@ -176,6 +180,59 @@
           "lines": [
             "A Memory that comes with the Asauchi, and sometimes drops from Shadow Stalkers. While you hold it, a full Getsuga charge takes 1 second instead of 1.5."
           ]
+        },
+        {
+          "title": "Byakuya",
+          "lines": [
+            "A rare Aspect: he fights from a distance and hardly moves.",
+            "",
+            "1. **Scatter** (Dormant): petals fly where you look for up to 5 seconds. Press again to stop.",
+            "2. **Flash Step** (Awakened): dash where you look.",
+            "3. **Petal Guard** (Ascended): stops blows from the front for 6 seconds.",
+            "4. **Sōkatsui** (Transcendent): charge, then release a blast of blue fire.",
+            "5. **Senkei** (Supreme): traps the enemy you're looking at in a ring of swords."
+          ]
+        },
+        {
+          "title": "Byakuya: No Room for Petals",
+          "lines": [
+            "His flaw. If an enemy is within 3 blocks while you use Scatter, the petals cut you as well.",
+            "",
+            "Flash Step away first, or use Petal Guard until there's room. In Bankai the petals leave you alone."
+          ]
+        },
+        {
+          "title": "Hitsugaya",
+          "lines": [
+            "A rare Aspect: he decides who gets to move.",
+            "",
+            "1. **Ice Dragon** (Dormant): charge, then release a dragon you can steer with your eyes. It freezes what it hits.",
+            "2. **Flash Step** (Awakened): dash where you look.",
+            "3. **Ice Wall** (Ascended): a wall that stops enemies and arrows for 10 seconds.",
+            "4. **Frozen Ground** (Transcendent): slows and hurts everything around you.",
+            "5. **Hyōten Hyakkasō** (Supreme): snow that freezes whatever it touches three times.",
+            "",
+            "**Bosses can't be frozen solid.** They slow down instead."
+          ]
+        },
+        {
+          "title": "Hitsugaya: Thaw",
+          "lines": [
+            "His flaw. In deserts, other hot places and the Nether, his ice does 40% less damage and lasts half as long.",
+            "",
+            "Hueco Mundo's White Desert is cold. It only looks hot."
+          ]
+        },
+        {
+          "title": "Senbonzakura and Hyōrinmaru",
+          "lines": [
+            "Memories that come with the Asauchi, and sometimes drop from Winged Hollows and Grand Fisher.",
+            "",
+            "- **Senbonzakura**, held by Byakuya: Scatter is wider and cuts 30% harder.",
+            "- **Hyōrinmaru**, held by Hitsugaya: whatever freezes stays frozen half again as long.",
+            "",
+            "Anyone else can use them as good swords."
+          ]
         }
       ]
     },
@@ -197,7 +254,7 @@
           "lines": [
             "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.",
             "",
-            "- Ichigo's Bankai drains half as much essence",
+            "- Ichigo's, Byakuya's and Hitsugaya's Bankai drain half as much essence",
             "- Your own zanpakutō's Bankai lasts half again as long",
             "- It counts as the robe for the full set"
           ]
@@ -262,6 +319,31 @@
             "- Flash Step is ready again in under a second",
             "",
             "It costs 40 essence to start and 4 a second to hold, lasts up to a minute, and then rests for two."
+          ]
+        },
+        {
+          "title": "Senbonzakura Kageyoshi",
+          "lines": [
+            "Byakuya's transformation, from Transcendent.",
+            "",
+            "- A storm of petals circles you and cuts everything within 6 blocks",
+            "- Scatter is wider and hits 40% harder, and no longer cuts you",
+            "- 15% faster, 4 more attack damage and 6 more armor",
+            "",
+            "It costs 45 essence to start and 4 a second to hold, and lasts up to a minute."
+          ]
+        },
+        {
+          "title": "Daiguren Hyōrinmaru",
+          "lines": [
+            "Hitsugaya's transformation, from Transcendent.",
+            "",
+            "- Wings of ice: jump high and glide down. Sneak to drop faster.",
+            "- Your ice hits 35% harder, and Ice Wall and Frozen Ground are bigger",
+            "- A full swing of your sword freezes for a moment",
+            "- 20% faster, 5 more attack damage and 4 more armor",
+            "",
+            "The wings grow clearer as they run out, after 45 seconds at most. It costs 45 essence to start and 3.5 a second."
           ]
         }
       ]

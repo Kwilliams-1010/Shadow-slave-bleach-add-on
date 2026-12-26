@@ -178,6 +178,7 @@ final class Desert {
                 ScreenShots.shot(mc, "d_ask");
                 mc.screen.children().stream().filter(net.minecraft.client.gui.components.AbstractButton.class::isInstance).findFirst().ifPresent(b -> ((net.minecraft.client.gui.components.AbstractButton) b).onPress());
             }
+            case 1388 -> mc.screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).findFirst().ifPresent(b -> ((net.minecraft.client.gui.components.Button) b).onPress());
             case 1400 -> run(mc, sp -> say("the Asauchi gives the Aspect", com.ssbleach.ichigo.Ichigo.ASPECT.equals(PlayerSoulApi.aspect(sp)) && !sp.getMainHandItem().is(ModItems.ASAUCHI.get()), PlayerSoulApi.aspect(sp)));
             case 2500 -> {
                 run(mc, sp -> {

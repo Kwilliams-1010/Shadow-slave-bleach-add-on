@@ -3,6 +3,8 @@ package com.ssbleach.item;
 import com.shadowslavemod.api.ShadowSlaveApi;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.soul.Rank;
+import com.ssbleach.captain.Byakuya;
+import com.ssbleach.captain.Hitsugaya;
 import com.ssbleach.client.ClientQuiz;
 import com.ssbleach.combat.SlashWave;
 import com.ssbleach.ichigo.Ichigo;
@@ -26,11 +28,11 @@ import net.minecraftforge.fml.DistExecutor;
 
 /** A nameless blade that can still become a great one: it gives you one of the five Aspects. */
 public final class Asauchi extends Item {
-    /** One of the five, and the Memory that goes with it. More are added as they're made. */
-    public record Path(ResourceLocation aspect, ResourceLocation blade) {
+    /** One of the five, the Memory that goes with it, and its colour. Add new ones at the end: the number is what the screen sends. */
+    public record Path(ResourceLocation aspect, ResourceLocation blade, int color) {
     }
 
-    public static final List<Path> PATHS = List.of(new Path(Ichigo.ASPECT, Ichigo.ZANGETSU));
+    public static final List<Path> PATHS = List.of(new Path(Ichigo.ASPECT, Ichigo.ZANGETSU, 0x5CC4FF), new Path(Byakuya.ASPECT, Byakuya.SENBONZAKURA, 0xFFB3D1), new Path(Hitsugaya.ASPECT, Hitsugaya.HYORINMARU, 0xBFE8FF));
 
     public Asauchi(Properties p) {
         super(p);
@@ -58,7 +60,7 @@ public final class Asauchi extends Item {
         }
         s.shrink(1);
         ShadowSlaveApi.grantMemory(sp, to.blade, 1);
-        sp.serverLevel().sendParticles(SlashWave.dust(0x5CC4FF, 2), sp.getX(), sp.getY() + 1, sp.getZ(), 90, 0.8, 1.2, 0.8, 0);
+        sp.serverLevel().sendParticles(SlashWave.dust(to.color, 2), sp.getX(), sp.getY() + 1, sp.getZ(), 90, 0.8, 1.2, 0.8, 0);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.4f, 0.7f);
         sp.sendSystemMessage(Component.translatable("item.ssbleach.asauchi.done", Component.translatable("aspect." + to.aspect.getNamespace() + "." + to.aspect.getPath())));
         return true;

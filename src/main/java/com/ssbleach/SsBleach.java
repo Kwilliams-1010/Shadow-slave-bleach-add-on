@@ -2,7 +2,11 @@ package com.ssbleach;
 
 import com.mojang.logging.LogUtils;
 import com.shadowslavemod.api.event.ShadowSlaveRegisterEvent;
+import com.ssbleach.captain.Byakuya;
+import com.ssbleach.captain.Captains;
+import com.ssbleach.captain.Hitsugaya;
 import com.ssbleach.client.ClientSetup;
+import com.ssbleach.fx.Spark;
 import com.ssbleach.hollow.ModEntities;
 import com.ssbleach.hueco.HuecoMundo;
 import com.ssbleach.hueco.ModBlocks;
@@ -29,9 +33,15 @@ public final class SsBleach {
         ModBlocks.BLOCKS.register(bus);
         ModFeatures.FEATURES.register(bus);
         ModEntities.init(bus);
+        Spark.TYPES.register(bus);
+        Captains.EFFECTS.register(bus);
         ModItems.ITEMS.register(bus);
         ModItems.TABS.register(bus);
-        bus.addListener((ShadowSlaveRegisterEvent e) -> Ichigo.register());
+        bus.addListener((ShadowSlaveRegisterEvent e) -> {
+            Ichigo.register();
+            Byakuya.register();
+            Hitsugaya.register();
+        });
         Net.register();
         HuecoMundo.nameForLore();
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientSetup.init(bus));

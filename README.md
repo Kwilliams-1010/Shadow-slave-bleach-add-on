@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 0.3.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 0.4.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -17,6 +17,8 @@ On a server, both the server and every player need the add-on.
 
     /ss rank set @s supreme
     /ss aspect set @s ssbleach:ichigo
+    /ss aspect set @s ssbleach:byakuya
+    /ss aspect set @s ssbleach:hitsugaya
     /ss memory give @s ssbleach:zangetsu
     /ssbleach seireitei  (go to the Seireitei, or back)
     /ssbleach hueco      (go to Hueco Mundo, or back)
@@ -44,6 +46,8 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `hueco/`: Hueco Mundo's blocks, trees, ruins, and going there and back. The land itself is written by `tools/world.py`.
 - `hollow/`: the Hollows and Grand Fisher. Their bodies come from `tools/sculpt.py`.
 - `item/`: Zangetsu, the robes, the Captain's Haori, Soul Candy and the materials.
+- `captain/`: Byakuya and Hitsugaya, with their Bankai and Memories, and freezing. Damage, costs and cooldowns are in each captain's own file.
+- `fx/`: the add-on's particles, and everything a power brings into the world (ice, swords, the dragon, slash waves).
 - `ichigo/`: the Aspect, its Bankai, the Hollow and the seal. Damage, costs and cooldowns are in `Ichigo.java`.
 - `zanpakuto/`: the quiz, the blade maker, the sword and its powers.
 - `client/`: the quiz screen, and the robes as worn (`RobeModel.java` has every length and width).

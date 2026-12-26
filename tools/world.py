@@ -16,7 +16,7 @@ TEXT = {
  "item.ssbleach.garganta_key.broken": "The way snaps shut.", "item.ssbleach.garganta_key.rank": "The way won't open for you before you're Awakened.",
  "item.ssbleach.garganta_key.not_here": "It only opens from the Overworld or Hueco Mundo.",
  "item.ssbleach.asauchi": "Asauchi", "item.ssbleach.asauchi.desc": "A blade with no name yet. Right-click to let it change your Aspect.",
- "item.ssbleach.asauchi.ask": "Take up the Aspect of %s?", "item.ssbleach.asauchi.ask.lose": "You'll lose your current Aspect, %s, and its abilities. The Asauchi is used up, and its Memory comes with it.",
+ "item.ssbleach.asauchi.choose": "Who will this blade make you?", "item.ssbleach.asauchi.pick": "Pick one to see what it costs.", "item.ssbleach.asauchi.take": "Take it up", "item.ssbleach.asauchi.leave": "Not yet", "item.ssbleach.asauchi.ask.lose": "You'll lose your current Aspect, %s, and its abilities. The Asauchi is used up, and its Memory comes with it.",
  "item.ssbleach.asauchi.ask.none": "The Asauchi is used up, and its Memory comes with it.",
  "item.ssbleach.asauchi.rank": "You have no soul core yet. Survive the First Nightmare, then try again.", "item.ssbleach.asauchi.same": "You already carry that Aspect.", "item.ssbleach.asauchi.refused": "The blade stays silent. Your soul won't take a new Aspect right now.",
  "item.ssbleach.asauchi.done": "The blade has a name now, and so do you: %s.",
@@ -27,7 +27,7 @@ CHAPTER = {"id": "ssbleach_hueco", "title": "Hueco Mundo", "icon": "ssbleach:gar
   entry("The White Desert", "It's always night here. Look for:", "", "- **White rock spires**, which hold Reishi Ore. You'll need an iron pickaxe.", "- **Dead quartz trees**, bare and brittle.", "- **Broken courts** of pale stone. Each has a chest, and the books in them tell what happened here."),
   entry("Hollows", "Every Hollow wears a mask, and the mask is its weak spot. **Hit it and you deal half again as much damage.**", "", "- **Lesser Hollow** (Dormant): runs on all fours and leaps. It comes to the Overworld at night too.", "- **Winged Hollow** (Awakened): circles overhead, then dives. Strike as it comes down.", "", "Both drop Mask Shards. Winged Hollows also drop Reishi Dust, and sometimes Menos Cloth."),
   entry("Grand Fisher", "Put down ten Hollows in the desert and a light starts swaying in the dunes. It isn't a lantern.", "", "- When it **rears up**, back away: it's about to swipe.", "- When it **crouches**, it's about to leap. Move sideways.", "- When it **digs**, watch the sand. The trail stops a moment before it comes up. Run then.", "- At half health it roars, calls two Hollows and gets faster.", "", "Everyone who fought it gets an Asauchi."),
-  entry("The Asauchi", "A blade with no name. Right-click it, say yes, and it gives you the Aspect of **Ichigo** and his Memory, **Zangetsu**.", "", "It replaces the Aspect you have now, so think first. The other four Aspects come later."),
+  entry("The Asauchi", "A blade with no name. Right-click it, then choose one of three Aspects, and it gives you that Aspect and its Memory:", "", "- **Ichigo** and Zangetsu: fast, heavy slashes", "- **Byakuya** and Senbonzakura: a cloud of petals you steer with your eyes", "- **Hitsugaya** and Hyōrinmaru: ice that stops things where they stand", "", "It replaces the Aspect you have now, so think first. Yamamoto and Aizen come later."),
  ]}
 
 LORE = {

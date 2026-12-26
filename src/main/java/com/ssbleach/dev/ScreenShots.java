@@ -31,7 +31,7 @@ public final class ScreenShots {
         }
         switch (++ticks) {
             case 40 -> {
-                if (Boolean.getBoolean("ssbleach.desert") || Boolean.getBoolean("ssbleach.town")) {
+                if (Boolean.getBoolean("ssbleach.powers") || Boolean.getBoolean("ssbleach.desert") || Boolean.getBoolean("ssbleach.town")) {
                     ticks = 140;
                 } else {
                     mc.setScreen(new QuizScreen());
@@ -71,6 +71,10 @@ public final class ScreenShots {
         mc.options.pauseOnLostFocus = false;
         mc.gui.getChat().clearMessages(true);
         mc.getToasts().clear();
+        if (Boolean.getBoolean("ssbleach.powers")) {
+            PowerShots.tick(mc, ++world);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.town")) {
             TownShots.tick(mc, ++world);
             return;

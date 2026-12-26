@@ -79,17 +79,17 @@ L[Z+"none"] = "You don't have a zanpakutō yet. Type /ssbleach quiz to find its 
 L["itemGroup.ssbleach"] = "Shadow Slave: Bleach"
 for k,n in {"mask_shard":"Mask Shard","reishi_dust":"Reishi Dust","menos_cloth":"Menos Cloth","intact_mask":"Intact Mask","soul_candy":"Soul Candy","shihakusho_robe":"Shihakushō Robe","shihakusho_hakama":"Shihakushō Hakama","shihakusho_sandals":"Shihakushō Sandals","captains_haori":"Captain's Haori"}.items(): L["item.ssbleach."+k]=n
 L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quarter sooner."
-L["item.ssbleach.captains_haori.desc"] = "Ichigo's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
+L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town
-L.update(world.TEXT); L.update(town.TEXT)
+import world, town, captains
+L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT)
 dump("lang/en_us.json", L)
 
 def entry(t, *lines): return {"title": t, "lines": list(lines)}
 dump("guide/en_us.json", {"chapters": [
  {"id": "ssbleach_start", "title": "Start Here", "icon": "ssbleach:zanpakuto", "entries": [
-  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. More realms come later.", "", "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."),
+  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Seireitei, Hueco Mundo's White Desert, three captains' Aspects with their Bankai and Memories (Ichigo, Byakuya and Hitsugaya), and a zanpakutō of your own. More realms come later.", "", "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."),
   entry("Your Own Zanpakutō", "The first time you enter the **Seireitei** or **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has, and that name shapes how it looks: its colors, the grain of its steel, the engraving along the blade, its guard, its fittings and its grip. You only get one, so answer honestly."),
   entry("Using It", "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.", "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.", "", "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."),
  ]},
@@ -99,16 +99,18 @@ dump("guide/en_us.json", {"chapters": [
   entry("Ichigo", "A rare Aspect: fast, with heavy slashes from far away.", "", "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.", "2. **Flash Step** (Awakened): dash where you look.", "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.", "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health.", "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."),
   entry("Ichigo: The Hollow Within", "His flaw. Below a quarter of your health, the Hollow can take over for 4 seconds. You hit harder, but no ability answers.", "", "Heal early, or save Flash Step for before you get that low."),
   entry("Zangetsu", "A Memory that comes with the Asauchi, and sometimes drops from Shadow Stalkers. While you hold it, a full Getsuga charge takes 1 second instead of 1.5."),
+  *captains.BLADES,
  ]},
  {"id": "ssbleach_gear", "title": "Gear", "icon": "ssbleach:captains_haori", "entries": [
   entry("The Shihakushō", "The black robes of a Shinigami: robe, hakama and sandals, made of Menos Cloth in the **Soul Forge**.", "", "Wear all three and Flash Step is ready again a quarter sooner."),
-  entry("The Captain's Haori", "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.", "", "- Ichigo's Bankai drains half as much essence", "- Your own zanpakutō's Bankai lasts half again as long", "- It counts as the robe for the full set"),
+  entry("The Captain's Haori", "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.", "", "- Ichigo's, Byakuya's and Hitsugaya's Bankai drain half as much essence", "- Your own zanpakutō's Bankai lasts half again as long", "- It counts as the robe for the full set"),
   entry("Soul Candy", "Restores 60 essence at once. Craft two from a Reishi Dust, a sugar and a paper."),
   entry("Materials", "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts. **Reishi Ore** also gives Reishi Dust."),
  ]},
  town.ARCHIVE,
  {"id": "ssbleach_bankai", "title": "Bankai", "icon": "minecraft:nether_star", "entries": [
   entry("Tensa Zangetsu", "Ichigo's transformation, from Transcendent. Press your **Transformation** key.", "", "- 40% faster and 6 more attack damage", "- Getsuga turns black and red and hits 30% harder", "- Flash Step is ready again in under a second", "", "It costs 40 essence to start and 4 a second to hold, lasts up to a minute, and then rests for two."),
+  *captains.BANKAI,
  ]}]})
 
 # Models. The pictures themselves come from art.py.
@@ -158,6 +160,8 @@ for f in sorted(os.listdir(os.path.join(root,"textures/item/mesh"))):
 model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank",guard="blank"), "zanpakuto_blank")
 z=katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9); z["textures"]["carving"]="ssbleach:item/mesh/carving_zangetsu"
 model("zangetsu", z, "zangetsu")
+for n, w_, m_, bow_ in (("senbonzakura","wind","metal_rose",3.3),("hyorinmaru","ice","metal_frost",2.6)):
+    q=katana(n,"steel_"+n,m_,m_,"wrap_"+n,w_,n,bow_); q["textures"]["carving"]="ssbleach:item/mesh/carving_"+n; model(n, q, n)
 model("asauchi", katana("katana_blank","steel_asauchi","fitting","fitting","weave_1",guard="asauchi"), "asauchi")
 PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},"thirdperson_lefthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},
@@ -176,3 +180,4 @@ recipe("soul_candy",{"type":"minecraft:crafting_shapeless","category":"misc","in
 
 world.build(sys.argv[1])
 town.build(sys.argv[1])
+captains.build(sys.argv[1])

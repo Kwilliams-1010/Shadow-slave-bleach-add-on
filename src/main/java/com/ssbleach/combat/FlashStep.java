@@ -1,7 +1,7 @@
 package com.ssbleach.combat;
 
+import com.ssbleach.fx.Spark;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,11 +31,11 @@ public final class FlashStep {
         Vec3 from = sp.position();
         ServerLevel level = sp.serverLevel();
         sp.stopRiding();
-        level.sendParticles(ParticleTypes.CLOUD, from.x, from.y + 1, from.z, 12, 0.2, 0.5, 0.2, 0.02);
+        level.sendParticles(Spark.glow(0xF2F4FA, 1.8f), from.x, from.y + 1, from.z, 12, 0.2, 0.5, 0.2, 0.02);
         level.playSound(null, from.x, from.y, from.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.8f);
         sp.teleportTo(to.x, to.y, to.z);
         sp.resetFallDistance();
-        level.sendParticles(ParticleTypes.CLOUD, to.x, to.y + 1, to.z, 8, 0.2, 0.5, 0.2, 0.02);
+        level.sendParticles(Spark.glow(0xF2F4FA, 1.8f), to.x, to.y + 1, to.z, 8, 0.2, 0.5, 0.2, 0.02);
         return true;
     }
 

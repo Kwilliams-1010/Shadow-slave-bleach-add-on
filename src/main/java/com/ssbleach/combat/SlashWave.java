@@ -1,13 +1,12 @@
 package com.ssbleach.combat;
 
-import com.shadowslavemod.api.ability.AbilityHelpers;
+import com.ssbleach.fx.Conjured;
+import com.ssbleach.fx.Spark;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +15,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 /** A flying crescent. It cuts through every enemy once and breaks on walls; it never damages blocks. */
 public final class SlashWave {
@@ -32,7 +30,8 @@ public final class SlashWave {
     private final Shape shape;
     private final float damage;
     private final ParticleOptions edge;
-    private final ParticleOptions core;
+    private final int edgeColor, coreColor;
+    private Conjured body;
     private final Consumer<LivingEntity> onHit;
     private final Set<UUID> struck = new HashSet<>();
     private Vec3 pos;
@@ -49,13 +48,14 @@ public final class SlashWave {
         this.shape = shape;
         this.damage = damage;
         this.edge = dust(edgeColor, 1.6f);
-        this.core = dust(coreColor, 1.1f);
+        this.edgeColor = edgeColor;
+        this.coreColor = coreColor;
         this.onHit = onHit;
         this.pos = owner.getEyePosition().add(0, -0.3, 0);
     }
 
     public static ParticleOptions dust(int rgb, float size) {
-        return new DustParticleOptions(new Vector3f((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f), size);
+        return Spark.glow(rgb, size);
     }
 
     ServerPlayer owner() {
@@ -65,11 +65,13 @@ public final class SlashWave {
     /** @return false once the wave is spent */
     boolean tick() {
         if (owner.isRemoved() || owner.level() != level) {
+            end();
             return false;
         }
         double step = Math.min(shape.speed, shape.range - travelled);
         Vec3 next = pos.add(dir.scale(step));
         if (!level.hasChunkAt(net.minecraft.core.BlockPos.containing(next))) {
+            end();
             return false;
         }
         BlockHitResult wall = level.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
@@ -78,19 +80,36 @@ public final class SlashWave {
             step = wall.getLocation().distanceTo(pos);
             next = wall.getLocation();
         }
+        if (body == null) {
+            body = Conjured.make(level, Conjured.Kind.WAVE, pos, 0, owner, 60, (float) shape.halfWidth, null).painted(edgeColor, coreColor, (float) shape.halfHeight);
+            body.aim(dir);
+        }
         strike(step);
         draw(next);
         pos = next;
         travelled += step;
         if (blocked) {
-            level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
+            level.sendParticles(Spark.glow(edgeColor, 3.2f), pos.x, pos.y, pos.z, 26, 0.7, 0.4, 0.7, 0.09);
         }
-        return !blocked && travelled < shape.range - 1.0e-3;
+        boolean on = !blocked && travelled < shape.range - 1.0e-3;
+        if (on) {
+            body.setDeltaMovement(dir.scale(Math.min(shape.speed, shape.range - travelled)));
+        } else {
+            end();
+        }
+        return on;
+    }
+
+    private void end() {
+        if (body != null) {
+            body.setDeltaMovement(Vec3.ZERO);
+            body.finish();
+        }
     }
 
     private void strike(double step) {
         double reach = Math.max(shape.halfWidth, shape.halfHeight) + step + 3;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(reach), t -> AbilityHelpers.isEnemy(owner, t))) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(reach), t -> Foes.is(owner, t))) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(pos);
             double w = e.getBbWidth() / 2, h = e.getBbHeight() / 2;
             double f = to.dot(dir);
@@ -107,17 +126,13 @@ public final class SlashWave {
         }
     }
 
+    /** The crescent itself is drawn by ConjuredRenderer. These are the sparks it sheds. */
     private void draw(Vec3 at) {
-        int n = Math.max(6, (int) (shape.halfWidth * 6));
-        for (int i = 0; i <= n; i++) {
-            double t = -1 + 2.0 * i / n;
-            // The tips trail behind the middle, which makes the crescent.
-            Vec3 p = at.add(side.scale(t * shape.halfWidth)).add(dir.scale(-t * t * shape.halfWidth * 0.7));
-            level.sendParticles(edge, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0);
-            if (Math.abs(t) < 0.75) {
-                Vec3 q = p.subtract(dir.scale(0.35));
-                level.sendParticles(core, q.x, q.y, q.z, 1, 0.05, shape.halfHeight * 0.25, 0.05, 0);
-            }
+        int n = Math.max(4, (int) (shape.halfWidth * 2.5));
+        for (int i = 0; i < n; i++) {
+            double t = level.random.nextDouble() * 2 - 1;
+            Vec3 p = at.add(side.scale(t * shape.halfWidth)).add(dir.scale(-t * t * shape.halfWidth * 0.7 - 0.5));
+            level.sendParticles(edge, p.x, p.y, p.z, 1, 0.1, shape.halfHeight * 0.2, 0.1, 0.01);
         }
     }
 }

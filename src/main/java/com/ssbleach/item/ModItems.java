@@ -29,6 +29,10 @@ public final class ModItems {
     public static final RegistryObject<Item> ZANGETSU = ITEMS.register("zangetsu",
             () -> new SwordItem(Tiers.NETHERITE, 4, -2.6f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
+    /** The bodies of Senbonzakura and Hyorinmaru: quicker and lighter than Zangetsu. */
+    public static final RegistryObject<Item> SENBONZAKURA = ITEMS.register("senbonzakura", () -> new SwordItem(Tiers.NETHERITE, 2, -2.2f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> HYORINMARU = ITEMS.register("hyorinmaru", () -> new SwordItem(Tiers.NETHERITE, 3, -2.4f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
     /** A player's own blade, shaped by the quiz. Never in a creative tab: a blank one belongs to nobody. */
     public static final RegistryObject<Item> ZANPAKUTO = ITEMS.register("zanpakuto",
             () -> new ZanpakutoItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
@@ -56,7 +60,7 @@ public final class ModItems {
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
             .displayItems((params, out) -> {
-                List.of(ZANGETSU, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
+                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
                             LESSER_EGG, WINGED_EGG, FISHER_EGG)
                     .forEach(i -> out.accept(i.get()));
                 ModBlocks.BLOCKS.getEntries().forEach(b -> out.accept(b.get()));

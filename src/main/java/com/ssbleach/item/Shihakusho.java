@@ -2,7 +2,7 @@ package com.ssbleach.item;
 
 import com.shadowslavemod.api.event.EssenceSpendEvent;
 import com.ssbleach.SsBleach;
-import com.ssbleach.ichigo.Ichigo;
+import com.ssbleach.captain.Captains;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -29,7 +29,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class Shihakusho extends ArmorItem {
     /** With the full set, Flash Step rests this share of its usual time. */
     public static final float FLASH_STEP_REST = 0.75f;
-    /** In the Haori, Ichigo's Bankai drains this share of its usual essence, and your own Bankai lasts this much longer. */
+    /** In the Haori, a captain's Bankai drains this share of its usual essence, and your own Bankai lasts this much longer. */
     public static final float HAORI_UPKEEP = 0.5f, HAORI_BANKAI = 1.5f;
 
     private enum Cloth implements ArmorMaterial {
@@ -106,7 +106,7 @@ public final class Shihakusho extends ArmorItem {
 
     @SubscribeEvent
     public static void onEssence(EssenceSpendEvent e) {
-        if (e.getSource() == EssenceSpendEvent.Source.TRANSFORMATION_UPKEEP && Ichigo.BANKAI.equals(e.getWhat()) && wearsHaori(e.player())) {
+        if (e.getSource() == EssenceSpendEvent.Source.TRANSFORMATION_UPKEEP && Captains.BANKAIS.contains(e.getWhat()) && wearsHaori(e.player())) {
             e.setAmount(e.getAmount() * HAORI_UPKEEP);
         }
     }
