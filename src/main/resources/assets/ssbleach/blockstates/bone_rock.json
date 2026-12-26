@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/bone_rock"
+      },
+      {
+        "model": "ssbleach:block/bone_rock",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/bone_rock",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/bone_rock",
+        "y": 270
+      }
+    ]
+  }
+}

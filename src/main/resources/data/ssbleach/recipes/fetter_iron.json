@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ssbleach:fetter_iron_block"
+    }
+  ],
+  "result": {
+    "item": "ssbleach:fetter_iron",
+    "count": 4
+  }
+}

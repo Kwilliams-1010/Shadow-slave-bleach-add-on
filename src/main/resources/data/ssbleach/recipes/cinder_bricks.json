@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:cinder_rock"
+    }
+  },
+  "result": {
+    "item": "ssbleach:cinder_bricks",
+    "count": 4
+  }
+}

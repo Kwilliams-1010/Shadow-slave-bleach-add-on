@@ -85,6 +85,10 @@ public final class Shihakusho extends ArmorItem {
         }
     }
 
+    /** How many times Tetsu can rivet one piece, and what each time adds to its armor and toughness. */
+    public static final int MOST_RIVETS = 2;
+    private static final String RIVETS = "ssbleach_rivets";
+
     private final boolean haori;
 
     public Shihakusho(Type type, boolean haori, Item.Properties p) {
@@ -98,6 +102,27 @@ public final class Shihakusho extends ArmorItem {
 
     public static boolean wearsHaori(LivingEntity e) {
         return e.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.CAPTAINS_HAORI.get());
+    }
+
+    public static int rivets(ItemStack s) {
+        return s.hasTag() ? Math.min(MOST_RIVETS, s.getTag().getInt(RIVETS)) : 0;
+    }
+
+    public static void rivet(ItemStack s) {
+        s.getOrCreateTag().putInt(RIVETS, rivets(s) + 1);
+    }
+
+    @Override
+    public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack s) {
+        var base = super.getAttributeModifiers(slot, s);
+        int n = rivets(s);
+        if (n == 0 || slot != getEquipmentSlot()) {
+            return base;
+        }
+        java.util.UUID id = java.util.UUID.nameUUIDFromBytes(("ssbleach rivets " + slot.getName()).getBytes());
+        return com.google.common.collect.ImmutableMultimap.<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier>builder().putAll(base)
+                .put(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, "Rivets", n, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION))
+                .put(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, "Rivets", n, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION)).build();
     }
 
     private static boolean worn(LivingEntity e, EquipmentSlot slot) {
@@ -125,6 +150,9 @@ public final class Shihakusho extends ArmorItem {
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
         if (haori) {
             out.add(Component.translatable("item.ssbleach.captains_haori.desc").withStyle(ChatFormatting.BLUE));
+        }
+        if (rivets(s) > 0) {
+            out.add(Component.translatable("item.ssbleach.shihakusho.rivets", rivets(s), MOST_RIVETS).withStyle(ChatFormatting.GOLD));
         }
         out.add(Component.translatable("item.ssbleach.shihakusho.set").withStyle(ChatFormatting.GRAY));
     }

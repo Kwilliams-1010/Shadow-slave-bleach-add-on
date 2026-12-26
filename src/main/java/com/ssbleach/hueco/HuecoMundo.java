@@ -59,6 +59,9 @@ public final class HuecoMundo {
                     out.add("ssbleach:court_of_zero");
                 } else if (level.dimension() == LongWatch.LEVEL) {
                     out.add("ssbleach:long_watch");
+                    out.add("ssbleach:the_seam"); // nobody leaves books in a tunnel that's sewn shut behind you
+                } else if (level.dimension() == com.ssbleach.plummet.Plummet.LEVEL) {
+                    out.add("ssbleach:the_plummet");
                 }
             });
         } catch (LinkageError e) {
@@ -72,7 +75,7 @@ public final class HuecoMundo {
         if (d == MenosForest.LEVEL) {
             return sp.isShiftKeyDown() ? CourtOfZero.refuses(sp) : null; // the way up is always open
         }
-        if (d == CourtOfZero.LEVEL || d == LongWatch.LEVEL) {
+        if (d == CourtOfZero.LEVEL || d == LongWatch.LEVEL || d == com.ssbleach.plummet.Plummet.LEVEL) {
             return null;
         }
         if (d == LEVEL && sp.isShiftKeyDown()) {
@@ -96,7 +99,7 @@ public final class HuecoMundo {
         if (sp.level().dimension() == MenosForest.LEVEL && sp.isShiftKeyDown()) {
             return CourtOfZero.enter(sp);
         }
-        if (sp.level().dimension() == LongWatch.LEVEL) {
+        if (sp.level().dimension() == LongWatch.LEVEL || sp.level().dimension() == com.ssbleach.plummet.Plummet.LEVEL) {
             Realms.goHome(sp);
             return true;
         }

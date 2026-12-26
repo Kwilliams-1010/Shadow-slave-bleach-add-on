@@ -39,6 +39,10 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Wakeful>> WAKEFUL = TYPES.register("wakeful", () -> EntityType.Builder.<Wakeful>of(Wakeful::new, MobCategory.MONSTER).sized(0.7f, 2.2f).clientTrackingRange(10).updateInterval(2).build("wakeful"));
     public static final RegistryObject<EntityType<Meridian>> MERIDIAN = TYPES.register("meridian", () -> EntityType.Builder.<Meridian>of(Meridian::new, MobCategory.MONSTER).sized(1, 3.5f).clientTrackingRange(12).updateInterval(1).fireImmune().build("meridian"));
 
+    // The Plummet
+    public static final RegistryObject<EntityType<Tethered>> TETHERED = TYPES.register("tethered", () -> EntityType.Builder.<Tethered>of(Tethered::new, MobCategory.MONSTER).sized(0.9f, 2.45f).clientTrackingRange(10).updateInterval(2).fireImmune().build("tethered"));
+    public static final RegistryObject<EntityType<Omoshi>> OMOSHI = TYPES.register("omoshi", () -> EntityType.Builder.<Omoshi>of(Omoshi::new, MobCategory.MONSTER).sized(6.5f, 11).clientTrackingRange(14).updateInterval(1).fireImmune().build("omoshi"));
+
     public static final RegistryObject<EntityType<Townsfolk>> TOWNSFOLK = TYPES.register("townsfolk", () -> EntityType.Builder.<Townsfolk>of(Townsfolk::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).fireImmune().build("townsfolk"));
     public static final RegistryObject<EntityType<StrawDummy>> STRAW_DUMMY = TYPES.register("straw_dummy", () -> EntityType.Builder.<StrawDummy>of(StrawDummy::new, MobCategory.MISC).sized(0.9f, 2.1f).clientTrackingRange(8).fireImmune().build("straw_dummy"));
 
@@ -60,6 +64,8 @@ public final class ModEntities {
             e.put(KAZOE.get(), Kazoe.attributes().build());
             e.put(WAKEFUL.get(), Wakeful.attributes().build());
             e.put(MERIDIAN.get(), Meridian.attributes().build());
+            e.put(TETHERED.get(), Tethered.attributes().build());
+            e.put(OMOSHI.get(), Omoshi.attributes().build());
             e.put(DECOY.get(), com.ssbleach.captain.Decoy.attributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());
             e.put(STRAW_DUMMY.get(), StrawDummy.attributes().build());

@@ -1,6 +1,7 @@
 package com.ssbleach.seireitei;
 
 import com.ssbleach.item.ModItems;
+import com.ssbleach.item.Shihakusho;
 import com.ssbleach.seireitei.Pay.Price;
 import com.ssbleach.zanpakuto.Zanpakuto;
 import com.ssbleach.zanpakuto.ZanpakutoEvents;
@@ -69,6 +70,40 @@ final class Smith {
         ZanpakutoEvents.reforge(sp, z.recut());
         work(smith);
         return Component.translatable(K + "look.done", z.name());
+    }
+
+    /** The piece they're wearing that has the fewest rivets, or null. */
+    private static ItemStack toRivet(ServerPlayer sp) {
+        ItemStack best = null;
+        for (ItemStack s : sp.getArmorSlots()) {
+            if (s.getItem() instanceof Shihakusho && Shihakusho.rivets(s) < Shihakusho.MOST_RIVETS && (best == null || Shihakusho.rivets(s) < Shihakusho.rivets(best))) {
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    private static Price[] rivetPrice(ItemStack s) {
+        return Shihakusho.rivets(s) == 0 ? new Price[]{new Price(ModItems.FETTER_IRON.get(), 4)} : new Price[]{new Price(ModItems.FETTER_IRON.get(), 8), new Price(ModItems.WATCH_SILVER.get(), 3)};
+    }
+
+    static Component rivetLabel(ServerPlayer sp) {
+        ItemStack s = toRivet(sp);
+        return s == null ? Component.translatable(K + "ask.rivet") : Component.translatable(K + "ask.rivet.cost", s.getHoverName(), prices(rivetPrice(s)));
+    }
+
+    static Component rivet(ServerPlayer sp, Townsfolk smith) {
+        ItemStack s = toRivet(sp);
+        if (s == null) {
+            return Component.translatable(K + "rivet.nothing");
+        }
+        Price[] p = rivetPrice(s);
+        if (!Pay.take(sp, p)) {
+            return Component.translatable(K + "short", prices(p));
+        }
+        Shihakusho.rivet(s);
+        work(smith);
+        return Component.translatable(K + "rivet.done", s.getHoverName(), Shihakusho.rivets(s), Shihakusho.MOST_RIVETS);
     }
 
     private static List<ItemStack> worn(ServerPlayer sp) {

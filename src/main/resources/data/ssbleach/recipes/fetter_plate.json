@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:cinder_rock"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "ssbleach:fetter_plate",
+    "count": 6
+  }
+}

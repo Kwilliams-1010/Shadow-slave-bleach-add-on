@@ -1,0 +1,20 @@
+{
+  "type": "story",
+  "order": 9400,
+  "requires": [
+    "ssbleach:let_her_sleep"
+  ],
+  "min_rank": "supreme",
+  "icon": "ssbleach:plumb_line",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "plummet",
+      "text": "Enter the Plummet"
+    }
+  ],
+  "rewards": {
+    "coins": 250
+  }
+}

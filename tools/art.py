@@ -241,6 +241,25 @@ def items(out):
             for j, k in enumerate((0.30, 0.46, 0.62)): q, w = spine(k), wide(k); g = 3.4 - 0.7 * j; d.path("M " + xy((m * (q[0] - 1.1), q[1] + w)) + " C " + xy((m * q[0], q[1] + w + g * 0.5), (m * (q[0] + 1.6), q[1] + w + g), (m * (q[0] + 3.4), q[1] + w + g)) + " C " + xy((m * (q[0] + 2.2), q[1] + w + g * 0.5), (m * (q[0] + 1.6), q[1] + w * 0.6), (m * (q[0] + 1.2), q[1] + w * 0.7)) + " Z").fill((250,252,255), (150,160,202), a=at(m * q[0], q[1] + w + g), b=at(m * q[0], q[1]), line=(38,42,86) if ink else None, lw=0.35)
         c = at(0, 6.2); d.path("M " + xy((-3.4, 6.2)) + " C " + xy((-1.6, 9), (1.6, 9), (3.4, 6.2)) + " C " + xy((1.6, 3.6), (-1.6, 3.6), (-3.4, 6.2)) + " Z").fill((66,74,140), (34,38,82), a=at(0, 9), b=at(0, 3.6), line=(24,26,58), lw=0.45); d.circle(*c, 1.55).fill((255,236,242), (232,118,152), a=c, r=1.6, line=(255,255,255), lw=0.35); d.circle(*c, 0.6).fill((40,30,70))
         save(out + name + ".png", rim(d.rgba())) if ink else save(out + "mesh/flat_" + name + ".png", d.rgba())
+    d = Draw()                                                                       # Fetter Iron: two links of a broken chain
+    for (x, y, t), c0, c1 in (((11, 20, -0.75), (150,144,146), (52,46,50)), ((20.5, 11.5, -0.75), (186,120,74), (84,44,28))):
+        co, si = math.cos(t), math.sin(t); L = lambda u, v: "%.2f %.2f" % (x + u * co - v * si, y + u * si + v * co); ov = lambda a, b: "M " + L(-a, -b) + " L " + L(a, -b) + " C " + L(a + b * 1.33, -b) + " " + L(a + b * 1.33, b) + " " + L(a, b) + " L " + L(-a, b) + " C " + L(-a - b * 1.33, b) + " " + L(-a - b * 1.33, -b) + " " + L(-a, -b) + " Z"
+        d.path(ov(3.4, 3.3)).pen((24,18,20), 4.6); d.path(ov(3.4, 3.3)).pen(c1, 3.6); d.path(ov(3.4, 3.5)).pen(c0, 1.9); d.path("M " + L(-3.2, -3.9) + " L " + L(3.2, -3.9)).pen((255,236,214,0.75), 0.6)
+    d.path("M 14.4 15.4 L 17.4 16.4 M 15.2 18 L 16.8 14.2").pen((255,164,74), 0.7); save(out + "fetter_iron.png", rim(d.rgba()))
+    d = Draw()                                                                       # Plumb Line: a weight on a string, wound round a peg
+    d.path("M 9 4.4 L 23 9.4 L 22.2 12 L 8.2 7 Z").fill((190,132,84), (98,56,34), a=(12,4), b=(16,12), line=(40,22,16), lw=0.5)
+    for k in range(4): d.path(f"M {11.6+k*2.1} {4.8+k*0.75} L {10.8+k*2.1} {8.4+k*0.75}").pen((250,232,200), 0.9)
+    d.path("M 17.6 10.6 C 17.8 13 16.2 13.4 16.2 16").pen((250,232,200), 0.8); d.circle(16.2, 17.4, 1.3).pen((60,50,54), 1.0); d.path("M 14 18.6 L 18.4 18.6 L 21 23.4 L 16.2 30.4 L 11.4 23.4 Z").fill((206,198,198), (112,104,110), (50,44,50), a=(12,19), b=(20,28), line=(26,20,24), lw=0.5); d.path("M 11.6 23.4 L 20.8 23.4").pen((214,124,62), 1.1); d.circle(16.2, 21.2, 0.8).fill((255,214,140), (255,140,50), a=(16.2,21.2), r=0.8); save(out + "plumb_line.png", rim(d.rgba()))
+    for ink in (True, False):                                                        # Deadweight: a grip, a chain and what's on the end of it
+        d = Draw(); K = (26,20,24) if ink else None
+        d.path("M 3 27 L 10.4 19.6 L 12.6 21.8 L 5.2 29.2 Z").fill((150,92,60), (74,40,28), a=(5,24), b=(9,28), line=K, lw=0.45)
+        for k in range(4): d.path(f"M {4.6+k*1.75} {25.6-k*1.75} L {6.6+k*1.75} {27.6-k*1.75}").pen((40,24,20), 0.55)
+        d.circle(12.6, 19.4, 1.7).pen((40,34,38) if ink else (120,114,118), 1.5); d.circle(12.6, 19.4, 1.7).pen((186,180,182), 0.8)
+        P = [(13.9, 17.6), (15.0, 14.9), (16.6, 12.4), (18.6, 10.3)]
+        for k, (x, y) in enumerate(P):
+            w = (1.7, 1.15) if k % 2 == 0 else (1.75, 0.6); d.c.save(); d.c.translate(x, y); d.c.rotate(-0.95 + 0.12 * k); d.c.new_path(); d.c.save(); d.c.scale(*w); d.c.arc(0, 0, 1, 0, 6.2832); d.c.restore(); d.pen((36,30,34) if ink else (128,122,126), 1.25); d.c.new_path(); d.c.save(); d.c.scale(*w); d.c.arc(0, 0, 1, 0, 6.2832); d.c.restore(); d.pen((190,184,186), 0.6); d.c.restore()
+        d.path("M 18.2 7.6 L 21.6 11 L 30.4 12.6 C 31.4 8 28 2.4 19.8 1 Z").fill((210,202,202), (122,112,118), (56,48,54), a=(20,3), b=(29,13), line=K, lw=0.5); d.path("M 19.4 4.6 L 26.2 11.6").pen((196,108,56), 1.5); d.path("M 21.2 1.6 C 26.8 3.4 29.8 7 30.2 12").pen((196,108,56), 1.3); d.circle(24.8, 6.6, 1.15).fill((255,226,160), (255,140,48), a=(24.8,6.6), r=1.2)
+        save(out + "deadweight.png", rim(d.rgba())) if ink else save(out + "mesh/flat_deadweight.png", d.rgba())
     d = Draw()                                                                       # Soul Candy
     for m in (1, -1):
         X = lambda x: 16 + m * (x - 16)

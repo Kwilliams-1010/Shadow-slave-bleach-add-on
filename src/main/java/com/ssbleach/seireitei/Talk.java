@@ -92,6 +92,9 @@ public final class Talk {
             case SMITH -> {
                 out.add(new Option("temper", Smith.temperLabel(sp)));
                 out.add(new Option("look", Smith.lookLabel(sp)));
+                if (Realms.done(sp, "plummet")) {
+                    out.add(new Option("rivet", Smith.rivetLabel(sp)));
+                }
                 out.add(new Option("mend", Smith.mendLabel(sp)));
                 out.add(ask(r, "forge"));
                 out.add(ask(r, "blade"));
@@ -108,6 +111,9 @@ public final class Talk {
                 }
                 if (ours().stream().anyMatch(b -> read.contains(b.id().toString()))) {
                     out.add(ask(r, "copies"));
+                }
+                if (Realms.done(sp, "meridian")) {
+                    out.add(ask(r, "below"));
                 }
                 out.add(ask(r, "add"));
             }
@@ -156,6 +162,7 @@ public final class Talk {
             case "patrol" -> page(sp, r, Patrol.ask(sp));
             case "next" -> page(sp, r, line(r, "next." + step(sp)));
             case "temper" -> page(sp, r, Smith.temper(sp, who));
+            case "rivet" -> page(sp, r, Smith.rivet(sp, who));
             case "look" -> page(sp, r, Smith.look(sp, who));
             case "mend" -> page(sp, r, Smith.mend(sp, who));
             case "copies" -> copies(sp);
@@ -194,7 +201,7 @@ public final class Talk {
         if (Realms.done(sp, "reported")) {
             if (Realms.done(sp, "king")) {
                 if (Realms.done(sp, "zero")) {
-                    return Realms.done(sp, "meridian") ? "dawn" : Realms.done(sp, "watch") ? "watch" : Realms.done(sp, "seam") ? "far" : "after";
+                    return Realms.done(sp, "omoshi") ? "up" : Realms.done(sp, "plummet") ? "deep" : Realms.done(sp, "meridian") ? "dawn" : Realms.done(sp, "watch") ? "watch" : Realms.done(sp, "seam") ? "far" : "after";
                 }
                 return Realms.done(sp, "court") ? "kazoe" : "rest";
             }

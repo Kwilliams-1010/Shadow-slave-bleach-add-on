@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "BCB"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:cinder_rock"
+    },
+    "B": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "item": "ssbleach:bone_rock",
+    "count": 3
+  }
+}

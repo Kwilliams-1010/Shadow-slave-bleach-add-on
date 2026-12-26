@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CMC",
+    "MCM"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:cinder_rock"
+    },
+    "M": {
+      "item": "minecraft:magma_cream"
+    }
+  },
+  "result": {
+    "item": "ssbleach:ember_vein",
+    "count": 3
+  }
+}

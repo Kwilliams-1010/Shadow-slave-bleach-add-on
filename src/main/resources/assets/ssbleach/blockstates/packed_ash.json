@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/packed_ash"
+      },
+      {
+        "model": "ssbleach:block/packed_ash",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/packed_ash",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/packed_ash",
+        "y": 270
+      }
+    ]
+  }
+}

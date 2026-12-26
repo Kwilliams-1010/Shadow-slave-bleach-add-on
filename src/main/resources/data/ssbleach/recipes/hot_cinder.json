@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MCM"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:cinder_rock"
+    },
+    "M": {
+      "item": "minecraft:magma_block"
+    }
+  },
+  "result": {
+    "item": "ssbleach:hot_cinder",
+    "count": 2
+  }
+}

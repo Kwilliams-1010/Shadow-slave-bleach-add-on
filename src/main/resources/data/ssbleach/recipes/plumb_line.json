@@ -1,0 +1,30 @@
+{
+  "type": "shadowslave:soul_forge",
+  "pattern": [
+    "HTH",
+    "WMW",
+    " H "
+  ],
+  "key": {
+    "H": {
+      "item": "ssbleach:hourglass_steel"
+    },
+    "T": {
+      "item": "minecraft:string"
+    },
+    "W": {
+      "item": "ssbleach:watch_silver"
+    },
+    "M": {
+      "item": "ssbleach:intact_mask"
+    }
+  },
+  "fuel": {
+    "item": "shadowslave:fallen_soul_shard",
+    "count": 4
+  },
+  "result": {
+    "item": "ssbleach:plumb_line",
+    "count": 1
+  }
+}

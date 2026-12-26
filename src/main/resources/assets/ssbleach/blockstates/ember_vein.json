@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/ember_vein"
+      },
+      {
+        "model": "ssbleach:block/ember_vein",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/ember_vein",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/ember_vein",
+        "y": 270
+      }
+    ]
+  }
+}

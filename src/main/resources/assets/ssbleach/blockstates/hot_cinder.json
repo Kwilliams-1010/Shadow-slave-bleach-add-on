@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/hot_cinder"
+      },
+      {
+        "model": "ssbleach:block/hot_cinder",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/hot_cinder",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/hot_cinder",
+        "y": 270
+      }
+    ]
+  }
+}

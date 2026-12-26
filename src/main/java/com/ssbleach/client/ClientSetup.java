@@ -33,6 +33,7 @@ public final class ClientSetup {
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> {
             e.register(SsBleach.id("the_seam"), new SeamSky());
             e.register(SsBleach.id("long_watch"), new WatchSky());
+            e.register(SsBleach.id("the_plummet"), new ShaftSky());
         });
         bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SkinnedMesh::reload));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
@@ -48,6 +49,8 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.MENDER.get(), WatchRenderers.Sewing::new);
             e.registerEntityRenderer(ModEntities.WAKEFUL.get(), WatchRenderers.Archer::new);
             e.registerEntityRenderer(ModEntities.MERIDIAN.get(), WatchRenderers.Captain::new);
+            e.registerEntityRenderer(ModEntities.TETHERED.get(), PlummetRenderers.Chained::new);
+            e.registerEntityRenderer(ModEntities.OMOSHI.get(), PlummetRenderers.Giant::new);
             e.registerEntityRenderer(ModEntities.DECOY.get(), DecoyRenderer::new);
             e.registerEntityRenderer(ModEntities.CONJURED.get(), ConjuredRenderer::new);
             e.registerEntityRenderer(ModEntities.STRAW_DUMMY.get(), FolkRenderers.Dummy::new);

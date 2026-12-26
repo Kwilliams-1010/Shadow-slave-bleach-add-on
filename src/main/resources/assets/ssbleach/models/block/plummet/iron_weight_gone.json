@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "ssbleach:models/block/plummet/iron_weight_gone.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "ssbleach:block/iron_weight",
+    "particle": "ssbleach:block/fetter_plate"
+  }
+}

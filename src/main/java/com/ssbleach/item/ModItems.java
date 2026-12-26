@@ -46,6 +46,9 @@ public final class ModItems {
     /** The body of Meridian's bow. */
     public static final RegistryObject<Item> SLEEPLESS = ITEMS.register("sleepless", () -> new Sleepless(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
 
+    /** The body of the weight Omoshi leaves. */
+    public static final RegistryObject<Item> DEADWEIGHT = ITEMS.register("deadweight", () -> new Deadweight(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+
     /** A player's own blade, shaped by the quiz. Never in a creative tab: a blank one belongs to nobody. */
     public static final RegistryObject<Item> ZANPAKUTO = ITEMS.register("zanpakuto",
             () -> new ZanpakutoItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
@@ -56,6 +59,7 @@ public final class ModItems {
     public static final RegistryObject<Item> INTACT_MASK = material("intact_mask", Rarity.RARE);
     public static final RegistryObject<Item> HOURGLASS_STEEL = material("hourglass_steel", Rarity.RARE);
     public static final RegistryObject<Item> WATCH_SILVER = material("watch_silver", Rarity.RARE);
+    public static final RegistryObject<Item> FETTER_IRON = material("fetter_iron", Rarity.RARE);
     public static final RegistryObject<Item> GRAIN_OF_ZERO = ITEMS.register("grain_of_zero", () -> new GrainOfZero(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> SOUL_CANDY = ITEMS.register("soul_candy", () -> new SoulCandy(new Item.Properties().stacksTo(16)));
 
@@ -66,6 +70,7 @@ public final class ModItems {
 
     public static final RegistryObject<Item> GARGANTA_KEY = ITEMS.register("garganta_key", () -> new GargantaKey(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> ASAUCHI = ITEMS.register("asauchi", () -> new Asauchi(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> PLUMB_LINE = ITEMS.register("plumb_line", () -> new PlumbLine(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> HELL_BUTTERFLY = ITEMS.register("hell_butterfly", () -> new HellButterfly(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> SOUL_PHONE = ITEMS.register("soul_phone", () -> new SoulPhone(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> LESSER_EGG = egg("lesser_hollow", ModEntities.LESSER_HOLLOW, 0x2B333C, 0xECE5D0);
@@ -80,16 +85,18 @@ public final class ModItems {
     public static final RegistryObject<Item> KAZOE_EGG = egg("kazoe", ModEntities.KAZOE, 0xEDE4CF, 0xE0A94A);
 
     public static final RegistryObject<Item> WAKEFUL_EGG = egg("wakeful", ModEntities.WAKEFUL, 0x262A5C, 0xFFB0C4);
+    public static final RegistryObject<Item> TETHERED_EGG = egg("tethered", ModEntities.TETHERED, 0x4A413E, 0xFF9A3C);
+    public static final RegistryObject<Item> OMOSHI_EGG = egg("omoshi", ModEntities.OMOSHI, 0x2A2628, 0x9A5A34);
     public static final RegistryObject<Item> MERIDIAN_EGG = egg("meridian", ModEntities.MERIDIAN, 0xDCE2F4, 0x3A3F86);
 
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SsBleach.ID);
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
             .displayItems((params, out) -> {
-                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, RYUJIN_JAKKA, KYOKA_SUIGETSU, SHIROTSUNO_BLADE, KAZOE_BLADE, SLEEPLESS, ASAUCHI, GRAIN_OF_ZERO, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK, HOURGLASS_STEEL, WATCH_SILVER,
-                            LESSER_EGG, WINGED_EGG, FISHER_EGG, MENOS_EGG, ADJUCHAS_EGG, KING_EGG, COUNTSWORN_EGG, KAZOE_EGG, WAKEFUL_EGG, MERIDIAN_EGG)
+                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, RYUJIN_JAKKA, KYOKA_SUIGETSU, SHIROTSUNO_BLADE, KAZOE_BLADE, SLEEPLESS, DEADWEIGHT, ASAUCHI, GRAIN_OF_ZERO, HELL_BUTTERFLY, GARGANTA_KEY, PLUMB_LINE, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK, HOURGLASS_STEEL, WATCH_SILVER, FETTER_IRON,
+                            LESSER_EGG, WINGED_EGG, FISHER_EGG, MENOS_EGG, ADJUCHAS_EGG, KING_EGG, COUNTSWORN_EGG, KAZOE_EGG, WAKEFUL_EGG, MERIDIAN_EGG, TETHERED_EGG, OMOSHI_EGG)
                     .forEach(i -> out.accept(i.get()));
-                ModBlocks.BLOCKS.getEntries().stream().filter(b -> b != ModBlocks.MENOS_TRUNK && b != ModBlocks.COURT_COLUMN && b != ModBlocks.COURT_SEAL && b != ModBlocks.TALLY_LAMP && b != ModBlocks.WATCH_COLUMN && b != ModBlocks.WATCH_SEAL && b != ModBlocks.WATCH_BELL && b != ModBlocks.GREAT_LENS).forEach(b -> out.accept(b.get()));
+                ModBlocks.BLOCKS.getEntries().stream().filter(b -> b != ModBlocks.MENOS_TRUNK && b != ModBlocks.COURT_COLUMN && b != ModBlocks.COURT_SEAL && b != ModBlocks.TALLY_LAMP && b != ModBlocks.WATCH_COLUMN && b != ModBlocks.FETTER_BARS && b != ModBlocks.IRON_WEIGHT && b != ModBlocks.SCALES && b != ModBlocks.WATCH_SEAL && b != ModBlocks.WATCH_BELL && b != ModBlocks.GREAT_LENS).forEach(b -> out.accept(b.get()));
             }).build());
 
     private static RegistryObject<Item> egg(String mob, Supplier<? extends EntityType<? extends Mob>> type, int back, int spots) {

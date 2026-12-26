@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/old_bone"
+      },
+      {
+        "model": "ssbleach:block/old_bone",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/old_bone",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/old_bone",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ssbleach:block/fetter_bars"
+  },
+  "render_type": "minecraft:cutout_mipped"
+}

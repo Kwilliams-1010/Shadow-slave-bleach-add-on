@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=true": {
+      "model": "ssbleach:block/plummet/scales_full"
+    },
+    "full=false": {
+      "model": "ssbleach:block/plummet/scales"
+    }
+  }
+}

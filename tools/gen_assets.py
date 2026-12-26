@@ -82,14 +82,14 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch
-L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT)
+import world, town, captains, forest, elders, court, watch, plummet
+L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT)
 dump("lang/en_us.json", L)
 
 def entry(t, *lines): return {"title": t, "lines": list(lines)}
 dump("guide/en_us.json", {"chapters": [
  {"id": "ssbleach_start", "title": "Start Here", "icon": "ssbleach:zanpakuto", "entries": [
-  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.", "", "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."),
+  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.", "", "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."),
   entry("Your Own Zanpakutō", "The first time you enter the **Seireitei** or **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has, and that name shapes how it looks: its colors, the grain of its steel, the engraving along the blade, its guard, its fittings and its grip. You only get one, so answer honestly."),
   entry("Using It", "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.", "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.", "", "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."),
  ]},
@@ -98,6 +98,7 @@ dump("guide/en_us.json", {"chapters": [
  forest.CHAPTER,
  court.CHAPTER,
  *watch.CHAPTERS,
+ plummet.CHAPTER,
  {"id": "ssbleach_blades", "title": "The Five Blades", "icon": "ssbleach:zangetsu", "entries": [
   entry("Ichigo", "A rare Aspect: fast, with heavy slashes from far away.", "", "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.", "2. **Flash Step** (Awakened): dash where you look.", "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.", "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health.", "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."),
   entry("Ichigo: The Hollow Within", "His flaw. Below a quarter of your health, the Hollow can take over for 4 seconds. You hit harder, but no ability answers.", "", "Heal early, or save Flash Step for before you get that low."),
@@ -174,9 +175,10 @@ PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
 KEY={**PLAIN,**{f"firstperson_{s}hand":{"rotation":[0,-90*k,15*k],"translation":[1.6,2.6,0.4],"scale":[0.4,0.4,0.4]} for s,k in (("right",1),("left",-1))}}
 BOW={"thirdperson_righthand":{"rotation":[-80,260,-40],"translation":[-1,-2,2.5],"scale":[1.25]*3},"thirdperson_lefthand":{"rotation":[-80,-280,40],"translation":[-1,-2,2.5],"scale":[1.25]*3},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.76]*3},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.76]*3},"ground":{"translation":[0,2,0],"scale":[0.7]*3},"fixed":{"rotation":[0,180,0]}}
+MAUL={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,5.5,1.2],"scale":[1.25]*3},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":[0,5.5,1.2],"scale":[1.25]*3},"firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.8]*3},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.8]*3},"ground":{"translation":[0,2,0],"scale":[0.7]*3},"fixed":{"rotation":[0,180,0]}}
 for n in mesh.ITEMS:
     more={"overrides":[{"predicate":{"ssbleach:pull":0.01},"model":"ssbleach:item/sleepless_drawn_0"},{"predicate":{"ssbleach:pull":0.95},"model":"ssbleach:item/sleepless_drawn_1"}]} if n=="sleepless" else {}
-    model(n, obj(n, BOW if n.startswith("sleepless") else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone") else PLAIN, skin="mesh/"+n), n, **more)
+    model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone", "plumb_line") else PLAIN, skin="mesh/"+n), n, **more)
 
 # Recipes
 data=os.path.join(sys.argv[1],"data/ssbleach/recipes"); os.makedirs(data,exist_ok=True)
@@ -184,6 +186,7 @@ def recipe(name,obj): json.dump(obj,open(os.path.join(data,name+".json"),"w"),in
 def forge(name,pattern,key,shards): recipe(name,{"type":"shadowslave:soul_forge","pattern":pattern,"key":{k:{"item":v} for k,v in key.items()},"fuel":{"item":"shadowslave:fallen_soul_shard","count":shards},"result":{"item":"ssbleach:"+name,"count":1}})
 C={"C":"ssbleach:menos_cloth"}
 forge("shihakusho_robe",["C C","CCC","CCC"],C,2); forge("shihakusho_hakama",["CCC","C C","C C"],C,2); forge("shihakusho_sandals",["C C","C C"],C,1)
+forge("plumb_line",["HTH","WMW"," H "],{"H":"ssbleach:hourglass_steel","T":"minecraft:string","W":"ssbleach:watch_silver","M":"ssbleach:intact_mask"},4)
 forge("captains_haori",["CMC","CRC","C C"],{**C,"M":"ssbleach:intact_mask","R":"ssbleach:shihakusho_robe"},3)
 recipe("soul_candy",{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"ssbleach:reishi_dust"},{"item":"minecraft:sugar"},{"item":"minecraft:paper"}],"result":{"item":"ssbleach:soul_candy","count":2}})
 
@@ -192,4 +195,4 @@ town.build(sys.argv[1])
 captains.build(sys.argv[1])
 elders.build(sys.argv[1])
 forest.build(sys.argv[1])
-court.build(sys.argv[1]); watch.build(sys.argv[1])
+court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1])

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:pale_stone"
+    },
+    "D": {
+      "item": "minecraft:magma_block"
+    }
+  },
+  "result": {
+    "item": "ssbleach:cinder_rock",
+    "count": 8
+  }
+}

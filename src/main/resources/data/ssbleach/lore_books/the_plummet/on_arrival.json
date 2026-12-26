@@ -1,0 +1,13 @@
+{
+  "title": "On Arrival",
+  "author": "a warder",
+  "areas": [
+    "ssbleach:the_plummet"
+  ],
+  "weight": 5,
+  "pages": [
+    "You'll be asked what you're carrying. Most people say nothing. It's in their hands at the time.",
+    "We don't give anyone a weight. I want that understood. We only put a chain on the one they came with, so that it doesn't get lost.",
+    "There's a scale by every gate. You could put it down. In all my years I've never seen it done. They get as far as the scale, and look at it, and pick it up again."
+  ]
+}

@@ -58,6 +58,8 @@ class Figure:
         if len(p) > 40000: return tuple(np.concatenate(k) for k in zip(*(self.weights(p[i:i + 40000]) for i in range(0, len(p), 40000))))
         names = [b[0] for b in self.bones]; d = np.full((len(names), len(p)), 1e3)
         for b, f in [i for i in self.soft + self.hard + self.glow if i[0]] + getattr(self, 'rig', []): k = names.index(b); d[k] = np.minimum(d[k], f(p))
+        if getattr(self, 'apart', None):                                              # carried things never pull on the body they hang beside
+            q = np.array([n in self.apart for n in names]); own = d[q].min(0) < d[~q].min(0); d[np.ix_(~q, own)] = 1e3; d[np.ix_(q, ~own)] = 1e3
         d = d - d.min(0); w = np.exp(-np.minimum(d, 60) / max(0.5, self.blend * 1.1)); w = np.vstack([w, np.zeros((max(0, 3 - len(w)), w.shape[1]))]); top = np.argsort(-w, 0)[:3]; v = np.take_along_axis(w, top, 0); v[v < 0.04 * v[0]] = 0; return top.T, (v / v.sum(0)).T
 def unit(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 

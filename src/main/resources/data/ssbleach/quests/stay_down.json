@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9410,
+  "requires": [
+    "ssbleach:a_long_way_down"
+  ],
+  "min_rank": "supreme",
+  "icon": "ssbleach:fetter_iron",
+  "objectives": [
+    {
+      "type": "kill",
+      "entity": "ssbleach:tethered",
+      "count": 10,
+      "dimension": "ssbleach:the_plummet"
+    }
+  ],
+  "rewards": {
+    "coins": 300,
+    "items": [
+      {
+        "item": "ssbleach:fetter_iron",
+        "count": 4
+      }
+    ]
+  }
+}

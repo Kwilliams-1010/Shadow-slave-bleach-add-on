@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:the_plummet",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:the_plummet",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:the_plummet"
+    }
+  }
+}

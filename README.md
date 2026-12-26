@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 0.8.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 0.9.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -29,6 +29,8 @@ On a server, both the server and every player need the add-on.
     /ssbleach seam       (run the Seam)
     /ssbleach watch      (go to the Long Watch, or home)
     /ssbleach meridian   (call Meridian)
+    /ssbleach plummet    (go to the Plummet, or home)
+    /ssbleach omoshi     (call Omoshi)
     /ssbleach fisher     (call Grand Fisher, in Hueco Mundo)
     /ssbleach quiz
 
@@ -56,8 +58,9 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `court/`: the Court of Zero. `Court.java` is its drawing, and `CourtOfZero.java` has the way in, the lamps, the door, the guards' posts and how long everything takes to come back. Its pictures, bodies, land, text and quests are written by `tools/court.py`.
 - `seam/`: the timed run. `SeamShape.java` is the tunnel, and `Seam.java` has the rules, the Mender's pace and the rewards.
 - `watch/`: the Long Watch. `Watch.java` is its drawing, and `LongWatch.java` has the way in, the searchlight, the bell, the door and the archers' posts. Its pictures, bodies, text and quests, and the Seam's, are written by `tools/watch.py`.
-- `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py` and `tools/watch.py`. Health, damage and timing are at the top of each one.
-- `item/`: Zangetsu, Meridian's bow, the robes, the Captain's Haori, Soul Candy and the materials.
+- `plummet/`: the Plummet. `ShaftShape.java` is its drawing, worked out a column at a time, and `Plummet.java` has the way in, the weights, the scales, the gates and the posts. Its pictures, bodies, text and quests are written by `tools/plummet.py`.
+- `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py` and `tools/plummet.py`. Health, damage and timing are at the top of each one.
+- `item/`: Zangetsu, Meridian's bow, Omoshi's weight, the robes, the Captain's Haori, Soul Candy and the materials.
 - `captain/`: Byakuya, Hitsugaya, Yamamoto and Aizen, with their Bankai and Memories, and freezing and binding. Damage, costs and cooldowns are in each captain's own file.
 - `fx/`: the add-on's particles, and everything a power brings into the world (ice, swords, the dragon, slash waves).
 - `ichigo/`: the Aspect, its Bankai, the Hollow and the seal. Damage, costs and cooldowns are in `Ichigo.java`.

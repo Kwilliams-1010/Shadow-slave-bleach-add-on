@@ -102,6 +102,21 @@ public final class ModBlocks {
     public static final RegistryObject<Block> WATCH_BELL = BLOCKS.register("watch_bell", () -> new com.ssbleach.watch.WatchBell(Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).noOcclusion()));
     public static final RegistryObject<Block> GREAT_LENS = BLOCKS.register("great_lens", () -> new Lantern(Block.box(0, 0, 0, 16, 24, 16), Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1, 3600000).noLootTable().sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 15)));
 
+    // The Plummet
+    public static final RegistryObject<Block> CINDER_ROCK = add("cinder_rock", () -> new Block(stone().mapColor(MapColor.TERRACOTTA_BLACK)));
+    public static final RegistryObject<Block> BONE_ROCK = add("bone_rock", () -> new Block(stone().mapColor(MapColor.TERRACOTTA_BLACK)));
+    public static final RegistryObject<Block> EMBER_VEIN = add("ember_vein", () -> new Block(stone().mapColor(MapColor.TERRACOTTA_BLACK).lightLevel(s -> 11)));
+    public static final RegistryObject<Block> PACKED_ASH = add("packed_ash", () -> new Block(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6f).sound(SoundType.SAND)));
+    public static final RegistryObject<Block> CINDER_BRICKS = add("cinder_bricks", () -> new Block(stone().mapColor(MapColor.TERRACOTTA_BLACK)));
+    public static final RegistryObject<Block> OLD_BONE = add("old_bone", () -> new Block(stone().mapColor(MapColor.SAND).sound(SoundType.BONE_BLOCK)));
+    public static final RegistryObject<Block> FETTER_IRON = add("fetter_iron_block", () -> new Block(stone().mapColor(MapColor.METAL).sound(SoundType.NETHERITE_BLOCK)));
+    public static final RegistryObject<Block> FETTER_PLATE = add("fetter_plate", () -> new Block(stone().mapColor(MapColor.METAL).sound(SoundType.NETHERITE_BLOCK)));
+    public static final RegistryObject<Block> EMBER_LAMP = add("ember_lamp", () -> new Block(stone().mapColor(MapColor.METAL).sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> 15)));
+    public static final RegistryObject<Block> HOT_CINDER = add("hot_cinder", () -> new com.ssbleach.plummet.HotCinder(stone().mapColor(MapColor.COLOR_ORANGE).lightLevel(s -> 13)));
+    public static final RegistryObject<Block> FETTER_BARS = BLOCKS.register("fetter_bars", () -> new Block(Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.CHAIN).noOcclusion().lightLevel(s -> 5)));
+    public static final RegistryObject<Block> IRON_WEIGHT = BLOCKS.register("iron_weight", () -> new com.ssbleach.plummet.Laden(false, Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.ANVIL).noOcclusion().lightLevel(s -> 7)));
+    public static final RegistryObject<Block> SCALES = BLOCKS.register("scales", () -> new com.ssbleach.plummet.Laden(true, Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.ANVIL).noOcclusion().lightLevel(s -> 7)));
+
     private static Properties cloth() {
         return Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.8f).sound(SoundType.WOOL);
     }

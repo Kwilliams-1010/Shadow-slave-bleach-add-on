@@ -27,6 +27,7 @@ import org.joml.Matrix4f;
 
 /** Draws everything a power can bring into the world. */
 final class ConjuredRenderer extends EntityRenderer<Conjured> {
+    private static final ResourceLocation SINKER = SsBleach.id("textures/entity/sinker.png"), SINKER_GLOW = SsBleach.id("textures/entity/sinker_glow.png"), CHAIN = SsBleach.id("textures/entity/chain.png");
     private static final ResourceLocation ICE = SsBleach.id("textures/entity/ice.png"), FROST = SsBleach.id("textures/entity/frost.png"),
             DRAGON = SsBleach.id("textures/entity/ice_dragon.png"), BEAM = SsBleach.id("textures/entity/beam.png"), GLOW = SsBleach.id("textures/particle/glow.png"), ANTLER = SsBleach.id("textures/entity/antler_burst.png"), NEEDLE = SsBleach.id("textures/entity/needle.png"), FIRE = SsBleach.id("textures/entity/fire.png"), EMBERS = SsBleach.id("textures/entity/embers.png"), RING = SsBleach.id("textures/entity/ring.png"), COFFIN = SsBleach.id("textures/entity/coffin.png"), COFFIN_GLOW = SsBleach.id("textures/entity/coffin_glow.png"), SLASH = SsBleach.id("textures/entity/slash.png"), DRAGON_GLOW = SsBleach.id("textures/entity/ice_dragon_glow.png");
     private final ItemStack blade = new ItemStack(ModItems.SENBONZAKURA.get());
@@ -140,6 +141,28 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             case SPOT -> { // the lamp's light on the ground
                 flat(pose, buffers, GLOW, e.size() * 1.5f, 0.06f, 0, e.edge(), 0.85f);
                 flat(pose, buffers, RING, e.size() * 1.12f, 0.08f, age * 0.01f, e.edge(), 0.8f);
+            }
+            case SINKER -> {
+                SkinnedMesh m = SkinnedMesh.get("sinker");
+                if (m != null) {
+                    float k = e.size() * Mth.clamp(age / 3f, 0.2f, 1);
+                    m.rest();
+                    m.bend();
+                    pose.mulPose(Axis.YP.rotation(e.getId() * 1.7f));
+                    pose.scale(k, k, k);
+                    draw(m, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SINKER)), light, 1);
+                    draw(m, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SINKER_GLOW)), LightTexture.FULL_BRIGHT, 1);
+                }
+            }
+            case CHAIN -> links(e, partial, pose, buffers, light);
+            case TREMOR -> { // a ring going out along the floor, with fire standing on it
+                float r = Mth.lerp(partial, e.tallO, e.tall()), k = Mth.clamp((38 - r) / 8, 0, 1);
+                int n = Math.max(12, (int) (r * 1.6f));
+                for (int i = 0; i < n; i++) {
+                    float a = i * Mth.TWO_PI / n, b = (i + 1) * Mth.TWO_PI / n;
+                    flame(pose, buffers, Mth.cos(a) * r, Mth.sin(a) * r, Mth.cos(b) * r, Mth.sin(b) * r, 0.85f, age * 0.05f + i * 0.37f, k, (i & 1) == 0);
+                }
+                flat(pose, buffers, RING, r * 1.04f, 0.08f, age * 0.01f, e.edge(), k);
             }
             case RODS -> on(e, partial, pose, who -> {
                 float w = who.getBbWidth(), h = who.getBbHeight(), far = 0.45f + w * 0.5f, long_ = 1.5f + w;
@@ -399,6 +422,30 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
     }
 
     /** A Cero: strips of light along the line, each turned to face you, with a flare at both ends. */
+    /** Real iron links between two places, as two flat strips that cross. */
+    private void links(Conjured e, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        float turn = e.turnO + Mth.wrapDegrees((e.turn() - e.turnO) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * partial, tilt = Mth.lerp(partial, e.tiltO, e.tilt()), far = Mth.lerp(partial, e.tallO, e.tall()), w = e.size();
+        Vec3 dir = new Vec3(Mth.sin(turn) * Mth.cos(tilt), Mth.sin(tilt), Mth.cos(turn) * Mth.cos(tilt)), one = Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : dir.cross(new Vec3(0, 1, 0)).normalize(), two = dir.cross(one);
+        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(CHAIN));
+        int lit = Math.max(LightTexture.block(light), 9) << 4 | light & 0xF00000;
+        float whole = w * 8; // one picture is two links
+        for (float at = 0; at < far; at += whole) {
+            float end = Math.min(far, at + whole), sag0 = sag(at, far), sag1 = sag(end, far);
+            for (int s = 0; s < 2; s++) {
+                Vec3 side = (s == 0 ? one : two).scale(w);
+                for (int c = 0; c < 4; c++) {
+                    boolean last = c == 1 || c == 2;
+                    Vec3 v = dir.scale(last ? end : at).add(side.scale(c >= 2 ? 1 : -1)).add(0, last ? sag1 : sag0, 0);
+                    out.vertex(pose.last().pose(), (float) v.x, (float) v.y, (float) v.z).color(255, 255, 255, 255).uv((last ? (end - at) / whole : 0), (c >= 2 ? 0.5f : 0) + s * 0.5f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(lit).normal(pose.last().normal(), 0, 1, 0).endVertex();
+                }
+            }
+        }
+    }
+
+    private static float sag(float at, float far) {
+        return -Math.min(0.5f, far * 0.03f) * 4 * at * (far - at) / Math.max(0.01f, far * far);
+    }
+
     private void beam(Conjured e, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
         float turn = e.turnO + Mth.wrapDegrees((e.turn() - e.turnO) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * partial, tilt = Mth.lerp(partial, e.tiltO, e.tilt()), far = Mth.lerp(partial, e.tallO, e.tall());
         Vec3 dir = new Vec3(Mth.sin(turn) * Mth.cos(tilt), Mth.sin(tilt), Mth.cos(turn) * Mth.cos(tilt)), to = dir.scale(far);

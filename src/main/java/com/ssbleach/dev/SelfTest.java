@@ -427,6 +427,7 @@ public final class SelfTest {
         forest(server);
         court(server);
         sleepless(server);
+        plummet(server);
         desert(server);
         town(server);
     }
@@ -988,6 +989,158 @@ public final class SelfTest {
             check("nothing hangs in the air", conjured(com.ssbleach.fx.Conjured.Kind.NEEDLE) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.MARK) == 0, conjured(com.ssbleach.fx.Conjured.Kind.NEEDLE));
             // the court looks after itself
             com.ssbleach.court.CourtProbe.run((what, ok) -> check(what, ok, ""), server.getLevel(com.ssbleach.court.CourtOfZero.LEVEL));
+        });
+    }
+
+    private static void plummet(MinecraftServer server) {
+        var T = com.ssbleach.hollow.ModEntities.TETHERED.get();
+        var O = com.ssbleach.hollow.ModEntities.OMOSHI.get();
+        step(1, () -> {
+            check("the Plummet exists", server.getLevel(com.ssbleach.plummet.Plummet.LEVEL) != null, "");
+            for (String q : List.of("a_long_way_down", "stay_down", "who_holds_it_up")) {
+                check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
+            }
+            for (String l : List.of("the_plummet/on_arrival", "the_plummet/mine", "the_plummet/ribs", "the_plummet/the_first_question", "the_plummet/last_gate", "omoshi/what_i_said")) {
+                check("lore " + l, com.shadowslavemod.lore.LoreBooks.get(SsBleach.id(l)) != null, "");
+            }
+            check("Deadweight is a Memory", MemoryApi.exists(com.ssbleach.plummet.Plummet.MEMORY), "");
+            check("loot for the Plummet's chests", !server.getLootData().getLootTable(com.ssbleach.plummet.Plummet.LOOT).equals(net.minecraft.world.level.storage.loot.LootTable.EMPTY), "");
+            check("the Plumb Line can be made", server.getRecipeManager().byKey(SsBleach.id("plumb_line")).isPresent(), "");
+            fresh();
+            var cd = com.shadowslavemod.creature.Creatures.def(against(O, 30, null));
+            check("Omoshi has a rank and is a boss", cd != null && cd.boss(), cd);
+            // rivets
+            ItemStack robe = new ItemStack(com.ssbleach.item.ModItems.ROBE.get());
+            var chest = net.minecraft.world.entity.EquipmentSlot.CHEST;
+            java.util.function.ToDoubleFunction<net.minecraft.world.entity.ai.attributes.Attribute> sum = k -> robe.getAttributeModifiers(chest).get(k).stream().mapToDouble(m -> m.getAmount()).sum();
+            double before = sum.applyAsDouble(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            com.ssbleach.item.Shihakusho.rivet(robe);
+            com.ssbleach.item.Shihakusho.rivet(robe);
+            check("rivets add armor", Math.abs(sum.applyAsDouble(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) - before - 2) < 0.01 && com.ssbleach.item.Shihakusho.rivets(robe) == 2, before);
+            // the weapon
+            fresh();
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.setPos(AT.getX() + 0.5, AT.getY(), AT.getZ() + 0.5);
+            sp.setYRot(-90);
+            sp.setXRot(0);
+            Mob light = EntityType.HUSK.create(level);
+            light.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+            light.setHealth(500);
+            light.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+            light.moveTo(AT.getX() + 10.5, AT.getY(), AT.getZ() + 0.5);
+            level.addFreshEntity(light);
+            a = light;
+            PlayerSoulApi.setEssence(sp, 50);
+            keep[0] = (float) a.getX();
+            check("Deadweight costs 12 essence", com.ssbleach.item.Deadweight.fling(sp) && Math.abs(PlayerSoulApi.essence(sp) - 38) < 0.5, PlayerSoulApi.essence(sp));
+        });
+        step(16, () -> { });
+        step(1, () -> {
+            check("and drags what it hits towards you", hurt(a) > 5 && a.getX() < keep[0] - 2, hurt(a) + " " + (keep[0] - a.getX()));
+            PlayerSoulApi.setEssence(sp, 3);
+            check("no essence, no throw", !com.ssbleach.item.Deadweight.fling(sp), "");
+            // the chained dead
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-4, 0, false);
+            b = against(T, 5, a);
+            MOVES.clear();
+            keep[1] = 0;
+        });
+        for (int i = 0; i < 130; i++) {
+            boolean back = i % 26 == 14;
+            step(4, () -> {
+                if (back) { // out of its reach, so that it has to throw
+                    b.moveTo(a.getX() + 9, AT.getY(), AT.getZ() + 0.5);
+                }
+                MOVES.add(((com.ssbleach.hollow.Tethered) b).state().name());
+                keep[1] += hurt(a);
+                a.setHealth(a.getMaxHealth());
+            });
+        }
+        step(1, () -> {
+            check("the Tethered throws, hauls, smashes and swings", MOVES.containsAll(List.of("FLING", "HAUL", "SMASH", "SWING")) && keep[1] > 40, MOVES + " " + keep[1]);
+            b.invulnerableTime = 0;
+            b.hurt(level.damageSources().magic(), 100000);
+            check("it falls to its knees instead of dying", b.isAlive() && ((com.ssbleach.hollow.Tethered) b).state() == com.ssbleach.hollow.Tethered.Move.FALLEN, b.getHealth());
+        });
+        step(80, () -> { });
+        step(1, () -> {
+            check("and gets up again with half its health", b.isAlive() && b.getHealth() > b.getMaxHealth() * 0.5f, b.getHealth());
+            b.invulnerableTime = 0;
+            b.hurt(level.damageSources().magic(), 100000);
+            check("but only once", !b.isAlive(), b.getHealth());
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            b = against(T, 5, null);
+            b.hurt(level.damageSources().magic(), 100000);
+        });
+        step(12, () -> { });
+        step(1, () -> {
+            b.invulnerableTime = 0;
+            b.hurt(level.damageSources().magic(), b.getHealth() * 4);
+            check("hit it on its knees and it stays down", !b.isAlive(), b.getHealth());
+            // the giant
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-4, 0, false);
+            b = against(O, 5, a);
+            MOVES.clear();
+            keep[1] = 0;
+        });
+        for (int i = 0; i < 190; i++) {
+            step(5, () -> {
+                MOVES.add(((com.ssbleach.hollow.Omoshi) b).state().name());
+                keep[1] += hurt(a);
+                a.setHealth(a.getMaxHealth());
+                a.setPos(AT.getX() - 3.5, AT.getY(), AT.getZ() + 0.5);
+            });
+        }
+        step(1, () -> {
+            check("Omoshi slams, sweeps, pulls and brings weights down", MOVES.containsAll(List.of("SLAM", "SWEEP", "HEAVY", "RAIN")) && keep[1] > 100, MOVES + " " + keep[1]);
+            check("and never leaves its place", b.position().distanceTo(new net.minecraft.world.phys.Vec3(AT.getX() + 5.5, AT.getY(), AT.getZ() + 0.5)) < 0.1, b.position());
+            b.invulnerableTime = 0;
+            float was = b.getHealth();
+            b.hurt(level.damageSources().magic(), 100);
+            check("its skin takes half", Math.abs(was - b.getHealth() - 50) < 12, was - b.getHealth());
+            ((com.ssbleach.hollow.Omoshi) b).now(0);
+        });
+        for (int round = 0; round < 2; round++) {
+            int r = round;
+            step(34, () -> { });
+            step(1, () -> {
+                var o = (com.ssbleach.hollow.Omoshi) b;
+                var locks = level.getEntitiesOfClass(com.ssbleach.fx.Conjured.class, b.getBoundingBox().inflate(16), k -> k.kind() == com.ssbleach.fx.Conjured.Kind.WEAK);
+                check("there's a lock to hit on its wrist", locks.size() == 1, locks.size());
+                b.invulnerableTime = 0;
+                float was = b.getHealth();
+                if (!locks.isEmpty()) {
+                    locks.get(0).hurt(sp.damageSources().playerAttack(sp), 90);
+                }
+                check("and it hurts there", was - b.getHealth() > 60, was - b.getHealth());
+            });
+            step(3, () -> { });
+            step(1, () -> {
+                var o = (com.ssbleach.hollow.Omoshi) b;
+                check(r == 0 ? "one lock breaks" : "with both broken it falls", r == 0 ? Integer.bitCount(o.broken()) == 1 : o.state() == com.ssbleach.hollow.Omoshi.Move.DOWN, o.broken() + " " + o.state());
+                if (r == 0) { // the other hand next
+                    o.now(1);
+                }
+            });
+        }
+        step(30, () -> { });
+        step(1, () -> {
+            b.invulnerableTime = 0;
+            float was = b.getHealth();
+            b.hurt(level.damageSources().magic(), 40);
+            check("it's soft when it's down", was - b.getHealth() > 40, was - b.getHealth());
+            fresh();
+        });
+        step(60, () -> { });
+        step(1, () -> {
+            check("no weights or chains are left behind", conjured(com.ssbleach.fx.Conjured.Kind.SINKER) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.CHAIN) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.WEAK) == 0, conjured(com.ssbleach.fx.Conjured.Kind.SINKER));
+            com.ssbleach.plummet.PlummetProbe.run((what, ok) -> check(what, ok, ""), server.getLevel(com.ssbleach.plummet.Plummet.LEVEL));
         });
     }
 

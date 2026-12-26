@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -76,6 +76,8 @@
             "- Sixth: 16 Watch Silver and 6 Hourglass Steel.",
             "",
             "The steel comes from the Court of Zero, and the silver from the Long Watch.",
+            "",
+            "**Rivets:** once you've been to the Plummet he can also rivet the robes you're wearing. Each piece takes two rounds, and each round adds 1 armor and 1 toughness. First 4 Fetter Iron, then 8 Fetter Iron and 3 Watch Silver.",
             "",
             "For 8 Reishi Dust he'll cut it a new guard, wrap and engraving. The name and color stay."
           ]
@@ -384,6 +386,76 @@
           "lines": [
             "- **Sleepless**, a bow that needs no arrows. Each shot costs 10 essence, and a full draw goes through everyone in the way.",
             "- **Watch Silver:** Old Tetsu can temper your zanpakutō **two more times** with it. First 8 silver and 40 Reishi Dust, then 16 silver and 6 Hourglass Steel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_plummet",
+      "title": "The Plummet",
+      "icon": "ssbleach:fetter_iron",
+      "entries": [
+        {
+          "title": "Further Down",
+          "lines": [
+            "This is the hell under Hueco Mundo: a shaft where people who couldn't put something down were sent to carry it. It's **optional**, and it's the hardest place so far.",
+            "",
+            "You need to have **beaten Meridian** and be **Supreme**. Make a **Plumb Line** on the Soul Forge from 3 Hourglass Steel, 2 Watch Silver, an Intact Mask and a string. Hold right-click with it to go down, and again to go home."
+          ]
+        },
+        {
+          "title": "The Way Down",
+          "lines": [
+            "One ledge winds down the wall **three times**. There's no rail, and it's a long drop. Each turn ends in a gate.",
+            "",
+            "**Two chambers** open off each turn. The big one has an **iron weight** and a chest, and the small one has a chest. An emptied chest fills again after about two and a half days. Nobody can build or break anything here."
+          ]
+        },
+        {
+          "title": "Weights and Scales",
+          "lines": [
+            "Each gate opens when there's a weight on the **scales** beside it.",
+            "",
+            "1. Beat whoever is guarding the weight and right-click it.",
+            "2. Drag it down to the scales. You're **slow and can't run**, and the noise **wakes more of the dead**.",
+            "3. Right-click the scales.",
+            "",
+            "If you die or leave, the weight goes back. You can fight while you drag one, and a friend can clear the way for you."
+          ]
+        },
+        {
+          "title": "The Tethered",
+          "lines": [
+            "The chained dead (Great). **The lock on the chest is the weak spot.**",
+            "",
+            "- **Overhead smash:** slow. Step to the side.",
+            "- **Swing:** once all the way round. Step back.",
+            "- **Throw:** if the weight catches you, you're dragged in for a smash. Keep moving sideways, or put a rib between you.",
+            "- **Put one down and it gets up again** after three and a half seconds with half its health. Hit it while it's on its knees and it stays down.",
+            "",
+            "They drop **Fetter Iron**."
+          ]
+        },
+        {
+          "title": "Omoshi",
+          "lines": [
+            "It wakes when all three gates are open and you step onto the bottom. It can't leave its pit, and its stone skin halves what you do to it.",
+            "",
+            "- **The fist:** a ring shows where it will land. Afterwards it's **stuck for three seconds**. Hit the **lock on that wrist**, for half again as much damage, until it breaks. The floor there burns for a while.",
+            "- Break **both** locks and it falls on its face for nine seconds. **Hit the keyhole.**",
+            "- **The sweep:** low along the floor. Jump it.",
+            "- **Weights from above:** leave the rings.",
+            "- **The pull:** everything leans towards it, and then it bursts. Stand **behind one of the four great chains**.",
+            "- **Below half health** it pounds the floor three times. **Jump each ring** as it reaches you.",
+            "",
+            "Everyone who fought it gets **Deadweight**."
+          ]
+        },
+        {
+          "title": "What It Leaves",
+          "lines": [
+            "- **Deadweight:** throw it with right-click for 12 essence. It drags people to you, and drags you to walls and to anything too big to move.",
+            "- **Fetter Iron:** Old Tetsu can **rivet** the robes you're wearing, two rounds for each piece. Each round adds 1 armor and 1 toughness. First 4 iron, then 8 iron and 3 Watch Silver."
           ]
         }
       ]
