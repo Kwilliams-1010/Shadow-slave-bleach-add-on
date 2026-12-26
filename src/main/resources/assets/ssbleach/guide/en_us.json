@@ -1,0 +1,92 @@
+{
+  "chapters": [
+    {
+      "id": "ssbleach_start",
+      "title": "Start Here",
+      "icon": "ssbleach:zanpakuto",
+      "entries": [
+        {
+          "title": "The Shinigami Handbook",
+          "lines": [
+            "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
+            "",
+            "**In this version:** the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. The Bleach realms come later."
+          ]
+        },
+        {
+          "title": "Your Own Zanpakutō",
+          "lines": [
+            "The first time you enter one of the Bleach realms, a blank sword asks you six questions. Your answers decide what it becomes. Until the realms arrive, type **/ssbleach quiz** to begin.",
+            "",
+            "- **Element:** what its cuts leave behind",
+            "- **Style:** what happens when you release it",
+            "- **Trait:** a small gift that's always on",
+            "",
+            "It also gets a name nobody else in the world has. You only get one, so answer honestly."
+          ]
+        },
+        {
+          "title": "Using It",
+          "lines": [
+            "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.",
+            "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.",
+            "",
+            "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_blades",
+      "title": "The Five Blades",
+      "icon": "ssbleach:zangetsu",
+      "entries": [
+        {
+          "title": "Ichigo",
+          "lines": [
+            "A rare Aspect: fast, with heavy slashes from far away.",
+            "",
+            "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.",
+            "2. **Flash Step** (Awakened): dash where you look.",
+            "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.",
+            "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health.",
+            "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."
+          ]
+        },
+        {
+          "title": "Ichigo: The Hollow Within",
+          "lines": [
+            "His flaw. Below a quarter of your health, the Hollow can take over for 4 seconds. You hit harder, but no ability answers.",
+            "",
+            "Heal early, or save Flash Step for before you get that low."
+          ]
+        },
+        {
+          "title": "Zangetsu",
+          "lines": [
+            "A Memory that sometimes drops from Shadow Stalkers. While you hold it, a full Getsuga charge takes 1 second instead of 1.5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_bankai",
+      "title": "Bankai",
+      "icon": "minecraft:nether_star",
+      "entries": [
+        {
+          "title": "Tensa Zangetsu",
+          "lines": [
+            "Ichigo's transformation, from Transcendent. Press your **Transformation** key.",
+            "",
+            "- 40% faster and 6 more attack damage",
+            "- Getsuga turns black and red and hits 30% harder",
+            "- Flash Step is ready again in under a second",
+            "",
+            "It costs 40 essence to start and 4 a second to hold, lasts up to a minute, and then rests for two."
+          ]
+        }
+      ]
+    }
+  ]
+}

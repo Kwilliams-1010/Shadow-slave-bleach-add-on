@@ -1,0 +1,185 @@
+package com.ssbleach.zanpakuto;
+
+import com.shadowslavemod.api.ability.AbilityHelpers;
+import com.shadowslavemod.api.soul.PlayerSoulApi;
+import com.shadowslavemod.soul.Rank;
+import com.ssbleach.SsBleach;
+import com.ssbleach.combat.FlashStep;
+import com.ssbleach.combat.Power;
+import com.ssbleach.combat.SlashWave;
+import com.ssbleach.combat.SlashWaves;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/** Shikai and Bankai of the players' own blades. */
+public final class Release {
+    public static final int SHIKAI_COST = 20, SHIKAI_COOLDOWN = 100;
+    public static final int BANKAI_COST = 60, BANKAI_TICKS = 400, BANKAI_COOLDOWN = 2400;
+    static final double BANKAI_SIZE = 1.75;
+    static final float BANKAI_DAMAGE = 1.5f;
+    private static final ResourceLocation SHIKAI = SsBleach.id("own_shikai"), BANKAI = SsBleach.id("own_bankai");
+    private static final String BANKAI_UNTIL = "own_bankai_until";
+
+    private Release() {
+    }
+
+    public static boolean inBankai(ServerPlayer sp) {
+        return PlayerSoulApi.addonData(sp, SsBleach.ID).getLong(BANKAI_UNTIL) > sp.server.overworld().getGameTime();
+    }
+
+    public static float shikaiCost(Zanpakuto z) {
+        return SHIKAI_COST * (z.trait() == Trait.CALM ? 0.75f : 1f);
+    }
+
+    static boolean shikai(ServerPlayer sp, Zanpakuto z) {
+        if (!ready(sp, SHIKAI, Rank.SLEEPER, shikaiCost(z))) {
+            return false;
+        }
+        boolean bankai = inBankai(sp);
+        double size = bankai ? BANKAI_SIZE : 1;
+        float power = Power.scale(sp) * (bankai ? BANKAI_DAMAGE : 1f);
+        ParticleOptions dust = SlashWave.dust(z.color(), 1.5f);
+        ServerLevel level = sp.serverLevel();
+        switch (z.style()) {
+            case FANG -> SlashWaves.launch(new SlashWave(sp, new SlashWave.Shape(1.5, 16 * size, 1.6 * size, 0.9), 8 * power, z.color(), 0xFFFFFF, e -> touch(sp, e, z)));
+            case BLOOM -> {
+                double r = 5 * size;
+                hit(sp, z, AbilityHelpers.enemiesAround(sp, sp.position(), r), 7 * power);
+                ring(level, dust, sp.position(), r);
+            }
+            case STEP -> {
+                Vec3 from = sp.position();
+                if (!FlashStep.dash(sp, 8 * size)) {
+                    say(sp, "ability.ssbleach.flash_step.blocked");
+                    return false;
+                }
+                Vec3 to = sp.position();
+                Set<LivingEntity> crossed = new HashSet<>();
+                int n = Math.max(1, (int) Math.ceil(from.distanceTo(to)));
+                for (int i = 0; i <= n; i++) {
+                    Vec3 at = from.lerp(to, i / (double) n);
+                    crossed.addAll(AbilityHelpers.enemiesAround(sp, at, 2));
+                    level.sendParticles(dust, at.x, at.y + 1, at.z, 6, 0.2, 0.4, 0.2, 0);
+                }
+                hit(sp, z, List.copyOf(crossed), 9 * power);
+            }
+            case WARD -> {
+                double r = 4 * size;
+                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, bankai ? 1 : 0));
+                sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, bankai ? 1 : 0));
+                List<LivingEntity> near = AbilityHelpers.enemiesAround(sp, sp.position(), r);
+                hit(sp, z, near, 4 * power);
+                near.forEach(e -> e.knockback(1.2, sp.getX() - e.getX(), sp.getZ() - e.getZ()));
+                ring(level, dust, sp.position(), r);
+            }
+        }
+        PlayerSoulApi.spend(sp, shikaiCost(z), SHIKAI);
+        int rest = bankai ? SHIKAI_COOLDOWN / 2 : SHIKAI_COOLDOWN;
+        PlayerSoulApi.setCooldown(sp, SHIKAI, rest);
+        sp.getCooldowns().addCooldown(sp.getMainHandItem().getItem(), rest);
+        level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 0.8f);
+        sp.displayClientMessage(Component.literal(z.phrase() + "!").withStyle(s -> s.withColor(z.color())), true);
+        return true;
+    }
+
+    static boolean bankai(ServerPlayer sp, Zanpakuto z) {
+        if (inBankai(sp) || !ready(sp, BANKAI, Rank.TRANSCENDENT, BANKAI_COST)) {
+            return false;
+        }
+        PlayerSoulApi.spend(sp, BANKAI_COST, BANKAI);
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, sp.server.overworld().getGameTime() + BANKAI_TICKS);
+        PlayerSoulApi.setCooldown(sp, BANKAI, BANKAI_COOLDOWN);
+        sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
+        sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);
+        sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name()).withStyle(s -> s.withColor(z.color())), true);
+        return true;
+    }
+
+    private static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {
+        if (!PlayerSoulApi.rank(sp).atLeast(rank)) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.rank", Component.translatable(rank.translationKey())), true);
+            return false;
+        }
+        int cd = PlayerSoulApi.cooldown(sp, what);
+        if (cd > 0) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.resting", (cd + 19) / 20), true);
+            return false;
+        }
+        if (!PlayerSoulApi.hasEssence(sp, cost)) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.essence", (int) Math.ceil(cost)), true);
+            return false;
+        }
+        return true;
+    }
+
+    private static void hit(ServerPlayer sp, Zanpakuto z, List<LivingEntity> targets, float damage) {
+        for (LivingEntity e : targets) {
+            e.invulnerableTime = 0;
+            if (e.hurt(sp.damageSources().playerAttack(sp), damage)) {
+                touch(sp, e, z);
+            }
+        }
+    }
+
+    /** What the element leaves on whatever it cuts. */
+    private static void touch(ServerPlayer sp, LivingEntity e, Zanpakuto z) {
+        switch (z.element()) {
+            case FLAME -> e.setSecondsOnFire(4);
+            case ICE -> give(sp, e, MobEffects.MOVEMENT_SLOWDOWN, 80, 1);
+            case STORM -> AbilityHelpers.enemiesAround(sp, e.position(), 5).stream().filter(o -> o != e).findFirst().ifPresent(o -> {
+                o.hurt(sp.damageSources().indirectMagic(sp, sp), 4 * Power.scale(sp));
+                Vec3 a = e.getBoundingBox().getCenter(), b = o.getBoundingBox().getCenter();
+                for (int i = 0; i <= 8; i++) {
+                    Vec3 p = a.lerp(b, i / 8.0);
+                    sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 1f), p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0);
+                }
+            });
+            case WIND -> {
+                e.push(0, 0.45, 0);
+                e.knockback(0.6, sp.getX() - e.getX(), sp.getZ() - e.getZ());
+                e.hurtMarked = true;
+            }
+            case SHADOW -> {
+                give(sp, e, MobEffects.BLINDNESS, 60, 0);
+                give(sp, e, MobEffects.WEAKNESS, 80, 0);
+            }
+            case MOON -> sp.heal(1f);
+            case BLOOD -> give(sp, e, MobEffects.WITHER, 80, 1);
+            case STONE -> {
+                give(sp, e, MobEffects.DIG_SLOWDOWN, 80, 1);
+                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0));
+            }
+        }
+    }
+
+    private static void give(ServerPlayer sp, LivingEntity e, MobEffect effect, int ticks, int level) {
+        e.addEffect(new MobEffectInstance(effect, ticks, level), sp);
+    }
+
+    private static void ring(ServerLevel level, ParticleOptions dust, Vec3 at, double r) {
+        int n = (int) (r * 14);
+        for (int i = 0; i < n; i++) {
+            double a = i * Math.PI * 2 / n;
+            for (double k : new double[]{0.45, 0.75, 1}) {
+                level.sendParticles(dust, at.x + Math.cos(a) * r * k, at.y + 0.5, at.z + Math.sin(a) * r * k, 1, 0.05, 0.25, 0.05, 0);
+            }
+        }
+    }
+
+    private static void say(ServerPlayer sp, String key) {
+        sp.displayClientMessage(Component.translatable(key), true);
+    }
+}

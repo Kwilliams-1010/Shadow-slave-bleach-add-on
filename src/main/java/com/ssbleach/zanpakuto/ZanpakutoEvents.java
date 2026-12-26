@@ -1,0 +1,169 @@
+package com.ssbleach.zanpakuto;
+
+import com.ssbleach.SsBleach;
+import com.ssbleach.net.Net;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** When the quiz opens, what its answers make, and how the blade stays with its owner. */
+@Mod.EventBusSubscriber(modid = SsBleach.ID)
+public final class ZanpakutoEvents {
+    /** Players the server has asked. Answers from anyone else are ignored. */
+    private static final Set<UUID> ASKED = new HashSet<>();
+
+    private ZanpakutoEvents() {
+    }
+
+    /** Every dimension this add-on makes counts as one of the Bleach realms. */
+    public static boolean isRealm(ResourceKey<Level> dimension) {
+        return dimension.location().getNamespace().equals(SsBleach.ID);
+    }
+
+    public static boolean isAsked(ServerPlayer sp) {
+        return ASKED.contains(sp.getUUID());
+    }
+
+    /** @return false if they already have a blade */
+    public static boolean ask(ServerPlayer sp) {
+        if (ZanpakutoStore.get(sp.server).of(sp.getUUID()).isPresent()) {
+            return false;
+        }
+        ASKED.add(sp.getUUID());
+        Net.openQuiz(sp);
+        return true;
+    }
+
+    /** The quiz came back from the player's screen. */
+    public static void answered(ServerPlayer sp, byte[] answers) {
+        ZanpakutoStore store = ZanpakutoStore.get(sp.server);
+        if (!Quiz.valid(answers) || !ASKED.remove(sp.getUUID()) || store.of(sp.getUUID()).isPresent()) {
+            return;
+        }
+        long seed = sp.getUUID().getMostSignificantBits() ^ sp.getUUID().getLeastSignificantBits() ^ sp.serverLevel().getSeed();
+        Zanpakuto z = Zanpakuto.forge(answers, seed, store::nameTaken);
+        store.put(sp.getUUID(), z);
+        give(sp, z, store.serial(sp.getUUID()));
+        sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(z.meaning())));
+        sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal(z.name()).withStyle(s -> s.withColor(z.color()))));
+        sp.sendSystemMessage(Component.translatable("quiz.ssbleach.done", Component.literal(z.name()).withStyle(s -> s.withColor(z.color())), z.phrase()));
+        sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 1f, 0.7f);
+    }
+
+    private static void give(ServerPlayer sp, Zanpakuto z, int serial) {
+        ItemStack s = ZanpakutoItem.create(z, sp, serial);
+        if (!sp.getInventory().add(s)) {
+            sp.drop(s, false);
+        }
+    }
+
+    public static boolean carries(ServerPlayer sp) {
+        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+            ItemStack s = sp.getInventory().getItem(i);
+            if (ZanpakutoItem.ownedBy(s, sp) && ZanpakutoItem.real(s, sp.level())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Brings the blade back to its owner's hands. Any copy left elsewhere fades. */
+    public static boolean recall(ServerPlayer sp) {
+        ZanpakutoStore store = ZanpakutoStore.get(sp.server);
+        Optional<Zanpakuto> z = store.of(sp.getUUID());
+        if (z.isEmpty() || carries(sp)) {
+            return false;
+        }
+        store.nextSerial(sp.getUUID());
+        give(sp, z.get(), store.serial(sp.getUUID()));
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void onEnterRealm(PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && isRealm(e.getTo())) {
+            ask(sp);
+        }
+    }
+
+    /** Logged out in the middle of the quiz: it opens again. */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && isRealm(sp.level().dimension())) {
+            ask(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
+        ASKED.remove(e.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onDrops(LivingDropsEvent e) {
+        if (e.getEntity() instanceof Player p) {
+            e.getDrops().removeIf(d -> ZanpakutoItem.ownedBy(d.getItem(), p));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && !e.isEndConquered()) {
+            recall(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent e) {
+        if (e.getSource().getEntity() instanceof ServerPlayer sp && e.getEntity() != sp && ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp)) {
+            Zanpakuto z = ZanpakutoItem.of(sp.getMainHandItem());
+            if (z != null && z.trait() == Trait.THIRST) {
+                sp.heal(Math.min(3f, e.getAmount() * 0.1f));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent e) {
+        e.getDispatcher().register(Commands.literal("ssbleach")
+                .then(Commands.literal("quiz").executes(c -> {
+                    if (ask(c.getSource().getPlayerOrException())) {
+                        return 1;
+                    }
+                    c.getSource().sendFailure(Component.translatable("quiz.ssbleach.already"));
+                    return 0;
+                }).then(Commands.literal("reset").requires(s -> s.hasPermission(2)).then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    ServerPlayer who = EntityArgument.getPlayer(c, "player");
+                    boolean had = ZanpakutoStore.get(who.server).remove(who.getUUID());
+                    c.getSource().sendSuccess(() -> Component.translatable(had ? "quiz.ssbleach.reset" : "quiz.ssbleach.reset.none", who.getDisplayName()), true);
+                    return had ? 1 : 0;
+                }))))
+                .then(Commands.literal("zanpakuto").executes(c -> {
+                    ServerPlayer sp = c.getSource().getPlayerOrException();
+                    if (recall(sp)) {
+                        return 1;
+                    }
+                    c.getSource().sendFailure(Component.translatable(carries(sp) ? "zanpakuto.ssbleach.here" : "zanpakuto.ssbleach.none"));
+                    return 0;
+                })));
+    }
+}

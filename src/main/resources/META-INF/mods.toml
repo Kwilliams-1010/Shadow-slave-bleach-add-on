@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "ssbleach"
+version = "${version}"
+displayName = "Shadow Slave: Bleach (Unofficial)"
+description = '''An unofficial fan-made add-on for Shadow Slave (Unofficial), inspired by Bleach. Not affiliated with the authors or publishers of either.'''
+
+[[dependencies.ssbleach]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ssbleach]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ssbleach]]
+modId = "shadowslave"
+mandatory = true
+versionRange = "[6.5.76,)"
+ordering = "AFTER"
+side = "BOTH"

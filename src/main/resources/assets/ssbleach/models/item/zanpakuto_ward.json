@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "ssbleach:item/zanpakuto_hilt_ward",
+    "layer1": "ssbleach:item/zanpakuto_blade"
+  }
+}

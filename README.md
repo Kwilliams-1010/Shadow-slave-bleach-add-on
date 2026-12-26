@@ -1,0 +1,40 @@
+# Shadow Slave: Bleach (unofficial add-on)
+
+Version 0.1.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+
+## Install
+
+Put these in your `mods` folder:
+
+- `shadowslave-bleach-0.1.0.jar`
+- Shadow Slave (Unofficial) 6.5.76 or newer
+- GeckoLib 4.4.9 or newer
+- Curios 5.8.0 or newer (Shadow Slave 6.5.76 doesn't start without it)
+
+On a server, both the server and every player need the add-on.
+
+## Try it (operator commands)
+
+    /ss rank set @s supreme
+    /ss aspect set @s ssbleach:ichigo
+    /ss memory give @s ssbleach:zangetsu
+    /ssbleach quiz
+
+Anyone can use `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
+Operators can use `/ssbleach quiz reset <player>`.
+
+## Build
+
+1. Put your own copy of Shadow Slave at `libs/shadowslave-6.5.76.jar`. It isn't included here.
+2. With Java 17 and Gradle 8 installed, run `gradle build`. The jar appears in `build/libs`.
+
+- `gradle test`: checks the quiz and the blade maker.
+- `gradle runServer -Pselftest`: plays through the add-on on a real server, then stops. Create `run-selftest/eula.txt` with `eula=true` first.
+- `gradle runClient -Pscreens`: takes pictures of the add-on's screens.
+- `python3 tools/gen_assets.py src/main/resources`: rewrites the text, guide pages and textures. Edit the words there.
+
+## Where things are
+
+- `ichigo/`: the Aspect, its Bankai, the Hollow and the seal. Damage, costs and cooldowns are in `Ichigo.java`.
+- `zanpakuto/`: the quiz, the blade maker, the sword and its powers.
+- `combat/`: flying slashes, Flash Step and rank scaling, shared by every later Aspect.

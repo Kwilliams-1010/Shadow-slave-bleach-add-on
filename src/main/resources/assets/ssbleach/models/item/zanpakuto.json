@@ -1,0 +1,29 @@
+{
+  "parent": "ssbleach:item/zanpakuto_fang",
+  "overrides": [
+    {
+      "predicate": {
+        "ssbleach:style": 0.0
+      },
+      "model": "ssbleach:item/zanpakuto_fang"
+    },
+    {
+      "predicate": {
+        "ssbleach:style": 0.25
+      },
+      "model": "ssbleach:item/zanpakuto_bloom"
+    },
+    {
+      "predicate": {
+        "ssbleach:style": 0.5
+      },
+      "model": "ssbleach:item/zanpakuto_step"
+    },
+    {
+      "predicate": {
+        "ssbleach:style": 0.75
+      },
+      "model": "ssbleach:item/zanpakuto_ward"
+    }
+  ]
+}
