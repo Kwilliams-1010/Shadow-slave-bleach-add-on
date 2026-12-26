@@ -46,7 +46,8 @@ final class Loft {
         for (int j = 0; j <= sides; j++) {
             // A closed tube has its seam at the back, an open one starts and ends at the opening.
             double a = open > 0 ? Math.PI * (open + (2 - 2 * open) * j / sides) : Math.PI * 2 * j / sides - Math.PI;
-            double sin = Math.sin(a), cos = Math.cos(a);
+            // sin(pi) isn't quite 0, and the power below would blow that up into a gap at the seam.
+            double sin = Math.abs(Math.sin(a)) < 1e-6 ? 0 : Math.sin(a), cos = Math.abs(Math.cos(a)) < 1e-6 ? 0 : Math.cos(a);
             front[j] = (float) cos;
             for (int i = 0; i < rows; i++) {
                 int k = Math.min(rings.length - 2, i / BETWEEN);
