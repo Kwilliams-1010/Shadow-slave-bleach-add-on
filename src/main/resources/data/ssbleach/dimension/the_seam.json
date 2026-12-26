@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:the_seam",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:the_seam",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:the_seam"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "ssbleach:block/watch_brick_slab"
+    },
+    "type=top": {
+      "model": "ssbleach:block/watch_brick_slab_top"
+    },
+    "type=double": {
+      "model": "ssbleach:block/watch_bricks"
+    }
+  }
+}

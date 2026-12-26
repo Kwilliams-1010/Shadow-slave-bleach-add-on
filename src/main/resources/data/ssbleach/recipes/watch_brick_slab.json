@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "ssbleach:watch_bricks"
+    }
+  },
+  "result": {
+    "item": "ssbleach:watch_brick_slab",
+    "count": 6
+  }
+}

@@ -4,6 +4,9 @@ import com.shadowslavemod.lore.LoreBooks;
 import com.ssbleach.SsBleach;
 import com.ssbleach.net.Net;
 import com.ssbleach.realm.Realms;
+import com.ssbleach.seam.Seam;
+import com.ssbleach.seam.Times;
+import com.ssbleach.watch.LongWatch;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -47,6 +50,9 @@ public final class Talk {
 
     static Page greet(ServerPlayer sp, Townsfolk who) {
         Role r = who.role();
+        if (r == Role.GATEKEEPER) {
+            Seireitei.openGate(sp.serverLevel());
+        }
         if (r == Role.CAPTAIN) {
             boolean first = !Realms.done(sp, "met_captain");
             Realms.mark(sp, "met_captain");
@@ -62,7 +68,7 @@ public final class Talk {
             Realms.mark(sp, met);
             return page(sp, r, first ? line(r, "first") : line(r, "hello." + sp.getRandom().nextInt(GREETINGS)));
         }
-        return page(sp, r, line(r, "hello." + sp.getRandom().nextInt(r == Role.GATEKEEPER ? 1 : 5)));
+        return page(sp, r, line(r, "hello." + sp.getRandom().nextInt(r == Role.GATEKEEPER ? 3 : 5)));
     }
 
     /** What can be said to this person right now. */
@@ -105,6 +111,14 @@ public final class Talk {
                 }
                 out.add(ask(r, "add"));
             }
+            case GATEKEEPER -> {
+                out.add(ask(r, "run"));
+                if (Realms.done(sp, "seam")) {
+                    out.add(ask(r, "far"));
+                }
+                out.add(ask(r, "times"));
+                out.add(ask(r, "what"));
+            }
             default -> {
             }
         }
@@ -145,6 +159,9 @@ public final class Talk {
             case "look" -> page(sp, r, Smith.look(sp, who));
             case "mend" -> page(sp, r, Smith.mend(sp, who));
             case "copies" -> copies(sp);
+            case "run" -> through(sp, Seam.refuses(sp), Seam::enter);
+            case "far" -> through(sp, LongWatch.refuses(sp), LongWatch::enter);
+            case "times" -> times(sp);
             case "reading" -> {
                 LoreBooks.giveNext(sp, LENDS);
                 yield page(sp, r, line(r, id));
@@ -153,11 +170,33 @@ public final class Talk {
         };
     }
 
+    /** The gate opens, or its keeper says why it doesn't. */
+    private static Page through(ServerPlayer sp, String no, java.util.function.Predicate<ServerPlayer> go) {
+        if (no != null) {
+            return page(sp, Role.GATEKEEPER, Component.translatable(no));
+        }
+        Realms.rememberHome(sp);
+        go.test(sp);
+        return null;
+    }
+
+    private static Page times(ServerPlayer sp) {
+        var top = Times.of(sp.server).top(5);
+        var text = Component.empty().append(line(Role.GATEKEEPER, top.isEmpty() ? "times.none" : "times"));
+        for (int i = 0; i < top.size(); i++) {
+            text.append("\n" + (i + 1) + ". " + top.get(i).name() + "  " + Times.show(top.get(i).ticks()));
+        }
+        return page(sp, Role.GATEKEEPER, text);
+    }
+
     /** How far along the player is, for the captain's advice. */
     static String step(ServerPlayer sp) {
         if (Realms.done(sp, "reported")) {
             if (Realms.done(sp, "king")) {
-                return Realms.done(sp, "zero") ? "after" : Realms.done(sp, "court") ? "kazoe" : "rest";
+                if (Realms.done(sp, "zero")) {
+                    return Realms.done(sp, "meridian") ? "dawn" : Realms.done(sp, "watch") ? "watch" : Realms.done(sp, "seam") ? "far" : "after";
+                }
+                return Realms.done(sp, "court") ? "kazoe" : "rest";
             }
             return Realms.done(sp, "forest") ? "king" : "forest";
         }

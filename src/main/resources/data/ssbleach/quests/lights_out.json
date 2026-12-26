@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9320,
+  "requires": [
+    "ssbleach:the_long_watch"
+  ],
+  "min_rank": "supreme",
+  "icon": "ssbleach:watch_silver",
+  "objectives": [
+    {
+      "type": "kill",
+      "entity": "ssbleach:wakeful",
+      "count": 10,
+      "dimension": "ssbleach:long_watch"
+    }
+  ],
+  "rewards": {
+    "coins": 260,
+    "items": [
+      {
+        "item": "ssbleach:watch_silver",
+        "count": 3
+      }
+    ]
+  }
+}

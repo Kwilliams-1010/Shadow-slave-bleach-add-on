@@ -79,7 +79,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             case EMBERS, EMBERS_STILL -> frost(e, age, partial, pose, buffers, light, EMBERS, true);
             case SWORD_RING -> ring(e, age, pose, buffers);
             case WAVE -> wave(e, age, partial, pose, buffers);
-            case BEAM -> beam(e, age, partial, pose, buffers);
+            case SHAFT, BEAM -> beam(e, age, partial, pose, buffers);
             case ORB -> {
                 blob(pose, buffers, Vec3.ZERO, e.size() * 2.6f, e.edge(), 0.9f);
                 blob(pose, buffers, Vec3.ZERO, e.size() * 1.3f, e.core(), 1);
@@ -136,6 +136,10 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 float t = Mth.clamp(age / e.life(), 0, 1);
                 flat(pose, buffers, RING, e.size(), 0.05f, age * 0.03f, e.edge(), 0.85f);
                 flat(pose, buffers, RING, e.size() * (2.1f - 1.1f * t), 0.07f, -age * 0.02f, e.edge(), 0.25f + 0.75f * t);
+            }
+            case SPOT -> { // the lamp's light on the ground
+                flat(pose, buffers, GLOW, e.size() * 1.5f, 0.06f, 0, e.edge(), 0.85f);
+                flat(pose, buffers, RING, e.size() * 1.12f, 0.08f, age * 0.01f, e.edge(), 0.8f);
             }
             case RODS -> on(e, partial, pose, who -> {
                 float w = who.getBbWidth(), h = who.getBbHeight(), far = 0.45f + w * 0.5f, long_ = 1.5f + w;

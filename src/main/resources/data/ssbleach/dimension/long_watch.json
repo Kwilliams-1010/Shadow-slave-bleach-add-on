@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:long_watch",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:long_watch",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:long_watch"
+    }
+  }
+}

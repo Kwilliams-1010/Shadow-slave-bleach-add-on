@@ -37,6 +37,9 @@ public final class ModFeatures {
 
     public static final RegistryObject<Feature<?>> COURT = FEATURES.register("court_of_zero", com.ssbleach.court.CourtFeature::new);
 
+    public static final RegistryObject<Feature<?>> SEAM = FEATURES.register("the_seam", com.ssbleach.seam.SeamFeature::new);
+    public static final RegistryObject<Feature<?>> WATCH = FEATURES.register("long_watch", com.ssbleach.watch.WatchFeature::new);
+
     private ModFeatures() {
     }
 

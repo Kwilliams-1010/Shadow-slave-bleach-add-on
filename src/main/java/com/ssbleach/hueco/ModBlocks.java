@@ -79,6 +79,33 @@ public final class ModBlocks {
     public static final RegistryObject<Block> COURT_SEAL = BLOCKS.register("court_seal", () -> new Block(Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1, 3600000).noLootTable().sound(SoundType.CALCITE).lightLevel(s -> 8)));
     public static final RegistryObject<Block> TALLY_LAMP = BLOCKS.register("tally_lamp", () -> new com.ssbleach.court.TallyLamp(Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.GLASS).noOcclusion().lightLevel(s -> s.getValue(com.ssbleach.court.TallyLamp.LIT) ? 15 : 2)));
 
+    // The Seam
+    public static final RegistryObject<Block> SEAM_CLOTH = add("seam_cloth", () -> new Block(cloth()));
+    public static final RegistryObject<Block> SEAM_STITCH = add("seam_stitch", () -> new Block(cloth().lightLevel(s -> 9)));
+    public static final RegistryObject<Block> SEAM_PATH = add("seam_path", () -> new Block(cloth().mapColor(MapColor.COLOR_PINK).lightLevel(s -> 6)));
+    public static final RegistryObject<Block> THREAD_SPOOL = add("thread_spool", () -> new Block(cloth().mapColor(MapColor.COLOR_PINK)));
+    public static final RegistryObject<Block> LOOSE_THREAD = add("loose_thread", () -> new com.ssbleach.seam.LooseThread(cloth().mapColor(MapColor.COLOR_PINK).noOcclusion().noCollission().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
+
+    // The Long Watch
+    public static final RegistryObject<Block> WATCH_STONE = add("watch_stone", () -> new Block(stone().mapColor(MapColor.COLOR_BLUE)));
+    public static final RegistryObject<Block> WATCH_BRICKS = add("watch_bricks", () -> new Block(stone().mapColor(MapColor.COLOR_BLUE)));
+    public static final RegistryObject<Block> WATCH_SLAB = add("watch_brick_slab", () -> new SlabBlock(stone().mapColor(MapColor.COLOR_BLUE)));
+    public static final RegistryObject<Block> WATCH_SILVER = add("watch_silver_block", () -> new Block(stone().mapColor(MapColor.METAL).sound(SoundType.METAL)));
+    public static final RegistryObject<Block> WATCH_EYE = add("watch_eye", () -> new Block(stone().mapColor(MapColor.COLOR_BLUE)));
+    public static final RegistryObject<Block> WATCH_FLOOR = add("watch_floor", () -> new Block(stone().mapColor(MapColor.COLOR_LIGHT_BLUE)));
+    public static final RegistryObject<Block> WATCH_GLASS = add("watch_glass", () -> new net.minecraft.world.level.block.GlassBlock(Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.6f).sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
+    public static final RegistryObject<Block> WATCH_LIGHT = add("watch_light", () -> new Block(stone().mapColor(MapColor.COLOR_PINK).sound(SoundType.GLASS).lightLevel(s -> 15)));
+    public static final RegistryObject<Block> BLACK_ICE = add("black_ice", () -> new Block(Properties.of().mapColor(MapColor.ICE).strength(1.2f).friction(0.985f).sound(SoundType.GLASS)));
+    public static final RegistryObject<Block> RIME = add("rime", () -> new Block(Properties.of().mapColor(MapColor.SNOW).strength(0.4f).sound(SoundType.SNOW)));
+    public static final RegistryObject<Block> WATCH_COLUMN = BLOCKS.register("watch_column", () -> new com.ssbleach.forest.MenosTrunk(stone().mapColor(MapColor.COLOR_BLUE).noOcclusion()));
+    public static final RegistryObject<Block> WATCH_SEAL = BLOCKS.register("watch_seal", () -> new Block(Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).lightLevel(s -> 7)));
+    public static final RegistryObject<Block> WATCH_BELL = BLOCKS.register("watch_bell", () -> new com.ssbleach.watch.WatchBell(Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).noOcclusion()));
+    public static final RegistryObject<Block> GREAT_LENS = BLOCKS.register("great_lens", () -> new Lantern(Block.box(0, 0, 0, 16, 24, 16), Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1, 3600000).noLootTable().sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 15)));
+
+    private static Properties cloth() {
+        return Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.8f).sound(SoundType.WOOL);
+    }
+
     private static Properties wood() {
         return Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2, 3).sound(SoundType.WOOD);
     }

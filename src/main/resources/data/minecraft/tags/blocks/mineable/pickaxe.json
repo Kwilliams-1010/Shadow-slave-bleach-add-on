@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "ssbleach:black_ice",
     "ssbleach:carved_pale_stone",
     "ssbleach:court_brass",
     "ssbleach:court_column",
@@ -26,6 +27,15 @@
     "ssbleach:roof_tiles",
     "ssbleach:sand_lamp",
     "ssbleach:stone_lantern",
+    "ssbleach:watch_brick_slab",
+    "ssbleach:watch_bricks",
+    "ssbleach:watch_column",
+    "ssbleach:watch_eye",
+    "ssbleach:watch_floor",
+    "ssbleach:watch_glass",
+    "ssbleach:watch_light",
+    "ssbleach:watch_silver_block",
+    "ssbleach:watch_stone",
     "ssbleach:white_plaster"
   ]
 }

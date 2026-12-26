@@ -1,0 +1,7 @@
+{
+  "parent": "ssbleach:block/trunk/57_1",
+  "textures": {
+    "skin": "ssbleach:block/watch_column",
+    "particle": "ssbleach:block/watch_stone"
+  }
+}

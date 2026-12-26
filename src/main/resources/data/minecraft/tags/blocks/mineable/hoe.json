@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "ssbleach:blossom_leaves",
-    "ssbleach:tatami"
+    "ssbleach:seam_cloth",
+    "ssbleach:seam_path",
+    "ssbleach:seam_stitch",
+    "ssbleach:tatami",
+    "ssbleach:thread_spool"
   ]
 }

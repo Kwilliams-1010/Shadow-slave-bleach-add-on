@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9300,
+  "requires": [
+    "ssbleach:after_zero"
+  ],
+  "min_rank": "transcendent",
+  "icon": "ssbleach:seam_stitch",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "seam",
+      "text": "Finish the run through the Seam"
+    }
+  ],
+  "rewards": {
+    "coins": 150,
+    "items": [
+      {
+        "item": "ssbleach:soul_candy",
+        "count": 6
+      }
+    ]
+  }
+}

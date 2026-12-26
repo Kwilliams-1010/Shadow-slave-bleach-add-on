@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CLC"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:seam_cloth"
+    },
+    "L": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "ssbleach:seam_stitch",
+    "count": 2
+  }
+}

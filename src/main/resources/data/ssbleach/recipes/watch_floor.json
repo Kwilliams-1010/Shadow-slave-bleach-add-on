@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IQI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "Q": {
+      "item": "ssbleach:pale_stone"
+    }
+  },
+  "result": {
+    "item": "ssbleach:watch_floor",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ssbleach:block/thread_spool"
+    }
+  }
+}

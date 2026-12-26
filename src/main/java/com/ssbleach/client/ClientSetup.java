@@ -30,6 +30,10 @@ public final class ClientSetup {
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("menos_forest"), new ForestSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("court_of_zero"), new HuecoSky()));
+        bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> {
+            e.register(SsBleach.id("the_seam"), new SeamSky());
+            e.register(SsBleach.id("long_watch"), new WatchSky());
+        });
         bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SkinnedMesh::reload));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.LESSER_HOLLOW.get(), HollowRenderers.Lesser::new);
@@ -41,6 +45,9 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.SHIROTSUNO.get(), ForestRenderers.King::new);
             e.registerEntityRenderer(ModEntities.COUNTSWORN.get(), CourtRenderers.Soldier::new);
             e.registerEntityRenderer(ModEntities.KAZOE.get(), CourtRenderers.Keeper::new);
+            e.registerEntityRenderer(ModEntities.MENDER.get(), WatchRenderers.Sewing::new);
+            e.registerEntityRenderer(ModEntities.WAKEFUL.get(), WatchRenderers.Archer::new);
+            e.registerEntityRenderer(ModEntities.MERIDIAN.get(), WatchRenderers.Captain::new);
             e.registerEntityRenderer(ModEntities.DECOY.get(), DecoyRenderer::new);
             e.registerEntityRenderer(ModEntities.CONJURED.get(), ConjuredRenderer::new);
             e.registerEntityRenderer(ModEntities.STRAW_DUMMY.get(), FolkRenderers.Dummy::new);
@@ -64,6 +71,7 @@ public final class ClientSetup {
 
     private static void setup(FMLClientSetupEvent e) {
         e.enqueueWork(() -> {
+            net.minecraft.client.renderer.item.ItemProperties.register(com.ssbleach.item.ModItems.SLEEPLESS.get(), SsBleach.id("pull"), (s, level, who, seed) -> who != null && who.getUseItem() == s ? Math.min(1, who.getTicksUsingItem() / (float) com.ssbleach.item.Sleepless.DRAW) : 0);
             GuideBookApi.addSource(SsBleach.ID, "shinigami_handbook", "The Shinigami Handbook", 0x16324F, "ssbleach:zangetsu");
         });
     }

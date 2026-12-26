@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "ssbleach:watch_stone"
+    }
+  },
+  "result": {
+    "item": "ssbleach:watch_bricks",
+    "count": 4
+  }
+}

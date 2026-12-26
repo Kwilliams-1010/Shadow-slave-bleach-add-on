@@ -426,6 +426,7 @@ public final class SelfTest {
         elders();
         forest(server);
         court(server);
+        sleepless(server);
         desert(server);
         town(server);
     }
@@ -987,6 +988,126 @@ public final class SelfTest {
             check("nothing hangs in the air", conjured(com.ssbleach.fx.Conjured.Kind.NEEDLE) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.MARK) == 0, conjured(com.ssbleach.fx.Conjured.Kind.NEEDLE));
             // the court looks after itself
             com.ssbleach.court.CourtProbe.run((what, ok) -> check(what, ok, ""), server.getLevel(com.ssbleach.court.CourtOfZero.LEVEL));
+        });
+    }
+
+    private static void sleepless(MinecraftServer server) {
+        var W = com.ssbleach.hollow.ModEntities.WAKEFUL.get();
+        var M = com.ssbleach.hollow.ModEntities.MERIDIAN.get();
+        step(1, () -> {
+            check("the Seam and the Long Watch exist", server.getLevel(com.ssbleach.seam.Seam.LEVEL) != null && server.getLevel(com.ssbleach.watch.LongWatch.LEVEL) != null, "");
+            for (String q : List.of("the_run", "the_long_watch", "lights_out", "let_her_sleep")) {
+                check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
+            }
+            for (String l : List.of("the_seam/mind_the_thread", "the_seam/on_mending", "long_watch/the_oath", "long_watch/how_it_is_done", "long_watch/standing_orders", "long_watch/south_stairs", "meridian/the_last_entry")) {
+                check("lore " + l, com.shadowslavemod.lore.LoreBooks.get(SsBleach.id(l)) != null, "");
+            }
+            check("Sleepless is a Memory", MemoryApi.exists(com.ssbleach.watch.LongWatch.BOW), "");
+            check("loot for the watch's chests", !server.getLootData().getLootTable(com.ssbleach.watch.LongWatch.LOOT).equals(net.minecraft.world.level.storage.loot.LootTable.EMPTY), "");
+            com.ssbleach.seam.SeamProbe.run((what, ok) -> check(what, ok, ""), sp);
+            fresh();
+            var cd = com.shadowslavemod.creature.Creatures.def(against(M, 30, null));
+            check("Meridian has a rank and is a boss", cd != null && cd.boss(), cd);
+            // the bow
+            fresh();
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.setPos(AT.getX() + 0.5, AT.getY(), AT.getZ() + 0.5);
+            sp.setYRot(-90);
+            sp.setXRot(0);
+            a = golem(8, 0);
+            c = golem(12, 0);
+            PlayerSoulApi.setEssence(sp, 50);
+            boolean weak = com.ssbleach.item.Sleepless.shoot(sp, 3), full = com.ssbleach.item.Sleepless.shoot(sp, 20);
+            check("a full draw shoots, a twitch doesn't, and it costs 10 essence", !weak && full && Math.abs(PlayerSoulApi.essence(sp) - 40) < 0.5, weak + " " + full + " " + PlayerSoulApi.essence(sp));
+        });
+        step(20, () -> { });
+        step(1, () -> {
+            check("the arrow goes through both", hurt(a) > 10 && hurt(c) > 10, hurt(a) + " " + hurt(c));
+            PlayerSoulApi.setEssence(sp, 4);
+            check("no essence, no arrow", !com.ssbleach.item.Sleepless.shoot(sp, 20), "");
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-4, 0, false);
+            b = against(W, 10, a);
+            MOVES.clear();
+        });
+        for (int i = 0; i < 70; i++) {
+            step(4, () -> {
+                MOVES.add(((com.ssbleach.hollow.Wakeful) b).state().name());
+                keep[0] = Math.max(keep[0], hurt(a));
+            });
+        }
+        step(1, () -> {
+            check("an archer shoots both ways and hits", MOVES.containsAll(List.of("SHOT", "FAN")) && hurt(a) > 20, MOVES + " " + hurt(a));
+            b.moveTo(a.getX() + 2, a.getY(), a.getZ());
+            MOVES.clear();
+        });
+        watch(20, 2, () -> ((com.ssbleach.hollow.Wakeful) b).state().name());
+        step(1, () -> check("and gets away from you when you're close", MOVES.contains("KICK") || MOVES.contains("SLIP"), MOVES));
+        // Meridian
+        step(1, () -> {
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-4, 0, false);
+            b = against(M, 8, a);
+            MOVES.clear();
+            keep[1] = 0;
+        });
+        for (int i = 0; i < 170; i++) {
+            step(5, () -> {
+                MOVES.add(((com.ssbleach.hollow.Meridian) b).state().name());
+                keep[1] += hurt(a);
+                a.setHealth(a.getMaxHealth());
+            });
+        }
+        step(1, () -> {
+            check("Meridian uses her bow, her light and her mirror", MOVES.containsAll(List.of("VOLLEY", "DRAW", "LOOSE", "SWEEP", "MIRROR")), MOVES);
+            check("and they hurt", keep[1] > 100, keep[1]);
+            b.setHealth(b.getMaxHealth() * 0.5f);
+            MOVES.clear();
+        });
+        watch(80, 5, () -> ((com.ssbleach.hollow.Meridian) b).state().name());
+        step(1, () -> {
+            check("below half she shuts her eye", MOVES.contains("CLOSED"), MOVES);
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-4, 0, false);
+            b = against(M, 3, a);
+            ((com.ssbleach.hollow.Meridian) b).now(com.ssbleach.hollow.Meridian.Move.MIRROR);
+        });
+        step(16, () -> { });
+        step(1, () -> {
+            b.invulnerableTime = a.invulnerableTime = 0;
+            a.setHealth(a.getMaxHealth());
+            float was = b.getHealth();
+            b.hurt(a.damageSources().mobAttack(a), 100);
+            keep[0] = was - b.getHealth();
+            keep[1] = hurt(a);
+            check("the mirror stops most of it and gives some back, but not too much", keep[0] < 25 && keep[1] > 3 && keep[1] <= 14.1f, keep[0] + " back " + keep[1]);
+            b.invulnerableTime = 0;
+            a.moveTo(b.getX() + 4, b.getY(), b.getZ());
+            was = b.getHealth();
+            b.hurt(a.damageSources().mobAttack(a), 100);
+            check("from behind it doesn't", was - b.getHealth() > 40, was - b.getHealth());
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-4, 0, false);
+            c = golem(-6, 9);
+            b = against(M, 7, a);
+            wall(1, Blocks.STONE.defaultBlockState());
+            ((com.ssbleach.hollow.Meridian) b).now(com.ssbleach.hollow.Meridian.Move.SWEEP);
+        });
+        step(100, () -> { });
+        step(1, () -> {
+            check("something solid stops the turning light", hurt(a) < 1, hurt(a));
+            wall(1, Blocks.AIR.defaultBlockState());
+            fresh();
+        });
+        step(40, () -> { });
+        step(1, () -> {
+            check("no arrows are left behind", conjured(com.ssbleach.fx.Conjured.Kind.SHAFT) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.BEAM) == 0, conjured(com.ssbleach.fx.Conjured.Kind.SHAFT) + " " + conjured(com.ssbleach.fx.Conjured.Kind.BEAM));
+            com.ssbleach.watch.WatchProbe.run((what, ok) -> check(what, ok, ""), server.getLevel(com.ssbleach.watch.LongWatch.LEVEL));
         });
     }
 

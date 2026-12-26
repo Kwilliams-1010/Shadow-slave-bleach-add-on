@@ -529,7 +529,7 @@ public final class Town {
         floor(x + 9, z - 1, x + 25, z + 1, of(ModBlocks.RAKED_GRAVEL));
     }
 
-    /** The way into the Dangai. It opens in a later version; until then a guard keeps people off it. */
+    /** The way into the Seam. Its guard lets people through. */
     private void sealedGate(int x, int z) {
         int y = GROUND;
         floor(x - 9, z - 5, x + 9, z + 7, of(ModBlocks.PAVING));
@@ -539,7 +539,7 @@ public final class Town {
             for (int b = -6; b <= 6; b++) {
                 double far = Math.sqrt(a * a + b * b);
                 if (far < 6.5) {
-                    set(x + a, y + 6 + b, z, far > 4.6 ? of(ModBlocks.CARVED_PALE_STONE) : Math.abs(a) == Math.abs(b) ? beam(Direction.Axis.X) : of(ModBlocks.TIMBER_PLANKS));
+                    set(x + a, y + 6 + b, z, far > 4.6 ? of(ModBlocks.CARVED_PALE_STONE) : a == 0 || Math.abs(b) < 5 && Math.floorMod(b, 2) == 0 && Math.abs(a) == 1 ? of(ModBlocks.SEAM_STITCH) : of(ModBlocks.SEAM_CLOTH));
                 }
             }
         }

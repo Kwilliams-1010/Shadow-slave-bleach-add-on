@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ssbleach:watch_silver_block"
+    }
+  ],
+  "result": {
+    "item": "ssbleach:watch_silver",
+    "count": 4
+  }
+}

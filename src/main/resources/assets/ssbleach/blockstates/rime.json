@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/rime"
+      },
+      {
+        "model": "ssbleach:block/rime",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/rime",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/rime",
+        "y": 270
+      }
+    ]
+  }
+}

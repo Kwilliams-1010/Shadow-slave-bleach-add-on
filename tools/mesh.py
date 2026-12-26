@@ -290,7 +290,7 @@ def icons(out):
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
     for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
     for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
-ITEMS = {"garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+ITEMS = {"garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "watch_silver": 2.2, "sleepless": 0.9, "sleepless_drawn_0": 0.9, "sleepless_drawn_1": 0.9, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
     for i, g in enumerate(art.STYLES):
@@ -325,7 +325,9 @@ def build(root):
     guard_tex(t + "guard_kazoe_blade.png", "hours", (246,210,134), (120,78,34)); metal_tex(t + "metal_brass.png", (246,210,134), (120,78,34)); wrap_tex(t + "wrap_kazoe_blade.png", (28,72,80))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
-        solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)
+        flat = t + "flat_" + n + ".png"                                             # a drawing without its ink, for things too thin to lose their edges
+        if os.path.exists(flat): puffed(f, n, flat, h, reach=1.6, N=110); os.replace(flat, t + n + ".png")
+        else: solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)
 
 # ---- worn cloth: 1024-pixel sheets, unrolled so the front is in the middle. RobeModel.java holds the same places.
 def fabric(w, h, top, mid, bottom, seed, depth=0.16, wraps=True):

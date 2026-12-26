@@ -95,7 +95,7 @@ public abstract class Fighter extends Hollow {
         return Vec3.directionFromRotation(0, yBodyRot);
     }
 
-    private boolean fair(LivingEntity e) {
+    protected final boolean fair(LivingEntity e) {
         // Under Kyoka Suigetsu it can't tell its own kind apart.
         return e != this && e.isAlive() && (!(e instanceof Hollow) || Aizen.deceived(this)) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()));
     }

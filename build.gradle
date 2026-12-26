@@ -25,6 +25,7 @@ minecraft {
                 workingDirectory project.file('run-screens')
                 property 'ssbleach.screens', 'true'
                 if (project.hasProperty('forest')) { property 'ssbleach.forest', 'true' }
+                if (project.hasProperty('watch')) { property 'ssbleach.watch', 'true' }
                 if (project.hasProperty('court')) { property 'ssbleach.court', 'true' }
                 if (project.hasProperty('elders')) { property 'ssbleach.elders', 'true' }
                 if (project.hasProperty('powers')) { property 'ssbleach.powers', 'true' }
@@ -71,7 +72,7 @@ tasks.named('processResources') {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
-    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*'
+    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*'
     manifest { attributes('Implementation-Title': 'ssbleach', 'Implementation-Version': version) }
     finalizedBy 'reobfJar'
 }

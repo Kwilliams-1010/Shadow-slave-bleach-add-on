@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 0.7.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 0.8.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -26,6 +26,9 @@ On a server, both the server and every player need the add-on.
     /ssbleach hueco      (go to Hueco Mundo, or back)
     /ssbleach court      (go to the Court of Zero, or home)
     /ssbleach kazoe      (call Kazoe)
+    /ssbleach seam       (run the Seam)
+    /ssbleach watch      (go to the Long Watch, or home)
+    /ssbleach meridian   (call Meridian)
     /ssbleach fisher     (call Grand Fisher, in Hueco Mundo)
     /ssbleach quiz
 
@@ -51,8 +54,10 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `hueco/`: Hueco Mundo's blocks, trees, ruins, and going there and back. The land itself is written by `tools/world.py`.
 - `forest/`: the Forest of Menos: its trunks, crystals and camps, the way down and up, and when Shirotsuno comes. The land, text and quests are written by `tools/forest.py`, which also writes `TrunkShape.java`.
 - `court/`: the Court of Zero. `Court.java` is its drawing, and `CourtOfZero.java` has the way in, the lamps, the door, the guards' posts and how long everything takes to come back. Its pictures, bodies, land, text and quests are written by `tools/court.py`.
-- `hollow/`: the Hollows, the Countsworn and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py` and `tools/court.py`. Health, damage and timing are at the top of each one.
-- `item/`: Zangetsu, the robes, the Captain's Haori, Soul Candy and the materials.
+- `seam/`: the timed run. `SeamShape.java` is the tunnel, and `Seam.java` has the rules, the Mender's pace and the rewards.
+- `watch/`: the Long Watch. `Watch.java` is its drawing, and `LongWatch.java` has the way in, the searchlight, the bell, the door and the archers' posts. Its pictures, bodies, text and quests, and the Seam's, are written by `tools/watch.py`.
+- `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py` and `tools/watch.py`. Health, damage and timing are at the top of each one.
+- `item/`: Zangetsu, Meridian's bow, the robes, the Captain's Haori, Soul Candy and the materials.
 - `captain/`: Byakuya, Hitsugaya, Yamamoto and Aizen, with their Bankai and Memories, and freezing and binding. Damage, costs and cooldowns are in each captain's own file.
 - `fx/`: the add-on's particles, and everything a power brings into the world (ice, swords, the dragon, slash waves).
 - `ichigo/`: the Aspect, its Bankai, the Hollow and the seal. Damage, costs and cooldowns are in `Ichigo.java`.

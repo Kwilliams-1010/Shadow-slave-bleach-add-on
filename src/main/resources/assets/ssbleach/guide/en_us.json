@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -59,20 +59,23 @@
             "- **Captain Amane**, in the hall up the steps: advice, and a patrol you can do once a day.",
             "- **Old Tetsu**, at the smithy: tempers your zanpakutō, cuts it a new design, mends your gear. His Soul Forge is free to use.",
             "- **Hachiro**, across from the smithy: trades for Mask Shards and Reishi Dust.",
-            "- **Fumi**, at the archive: talks about the lore you've read, and copies books for you."
+            "- **Fumi**, at the archive: talks about the lore you've read, and copies books for you.",
+            "- **The Gate Guard**, by the round gate in the north-east: lets you run the **Seam**, and later takes you to the **Long Watch**."
           ]
         },
         {
           "title": "Tempering",
           "lines": [
-            "Tetsu can harden your own zanpakutō **four times**, for one more damage each time.",
+            "Tetsu can harden your own zanpakutō **six times**, for one more damage each time.",
             "",
             "- First: 8 Mask Shards and 12 Reishi Dust.",
             "- Second: an Intact Mask and 24 Reishi Dust.",
             "- Third: 6 Hourglass Steel and 32 Reishi Dust.",
             "- Fourth: 12 Hourglass Steel and 2 Intact Masks.",
+            "- Fifth: 8 Watch Silver and 40 Reishi Dust.",
+            "- Sixth: 16 Watch Silver and 6 Hourglass Steel.",
             "",
-            "The steel comes from the Court of Zero.",
+            "The steel comes from the Court of Zero, and the silver from the Long Watch.",
             "",
             "For 8 Reishi Dust he'll cut it a new guard, wrap and engraving. The name and color stay."
           ]
@@ -287,6 +290,105 @@
       ]
     },
     {
+      "id": "ssbleach_seam",
+      "title": "The Seam",
+      "icon": "ssbleach:seam_stitch",
+      "entries": [
+        {
+          "title": "The Gate That Hums",
+          "lines": [
+            "The worlds are sewn together, and the **Seam** is where the stitches run. You can enter it from the gate in the north-east of the Seireitei once you're **Ascended**. Ask the **Gate Guard**.",
+            "",
+            "It's 240 blocks to the far end, and something comes in behind you to sew the way shut."
+          ]
+        },
+        {
+          "title": "The Run",
+          "lines": [
+            "- You get a **5 second countdown**. Anyone who asks the guard while it runs joins your race.",
+            "- **The Mender** starts 14 blocks behind you. It never stops, and it gets quicker towards the end.",
+            "- **Gaps:** jump them. If you fall, the threads catch you and set you down a few blocks further back.",
+            "- **Loose threads** hold you. Go round them.",
+            "",
+            "If it catches you, it takes 3 hearts and puts you back outside the gate. It can't kill you."
+          ]
+        },
+        {
+          "title": "Rewards and the Board",
+          "lines": [
+            "Once a day, finishing pays **10 Reishi Dust** and **3 Soul Candy**. Under **40 seconds** you get an **Intact Mask** too.",
+            "",
+            "The five best times in your world are on the guard's board. Ask to see it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_watch",
+      "title": "The Long Watch",
+      "icon": "ssbleach:watch_eye",
+      "entries": [
+        {
+          "title": "Getting There",
+          "lines": [
+            "A lighthouse on a frozen sea, and archers who swore never to sleep. The way there goes through the Seam.",
+            "",
+            "Ask the **Gate Guard** to take you a long way. You need to have **finished the run**, **beaten Kazoe** and become **Supreme**. Hold right-click with your Garganta Key to go home."
+          ]
+        },
+        {
+          "title": "The Causeway",
+          "lines": [
+            "A **light** sweeps over the causeway. If it lands on you, every archer near you knows where you are.",
+            "",
+            "The broken walls on both sides are cover: wait behind one until the light has gone past, then run to the next. The archers on the two lookouts never come down. Keep a wall between you and them, or shoot back."
+          ]
+        },
+        {
+          "title": "The Lighthouse",
+          "lines": [
+            "Go in at the front and up the stairs. On the third floor a door bars the way, and a **bell** stands beside it.",
+            "",
+            "**Ring the bell** and the watch comes to you in **three changes**: three archers, then four, then five. Beat them all and the door opens. If everyone leaves or dies, you'll have to ring it again.",
+            "",
+            "There are **chests** on the lower floors. An emptied chest fills again after about two and a half days. Nobody can build or break anything here."
+          ]
+        },
+        {
+          "title": "Wakeful Archers",
+          "lines": [
+            "They pinned their eyes open and never put them out again (Great). **The eye is the weak spot.**",
+            "",
+            "- **Long shot:** the bow glints just before it lets go. Step aside when you see it.",
+            "- **Three quick arrows**, fanned out. Move across them, not back.",
+            "- Get close and they **spring away**, then shoot. Corner them, or hit them as they land.",
+            "",
+            "They drop **Watch Silver**."
+          ]
+        },
+        {
+          "title": "Meridian",
+          "lines": [
+            "She's the captain. She waits beside the great lens at the top.",
+            "",
+            "- **The long shot:** a thin line shows where she's aiming, and stops moving just before she shoots. **Stand so that the great lens is behind you, then step aside.** The shot comes back into her eye, and for four and a half seconds **she takes 40% more damage**.",
+            "- **The mirror:** hits from the front do little, and half comes back to you. She turns slowly. Get behind her.",
+            "- **The turning light:** a beam goes round the whole room. Keep a pier between you and her.",
+            "- **The closed eye** (below about half health): it goes dark and you can't touch her. Every arrow rings and glints before it flies.",
+            "",
+            "Everyone who fought her gets her bow."
+          ]
+        },
+        {
+          "title": "What She Leaves",
+          "lines": [
+            "- **Sleepless**, a bow that needs no arrows. Each shot costs 10 essence, and a full draw goes through everyone in the way.",
+            "- **Watch Silver:** Old Tetsu can temper your zanpakutō **two more times** with it. First 8 silver and 40 Reishi Dust, then 16 silver and 6 Hourglass Steel."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_blades",
       "title": "The Five Blades",
       "icon": "ssbleach:zangetsu",
@@ -457,7 +559,7 @@
         {
           "title": "Materials",
           "lines": [
-            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts the forest's lost camps and the Court of Zero. Menos Grande are the best source of Menos Cloth, and Adjuchas of Intact Masks. **Reishi Ore** also gives Reishi Dust."
+            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts, the forest's lost camps and the Court of Zero. Menos Grande are the best source of Menos Cloth, and Adjuchas of Intact Masks. **Reishi Ore** also gives Reishi Dust."
           ]
         }
       ]

@@ -41,7 +41,7 @@ public final class ZanpakutoEvents {
 
     /** Every dimension this add-on makes counts as one of the Bleach realms. */
     public static boolean isRealm(ResourceKey<Level> dimension) {
-        return dimension.location().getNamespace().equals(SsBleach.ID);
+        return dimension.location().getNamespace().equals(SsBleach.ID) && dimension != com.ssbleach.seam.Seam.LEVEL; // nobody stops to answer questions in there
     }
 
     public static boolean isAsked(ServerPlayer sp) {

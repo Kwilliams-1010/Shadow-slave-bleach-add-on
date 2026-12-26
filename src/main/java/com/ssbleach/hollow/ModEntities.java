@@ -34,6 +34,11 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Countsworn>> COUNTSWORN = TYPES.register("countsworn", () -> EntityType.Builder.<Countsworn>of(Countsworn::new, MobCategory.MONSTER).sized(0.8f, 2.3f).clientTrackingRange(8).updateInterval(2).build("countsworn"));
     public static final RegistryObject<EntityType<Kazoe>> KAZOE = TYPES.register("kazoe", () -> EntityType.Builder.<Kazoe>of(Kazoe::new, MobCategory.MONSTER).sized(1.3f, 3.9f).clientTrackingRange(12).updateInterval(1).fireImmune().build("kazoe"));
 
+    // The Seam and the Long Watch
+    public static final RegistryObject<EntityType<com.ssbleach.seam.Mender>> MENDER = TYPES.register("mender", () -> EntityType.Builder.<com.ssbleach.seam.Mender>of(com.ssbleach.seam.Mender::new, MobCategory.MISC).sized(2, 2).clientTrackingRange(12).updateInterval(1).fireImmune().noSave().noSummon().build("mender"));
+    public static final RegistryObject<EntityType<Wakeful>> WAKEFUL = TYPES.register("wakeful", () -> EntityType.Builder.<Wakeful>of(Wakeful::new, MobCategory.MONSTER).sized(0.7f, 2.2f).clientTrackingRange(10).updateInterval(2).build("wakeful"));
+    public static final RegistryObject<EntityType<Meridian>> MERIDIAN = TYPES.register("meridian", () -> EntityType.Builder.<Meridian>of(Meridian::new, MobCategory.MONSTER).sized(1, 3.5f).clientTrackingRange(12).updateInterval(1).fireImmune().build("meridian"));
+
     public static final RegistryObject<EntityType<Townsfolk>> TOWNSFOLK = TYPES.register("townsfolk", () -> EntityType.Builder.<Townsfolk>of(Townsfolk::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).fireImmune().build("townsfolk"));
     public static final RegistryObject<EntityType<StrawDummy>> STRAW_DUMMY = TYPES.register("straw_dummy", () -> EntityType.Builder.<StrawDummy>of(StrawDummy::new, MobCategory.MISC).sized(0.9f, 2.1f).clientTrackingRange(8).fireImmune().build("straw_dummy"));
 
@@ -53,6 +58,8 @@ public final class ModEntities {
             e.put(SHIROTSUNO.get(), Shirotsuno.attributes().build());
             e.put(COUNTSWORN.get(), Countsworn.attributes().build());
             e.put(KAZOE.get(), Kazoe.attributes().build());
+            e.put(WAKEFUL.get(), Wakeful.attributes().build());
+            e.put(MERIDIAN.get(), Meridian.attributes().build());
             e.put(DECOY.get(), com.ssbleach.captain.Decoy.attributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());
             e.put(STRAW_DUMMY.get(), StrawDummy.attributes().build());

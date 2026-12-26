@@ -10,6 +10,7 @@ import com.ssbleach.hollow.GrandFisher;
 import com.ssbleach.hollow.Hollow;
 import com.ssbleach.hollow.ModEntities;
 import com.ssbleach.realm.Realms;
+import com.ssbleach.watch.LongWatch;
 import com.ssbleach.seireitei.Seireitei;
 import com.ssbleach.zanpakuto.ZanpakutoEvents;
 import net.minecraft.commands.Commands;
@@ -56,6 +57,8 @@ public final class HuecoMundo {
                     out.add("ssbleach:menos_forest");
                 } else if (level.dimension() == CourtOfZero.LEVEL) {
                     out.add("ssbleach:court_of_zero");
+                } else if (level.dimension() == LongWatch.LEVEL) {
+                    out.add("ssbleach:long_watch");
                 }
             });
         } catch (LinkageError e) {
@@ -69,7 +72,7 @@ public final class HuecoMundo {
         if (d == MenosForest.LEVEL) {
             return sp.isShiftKeyDown() ? CourtOfZero.refuses(sp) : null; // the way up is always open
         }
-        if (d == CourtOfZero.LEVEL) {
+        if (d == CourtOfZero.LEVEL || d == LongWatch.LEVEL) {
             return null;
         }
         if (d == LEVEL && sp.isShiftKeyDown()) {
@@ -92,6 +95,10 @@ public final class HuecoMundo {
         }
         if (sp.level().dimension() == MenosForest.LEVEL && sp.isShiftKeyDown()) {
             return CourtOfZero.enter(sp);
+        }
+        if (sp.level().dimension() == LongWatch.LEVEL) {
+            Realms.goHome(sp);
+            return true;
         }
         if (sp.level().dimension() == CourtOfZero.LEVEL) {
             Realms.move(sp, hueco, landing(hueco, 0, 0), sp.getYRot());

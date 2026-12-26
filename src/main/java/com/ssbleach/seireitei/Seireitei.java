@@ -39,7 +39,7 @@ public final class Seireitei {
 
     public static String refuses(ServerPlayer sp) {
         ResourceKey<Level> d = sp.level().dimension();
-        return d == LEVEL || d == Level.OVERWORLD || d == HuecoMundo.LEVEL ? null : "item.ssbleach.hell_butterfly.not_here";
+        return d == LEVEL || d == Level.OVERWORLD || d == HuecoMundo.LEVEL || d == com.ssbleach.watch.LongWatch.LEVEL ? null : "item.ssbleach.hell_butterfly.not_here";
     }
 
     /** Follows the butterfly to the town, or home from it. */
@@ -65,7 +65,7 @@ public final class Seireitei {
 
     /** The town's walls and everything in them, up to the sky, and the Court of Zero. */
     public static boolean guarded(Level level, BlockPos at) {
-        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4) || com.ssbleach.court.CourtOfZero.guarded(level, at);
+        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4) || com.ssbleach.court.CourtOfZero.guarded(level, at) || com.ssbleach.watch.LongWatch.guarded(level, at) || level.dimension() == com.ssbleach.seam.Seam.LEVEL;
     }
 
     private static boolean mayBuild(Entity e) {
@@ -108,6 +108,18 @@ public final class Seireitei {
     public static void onLevelTick(TickEvent.LevelTickEvent e) {
         if (e.phase == TickEvent.Phase.END && e.level instanceof ServerLevel sl && sl.dimension() == LEVEL && sl.getGameTime() % 40 == 7 && !sl.players().isEmpty()) {
             callTheRoll(sl);
+        }
+    }
+
+    /** Towns from before version 0.8.0 still have wooden doors in the round gate. */
+    static void openGate(ServerLevel town) {
+        if (town.dimension() == LEVEL) {
+            for (BlockPos p : BlockPos.betweenClosed(40, Town.GROUND, -48, 52, Town.GROUND + 12, -48)) {
+                net.minecraft.world.level.block.state.BlockState s = Town.at(p.getX(), p.getY(), p.getZ());
+                if (s != null && (s.is(com.ssbleach.hueco.ModBlocks.SEAM_CLOTH.get()) || s.is(com.ssbleach.hueco.ModBlocks.SEAM_STITCH.get())) && !town.getBlockState(p).is(s.getBlock())) {
+                    town.setBlockAndUpdate(p, s);
+                }
+            }
         }
     }
 
