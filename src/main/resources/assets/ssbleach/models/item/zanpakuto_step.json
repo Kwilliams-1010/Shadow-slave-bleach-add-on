@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "ssbleach:item/zanpakuto_hilt_step",
-    "layer1": "ssbleach:item/zanpakuto_blade"
-  }
-}

@@ -1,5 +1,6 @@
 package com.ssbleach.client;
 
+import com.ssbleach.item.ModItems;
 import com.ssbleach.net.Net;
 import com.ssbleach.zanpakuto.Quiz;
 import java.util.List;
@@ -8,10 +9,14 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 
 /** The blade asks, one question at a time. The answers only leave this screen once all six are in. */
 public final class QuizScreen extends Screen {
+    /** Room for the picture of the blank sword. */
+    private static final int SWORD = 38;
     private final byte[] answers = new byte[Quiz.QUESTIONS];
+    private final ItemStack blank = new ItemStack(ModItems.ZANPAKUTO.get());
     private int question;
     private int left, top, panelWidth, panelHeight;
     private List<FormattedCharSequence> lines = List.of();
@@ -26,7 +31,7 @@ public final class QuizScreen extends Screen {
         String key = "quiz.ssbleach.q" + (question + 1);
         panelWidth = Math.min(320, width - 24);
         lines = font.split(Component.translatable(key), panelWidth - 24);
-        int textHeight = 34 + lines.size() * 11;
+        int textHeight = SWORD + 34 + lines.size() * 11;
         panelHeight = textHeight + Quiz.ANSWERS * 24 + 34;
         left = (width - panelWidth) / 2;
         top = Math.max(4, (height - panelHeight) / 2);
@@ -66,8 +71,13 @@ public final class QuizScreen extends Screen {
         renderBackground(g);
         g.fill(left - 1, top - 1, left + panelWidth + 1, top + panelHeight + 1, 0xFF8FB8D8);
         g.fill(left, top, left + panelWidth, top + panelHeight, 0xF00B0F18);
-        g.drawCenteredString(font, title, width / 2, top + 10, 0x9BD3FF);
-        int y = top + 27;
+        g.pose().pushPose();
+        g.pose().translate(width / 2f - 16, top + 6, 0);
+        g.pose().scale(2, 2, 1);
+        g.renderItem(blank, 0, 0);
+        g.pose().popPose();
+        g.drawCenteredString(font, title, width / 2, top + SWORD + 10, 0x9BD3FF);
+        int y = top + SWORD + 27;
         for (FormattedCharSequence line : lines) {
             g.drawCenteredString(font, line, width / 2, y, 0xF2F2F2);
             y += 11;

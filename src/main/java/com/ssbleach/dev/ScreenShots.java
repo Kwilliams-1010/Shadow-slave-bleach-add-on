@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 
@@ -81,9 +80,9 @@ public final class ScreenShots {
             for (int i = 0; i < all.size(); i++) {
                 g.renderItem(all.get(i), 4 + i % 8 * 18, 4 + i / 8 * 18);
             }
-            g.renderItem(new ItemStack(ModItems.ZANGETSU.get()), 4 + 8 * 18, 4);
+            g.renderItem(new ItemStack(ModItems.ZANPAKUTO.get()), 4 + 9 * 18, 4);
+            g.renderItem(new ItemStack(ModItems.ZANGETSU.get()), 4 + 9 * 18, 22);
             g.pose().popPose();
-            g.renderComponentTooltip(font, all.get(9).getTooltipLines(null, TooltipFlag.NORMAL), 6, height - 100);
         }
     }
 

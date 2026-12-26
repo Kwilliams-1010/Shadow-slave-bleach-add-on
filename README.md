@@ -1,12 +1,12 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 0.1.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 0.1.1, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
 Put these in your `mods` folder:
 
-- `shadowslave-bleach-0.1.0.jar`
+- `shadowslave-bleach.jar`
 - Shadow Slave (Unofficial) 6.5.76 or newer
 - GeckoLib 4.4.9 or newer
 - Curios 5.8.0 or newer (Shadow Slave 6.5.76 doesn't start without it)

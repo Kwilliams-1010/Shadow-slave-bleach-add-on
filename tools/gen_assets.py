@@ -94,40 +94,108 @@ dump("guide/en_us.json", {"chapters": [
   entry("Tensa Zangetsu", "Ichigo's transformation, from Transcendent. Press your **Transformation** key.", "", "- 40% faster and 6 more attack damage", "- Getsuga turns black and red and hits 30% harder", "- Flash Step is ready again in under a second", "", "It costs 40 essence to start and 4 a second to hold, lasts up to a minute, and then rests for two."),
  ]}]})
 
-# Item textures: 16x16, drawn here pixel by pixel.
-O=(22,24,34,255)
-def blank(): return Image.new("RGBA",(16,16),(0,0,0,0))
-def zangetsu():
-    im=blank(); p=im.load()
-    for i in range(10):                       # broad blade along the diagonal
-        x,y=5+i,10-i
-        for dx,dy,c in ((-1,-1,(196,206,220)),(0,-1,(150,160,178)),(-1,0,(150,160,178)),(0,0,(66,74,92)),(1,0,(40,45,60)),(0,1,(40,45,60))):
-            a,b=x+dx,y+dy
-            if 0<=a<16 and 0<=b<16: p[a,b]=c+(255,)
-    p[14,0]=(92,196,255,255); p[15,0]=(214,242,255,255); p[15,1]=(92,196,255,255)
-    for x,y in ((3,10),(4,11),(5,12)): p[x,y]=(92,196,255,255)
-    for i in range(4): p[1+i,14-i]=(226,226,216,255) if i%2 else (70,60,58,255)
-    p[0,15]=O; return im
-def hilt(style):
-    im=blank(); p=im.load()
-    for i in range(4): p[1+i,14-i]=(52,44,66,255) if i%2 else (206,196,170,255)
-    p[0,15]=(180,150,80,255)
-    g=(212,176,92,255); d=(140,108,48,255)
-    shapes=[[(4,10),(5,11),(6,12),(3,9)],[(4,10),(5,11),(6,12),(3,10),(6,13),(4,9),(7,12)],[(4,11),(5,12),(5,10),(6,11)],[(3,9),(4,10),(5,11),(6,12),(7,13),(4,9),(7,12)]][style]
-    for k,(x,y) in enumerate(shapes): p[x,y]=g if k%2==0 else d
-    return im
-def blade():
-    im=blank(); p=im.load()
-    for i in range(10):
-        x,y=5+i,10-i
-        p[x,y]=(255,255,255,255)
-        if x+1<16: p[x+1,y]=(170,170,170,255)
-    p[15,0]=(255,255,255,255); return im
+# Item textures, 32x32. Every sword starts from one blank katana; only the guard, the temper line and the colours change.
+import math
+ELEMENTS=["flame","ice","storm","wind","shadow","moon","blood","stone"]
+STYLES=["fang","bloom","step","ward"]
+S=32
 T=os.path.join(root,"textures/item/")
-zangetsu().save(T+"zangetsu.png"); blade().save(T+"zanpakuto_blade.png")
-names=["fang","bloom","step","ward"]
-for i,n in enumerate(names):
-    hilt(i).save(T+f"zanpakuto_hilt_{n}.png")
-    dump(f"models/item/zanpakuto_{n}.json", {"parent":"minecraft:item/handheld","textures":{"layer0":f"ssbleach:item/zanpakuto_hilt_{n}","layer1":"ssbleach:item/zanpakuto_blade"}})
-dump("models/item/zangetsu.json", {"parent":"minecraft:item/handheld","textures":{"layer0":"ssbleach:item/zangetsu"}})
-dump("models/item/zanpakuto.json", {"parent":"ssbleach:item/zanpakuto_fang","overrides":[{"predicate":{"ssbleach:style":i/4},"model":f"ssbleach:item/zanpakuto_{n}"} for i,n in enumerate(names)]})
+for d in (T, os.path.join(root,"models/item/")):
+    for f in os.listdir(d): os.remove(os.path.join(d,f))
+def blank(): return Image.new("RGBA",(S,S),(0,0,0,0))
+def spine(t, bow=2.6):
+    """The sword's centre line: t=0 at the pommel, 1 at the tip, bending gently like a katana."""
+    x,y=2+t*28, 29-t*28
+    b=bow*math.sin(math.pi*min(1,max(0,(t-0.1)/0.9)))
+    return x+b*0.7071, y+b*0.7071
+GUARD=0.335
+def across(x, y, width=1.0, bow=2.6):
+    """Where a pixel lies: (t along the sword, signed distance from its centre; positive is the edge side)."""
+    best=min((( (spine(k/400,bow)[0]-x)**2+(spine(k/400,bow)[1]-y)**2, k/400) for k in range(401)))
+    cx,cy=spine(best[1],bow)
+    return best[1], ((x-cx)+(y-cy))*0.7071/width, math.sqrt(best[0])/width
+def put(p,x,y,c):
+    if 0<=x<S and 0<=y<S: p[x,y]=tuple(c)+(255,)
+def blade_and_temper(element, width=1.0, bow=2.6):
+    """Steel (greys, tinted lightly in game) and the temper line plus grip wrap (greys, tinted fully)."""
+    steel,temper=blank(),blank(); ps,pt=steel.load(),temper.load()
+    for x in range(S):
+        for y in range(S):
+            t,side,dist=across(x,y,width,bow)
+            if dist>1.75: continue
+            if t>GUARD+0.02:
+                if t>0.87 and side>1.5-(t-0.87)/0.13*2.6: continue          # the edge sweeps up to the point
+                if side<-1.0: ps[x,y]=(104,108,120,255)                       # dark back
+                elif side<0.1: ps[x,y]=(188,193,204,255)
+                else: ps[x,y]=(246,248,252,255)                               # bright edge
+                n=(t-GUARD)*30
+                wave={None:None,"line":1.05,"flame":0.35+0.75*abs(math.sin(n*1.1)),"ice":0.7 if int(n)%3 else -0.4,"storm":(n%2.6)/2.6*1.6-0.4,
+                      "wind":0.45+0.5*math.sin(n*0.55),"shadow":-0.35,"moon":0.1+1.0*abs(math.cos(n*0.33)),"blood":0.9 if int(n*0.8)%4 else -0.8,
+                      "stone":0.75 if int(n)%4<2 else 0.0}[element]
+                if wave is not None and side>=wave-0.35 and side<1.35: pt[x,y]=(255,255,255,255)
+            elif t<GUARD-0.03 and dist<=1.35 and element is not None:
+                if (int(x-y+64)//2)%2==0 and t>0.05: pt[x,y]=(200,200,200,255)
+    return steel,temper
+CLOTH=((222,220,212),(176,173,166)); METAL=((226,228,232),(150,154,164)); DARK=(74,72,78)
+def hilt(guard, cloth=CLOTH, metal=METAL, width=1.0, bow=2.6):
+    im=blank(); p=im.load()
+    for x in range(S):
+        for y in range(S):
+            t,side,dist=across(x,y,1.0,bow)
+            if t<GUARD-0.02 and dist<=1.35:
+                p[x,y]=(cloth[0] if (int(x-y+64)//2)%2==0 else cloth[1])+(255,)
+                if side<-0.9: p[x,y]=DARK+(255,)
+                if t<0.05: p[x,y]=metal[1]+(255,)
+    gx,gy=spine(GUARD,bow)
+    for x in range(S):
+        for y in range(S):
+            u=((x-gx)-(y-gy))*0.7071; v=((x-gx)+(y-gy))*0.7071; a=abs(v)   # u: towards the tip, v: along the guard
+            on={"disc": (u/1.0)**2+(v/3.7)**2<=1.05,
+                "fang": a<=3.9 and abs(u-max(0,a-1.8)*0.75)<=0.85,         # both ends curve towards the tip
+                "bloom": a<=4.3 and abs(u)<=(1.55 if 2.3<=a<=4.0 or a<0.7 else 0.7),
+                "step": a<=3.8 and abs(u-v*0.42)<=0.85,                     # swept to one side
+                "ward": a<=4.9 and -0.8<=u<=1.6}[guard]
+            if on: p[x,y]=(metal[0] if v<0.4 else metal[1])+(255,)
+    return im
+def flat(*layers):
+    im=blank()
+    for l in layers: im.alpha_composite(l)
+    return im
+def model(name, *layers):
+    # A little longer in the hand than a normal sword.
+    dump(f"models/item/{name}.json", {"parent":"minecraft:item/handheld","textures":{f"layer{i}":f"ssbleach:item/{l}" for i,l in enumerate(layers)},
+      "display":{"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,5.5,1.2],"scale":[1.15,1.15,1.15]},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":[0,5.5,1.2],"scale":[1.15,1.15,1.15]},
+                 "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,4.2,1.13],"scale":[0.88,0.88,0.88]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,4.2,1.13],"scale":[0.88,0.88,0.88]}}})
+
+steel,_=blade_and_temper(None)
+def dull(im, f=0.8):
+    out=im.copy(); p=out.load()
+    for x in range(S):
+        for y in range(S):
+            if p[x,y][3]: p[x,y]=tuple(int(c*f) for c in p[x,y][:3])+(255,)
+    return out
+# Blank: unpolished grey steel, undyed ash-brown cloth, a plain iron disc.
+flat(dull(steel),hilt("disc",((168,158,142),(118,109,97)),((112,116,124),(80,84,92)))).save(T+"zanpakuto_blank.png")
+steel.save(T+"zanpakuto_steel.png")
+for g in STYLES: hilt(g).save(T+f"zanpakuto_hilt_{g}.png")
+for e in ELEMENTS: blade_and_temper(e)[1].save(T+f"zanpakuto_temper_{e}.png")
+over=[]
+for i,g in enumerate(STYLES):
+    for j,e in enumerate(ELEMENTS):
+        model(f"zanpakuto_{g}_{e}", f"zanpakuto_hilt_{g}", "zanpakuto_steel", f"zanpakuto_temper_{e}")
+        over.append({"predicate":{"ssbleach:look":(1+i*8+j)/64},"model":f"ssbleach:item/zanpakuto_{g}_{e}"})
+model("zanpakuto_blank","zanpakuto_blank")
+dump("models/item/zanpakuto.json", {"parent":"ssbleach:item/zanpakuto_blank","overrides":over})
+
+# Zangetsu: the same katana, forged broad and dark, with blue in its temper.
+ws,wt=blade_and_temper("line",1.75,1.6)
+def tint(im,f):
+    out=im.copy(); p=out.load()
+    for x in range(S):
+        for y in range(S):
+            if p[x,y][3]: p[x,y]=f(p[x,y][0])+(255,)
+    return out
+ws=tint(ws,lambda v:(40,44,58) if v<150 else (74,81,100) if v<220 else (206,216,230))
+wt=tint(wt,lambda v:(92,196,255) if v>220 else (58,62,78))
+flat(ws,wt,hilt("disc",((196,196,200),(58,60,72)),((120,126,142),(62,66,80)),bow=1.6)).save(T+"zangetsu.png")
+model("zangetsu","zangetsu")
