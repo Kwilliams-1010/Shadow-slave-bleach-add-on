@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9220,
+  "requires": [
+    "ssbleach:three_lamps"
+  ],
+  "min_rank": "transcendent",
+  "icon": "ssbleach:kazoe_blade",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "zero",
+      "text": "Defeat Kazoe"
+    }
+  ],
+  "rewards": {
+    "coins": 400,
+    "items": [
+      {
+        "item": "ssbleach:hourglass_steel",
+        "count": 6
+      }
+    ]
+  }
+}

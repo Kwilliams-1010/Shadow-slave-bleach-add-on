@@ -44,6 +44,7 @@ public final class SsBleach {
             com.ssbleach.captain.Yamamoto.register();
             com.ssbleach.captain.Aizen.register();
             com.ssbleach.forest.MenosForest.register();
+            com.ssbleach.court.CourtOfZero.register();
         });
         Net.register();
         HuecoMundo.nameForLore();

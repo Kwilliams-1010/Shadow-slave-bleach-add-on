@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "ssbleach:models/block/court/tally_lamp.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "ssbleach:block/sand_lamp_out",
+    "particle": "ssbleach:block/sand_lamp_out"
+  }
+}

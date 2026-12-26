@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/court_marble"
+      },
+      {
+        "model": "ssbleach:block/court_marble",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/court_marble",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/court_marble",
+        "y": 270
+      }
+    ]
+  }
+}

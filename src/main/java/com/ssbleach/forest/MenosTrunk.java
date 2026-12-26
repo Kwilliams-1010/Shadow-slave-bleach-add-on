@@ -15,7 +15,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** One block of a trunk's rim. Its model is the piece of the round trunk that passes through it, so the whole comes out smooth. */
-public final class MenosTrunk extends Block {
+public class MenosTrunk extends Block {
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, TrunkShape.PARTS.length - 1);
     /** Which quarter of the bark picture, which is four blocks tall. */
     public static final IntegerProperty STEP = IntegerProperty.create("step", 0, 3);
@@ -29,7 +29,7 @@ public final class MenosTrunk extends Block {
     }
 
     /** The part's place, turned. */
-    static int[] turned(int x, int z, int turn) {
+    public static int[] turned(int x, int z, int turn) {
         for (int i = 0; i < turn; i++) {
             int was = x;
             x = -z;
@@ -38,7 +38,7 @@ public final class MenosTrunk extends Block {
         return new int[] {x, z};
     }
 
-    static double radius(int size, int form) {
+    public static double radius(int size, int form) {
         double r = TrunkShape.RADIUS[size][0], foot = TrunkShape.RADIUS[size][1];
         return form == 0 ? r : r + (foot - r) * Math.pow(1 - (form - 0.5) / TrunkShape.RISE, 1.8);
     }

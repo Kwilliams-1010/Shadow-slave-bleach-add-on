@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9210,
+  "requires": [
+    "ssbleach:the_other_end"
+  ],
+  "min_rank": "transcendent",
+  "icon": "ssbleach:hourglass_steel",
+  "objectives": [
+    {
+      "type": "kill",
+      "entity": "ssbleach:countsworn",
+      "count": 8,
+      "dimension": "ssbleach:court_of_zero"
+    }
+  ],
+  "rewards": {
+    "coins": 200,
+    "items": [
+      {
+        "item": "ssbleach:hourglass_steel",
+        "count": 2
+      }
+    ]
+  }
+}

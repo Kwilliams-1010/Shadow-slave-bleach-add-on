@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PQP",
+    "Q Q",
+    "PQP"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:pale_stone"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "item": "ssbleach:court_marble",
+    "count": 8
+  }
+}

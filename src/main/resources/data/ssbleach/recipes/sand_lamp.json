@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "L",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "ssbleach:court_brass"
+    },
+    "L": {
+      "item": "ssbleach:court_light"
+    }
+  },
+  "result": {
+    "item": "ssbleach:sand_lamp",
+    "count": 4
+  }
+}

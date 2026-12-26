@@ -1,0 +1,7 @@
+{
+  "parent": "ssbleach:block/trunk/86_3",
+  "textures": {
+    "skin": "ssbleach:block/court_column",
+    "particle": "ssbleach:block/court_marble"
+  }
+}

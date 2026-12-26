@@ -64,28 +64,28 @@ public final class ForestFeatures {
         return size < 0 ? null : new int[] {sx * SQUARE + 7 + r.nextInt(5) - 2, sz * SQUARE + 7 + r.nextInt(5) - 2, size};
     }
 
-    public static final class Trunks extends Feature<NoneFeatureConfiguration> {
-        /** For each size and form: where the rim goes, and with which state. */
-        private static final Map<Integer, Map<Long, BlockState>> RIMS = new HashMap<>();
+    /** For each kind of trunk, size and form: where the rim goes, and with which state. */
+    private static final Map<String, Map<Long, BlockState>> RIMS = new HashMap<>();
 
-        public Trunks() {
-            super(NoneFeatureConfiguration.CODEC);
-        }
-
-        private static synchronized Map<Long, BlockState> rim(int size, int form) {
-            return RIMS.computeIfAbsent(size * 16 + form, key -> {
-                Map<Long, BlockState> out = new HashMap<>();
-                for (int i = 0; i < TrunkShape.PARTS.length; i++) {
-                    int[] p = TrunkShape.PARTS[i];
-                    if (p[0] == size && p[1] == form) {
-                        for (int t = 0; t < 4; t++) {
-                            int[] at = MenosTrunk.turned(p[2], p[3], t);
-                            out.put(BlockPos.asLong(at[0], 0, at[1]), ModBlocks.MENOS_TRUNK.get().defaultBlockState().setValue(MenosTrunk.PART, i).setValue(MenosTrunk.TURN, t));
-                        }
+    public static synchronized Map<Long, BlockState> rim(net.minecraft.world.level.block.Block kind, int size, int form) {
+        return RIMS.computeIfAbsent(kind.getDescriptionId() + size + "/" + form, key -> {
+            Map<Long, BlockState> out = new HashMap<>();
+            for (int i = 0; i < TrunkShape.PARTS.length; i++) {
+                int[] p = TrunkShape.PARTS[i];
+                if (p[0] == size && p[1] == form) {
+                    for (int t = 0; t < 4; t++) {
+                        int[] at = MenosTrunk.turned(p[2], p[3], t);
+                        out.put(BlockPos.asLong(at[0], 0, at[1]), kind.defaultBlockState().setValue(MenosTrunk.PART, i).setValue(MenosTrunk.TURN, t));
                     }
                 }
-                return out;
-            });
+            }
+            return out;
+        });
+    }
+
+    public static final class Trunks extends Feature<NoneFeatureConfiguration> {
+        public Trunks() {
+            super(NoneFeatureConfiguration.CODEC);
         }
 
         @Override
@@ -119,7 +119,7 @@ public final class ForestFeatures {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int y = Math.max(4, ground - 6); y <= top; y++) {
                 int form = y < ground ? 1 : Math.min(y - ground + 1, TrunkShape.RISE + 1) % (TrunkShape.RISE + 1);
-                Map<Long, BlockState> rim = rim(size, form);
+                Map<Long, BlockState> rim = rim(ModBlocks.MENOS_TRUNK.get(), size, form);
                 double r = MenosTrunk.radius(size, form);
                 int n = (int) Math.ceil(r) + 1;
                 for (int dx = -n; dx <= n; dx++) {

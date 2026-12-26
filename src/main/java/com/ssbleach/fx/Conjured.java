@@ -25,7 +25,7 @@ import net.minecraftforge.network.NetworkHooks;
 /** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
 public final class Conjured extends Entity {
     public enum Kind {
-        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO;
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK;
 
         /** Follows whoever it is on. */
         boolean follows() {
@@ -88,7 +88,7 @@ public final class Conjured extends Entity {
 
     public boolean waits() {
         return edge() == UNPAINTED && switch (kind()) {
-            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO -> true;
+            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK -> true;
             default -> false;
         };
     }

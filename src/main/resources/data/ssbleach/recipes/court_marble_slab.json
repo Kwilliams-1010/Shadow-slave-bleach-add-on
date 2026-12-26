@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "ssbleach:court_marble"
+    }
+  },
+  "result": {
+    "item": "ssbleach:court_marble_slab",
+    "count": 6
+  }
+}

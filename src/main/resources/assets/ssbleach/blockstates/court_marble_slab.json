@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "ssbleach:block/court_marble_slab"
+    },
+    "type=top": {
+      "model": "ssbleach:block/court_marble_slab_top"
+    },
+    "type=double": {
+      "model": "ssbleach:block/court_marble"
+    }
+  }
+}

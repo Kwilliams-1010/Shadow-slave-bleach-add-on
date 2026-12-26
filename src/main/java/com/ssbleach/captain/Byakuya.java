@@ -121,8 +121,10 @@ public final class Byakuya {
         Vec3 hand = sp.position().add(0, 1.1, 0), mid = hand.lerp(next, sp.getRandom().nextDouble());
         level.sendParticles(Spark.petal(PINK, 1.3f), mid.x, mid.y, mid.z, 5, 0.3, 0.3, 0.3, 0.03);
         if (c.ticks() % 6 == 0) {
-            for (LivingEntity e : Captains.enemies(sp, next, r)) {
-                Captains.hit(sp, e, 2.6f * Power.scale(sp) * more);
+            var inside = Captains.enemies(sp, next, r);
+            LivingEntity thick = heart(inside, next);
+            for (LivingEntity e : inside) {
+                Captains.hit(sp, e, (e == thick ? 3.25f : 1.9f) * Power.scale(sp) * more);
             }
             Captains.sound(sp, next, SoundEvents.CHERRY_LEAVES_PLACE, 0.9f, 1.4f);
         }
@@ -134,6 +136,11 @@ public final class Byakuya {
             Captains.say(sp, "aspect.ssbleach.byakuya.cut");
         }
         return true;
+    }
+
+    /** Whoever is nearest the middle, where the petals are thickest. */
+    private static LivingEntity heart(java.util.List<LivingEntity> all, Vec3 at) {
+        return all.stream().min(java.util.Comparator.comparingDouble(e -> e.getBoundingBox().getCenter().distanceToSqr(at))).orElse(null);
     }
 
     // ---- Petal Guard
@@ -289,8 +296,10 @@ public final class Byakuya {
             level.sendParticles(Spark.petal(i % 3 == 0 ? PALE : PINK, 1.5f), sp.getX() + Math.cos(a) * r, sp.getY() + 0.6 + 1.5 * Math.abs(Math.sin(ticks * 0.03 + i * 1.3)), sp.getZ() + Math.sin(a) * r, 3, 0.4, 0.3, 0.4, 0.05);
         }
         if (ticks % 10 == 0) {
-            for (LivingEntity e : Captains.enemies(sp, sp.position(), STORM_RADIUS)) {
-                Captains.hit(sp, e, 2.5f * Power.scale(sp));
+            var round = Captains.enemies(sp, sp.position(), STORM_RADIUS);
+            LivingEntity thick = heart(round, sp.position());
+            for (LivingEntity e : round) {
+                Captains.hit(sp, e, (e == thick ? 2.5f : 1.2f) * Power.scale(sp));
             }
         }
     }

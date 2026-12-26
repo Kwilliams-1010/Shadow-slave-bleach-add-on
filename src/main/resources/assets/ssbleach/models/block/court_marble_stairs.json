@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "ssbleach:block/court_marble",
+    "top": "ssbleach:block/court_marble",
+    "side": "ssbleach:block/court_marble"
+  }
+}

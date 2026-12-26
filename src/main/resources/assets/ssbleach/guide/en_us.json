@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert and the Forest of Menos under it, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -65,10 +65,14 @@
         {
           "title": "Tempering",
           "lines": [
-            "Tetsu can harden your own zanpakutō **twice**, for one more damage each time.",
+            "Tetsu can harden your own zanpakutō **four times**, for one more damage each time.",
             "",
             "- First: 8 Mask Shards and 12 Reishi Dust.",
             "- Second: an Intact Mask and 24 Reishi Dust.",
+            "- Third: 6 Hourglass Steel and 32 Reishi Dust.",
+            "- Fourth: 12 Hourglass Steel and 2 Intact Masks.",
+            "",
+            "The steel comes from the Court of Zero.",
             "",
             "For 8 Reishi Dust he'll cut it a new guard, wrap and engraving. The name and color stay."
           ]
@@ -215,6 +219,74 @@
       ]
     },
     {
+      "id": "ssbleach_court",
+      "title": "The Court of Zero",
+      "icon": "ssbleach:court_light",
+      "entries": [
+        {
+          "title": "Going Up",
+          "lines": [
+            "The trunks in the Forest of Menos come down from somewhere. You can go and see once you've **beaten Shirotsuno** and you're **Transcendent**.",
+            "",
+            "Stand in the forest, **sneak** and hold right-click with your Garganta Key. Use the key in the court to leave. You'll come out in the White Desert."
+          ]
+        },
+        {
+          "title": "The Hourglass",
+          "lines": [
+            "The palace is an hourglass lying on its side: a round hall, a narrow neck and another round hall. A sealed door stands in the neck.",
+            "",
+            "**Three Tally Lamps** hold it shut. They're all in the first hall: one in the east room, one in the west room, and one in the middle, north of the falling sand.",
+            "",
+            "Beat the soldiers around a lamp, then right-click it. When all three are out, the door goes. Once everyone has left, the lamps are lit again and the door comes back."
+          ]
+        },
+        {
+          "title": "Rooms",
+          "lines": [
+            "Four rooms hold **chests**. The two on the north side have two each. An emptied chest fills again after about two and a half days.",
+            "",
+            "Nobody can build or break anything in the court, and guards who fall are replaced after ten minutes."
+          ]
+        },
+        {
+          "title": "Countsworn",
+          "lines": [
+            "Hollows whose masks broke halfway through the count (Corrupted). Each one guards a place, and goes back to it if you get away.",
+            "",
+            "- **Sweep**: a wide cut all round its front. Step back.",
+            "- **Thrust**: a long, straight lunge. Step to the side, then hit it while it recovers.",
+            "- **Open palm**: a short beam of gold light. Get behind something, or get close.",
+            "- It catches about a third of blows from the front on its glaive. Hit it from behind, or while it's attacking.",
+            "",
+            "They drop **Hourglass Steel**."
+          ]
+        },
+        {
+          "title": "Kazoe",
+          "lines": [
+            "It keeps the count. Come through the open door and it will notice.",
+            "",
+            "- **Ten lights** burn in the ring behind it. When they start going out, **get behind a column**. At zero, everything it can see is struck.",
+            "- Afterwards it sinks to the floor for four seconds. **It takes 40% more damage then.**",
+            "- **Rings on the floor**: a needle is about to land in each. Step out.",
+            "- **Needles in the air**: they fly one after another. Keep moving sideways.",
+            "- At low health it **turns its hourglass over** and heals. Hit it hard while it does, and the glass breaks.",
+            "",
+            "Everyone who fought it gets its blade and a **Grain of Zero**."
+          ]
+        },
+        {
+          "title": "What It Leaves",
+          "lines": [
+            "- **Kazoe**, a Memory: 3 more attack damage, and you can hit things a block further away.",
+            "- **Grain of Zero**: changes you from one of the five Aspects to another, with its Memory. It does nothing for other Aspects.",
+            "- **Hourglass Steel**: Old Tetsu can temper your zanpakutō **twice more** with it. First 6 steel and 32 Reishi Dust, then 12 steel and 2 Intact Masks."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_blades",
       "title": "The Five Blades",
       "icon": "ssbleach:zangetsu",
@@ -313,7 +385,7 @@
         {
           "title": "Yamamoto: Burning Low",
           "lines": [
-            "His flaw. Every fire he keeps going (the wall, the aura, the cage and his Bankai) drains 2% of his full essence a second. That's a little more than comes back, so one fire he can nearly afford and two he can't. At zero it hurts him instead.",
+            "His flaw. Every fire he keeps going (the wall, the aura and the cage) drains 2% of his full essence a second. His Bankai counts as half a fire. That's a little more than comes back, so one fire he can nearly afford and two he can't. At zero it hurts him instead.",
             "",
             "In water or rain his fire does half damage. Pick one fire at a time and stay dry."
           ]
@@ -385,7 +457,7 @@
         {
           "title": "Materials",
           "lines": [
-            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts and the forest's lost camps. Menos Grande are the best source of Menos Cloth, and Adjuchas of Intact Masks. **Reishi Ore** also gives Reishi Dust."
+            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts the forest's lost camps and the Court of Zero. Menos Grande are the best source of Menos Cloth, and Adjuchas of Intact Masks. **Reishi Ore** also gives Reishi Dust."
           ]
         }
       ]
@@ -471,7 +543,7 @@
             "- Your sword's blows ignore armor and set enemies alight",
             "- Your fire hits 30% harder",
             "- Arrows and other shots burn up before they reach you",
-            "- 7 more attack damage and 4 more armor",
+            "- 9 more attack damage and 4 more armor",
             "",
             "It costs 50 essence to start and 4.5 a second, on top of what your flaw takes. It lasts up to 50 seconds."
           ]

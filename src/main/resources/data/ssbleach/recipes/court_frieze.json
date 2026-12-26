@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G",
+    "M",
+    "G"
+  ],
+  "key": {
+    "M": {
+      "item": "ssbleach:court_marble"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "item": "ssbleach:court_frieze",
+    "count": 1
+  }
+}

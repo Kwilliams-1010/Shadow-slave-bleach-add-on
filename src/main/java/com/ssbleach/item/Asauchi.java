@@ -29,7 +29,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 
 /** A nameless blade that can still become a great one: it gives you one of the five Aspects. */
-public final class Asauchi extends Item {
+public class Asauchi extends Item {
     /** One of the five, the Memory that goes with it, and its colour. Add new ones at the end: the number is what the screen sends. */
     public record Path(ResourceLocation aspect, ResourceLocation blade, int color) {
     }
@@ -38,6 +38,11 @@ public final class Asauchi extends Item {
 
     public Asauchi(Properties p) {
         super(p);
+    }
+
+    /** @return the reason this one won't work for them, or null */
+    protected String refuses(ServerPlayer sp) {
+        return null;
     }
 
     @Override
@@ -55,7 +60,7 @@ public final class Asauchi extends Item {
             return false;
         }
         Path to = PATHS.get(path);
-        String no = !PlayerSoulApi.rank(sp).atLeast(Rank.SLEEPER) ? "item.ssbleach.asauchi.rank" : to.aspect.equals(PlayerSoulApi.aspect(sp)) ? "item.ssbleach.asauchi.same" : null;
+        String no = !PlayerSoulApi.rank(sp).atLeast(Rank.SLEEPER) ? "item.ssbleach.asauchi.rank" : to.aspect.equals(PlayerSoulApi.aspect(sp)) ? "item.ssbleach.asauchi.same" : ((Asauchi) s.getItem()).refuses(sp);
         if (no != null || !PlayerSoulApi.setAspect(sp, to.aspect)) {
             sp.displayClientMessage(Component.translatable(no != null ? no : "item.ssbleach.asauchi.refused"), true);
             return false;

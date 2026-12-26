@@ -63,9 +63,9 @@ public final class Seireitei {
         return true;
     }
 
-    /** The walls and everything in them, up to the sky. */
+    /** The town's walls and everything in them, up to the sky, and the Court of Zero. */
     public static boolean guarded(Level level, BlockPos at) {
-        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4);
+        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4) || com.ssbleach.court.CourtOfZero.guarded(level, at);
     }
 
     private static boolean mayBuild(Entity e) {
@@ -115,7 +115,7 @@ public final class Seireitei {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent e) {
-        if (e.getPlayer().level().dimension() == LEVEL && guarded(e.getPlayer().level(), e.getPos()) && !mayBuild(e.getPlayer())) {
+        if (guarded(e.getPlayer().level(), e.getPos()) && !mayBuild(e.getPlayer())) {
             e.setCanceled(true);
             tell(e.getPlayer());
         }
@@ -148,9 +148,7 @@ public final class Seireitei {
 
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate e) {
-        if (e.getLevel().dimension() == LEVEL) {
-            e.getAffectedBlocks().removeIf(p -> guarded(e.getLevel(), p));
-        }
+        e.getAffectedBlocks().removeIf(p -> guarded(e.getLevel(), p));
     }
 
     @SubscribeEvent

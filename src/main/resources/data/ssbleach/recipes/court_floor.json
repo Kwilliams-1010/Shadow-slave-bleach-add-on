@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GMG"
+  ],
+  "key": {
+    "M": {
+      "item": "ssbleach:court_marble"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "item": "ssbleach:court_floor",
+    "count": 1
+  }
+}

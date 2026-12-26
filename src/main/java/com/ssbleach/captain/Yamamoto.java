@@ -65,7 +65,7 @@ public final class Yamamoto {
         Captains.note(AbilityApi.register(AbilityDefinition.instant(BURNING_AURA).cost(40).cooldown(500).minRank(Rank.TRANSCENDENT).onActivate(Yamamoto::aura).build()));
         Captains.note(AbilityApi.register(AbilityDefinition.charged(JOKAKU_ENJO, 25).minCharge(1).cost(130).cooldown(2800).minRank(Rank.SUPREME).onActivate(Yamamoto::cage).build()));
         Captains.note(TransformationApi.register(TransformationDefinition.builder(BANKAI).minRank(Rank.TRANSCENDENT).cost(50).upkeep(4.5f).duration(BANKAI_TICKS).cooldown(2400)
-                .modifier(Attributes.ATTACK_DAMAGE, 7, Operation.ADDITION).modifier(Attributes.ARMOR, 4, Operation.ADDITION)
+                .modifier(Attributes.ATTACK_DAMAGE, 9, Operation.ADDITION).modifier(Attributes.ARMOR, 4, Operation.ADDITION)
                 .onStart(Yamamoto::bankaiStart).onTick(Yamamoto::bankaiTick).build()));
         Captains.BANKAIS.add(BANKAI);
         Captains.note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.TRANSCENDENT).weight(2).rare(true)
@@ -328,7 +328,7 @@ public final class Yamamoto {
 
         @Override
         public void tickSecond(ServerPlayer sp) {
-            float drain = DRAIN * PlayerSoulApi.maxEssence(sp) * (FIRES.stream().filter(f -> Ongoing.running(sp, f)).count() + (inBankai(sp) ? 1 : 0));
+            float drain = DRAIN * PlayerSoulApi.maxEssence(sp) * (FIRES.stream().filter(f -> Ongoing.running(sp, f)).count() + (inBankai(sp) ? 0.5f : 0));
             if (drain <= 0 || sp.getAbilities().instabuild) {
                 return;
             }

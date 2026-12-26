@@ -63,6 +63,22 @@ public final class ModBlocks {
     public static final RegistryObject<Block> BLOSSOM_LEAVES = add("blossom_leaves", () -> new Block(Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.2f).sound(SoundType.CHERRY_LEAVES).noOcclusion().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
     public static final RegistryObject<Block> BLOSSOM_LOG = add("blossom_log", () -> new RotatedPillarBlock(wood()));
 
+    // The Court of Zero
+    public static final RegistryObject<Block> COURT_MARBLE = add("court_marble", () -> new Block(stone()));
+    public static final RegistryObject<Block> COURT_MARBLE_STAIRS = add("court_marble_stairs", () -> new StairBlock(() -> COURT_MARBLE.get().defaultBlockState(), stone()));
+    public static final RegistryObject<Block> COURT_MARBLE_SLAB = add("court_marble_slab", () -> new SlabBlock(stone()));
+    public static final RegistryObject<Block> COURT_SLATE = add("court_slate", () -> new Block(stone().mapColor(MapColor.COLOR_CYAN)));
+    public static final RegistryObject<Block> COURT_TILE = add("court_tile", () -> new Block(stone().mapColor(MapColor.COLOR_CYAN)));
+    public static final RegistryObject<Block> COURT_FLOOR = add("court_floor", () -> new Block(stone()));
+    public static final RegistryObject<Block> COURT_FRIEZE = add("court_frieze", () -> new Block(stone()));
+    public static final RegistryObject<Block> COURT_BRASS = add("court_brass", () -> new Block(stone().mapColor(MapColor.GOLD).sound(SoundType.COPPER)));
+    public static final RegistryObject<Block> COURT_LIGHT = add("court_light", () -> new Block(stone().mapColor(MapColor.GOLD).sound(SoundType.GLASS).lightLevel(s -> 15)));
+    public static final RegistryObject<Block> SAND_LAMP = add("sand_lamp", () -> new Lantern(Block.box(4, 0, 4, 12, 16, 12), stone().mapColor(MapColor.GOLD).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 14)));
+    public static final RegistryObject<Block> FALLING_SAND = add("endless_sand", () -> new com.ssbleach.court.FallingSand(Properties.of().mapColor(MapColor.SAND).strength(0.3f).sound(SoundType.SAND).noOcclusion().noCollission().lightLevel(s -> 9)));
+    public static final RegistryObject<Block> COURT_COLUMN = BLOCKS.register("court_column", () -> new com.ssbleach.forest.MenosTrunk(stone().noOcclusion()));
+    public static final RegistryObject<Block> COURT_SEAL = BLOCKS.register("court_seal", () -> new Block(Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1, 3600000).noLootTable().sound(SoundType.CALCITE).lightLevel(s -> 8)));
+    public static final RegistryObject<Block> TALLY_LAMP = BLOCKS.register("tally_lamp", () -> new com.ssbleach.court.TallyLamp(Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.GLASS).noOcclusion().lightLevel(s -> s.getValue(com.ssbleach.court.TallyLamp.LIT) ? 15 : 2)));
+
     private static Properties wood() {
         return Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2, 3).sound(SoundType.WOOD);
     }

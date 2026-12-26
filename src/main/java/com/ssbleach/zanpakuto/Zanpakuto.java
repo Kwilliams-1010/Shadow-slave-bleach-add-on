@@ -16,7 +16,7 @@ import java.util.function.Predicate;
  */
 public record Zanpakuto(String name, String meaning, String phrase, Element element, Style style, Trait trait, int color, int bonusDamage, int temper, int look) {
     /** As hard as the smith in the Seireitei can make it. */
-    public static final int SMITH_LIMIT = 2;
+    public static final int SMITH_LIMIT = 4;
 
     private static final String[] ENDS = {"maru", "kiba", "tsume", "hime", "o", "dama", "bane", "giri", "hana", "ito", "kagami", "mon", "oni", "ryu", "tora", "kane"};
     private static final String[] ENDS_MEAN = {"Blade", "Fang", "Claw", "Princess", "King", "Soul", "Wing", "Severer", "Flower", "Thread", "Mirror", "Gate", "Demon", "Dragon", "Tiger", "Bell"};

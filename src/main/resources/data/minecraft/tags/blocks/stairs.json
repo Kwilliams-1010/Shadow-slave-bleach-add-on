@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "ssbleach:court_marble_stairs",
     "ssbleach:court_paving_stairs",
     "ssbleach:pale_stone_stairs"
   ]

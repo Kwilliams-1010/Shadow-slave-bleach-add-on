@@ -23,6 +23,9 @@ final class Smith {
 
     /** What the next tempering costs. */
     static Price[] price(int temper) {
+        if (temper >= 2) {
+            return temper == 2 ? new Price[]{new Price(ModItems.HOURGLASS_STEEL.get(), 6), new Price(ModItems.REISHI_DUST.get(), 32)} : new Price[]{new Price(ModItems.HOURGLASS_STEEL.get(), 12), new Price(ModItems.INTACT_MASK.get(), 2)};
+        }
         return temper == 0 ? new Price[]{new Price(ModItems.MASK_SHARD.get(), 8), new Price(ModItems.REISHI_DUST.get(), 12)} : new Price[]{new Price(ModItems.INTACT_MASK.get(), 1), new Price(ModItems.REISHI_DUST.get(), 24)};
     }
 

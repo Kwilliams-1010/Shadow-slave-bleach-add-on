@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PDP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:pale_stone"
+    },
+    "D": {
+      "item": "minecraft:cyan_dye"
+    }
+  },
+  "result": {
+    "item": "ssbleach:court_slate",
+    "count": 7
+  }
+}

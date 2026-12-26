@@ -16,8 +16,8 @@ TEXT = {
  "item.ssbleach.garganta_key.broken": "The way snaps shut.", "item.ssbleach.garganta_key.rank": "The way won't open for you before you're Awakened.",
  "item.ssbleach.garganta_key.not_here": "It only opens from the Overworld or Hueco Mundo.",
  "item.ssbleach.asauchi": "Asauchi", "item.ssbleach.asauchi.desc": "A blade with no name yet. Right-click to let it change your Aspect.",
- "item.ssbleach.asauchi.choose": "Who will this blade make you?", "item.ssbleach.asauchi.pick": "Pick one to see what it costs.", "item.ssbleach.asauchi.take": "Take it up", "item.ssbleach.asauchi.leave": "Not yet", "item.ssbleach.asauchi.ask.lose": "You'll lose your current Aspect, %s, and its abilities. The Asauchi is used up, and its Memory comes with it.",
- "item.ssbleach.asauchi.ask.none": "The Asauchi is used up, and its Memory comes with it.",
+ "item.ssbleach.asauchi.choose": "Who will this blade make you?", "item.ssbleach.asauchi.pick": "Pick one to see what it costs.", "item.ssbleach.asauchi.take": "Take it up", "item.ssbleach.asauchi.leave": "Not yet", "item.ssbleach.asauchi.ask.lose": "You'll lose your current Aspect, %s, and its abilities. The new Aspect's Memory comes with it, and this is used up.",
+ "item.ssbleach.asauchi.ask.none": "The new Aspect's Memory comes with it, and this is used up.",
  "item.ssbleach.asauchi.rank": "You have no soul core yet. Survive the First Nightmare, then try again.", "item.ssbleach.asauchi.same": "You already carry that Aspect.", "item.ssbleach.asauchi.refused": "The blade stays silent. Your soul won't take a new Aspect right now.",
  "item.ssbleach.asauchi.done": "The blade has a name now, and so do you: %s.",
 }

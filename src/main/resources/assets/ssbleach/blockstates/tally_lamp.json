@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "ssbleach:block/court/tally_lamp"
+    },
+    "lit=false": {
+      "model": "ssbleach:block/court/tally_lamp_out"
+    }
+  }
+}

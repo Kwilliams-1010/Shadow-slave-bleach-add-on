@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ssbleach:block/court_marble",
+    "side": "ssbleach:block/court_frieze"
+  }
+}

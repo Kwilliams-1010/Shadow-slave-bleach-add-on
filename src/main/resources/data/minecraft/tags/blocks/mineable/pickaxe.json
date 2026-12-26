@@ -2,19 +2,30 @@
   "replace": false,
   "values": [
     "ssbleach:carved_pale_stone",
+    "ssbleach:court_brass",
+    "ssbleach:court_column",
+    "ssbleach:court_floor",
+    "ssbleach:court_frieze",
+    "ssbleach:court_light",
+    "ssbleach:court_marble",
+    "ssbleach:court_marble_slab",
+    "ssbleach:court_marble_stairs",
     "ssbleach:court_paving",
     "ssbleach:court_paving_slab",
     "ssbleach:court_paving_stairs",
+    "ssbleach:court_slate",
+    "ssbleach:court_tile",
     "ssbleach:dead_quartz",
     "ssbleach:pale_stone",
     "ssbleach:pale_stone_pillar",
     "ssbleach:pale_stone_slab",
     "ssbleach:pale_stone_stairs",
+    "ssbleach:reishi_cluster",
     "ssbleach:reishi_ore",
     "ssbleach:roof_ridge",
     "ssbleach:roof_tiles",
+    "ssbleach:sand_lamp",
     "ssbleach:stone_lantern",
-    "ssbleach:white_plaster",
-    "ssbleach:reishi_cluster"
+    "ssbleach:white_plaster"
   ]
 }

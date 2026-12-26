@@ -29,6 +29,7 @@ public final class ClientSetup {
         bus.addListener(BladeModels::ask);
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("menos_forest"), new ForestSky()));
+        bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("court_of_zero"), new HuecoSky()));
         bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SkinnedMesh::reload));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.LESSER_HOLLOW.get(), HollowRenderers.Lesser::new);
@@ -38,6 +39,8 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.MENOS_GRANDE.get(), ForestRenderers.Grande::new);
             e.registerEntityRenderer(ModEntities.ADJUCHAS.get(), ForestRenderers.Quick::new);
             e.registerEntityRenderer(ModEntities.SHIROTSUNO.get(), ForestRenderers.King::new);
+            e.registerEntityRenderer(ModEntities.COUNTSWORN.get(), CourtRenderers.Soldier::new);
+            e.registerEntityRenderer(ModEntities.KAZOE.get(), CourtRenderers.Keeper::new);
             e.registerEntityRenderer(ModEntities.DECOY.get(), DecoyRenderer::new);
             e.registerEntityRenderer(ModEntities.CONJURED.get(), ConjuredRenderer::new);
             e.registerEntityRenderer(ModEntities.STRAW_DUMMY.get(), FolkRenderers.Dummy::new);
@@ -88,6 +91,7 @@ public final class ClientSetup {
         e.register((s, layer) -> layer == 2 ? 0x86D8FF : 0xFFFFFF, ModItems.HYORINMARU.get());
         e.register((s, layer) -> layer == 2 ? 0xFF6A5A : 0xFFFFFF, ModItems.SHIROTSUNO_BLADE.get());
         e.register((s, layer) -> layer == 2 ? 0xFF7A2E : 0xFFFFFF, ModItems.RYUJIN_JAKKA.get());
+        e.register((s, layer) -> layer == 2 ? 0xFFCE70 : 0xFFFFFF, ModItems.KAZOE_BLADE.get());
         e.register((s, layer) -> layer == 2 ? 0xC9A6FF : 0xFFFFFF, ModItems.KYOKA_SUIGETSU.get());
     }
 }

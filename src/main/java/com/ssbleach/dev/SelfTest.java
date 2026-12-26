@@ -73,6 +73,15 @@ public final class SelfTest {
             sp.tickCount++;
             MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, sp));
         }
+        if (Boolean.getBoolean("ssbleach.balance")) { // as fast as it'll go
+            try {
+                var f = MinecraftServer.class.getDeclaredField("nextTickTime");
+                f.setAccessible(true);
+                f.setLong(e.getServer(), net.minecraft.Util.getMillis());
+            } catch (ReflectiveOperationException no) {
+                SsBleach.LOG.error("no hurry then", no);
+            }
+        }
         if (--wait > 0) {
             return;
         }
@@ -168,6 +177,10 @@ public final class SelfTest {
             }
         };
 
+        if (Boolean.getBoolean("ssbleach.balance")) {
+            balance();
+            return;
+        }
         step(5, () -> {
             check("Aspect registered", AspectRegistryApi.get(Ichigo.ASPECT).isPresent(), AspectRegistryApi.isAddon(Ichigo.ASPECT));
             check("Bankai and Memory registered", TransformationApi.get(Ichigo.BANKAI).isPresent() && MemoryApi.exists(Ichigo.ZANGETSU), "");
@@ -412,6 +425,7 @@ public final class SelfTest {
         captains();
         elders();
         forest(server);
+        court(server);
         desert(server);
         town(server);
     }
@@ -607,6 +621,81 @@ public final class SelfTest {
         });
     }
 
+    /** A minute against three targets that can't die, using everything as soon as it's ready: how much each Aspect does, one target and all three. */
+    private static void balance() {
+        record One(net.minecraft.resources.ResourceLocation aspect, net.minecraft.resources.ResourceLocation bankai, net.minecraft.world.item.Item sword) {
+        }
+        var ours = List.of(new One(Ichigo.ASPECT, Ichigo.BANKAI, ModItems.ZANGETSU.get()), new One(com.ssbleach.captain.Byakuya.ASPECT, com.ssbleach.captain.Byakuya.BANKAI, ModItems.SENBONZAKURA.get()), new One(com.ssbleach.captain.Hitsugaya.ASPECT, com.ssbleach.captain.Hitsugaya.BANKAI, ModItems.HYORINMARU.get()), new One(com.ssbleach.captain.Yamamoto.ASPECT, com.ssbleach.captain.Yamamoto.BANKAI, ModItems.RYUJIN_JAKKA.get()), new One(com.ssbleach.captain.Aizen.ASPECT, com.ssbleach.captain.Aizen.BANKAI, ModItems.KYOKA_SUIGETSU.get()));
+        List<One> all = new ArrayList<>(ours);
+        for (String n : List.of("ember_heart", "blood_weaver", "soul_reaper", "light_bringer", "shadow_slave", "snow_queen")) {
+            all.add(new One(new net.minecraft.resources.ResourceLocation("shadowslave", n), null, ModItems.ZANGETSU.get()));
+        }
+        for (Rank rank : List.of(Rank.ASCENDED, Rank.SUPREME)) {
+            for (boolean bankai : new boolean[] {false, true}) {
+                for (One o : all) {
+                    if (bankai && (o.bankai == null || rank != Rank.SUPREME)) {
+                        continue;
+                    }
+                    LivingEntity[] foes = new LivingEntity[3];
+                    float[] sum = new float[3], by = new float[6];
+                    int[] swing = {0}, uses = new int[5];
+                    step(6, () -> {
+                        PlayerSoulApi.setRank(sp, rank);
+                        become(o.aspect, false);
+                    });
+                    step(1, () -> {
+                        become(o.aspect, false);
+                        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(o.sword));
+                        for (int i = 0; i < 3; i++) {
+                            Mob m = EntityType.HUSK.create(level);
+                            m.setNoAi(true);
+                            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1024);
+                            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(8);
+                            m.setHealth(1024);
+                            level.addFreshEntity(m);
+                            foes[i] = m;
+                        }
+                        if (bankai) {
+                            TransformationApi.start(sp, o.bankai);
+                        }
+                    });
+                    for (int t = 0; t < 1200; t++) {
+                        int now = t;
+                        step(1, () -> {
+                            sp.setHealth(sp.getMaxHealth());
+                            sp.setPos(AT.getX() + 0.5, AT.getY(), AT.getZ() + 0.5);
+                            sp.setYRot(-90);
+                            sp.setYHeadRot(-90);
+                            sp.setXRot(4);
+                            for (int i = 0; i < 3; i++) {
+                                sum[i] += foes[i].getMaxHealth() - foes[i].getHealth();
+                                foes[i].setHealth(foes[i].getMaxHealth());
+                                foes[i].setPos(AT.getX() + (i == 0 ? 3.3 : 4.6), AT.getY(), AT.getZ() + 0.5 + (i == 0 ? 0 : i == 1 ? 1.8 : -1.8));
+                                foes[i].setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                            }
+                            for (int slot : new int[] {4, 3, 2, 0}) {
+                                if (slot == 4 && o.aspect.equals(Ichigo.ASPECT) && now < 1100) {
+                                    continue; // it ends everything else, so it comes last
+                                }
+                                if (AbilityApi.running(sp) == null && PlayerSoulApi.slotCooldown(sp, slot) <= 0) {
+                                    Abilities.tryUse(sp, slot);
+                                    uses[slot] += PlayerSoulApi.slotCooldown(sp, slot) > 0 || AbilityApi.running(sp) != null ? 1 : 0;
+                                }
+                            }
+                            var mods = sp.getMainHandItem().getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+                            double hit = mods.get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).stream().mapToDouble(net.minecraft.world.entity.ai.attributes.AttributeModifier::getAmount).sum() + sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), pace = 20 / (4 + mods.get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED).stream().mapToDouble(net.minecraft.world.entity.ai.attributes.AttributeModifier::getAmount).sum());
+                            if (--swing[0] <= 0 && AbilityApi.running(sp) == null && foes[0].invulnerableTime <= 10) {
+                                swing[0] = (int) Math.ceil(pace);
+                                foes[0].hurt(sp.damageSources().playerAttack(sp), (float) hit);
+                            }
+                        });
+                    }
+                    step(1, () -> SsBleach.LOG.info("[balance] {} {} {} one={} all={} uses={} essence={}", rank, bankai ? "BANKAI" : "-", o.aspect.getPath(), Math.round(sum[0] / 6) / 10f, Math.round((sum[0] + sum[1] + sum[2]) / 6) / 10f, java.util.Arrays.toString(uses), Math.round(PlayerSoulApi.essence(sp))));
+                }
+            }
+        }
+    }
+
     private static void elders() {
         var ya = com.ssbleach.captain.Yamamoto.ASPECT;
         var ai = com.ssbleach.captain.Aizen.ASPECT;
@@ -789,6 +878,116 @@ public final class SelfTest {
         for (int i = 0; i < times; i++) {
             step(every, () -> MOVES.add(what.get()));
         }
+    }
+
+    private static void court(MinecraftServer server) {
+        var K = com.ssbleach.hollow.ModEntities.KAZOE.get();
+        var G = com.ssbleach.hollow.ModEntities.COUNTSWORN.get();
+        step(1, () -> {
+            check("the court exists", server.getLevel(com.ssbleach.court.CourtOfZero.LEVEL) != null, "");
+            for (String q : List.of("the_other_end", "three_lamps", "after_zero")) {
+                check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
+            }
+            for (String l : List.of("the_first_number", "why_an_hourglass", "half_a_mask", "the_voice_and_the_keeper", "north_gate")) {
+                check("lore " + l, com.shadowslavemod.lore.LoreBooks.get(SsBleach.id("court_of_zero/" + l)) != null, "");
+            }
+            check("Kazoe's book", com.shadowslavemod.lore.LoreBooks.get(SsBleach.id("kazoe/after_zero")) != null, "");
+            check("Kazoe's blade is a Memory", MemoryApi.exists(com.ssbleach.court.CourtOfZero.BLADE), "");
+            check("loot for the court's chests", !server.getLootData().getLootTable(com.ssbleach.court.CourtOfZero.LOOT).equals(net.minecraft.world.level.storage.loot.LootTable.EMPTY), "");
+            fresh();
+            var cd = com.shadowslavemod.creature.Creatures.def(against(K, 30, null));
+            check("Kazoe has a rank and is a boss", cd != null && cd.boss(), cd);
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            b = against(G, 12, a);
+            MOVES.clear();
+        });
+        watch(60, 4, () -> ((com.ssbleach.hollow.Countsworn) b).state().name());
+        step(1, () -> {
+            check("a Countsworn uses its beam, its sweep and its thrust", MOVES.containsAll(List.of("FIRE", "SWEEP", "THRUST")) && hurt(a) > 20, MOVES + " " + hurt(a));
+            fresh();
+            b = against(G, 3, null);
+            ((Mob) b).setNoAi(false);
+            int caught = 0;
+            for (int i = 0; i < 300; i++) {
+                b.setHealth(b.getMaxHealth());
+                b.invulnerableTime = 0;
+                float was = b.getHealth();
+                b.hurt(sp.damageSources().playerAttack(sp), 10);
+                caught += was - b.getHealth() < 3 ? 1 : 0;
+            }
+            check("it can't catch blow after blow", caught <= 1, caught);
+        });
+        // Kazoe
+        step(1, () -> {
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            b = against(K, 8, a);
+            MOVES.clear();
+        });
+        for (int i = 0; i < 170; i++) {
+            int at = i;
+            step(5, () -> {
+                MOVES.add(((com.ssbleach.hollow.Kazoe) b).state().name());
+                if (!a.isAlive() || a.getHealth() < a.getMaxHealth() * 0.6f) {
+                    SsBleach.LOG.info("[dbg] its foe is down to {} of {} after {} ticks, doing {}", a.getHealth(), a.getMaxHealth(), at * 5, ((com.ssbleach.hollow.Kazoe) b).state());
+                    a.setHealth(a.getMaxHealth()); // it has to last the whole fight
+                }
+            });
+        }
+        step(1, () -> {
+            check("Kazoe slashes, throws, rains and counts to zero", MOVES.containsAll(List.of("SLASH", "NEEDLES", "RAIN", "COUNT", "ZERO", "SPENT")), MOVES);
+            check("and it never leaves the ground behind for good", b.getY() - AT.getY() < 6 && b.getY() >= AT.getY() - 0.5, b.getY() - AT.getY());
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(-3, 0, false);
+            c = golem(6, 9);
+            b = against(K, 6, a);
+            ((com.ssbleach.hollow.Kazoe) b).countNow();
+        });
+        step(100, () -> { });
+        step(1, () -> {
+            a.setHealth(a.getMaxHealth());
+            c.setHealth(c.getMaxHealth());
+            b.setPos(AT.getX() + 6.5, b.getY(), AT.getZ() + 0.5);
+            wall(1, Blocks.STONE.defaultBlockState());
+        });
+        step(30, () -> { });
+        step(1, () -> {
+            check("something solid stops zero", hurt(a) < 1, hurt(a));
+            check("and nothing else does", hurt(c) > 30 || !c.isAlive(), hurt(c) + " " + ((com.ssbleach.hollow.Kazoe) b).state());
+            wall(1, Blocks.AIR.defaultBlockState());
+            check("it's worn out afterwards", ((com.ssbleach.hollow.Kazoe) b).state() == com.ssbleach.hollow.Kazoe.Move.SPENT, ((com.ssbleach.hollow.Kazoe) b).state());
+            b.invulnerableTime = 0;
+            float was = b.getHealth();
+            b.hurt(level.damageSources().magic(), 20);
+            keep[0] = was - b.getHealth();
+            check("and hurts more", keep[0] > 24, keep[0]);
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            a = foe(0, 0, false);
+            b = against(K, 9, a);
+            b.setHealth(b.getMaxHealth() * 0.25f);
+        });
+        step(40, () -> { });
+        step(1, () -> {
+            check("it turns the glass over and heals", ((com.ssbleach.hollow.Kazoe) b).state() == com.ssbleach.hollow.Kazoe.Move.TURN && b.getHealth() > b.getMaxHealth() * 0.29f, b.getHealth() / b.getMaxHealth());
+            b.invulnerableTime = 0;
+            b.hurt(level.damageSources().magic(), 90);
+        });
+        step(3, () -> { });
+        step(1, () -> {
+            check("a hard hit breaks the glass", ((com.ssbleach.hollow.Kazoe) b).state() == com.ssbleach.hollow.Kazoe.Move.SPENT, ((com.ssbleach.hollow.Kazoe) b).state());
+            fresh();
+        });
+        step(60, () -> { });
+        step(1, () -> {
+            check("nothing hangs in the air", conjured(com.ssbleach.fx.Conjured.Kind.NEEDLE) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.MARK) == 0, conjured(com.ssbleach.fx.Conjured.Kind.NEEDLE));
+            // the court looks after itself
+            com.ssbleach.court.CourtProbe.run((what, ok) -> check(what, ok, ""), server.getLevel(com.ssbleach.court.CourtOfZero.LEVEL));
+        });
     }
 
     private static void forest(MinecraftServer server) {

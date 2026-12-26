@@ -133,7 +133,7 @@ def guard_tex(path, style, light, dark, S=512):
     """Turned metal with a pattern cut into it. The cut has a dark side and a bright side, so it reads as depth."""
     metal_tex(path, light, dark, S); img = cv2.cvtColor(cv2.imread(path, -1), cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
     k = (np.arange(S) + 0.5) / S * 2 - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(x, y); field = lambda d, w: np.clip(1 - np.abs(d) / w, 0, 1)
-    cut = {"disc": field(r - 0.52, 0.02), "blank": 0 * r, "snow": np.maximum(np.maximum(field(np.sin(3 * a), 0.07), field(r - 0.36 - 0.34 * np.abs(np.sin(3 * a)), 0.03)), field(r - 0.6 - 0.2 * np.abs(np.sin(3 * a)), 0.026)), "sakura": np.maximum(field(r - 0.34 - 0.34 * np.abs(np.cos(2.5 * a)) ** 0.6, 0.03), field(np.sin(2.5 * a), 0.035) * (r < 0.62)), "sun": np.maximum(np.maximum(field(r - 0.34, 0.03), field(np.sin(8 * a), 0.16) * (r > 0.40) * (r < 0.40 + 0.26 * np.abs(np.cos(4 * a)) ** 0.7)), field(r - 0.70, 0.018)), "mirror": np.maximum(np.maximum(field(np.hypot(x - 0.12, y) - 0.46, 0.022), field(np.hypot(x + 0.12, y) - 0.46, 0.022)), np.maximum(field(np.abs(y) - 0.62, 0.02), field(r - 0.20, 0.018))), "zangetsu": np.maximum(field(r - 0.5, 0.018), field(np.sin(4 * a), 0.12) * (r > 0.5)),
+    cut = {"disc": field(r - 0.52, 0.02), "blank": 0 * r, "snow": np.maximum(np.maximum(field(np.sin(3 * a), 0.07), field(r - 0.36 - 0.34 * np.abs(np.sin(3 * a)), 0.03)), field(r - 0.6 - 0.2 * np.abs(np.sin(3 * a)), 0.026)), "sakura": np.maximum(field(r - 0.34 - 0.34 * np.abs(np.cos(2.5 * a)) ** 0.6, 0.03), field(np.sin(2.5 * a), 0.035) * (r < 0.62)), "sun": np.maximum(np.maximum(field(r - 0.34, 0.03), field(np.sin(8 * a), 0.16) * (r > 0.40) * (r < 0.40 + 0.26 * np.abs(np.cos(4 * a)) ** 0.7)), field(r - 0.70, 0.018)), "mirror": np.maximum(np.maximum(field(np.hypot(x - 0.12, y) - 0.46, 0.022), field(np.hypot(x + 0.12, y) - 0.46, 0.022)), np.maximum(field(np.abs(y) - 0.62, 0.02), field(r - 0.20, 0.018))), "hours": np.maximum(np.maximum(field(np.sin(5 * a), 0.07) * (r > 0.52), field(r - 0.52, 0.02)), field(np.abs(x) - (0.04 + 0.62 * np.abs(y)), 0.05) * (np.abs(y) < 0.42)), "zangetsu": np.maximum(field(r - 0.5, 0.018), field(np.sin(4 * a), 0.12) * (r > 0.5)),
            "fang": field(np.sin(3 * a + 9 * r), 0.16), "bloom": np.maximum(field(r - 0.36 - 0.2 * np.abs(np.cos(3 * a)), 0.03), field(np.sin(3 * a), 0.05)),
            "step": field(np.sin(16 * y + 2.2 * np.sin(3 * x)), 0.2), "ward": np.maximum(field(((x + y) * 3.2) % 1 - 0.5, 0.09), field(((x - y) * 3.2) % 1 - 0.5, 0.09))}[style] * (r > 0.3) * (r < 0.76)
     cut = cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 1.6); gy, gx = np.gradient(cut); rel = np.clip((gx + gy) * 5, -0.5, 0.5)
@@ -207,6 +207,9 @@ def glyph(d, element, r):
         P("M 0 -0.85 L 0.5 0 L 0 0.85 L -0.5 0 Z", 0.1); P("M 0.28 -0.85 L 0.78 0 L 0.28 0.85", 0.07); P("M -0.28 -0.85 L -0.78 0 L -0.28 0.85", 0.07); P("M -0.2 0.05 L 0.18 -0.36", 0.07)
     elif element == "antler":
         P("M -0.95 0.1 C -0.4 0.3 0.3 0.2 1 -0.35", 0.13); P("M -0.45 0.2 L -0.15 -0.5", 0.1); P("M 0.05 0.2 L 0.4 0.75", 0.1); P("M 0.35 0.05 L 0.55 -0.65", 0.08)
+    elif element == "tally":
+        for x in (-0.66, -0.26, 0.14, 0.54): P(f"M {x} -0.72 L {x+0.05} 0.72", 0.12)
+        P("M -0.98 0.5 L 0.92 -0.5", 0.13)
     elif element == "zangetsu":
         for k in (-0.5, 0, 0.5): d.path(f"M -1 {k*0.8+0.3} C -0.2 {k*0.8-0.35} 0.5 {k*0.8-0.4} 1.05 {k*0.6-0.1} C 0.5 {k*0.8-0.16} -0.2 {k*0.8-0.05} -1 {k*0.8+0.3} Z").fill((255,255,255), (255,255,255))
     c.restore()
@@ -287,7 +290,7 @@ def icons(out):
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
     for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
     for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
-ITEMS = {"garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+ITEMS = {"garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
     for i, g in enumerate(art.STYLES):
@@ -318,6 +321,8 @@ def build(root):
     guard_tex(t + "guard_ryujin_jakka.png", "sun", (226,150,84), (112,52,26)); guard_tex(t + "guard_kyoka_suigetsu.png", "mirror", (236,232,248), (120,108,152)); metal_tex(t + "metal_ember.png", (232,156,88), (116,54,28)); metal_tex(t + "metal_mirror.png", (240,236,250), (124,112,158)); wrap_tex(t + "wrap_ryujin_jakka.png", (120,30,24)); wrap_tex(t + "wrap_kyoka_suigetsu.png", (92,70,132))
     sword(f, "shirotsuno_blade", "bloom", None, 1.1, 4.0, 0.36, carved=True); steel_tex(t + "steel_shirotsuno_blade.png", (150,140,132), (255,250,240), (224,216,202), (255,255,255)); rgb, al = carve(carving_mask("antler", 2, wide=1.1)); write(t + "carving_shirotsuno_blade.png", rgb * col(200,44,40), al)
     guard_tex(t + "guard_shirotsuno_blade.png", "snow", (236,228,208), (150,134,108)); metal_tex(t + "metal_bone.png", (240,232,214), (142,126,104)); wrap_tex(t + "wrap_shirotsuno_blade.png", (150,40,46))
+    sword(f, "kazoe_blade", "step", None, 1.16, 2.9, 0.36, carved=True); steel_tex(t + "steel_kazoe_blade.png", (30,74,82), (206,232,230), (86,138,142), (255,240,204)); rgb, al = carve(carving_mask("tally", 0, wide=1.16)); write(t + "carving_kazoe_blade.png", rgb * col(255,206,112), al)
+    guard_tex(t + "guard_kazoe_blade.png", "hours", (246,210,134), (120,78,34)); metal_tex(t + "metal_brass.png", (246,210,134), (120,78,34)); wrap_tex(t + "wrap_kazoe_blade.png", (28,72,80))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
         solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)

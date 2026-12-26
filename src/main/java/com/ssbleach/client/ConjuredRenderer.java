@@ -28,7 +28,7 @@ import org.joml.Matrix4f;
 /** Draws everything a power can bring into the world. */
 final class ConjuredRenderer extends EntityRenderer<Conjured> {
     private static final ResourceLocation ICE = SsBleach.id("textures/entity/ice.png"), FROST = SsBleach.id("textures/entity/frost.png"),
-            DRAGON = SsBleach.id("textures/entity/ice_dragon.png"), BEAM = SsBleach.id("textures/entity/beam.png"), GLOW = SsBleach.id("textures/particle/glow.png"), ANTLER = SsBleach.id("textures/entity/antler_burst.png"), FIRE = SsBleach.id("textures/entity/fire.png"), EMBERS = SsBleach.id("textures/entity/embers.png"), RING = SsBleach.id("textures/entity/ring.png"), COFFIN = SsBleach.id("textures/entity/coffin.png"), COFFIN_GLOW = SsBleach.id("textures/entity/coffin_glow.png"), SLASH = SsBleach.id("textures/entity/slash.png"), DRAGON_GLOW = SsBleach.id("textures/entity/ice_dragon_glow.png");
+            DRAGON = SsBleach.id("textures/entity/ice_dragon.png"), BEAM = SsBleach.id("textures/entity/beam.png"), GLOW = SsBleach.id("textures/particle/glow.png"), ANTLER = SsBleach.id("textures/entity/antler_burst.png"), NEEDLE = SsBleach.id("textures/entity/needle.png"), FIRE = SsBleach.id("textures/entity/fire.png"), EMBERS = SsBleach.id("textures/entity/embers.png"), RING = SsBleach.id("textures/entity/ring.png"), COFFIN = SsBleach.id("textures/entity/coffin.png"), COFFIN_GLOW = SsBleach.id("textures/entity/coffin_glow.png"), SLASH = SsBleach.id("textures/entity/slash.png"), DRAGON_GLOW = SsBleach.id("textures/entity/ice_dragon_glow.png");
     private final ItemStack blade = new ItemStack(ModItems.SENBONZAKURA.get());
 
     ConjuredRenderer(EntityRendererProvider.Context c) {
@@ -118,6 +118,24 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 float t = Mth.clamp(age / e.life(), 0, 1), r = e.size() * (1 - (1 - t) * (1 - t));
                 flat(pose, buffers, RING, r, 0.06f, age * 0.02f, e.edge(), 1 - t * t);
                 flat(pose, buffers, RING, r * 0.62f, 0.05f, -age * 0.03f, e.edge(), 0.7f * (1 - t));
+            }
+            case NEEDLE -> {
+                SkinnedMesh m = SkinnedMesh.get("needle");
+                if (m != null) {
+                    float k = Mth.clamp(age / 8f, 0, 1) * e.size();
+                    m.rest();
+                    m.bend();
+                    pose.mulPose(Axis.YP.rotation(Mth.rotLerp(partial, e.turnO * Mth.RAD_TO_DEG, e.turn() * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD + Mth.PI));
+                    pose.mulPose(Axis.XP.rotation(Mth.lerp(partial, e.tiltO, e.tilt())));
+                    pose.scale(k, k, k);
+                    draw(m, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(NEEDLE)), LightTexture.FULL_BRIGHT, 1);
+                    blob(pose, buffers, Vec3.ZERO, 0.34f, 0xFFCE70, 0.4f);
+                }
+            }
+            case MARK -> { // where something is about to land: the outer ring closes on the inner one
+                float t = Mth.clamp(age / e.life(), 0, 1);
+                flat(pose, buffers, RING, e.size(), 0.05f, age * 0.03f, e.edge(), 0.85f);
+                flat(pose, buffers, RING, e.size() * (2.1f - 1.1f * t), 0.07f, -age * 0.02f, e.edge(), 0.25f + 0.75f * t);
             }
             case RODS -> on(e, partial, pose, who -> {
                 float w = who.getBbWidth(), h = who.getBbHeight(), far = 0.45f + w * 0.5f, long_ = 1.5f + w;

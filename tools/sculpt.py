@@ -77,6 +77,9 @@ def build(fig, paint, lo, hi, step, tris, size, out, name):
     ax = [np.arange(l, h, step) for l, h in zip(lo, hi)]; g = np.stack(np.meshgrid(*ax, indexing="ij"), -1); v = fig.dist(g.reshape(-1, 3)).reshape(g.shape[:3])
     vs, fs, _, _ = marching_cubes(v, 0, spacing=(step,) * 3); vs += A(*lo)
     lab, n = ndimage.label(v < 0); hi_v = vs.copy()
+    if getattr(fig, "tidy", False):                                                          # thin edges leave crumbs behind: keep only real pieces
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        e = np.vstack([fs[:, :2], fs[:, 1:]]); _, lb = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(vs),) * 2), directed=False); big = np.bincount(lb) > 0.004 * len(vs); fs = fs[big[lb[fs[:, 0]]]]; used = np.unique(fs); new = np.zeros(len(vs), int); new[used] = np.arange(len(used)); vs, fs = vs[used], new[fs]; n = int(big.sum())
     vs, fs = fast_simplification.simplify(vs.astype(np.float32), fs.astype(np.int32), target_count=tris)
     for _ in range(2): vs = vs - fig.normal(vs) * fig.dist(vs)[:, None] * 0.9                                   # back onto the true surface
     vm, fi, uv = xatlas.parametrize(vs.astype(np.float32), fs.astype(np.uint32)); P = vs[vm]; N = fig.normal(P)

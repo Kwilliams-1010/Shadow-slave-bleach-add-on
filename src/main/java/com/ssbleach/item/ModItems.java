@@ -40,6 +40,9 @@ public final class ModItems {
     /** The body of the forest king's Memory: light, and the quickest of them all. */
     public static final RegistryObject<Item> SHIROTSUNO_BLADE = ITEMS.register("shirotsuno_blade", () -> new SwordItem(Tiers.NETHERITE, 3, -1.8f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
+    /** The body of the Memory Kazoe leaves: long, and it reaches further than it should. */
+    public static final RegistryObject<Item> KAZOE_BLADE = ITEMS.register("kazoe_blade", () -> new SwordItem(Tiers.NETHERITE, 4, -2.3f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
     /** A player's own blade, shaped by the quiz. Never in a creative tab: a blank one belongs to nobody. */
     public static final RegistryObject<Item> ZANPAKUTO = ITEMS.register("zanpakuto",
             () -> new ZanpakutoItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
@@ -48,6 +51,8 @@ public final class ModItems {
     public static final RegistryObject<Item> REISHI_DUST = material("reishi_dust", Rarity.COMMON);
     public static final RegistryObject<Item> MENOS_CLOTH = material("menos_cloth", Rarity.UNCOMMON);
     public static final RegistryObject<Item> INTACT_MASK = material("intact_mask", Rarity.RARE);
+    public static final RegistryObject<Item> HOURGLASS_STEEL = material("hourglass_steel", Rarity.RARE);
+    public static final RegistryObject<Item> GRAIN_OF_ZERO = ITEMS.register("grain_of_zero", () -> new GrainOfZero(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> SOUL_CANDY = ITEMS.register("soul_candy", () -> new SoulCandy(new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<Item> ROBE = robes("shihakusho_robe", ArmorItem.Type.CHESTPLATE, false, Rarity.UNCOMMON);
@@ -67,14 +72,17 @@ public final class ModItems {
     public static final RegistryObject<Item> ADJUCHAS_EGG = egg("adjuchas", ModEntities.ADJUCHAS, 0x241F30, 0x7DFFB0);
     public static final RegistryObject<Item> KING_EGG = egg("shirotsuno", ModEntities.SHIROTSUNO, 0x4A4A56, 0xFF5A48);
 
+    public static final RegistryObject<Item> COUNTSWORN_EGG = egg("countsworn", ModEntities.COUNTSWORN, 0x1B4048, 0xEDE4CF);
+    public static final RegistryObject<Item> KAZOE_EGG = egg("kazoe", ModEntities.KAZOE, 0xEDE4CF, 0xE0A94A);
+
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SsBleach.ID);
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
             .displayItems((params, out) -> {
-                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, RYUJIN_JAKKA, KYOKA_SUIGETSU, SHIROTSUNO_BLADE, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
-                            LESSER_EGG, WINGED_EGG, FISHER_EGG, MENOS_EGG, ADJUCHAS_EGG, KING_EGG)
+                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, RYUJIN_JAKKA, KYOKA_SUIGETSU, SHIROTSUNO_BLADE, KAZOE_BLADE, ASAUCHI, GRAIN_OF_ZERO, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK, HOURGLASS_STEEL,
+                            LESSER_EGG, WINGED_EGG, FISHER_EGG, MENOS_EGG, ADJUCHAS_EGG, KING_EGG, COUNTSWORN_EGG, KAZOE_EGG)
                     .forEach(i -> out.accept(i.get()));
-                ModBlocks.BLOCKS.getEntries().stream().filter(b -> b != ModBlocks.MENOS_TRUNK).forEach(b -> out.accept(b.get()));
+                ModBlocks.BLOCKS.getEntries().stream().filter(b -> b != ModBlocks.MENOS_TRUNK && b != ModBlocks.COURT_COLUMN && b != ModBlocks.COURT_SEAL && b != ModBlocks.TALLY_LAMP).forEach(b -> out.accept(b.get()));
             }).build());
 
     private static RegistryObject<Item> egg(String mob, Supplier<? extends EntityType<? extends Mob>> type, int back, int spots) {
