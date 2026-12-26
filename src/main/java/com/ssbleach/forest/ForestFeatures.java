@@ -28,11 +28,16 @@ public final class ForestFeatures {
     private ForestFeatures() {
     }
 
+    /** Crystals make way for whatever is bigger. */
+    private static boolean free(BlockState s) {
+        return s.isAir() || s.is(ModBlocks.REISHI_CLUSTER.get());
+    }
+
     /** The first free block above the ground, or -1 inside a trunk. */
     static int floor(BlockGetter w, int x, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, 5, z);
         for (int y = 5; y < MIDDLE; y++) {
-            if (w.getBlockState(p.setY(y)).isAir()) {
+            if (free(w.getBlockState(p.setY(y)))) {
                 return y;
             }
         }
@@ -123,7 +128,7 @@ public final class ForestFeatures {
                         p.set(x + dx, y, z + dz);
                         if (s != null) {
                             // Underground the soil goes right up to the bark.
-                            if (w.getBlockState(p).isAir()) {
+                            if (free(w.getBlockState(p))) {
                                 w.setBlock(p, s.setValue(MenosTrunk.STEP, y & 3), Block.UPDATE_CLIENTS);
                             }
                         } else if (dx * dx + dz * dz < r * r) {
@@ -150,7 +155,7 @@ public final class ForestFeatures {
                 if (y > 0) {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState s = ModBlocks.REISHI_CLUSTER.get().defaultBlockState().setValue(ReishiCluster.FACING, up ? Direction.UP : Direction.DOWN);
-                    if (s.canSurvive(w, p)) {
+                    if (w.getBlockState(p).isAir() && s.canSurvive(w, p)) {
                         w.setBlock(p, s, Block.UPDATE_CLIENTS);
                     }
                 }
@@ -181,10 +186,13 @@ public final class ForestFeatures {
                     high = Math.max(high, y);
                 }
             }
-            for (int x = -5; x <= 5; x++) {
-                for (int z = -5; z <= 5; z++) {
-                    if (w.getBlockState(new BlockPos(at.getX() + x, high + 1, at.getZ() + z)).is(ModBlocks.MENOS_TRUNK.get())) {
-                        return false; // not through somebody's tree
+            // Trees next door may not have grown yet, but where they'll stand is already settled.
+            int hx = Math.floorDiv(at.getX(), SQUARE), hz = Math.floorDiv(at.getZ(), SQUARE);
+            for (int sx = hx - 1; sx <= hx + 1; sx++) {
+                for (int sz = hz - 1; sz <= hz + 1; sz++) {
+                    int[] t = trunk(w.getSeed(), sx, sz);
+                    if (t != null && Math.hypot(t[0] - at.getX(), t[1] - at.getZ()) < TrunkShape.RADIUS[t[2]][1] + 4.7) {
+                        return false;
                     }
                 }
             }
