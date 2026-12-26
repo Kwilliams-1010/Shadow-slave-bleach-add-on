@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "ssbleach:pale_stone",
+    "ssbleach:carved_pale_stone",
+    "ssbleach:pale_stone_pillar",
+    "ssbleach:pale_stone_stairs",
+    "ssbleach:pale_stone_slab",
+    "ssbleach:reishi_ore",
+    "ssbleach:dead_quartz"
+  ]
+}

@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 0.1.4, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 0.2.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -18,6 +18,8 @@ On a server, both the server and every player need the add-on.
     /ss rank set @s supreme
     /ss aspect set @s ssbleach:ichigo
     /ss memory give @s ssbleach:zangetsu
+    /ssbleach hueco      (go to Hueco Mundo, or back)
+    /ssbleach fisher     (call Grand Fisher, in Hueco Mundo)
     /ssbleach quiz
 
 Anyone can use `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
@@ -35,6 +37,8 @@ Operators can use `/ssbleach quiz reset <player>`.
 
 ## Where things are
 
+- `hueco/`: Hueco Mundo's blocks, trees, ruins, and going there and back. The land itself is written by `tools/world.py`.
+- `hollow/`: the Hollows and Grand Fisher. Their bodies come from `tools/sculpt.py`.
 - `item/`: Zangetsu, the robes, the Captain's Haori, Soul Candy and the materials.
 - `ichigo/`: the Aspect, its Bankai, the Hollow and the seal. Damage, costs and cooldowns are in `Ichigo.java`.
 - `zanpakuto/`: the quiz, the blade maker, the sword and its powers.

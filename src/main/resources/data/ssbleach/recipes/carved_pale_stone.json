@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:pale_stone"
+    }
+  },
+  "result": {
+    "item": "ssbleach:carved_pale_stone",
+    "count": 4
+  }
+}

@@ -114,6 +114,8 @@ def rim(img, strength=0.55):
 def swords(out):
     grey, _ = blade(back=(70,74,84), ridge=(166,170,180), flat=(128,133,144), edge=(206,210,218))
     save(out + "zanpakuto_blank.png", rim(over(grey, hilt("disc", wrap=(150,136,116), metal=((132,136,146),(66,70,80)), skin=(206,196,176), collar=((150,154,164),(84,88,98))))))
+    pale, _ = blade(back=(176,184,204), ridge=(255,255,255), flat=(224,229,240), edge=(255,255,255))
+    save(out + "asauchi.png", rim(over(pale, hilt("disc", wrap=(232,235,244), metal=((252,253,255),(168,176,194)), skin=(206,212,226), collar=((236,240,250),(150,160,184))))))
     import mesh
     z, zg = blade(2.15, 1.9, back=(20,22,32), ridge=(120,130,152), flat=(52,57,74), edge=(226,238,252)); u, s, wd, top = zg
     rgb, al = mesh.carve(mesh.carving_mask("zangetsu", 0, wide=2.15)); mx, my = ((u - G) / (L - G) * 1024).astype(np.float32), ((s / wd + 1) / 2 * 128).astype(np.float32)
@@ -156,6 +158,13 @@ BONE, BONE_D, INK = (250,247,238), (186,176,160), (34,30,40)
 CLOTH, CLOTH_L, CLOTH_D = (34,35,46), (66,68,86), (14,14,20)
 WHITE, WHITE_D = (248,249,252), (190,197,214)
 def items(out):
+    d = Draw()                                                                       # Garganta Key: a torn mouth for a bow, a jawbone for a blade
+    d.path("M 14 14 L 18 13.4 L 18.4 29 L 16.2 31 L 14 29 Z").fill(BONE, BONE_D, a=(13,14), b=(19,30), line=INK, lw=0.6)
+    d.path("M 18 20 L 23.6 19.4 L 22.4 22.4 L 18.2 23 Z").fill(BONE, BONE_D, a=(18,19), b=(24,23), line=INK, lw=0.5); d.path("M 18.2 25 L 25 24.6 L 23.4 28 L 18.3 28 Z").fill(BONE, BONE_D, a=(18,24), b=(25,28), line=INK, lw=0.5)
+    d.path("M 16 1 C 24 1.6 28 5 27.4 8.6 C 26.6 13.4 21 15.8 16 15.8 C 11 15.8 5.4 13.4 4.6 8.6 C 4 5 8 1.6 16 1 Z").fill((255,255,252), BONE, BONE_D, a=(9,1), b=(22,16), line=INK, lw=0.6)
+    d.path("M 7.4 8.2 L 10 5.6 L 11.6 7.2 L 13.8 4.4 L 16 6.8 L 18.4 4.2 L 20.4 7 L 22.4 5.4 L 24.8 8.2 L 22 11.4 L 20 9.8 L 17.8 12.8 L 15.8 10.4 L 13.6 12.8 L 11.8 10 L 9.8 11.4 Z").fill((60,120,220), (18,20,52), (6,4,14), a=(16,8.4), r=10, line=(24,60,140), lw=0.5)
+    d.path("M 16 16 L 16.2 28").pen((140,190,240,0.8), 0.6)
+    save(out + "garganta_key.png", rim(d.rgba()))
     d = Draw()                                                                       # Mask Shard
     d.path("M 9 5 C 15 3 22 5 26 10 L 21 14 L 24 19 L 17 21 L 15 28 C 9 24 5 17 6 10 Z").fill(BONE, BONE_D, a=(9,5), b=(22,26), line=INK, lw=0.6)
     d.path("M 11 12 C 13 10 16 10 18 13 C 16 16 13 16 11 12 Z").fill((40,28,36), (12,8,14), line=INK, lw=0.4)

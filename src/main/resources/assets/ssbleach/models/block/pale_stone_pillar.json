@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ssbleach:block/pale_stone_pillar_top",
+    "side": "ssbleach:block/pale_stone_pillar"
+  }
+}

@@ -1,8 +1,11 @@
 package com.ssbleach.zanpakuto;
 
 import com.ssbleach.SsBleach;
+import com.ssbleach.hueco.HuecoMundo;
 import com.ssbleach.net.Net;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -19,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -30,6 +34,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class ZanpakutoEvents {
     /** Players the server has asked. Answers from anyone else are ignored. */
     private static final Set<UUID> ASKED = new HashSet<>();
+    private static final Map<UUID, Integer> OPEN_IN = new HashMap<>();
 
     private ZanpakutoEvents() {
     }
@@ -45,11 +50,16 @@ public final class ZanpakutoEvents {
 
     /** @return false if they already have a blade */
     public static boolean ask(ServerPlayer sp) {
+        return ask(sp, 1);
+    }
+
+    /** @param wait ticks before the screen opens: someone who has just arrived is still looking at a loading screen */
+    private static boolean ask(ServerPlayer sp, int wait) {
         if (ZanpakutoStore.get(sp.server).of(sp.getUUID()).isPresent()) {
             return false;
         }
         ASKED.add(sp.getUUID());
-        Net.openQuiz(sp);
+        OPEN_IN.put(sp.getUUID(), wait);
         return true;
     }
 
@@ -63,6 +73,7 @@ public final class ZanpakutoEvents {
         Zanpakuto z = Zanpakuto.forge(answers, seed, store::nameTaken);
         store.put(sp.getUUID(), z);
         give(sp, z, store.serial(sp.getUUID()));
+        HuecoMundo.quizDone(sp);
         sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(z.meaning())));
         sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal(z.name()).withStyle(s -> s.withColor(z.color()))));
         sp.sendSystemMessage(Component.translatable("quiz.ssbleach.done", Component.literal(z.name()).withStyle(s -> s.withColor(z.color())), z.phrase()));
@@ -101,7 +112,7 @@ public final class ZanpakutoEvents {
     @SubscribeEvent
     public static void onEnterRealm(PlayerEvent.PlayerChangedDimensionEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp && isRealm(e.getTo())) {
-            ask(sp);
+            ask(sp, 50);
         }
     }
 
@@ -109,13 +120,25 @@ public final class ZanpakutoEvents {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp && isRealm(sp.level().dimension())) {
-            ask(sp);
+            ask(sp, 50);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && !OPEN_IN.isEmpty()) {
+            Integer left = OPEN_IN.computeIfPresent(sp.getUUID(), (k, v) -> v - 1);
+            if (left != null && left <= 0) {
+                OPEN_IN.remove(sp.getUUID());
+                Net.openQuiz(sp);
+            }
         }
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         ASKED.remove(e.getEntity().getUUID());
+        OPEN_IN.remove(e.getEntity().getUUID());
     }
 
     @SubscribeEvent

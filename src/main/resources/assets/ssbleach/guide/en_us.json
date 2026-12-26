@@ -10,13 +10,15 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. The Bleach realms come later."
+            "**In this version:** Hueco Mundo's White Desert, the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. More realms come later.",
+            "",
+            "**First steps:** hunt Lesser Hollows at night, craft a **Garganta Key** and go through."
           ]
         },
         {
           "title": "Your Own Zanpakutō",
           "lines": [
-            "The first time you enter one of the Bleach realms, a blank sword asks you six questions. Your answers decide what it becomes. Until the realms arrive, type **/ssbleach quiz** to begin.",
+            "The first time you enter **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.",
             "",
             "- **Element:** what its cuts leave behind",
             "- **Style:** what happens when you release it",
@@ -32,6 +34,65 @@
             "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.",
             "",
             "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_hueco",
+      "title": "Hueco Mundo",
+      "icon": "ssbleach:garganta_key",
+      "entries": [
+        {
+          "title": "Getting There",
+          "lines": [
+            "Kill Lesser Hollows in the Overworld at night for Mask Shards. Craft four around an ender pearl to make a **Garganta Key**.",
+            "",
+            "Hold right-click for two and a half seconds. If something hits you, the way closes. You need to be **Awakened** or higher.",
+            "",
+            "Use the key again in the desert to go back to the spot you left."
+          ]
+        },
+        {
+          "title": "The White Desert",
+          "lines": [
+            "It's always night here. Look for:",
+            "",
+            "- **White rock spires**, which hold Reishi Ore. You'll need an iron pickaxe.",
+            "- **Dead quartz trees**, bare and brittle.",
+            "- **Broken courts** of pale stone. Each has a chest, and the books in them tell what happened here."
+          ]
+        },
+        {
+          "title": "Hollows",
+          "lines": [
+            "Every Hollow wears a mask, and the mask is its weak spot. **Hit it and you deal half again as much damage.**",
+            "",
+            "- **Lesser Hollow** (Dormant): runs on all fours and leaps. It comes to the Overworld at night too.",
+            "- **Winged Hollow** (Awakened): circles overhead, then dives. Strike as it comes down.",
+            "",
+            "Both drop Mask Shards. Winged Hollows also drop Reishi Dust, and sometimes Menos Cloth."
+          ]
+        },
+        {
+          "title": "Grand Fisher",
+          "lines": [
+            "Put down ten Hollows in the desert and a light starts swaying in the dunes. It isn't a lantern.",
+            "",
+            "- When it **rears up**, back away: it's about to swipe.",
+            "- When it **crouches**, it's about to leap. Move sideways.",
+            "- When it **digs**, watch the sand. The trail stops a moment before it comes up. Run then.",
+            "- At half health it roars, calls two Hollows and gets faster.",
+            "",
+            "Everyone who fought it gets an Asauchi."
+          ]
+        },
+        {
+          "title": "The Asauchi",
+          "lines": [
+            "A blade with no name. Right-click it, say yes, and it gives you the Aspect of **Ichigo** and his Memory, **Zangetsu**.",
+            "",
+            "It replaces the Aspect you have now, so think first. The other four Aspects come later."
           ]
         }
       ]
@@ -64,7 +125,7 @@
         {
           "title": "Zangetsu",
           "lines": [
-            "A Memory that sometimes drops from Shadow Stalkers. While you hold it, a full Getsuga charge takes 1 second instead of 1.5."
+            "A Memory that comes with the Asauchi, and sometimes drops from Shadow Stalkers. While you hold it, a full Getsuga charge takes 1 second instead of 1.5."
           ]
         }
       ]
@@ -101,7 +162,7 @@
         {
           "title": "Materials",
           "lines": [
-            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks will drop from Hollows. Until Hueco Mundo opens, they're only in the creative menu."
+            "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts. **Reishi Ore** also gives Reishi Dust."
           ]
         }
       ]

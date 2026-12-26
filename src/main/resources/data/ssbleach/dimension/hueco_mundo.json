@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:hueco_mundo",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:hueco_mundo",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:white_desert"
+    }
+  }
+}

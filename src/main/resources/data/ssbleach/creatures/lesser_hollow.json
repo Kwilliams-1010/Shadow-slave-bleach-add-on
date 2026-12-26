@@ -1,0 +1,12 @@
+{
+  "entity": "ssbleach:lesser_hollow",
+  "family": "undead",
+  "rank": "dormant",
+  "class": "beast",
+  "overworld_spawn": {
+    "weight": 14,
+    "min_group": 1,
+    "max_group": 2,
+    "min_player_rank": "sleeper"
+  }
+}

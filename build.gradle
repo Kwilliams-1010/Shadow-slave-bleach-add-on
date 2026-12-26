@@ -24,6 +24,7 @@ minecraft {
             if (project.hasProperty('screens')) {
                 workingDirectory project.file('run-screens')
                 property 'ssbleach.screens', 'true'
+                if (project.hasProperty('desert')) { property 'ssbleach.desert', 'true'; property 'ssbleach.at', project.findProperty('desert') ?: '900' }
             }
         }
         server {

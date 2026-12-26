@@ -1,0 +1,38 @@
+package com.ssbleach.hollow;
+
+import com.ssbleach.SsBleach;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModEntities {
+    public static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, SsBleach.ID);
+
+    public static final RegistryObject<EntityType<Hollow>> LESSER_HOLLOW = TYPES.register("lesser_hollow", () -> EntityType.Builder.<Hollow>of(Hollow::new, MobCategory.MONSTER).sized(1.3f, 1.75f).clientTrackingRange(8).build("lesser_hollow"));
+    public static final RegistryObject<EntityType<WingedHollow>> WINGED_HOLLOW = TYPES.register("winged_hollow", () -> EntityType.Builder.<WingedHollow>of(WingedHollow::new, MobCategory.MONSTER).sized(1.5f, 1.3f).clientTrackingRange(10).updateInterval(2).build("winged_hollow"));
+    public static final RegistryObject<EntityType<GrandFisher>> GRAND_FISHER = TYPES.register("grand_fisher", () -> EntityType.Builder.<GrandFisher>of(GrandFisher::new, MobCategory.MONSTER).sized(3.6f, 3.1f).clientTrackingRange(12).fireImmune().build("grand_fisher"));
+
+    private ModEntities() {
+    }
+
+    public static void init(IEventBus bus) {
+        TYPES.register(bus);
+        bus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(LESSER_HOLLOW.get(), Hollow.attributes().build());
+            e.put(WINGED_HOLLOW.get(), WingedHollow.attributes().build());
+            e.put(GRAND_FISHER.get(), GrandFisher.attributes().build());
+        });
+        bus.addListener((SpawnPlacementRegisterEvent e) -> {
+            e.register(LESSER_HOLLOW.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+            e.register(WINGED_HOLLOW.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        });
+    }
+}

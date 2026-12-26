@@ -1,0 +1,77 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 329228,
+    "fog_color": 1777196,
+    "water_color": 4152448,
+    "water_fog_color": 659488,
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.004
+    },
+    "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
+    "mood_sound": {
+      "sound": "minecraft:ambient.soul_sand_valley.mood",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "ssbleach:lesser_hollow",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "ssbleach:winged_hollow",
+        "weight": 28,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {
+    "ssbleach:lesser_hollow": {
+      "charge": 0.8,
+      "energy_budget": 0.19
+    },
+    "ssbleach:winged_hollow": {
+      "charge": 0.9,
+      "energy_budget": 0.15
+    }
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "ssbleach:white_ruin",
+      "ssbleach:pale_spire"
+    ],
+    [],
+    [
+      "ssbleach:reishi_ore"
+    ],
+    [],
+    [],
+    [
+      "ssbleach:dead_quartz_tree"
+    ]
+  ]
+}

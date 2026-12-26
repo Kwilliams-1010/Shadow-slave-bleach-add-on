@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/reishi_ore"
+      },
+      {
+        "model": "ssbleach:block/reishi_ore",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/reishi_ore",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/reishi_ore",
+        "y": 270
+      }
+    ]
+  }
+}

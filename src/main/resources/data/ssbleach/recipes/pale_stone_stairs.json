@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P  ",
+    "PP ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:pale_stone"
+    }
+  },
+  "result": {
+    "item": "ssbleach:pale_stone_stairs",
+    "count": 4
+  }
+}

@@ -278,14 +278,14 @@ def icons(out):
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
     for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
     for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
-ITEMS = {"mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+ITEMS = {"garganta_key": 1.3, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
     for i, g in enumerate(art.STYLES):
         blade = {} if i else {"part_steel": ["steel"], "part_temper": ["temper"], "part_carving": ["carving"], "part_grip": ["grip"], "part_wrap": ["wrap"], "part_fittings": ["metal", "collar"]}
         sword(f, None, g, {**blade, "part_guard_" + g: ["guard"]}, carved=True)
     sword(f, "katana_blank", "disc", tempered=False); sword(f, "zangetsu", "disc", None, 2.15, 1.9, 0.6, carved=True)
-    steel_tex(t + "steel_blank.png", (74,78,88), (170,174,184), (130,135,146), (208,212,220)); steel_tex(t + "steel_zangetsu.png", (22,24,34), (126,136,160), (54,59,77), (228,240,253))
+    steel_tex(t + "steel_blank.png", (74,78,88), (170,174,184), (130,135,146), (208,212,220)); steel_tex(t + "steel_asauchi.png", (170,178,198), (255,255,255), (222,228,240), (255,255,255)); steel_tex(t + "steel_zangetsu.png", (22,24,34), (126,136,160), (54,59,77), (228,240,253))
     for k in range(GRAINS): grain_tex(t + f"grain_{k}.png", k)
     for e in art.ELEMENTS:
         for k in range(CARVINGS): write(t + f"carving_{e}_{k}.png", *carve(carving_mask(e, k)))
@@ -297,6 +297,7 @@ def build(root):
     wrap_tex(t + "wrap_blank.png", (164,150,130)); wrap_tex(t + "wrap_zangetsu.png", (62,64,80))
     metal_tex(t + "metal_dark.png", (136,142,156), (58,62,74))
     guard_tex(t + "guard_blank.png", "blank", (136,142,156), (58,62,74)); guard_tex(t + "guard_zangetsu.png", "zangetsu", (128,136,154), (46,50,64))
+    guard_tex(t + "guard_asauchi.png", "disc", (252,253,255), (170,176,190))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
         solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)

@@ -1,0 +1,328 @@
+{
+  "variants": {
+    "from=0,size=0": {
+      "model": "ssbleach:block/quartz/0_0"
+    },
+    "from=1,size=0": {
+      "model": "ssbleach:block/quartz/0_1"
+    },
+    "from=2,size=0": {
+      "model": "ssbleach:block/quartz/0_2"
+    },
+    "from=3,size=0": {
+      "model": "ssbleach:block/quartz/0_3"
+    },
+    "from=4,size=0": {
+      "model": "ssbleach:block/quartz/0_4"
+    },
+    "from=5,size=0": {
+      "model": "ssbleach:block/quartz/0_5"
+    },
+    "from=6,size=0": {
+      "model": "ssbleach:block/quartz/0_6"
+    },
+    "from=7,size=0": {
+      "model": "ssbleach:block/quartz/0_7"
+    },
+    "from=8,size=0": {
+      "model": "ssbleach:block/quartz/0_8"
+    },
+    "from=9,size=0": {
+      "model": "ssbleach:block/quartz/0_9"
+    },
+    "from=10,size=0": {
+      "model": "ssbleach:block/quartz/0_10"
+    },
+    "from=11,size=0": {
+      "model": "ssbleach:block/quartz/0_11"
+    },
+    "from=12,size=0": {
+      "model": "ssbleach:block/quartz/0_12"
+    },
+    "from=13,size=0": {
+      "model": "ssbleach:block/quartz/0_13"
+    },
+    "from=14,size=0": {
+      "model": "ssbleach:block/quartz/0_14"
+    },
+    "from=15,size=0": {
+      "model": "ssbleach:block/quartz/0_15"
+    },
+    "from=16,size=0": {
+      "model": "ssbleach:block/quartz/0_16"
+    },
+    "from=17,size=0": {
+      "model": "ssbleach:block/quartz/0_17"
+    },
+    "from=18,size=0": {
+      "model": "ssbleach:block/quartz/0_18"
+    },
+    "from=19,size=0": {
+      "model": "ssbleach:block/quartz/0_19"
+    },
+    "from=20,size=0": {
+      "model": "ssbleach:block/quartz/0_20"
+    },
+    "from=21,size=0": {
+      "model": "ssbleach:block/quartz/0_21"
+    },
+    "from=22,size=0": {
+      "model": "ssbleach:block/quartz/0_22"
+    },
+    "from=23,size=0": {
+      "model": "ssbleach:block/quartz/0_23"
+    },
+    "from=24,size=0": {
+      "model": "ssbleach:block/quartz/0_24"
+    },
+    "from=25,size=0": {
+      "model": "ssbleach:block/quartz/0_25"
+    },
+    "from=26,size=0": {
+      "model": "ssbleach:block/quartz/0_26"
+    },
+    "from=0,size=1": {
+      "model": "ssbleach:block/quartz/1_0"
+    },
+    "from=1,size=1": {
+      "model": "ssbleach:block/quartz/1_1"
+    },
+    "from=2,size=1": {
+      "model": "ssbleach:block/quartz/1_2"
+    },
+    "from=3,size=1": {
+      "model": "ssbleach:block/quartz/1_3"
+    },
+    "from=4,size=1": {
+      "model": "ssbleach:block/quartz/1_4"
+    },
+    "from=5,size=1": {
+      "model": "ssbleach:block/quartz/1_5"
+    },
+    "from=6,size=1": {
+      "model": "ssbleach:block/quartz/1_6"
+    },
+    "from=7,size=1": {
+      "model": "ssbleach:block/quartz/1_7"
+    },
+    "from=8,size=1": {
+      "model": "ssbleach:block/quartz/1_8"
+    },
+    "from=9,size=1": {
+      "model": "ssbleach:block/quartz/1_9"
+    },
+    "from=10,size=1": {
+      "model": "ssbleach:block/quartz/1_10"
+    },
+    "from=11,size=1": {
+      "model": "ssbleach:block/quartz/1_11"
+    },
+    "from=12,size=1": {
+      "model": "ssbleach:block/quartz/1_12"
+    },
+    "from=13,size=1": {
+      "model": "ssbleach:block/quartz/1_13"
+    },
+    "from=14,size=1": {
+      "model": "ssbleach:block/quartz/1_14"
+    },
+    "from=15,size=1": {
+      "model": "ssbleach:block/quartz/1_15"
+    },
+    "from=16,size=1": {
+      "model": "ssbleach:block/quartz/1_16"
+    },
+    "from=17,size=1": {
+      "model": "ssbleach:block/quartz/1_17"
+    },
+    "from=18,size=1": {
+      "model": "ssbleach:block/quartz/1_18"
+    },
+    "from=19,size=1": {
+      "model": "ssbleach:block/quartz/1_19"
+    },
+    "from=20,size=1": {
+      "model": "ssbleach:block/quartz/1_20"
+    },
+    "from=21,size=1": {
+      "model": "ssbleach:block/quartz/1_21"
+    },
+    "from=22,size=1": {
+      "model": "ssbleach:block/quartz/1_22"
+    },
+    "from=23,size=1": {
+      "model": "ssbleach:block/quartz/1_23"
+    },
+    "from=24,size=1": {
+      "model": "ssbleach:block/quartz/1_24"
+    },
+    "from=25,size=1": {
+      "model": "ssbleach:block/quartz/1_25"
+    },
+    "from=26,size=1": {
+      "model": "ssbleach:block/quartz/1_26"
+    },
+    "from=0,size=2": {
+      "model": "ssbleach:block/quartz/2_0"
+    },
+    "from=1,size=2": {
+      "model": "ssbleach:block/quartz/2_1"
+    },
+    "from=2,size=2": {
+      "model": "ssbleach:block/quartz/2_2"
+    },
+    "from=3,size=2": {
+      "model": "ssbleach:block/quartz/2_3"
+    },
+    "from=4,size=2": {
+      "model": "ssbleach:block/quartz/2_4"
+    },
+    "from=5,size=2": {
+      "model": "ssbleach:block/quartz/2_5"
+    },
+    "from=6,size=2": {
+      "model": "ssbleach:block/quartz/2_6"
+    },
+    "from=7,size=2": {
+      "model": "ssbleach:block/quartz/2_7"
+    },
+    "from=8,size=2": {
+      "model": "ssbleach:block/quartz/2_8"
+    },
+    "from=9,size=2": {
+      "model": "ssbleach:block/quartz/2_9"
+    },
+    "from=10,size=2": {
+      "model": "ssbleach:block/quartz/2_10"
+    },
+    "from=11,size=2": {
+      "model": "ssbleach:block/quartz/2_11"
+    },
+    "from=12,size=2": {
+      "model": "ssbleach:block/quartz/2_12"
+    },
+    "from=13,size=2": {
+      "model": "ssbleach:block/quartz/2_13"
+    },
+    "from=14,size=2": {
+      "model": "ssbleach:block/quartz/2_14"
+    },
+    "from=15,size=2": {
+      "model": "ssbleach:block/quartz/2_15"
+    },
+    "from=16,size=2": {
+      "model": "ssbleach:block/quartz/2_16"
+    },
+    "from=17,size=2": {
+      "model": "ssbleach:block/quartz/2_17"
+    },
+    "from=18,size=2": {
+      "model": "ssbleach:block/quartz/2_18"
+    },
+    "from=19,size=2": {
+      "model": "ssbleach:block/quartz/2_19"
+    },
+    "from=20,size=2": {
+      "model": "ssbleach:block/quartz/2_20"
+    },
+    "from=21,size=2": {
+      "model": "ssbleach:block/quartz/2_21"
+    },
+    "from=22,size=2": {
+      "model": "ssbleach:block/quartz/2_22"
+    },
+    "from=23,size=2": {
+      "model": "ssbleach:block/quartz/2_23"
+    },
+    "from=24,size=2": {
+      "model": "ssbleach:block/quartz/2_24"
+    },
+    "from=25,size=2": {
+      "model": "ssbleach:block/quartz/2_25"
+    },
+    "from=26,size=2": {
+      "model": "ssbleach:block/quartz/2_26"
+    },
+    "from=0,size=3": {
+      "model": "ssbleach:block/quartz/3_0"
+    },
+    "from=1,size=3": {
+      "model": "ssbleach:block/quartz/3_1"
+    },
+    "from=2,size=3": {
+      "model": "ssbleach:block/quartz/3_2"
+    },
+    "from=3,size=3": {
+      "model": "ssbleach:block/quartz/3_3"
+    },
+    "from=4,size=3": {
+      "model": "ssbleach:block/quartz/3_4"
+    },
+    "from=5,size=3": {
+      "model": "ssbleach:block/quartz/3_5"
+    },
+    "from=6,size=3": {
+      "model": "ssbleach:block/quartz/3_6"
+    },
+    "from=7,size=3": {
+      "model": "ssbleach:block/quartz/3_7"
+    },
+    "from=8,size=3": {
+      "model": "ssbleach:block/quartz/3_8"
+    },
+    "from=9,size=3": {
+      "model": "ssbleach:block/quartz/3_9"
+    },
+    "from=10,size=3": {
+      "model": "ssbleach:block/quartz/3_10"
+    },
+    "from=11,size=3": {
+      "model": "ssbleach:block/quartz/3_11"
+    },
+    "from=12,size=3": {
+      "model": "ssbleach:block/quartz/3_12"
+    },
+    "from=13,size=3": {
+      "model": "ssbleach:block/quartz/3_13"
+    },
+    "from=14,size=3": {
+      "model": "ssbleach:block/quartz/3_14"
+    },
+    "from=15,size=3": {
+      "model": "ssbleach:block/quartz/3_15"
+    },
+    "from=16,size=3": {
+      "model": "ssbleach:block/quartz/3_16"
+    },
+    "from=17,size=3": {
+      "model": "ssbleach:block/quartz/3_17"
+    },
+    "from=18,size=3": {
+      "model": "ssbleach:block/quartz/3_18"
+    },
+    "from=19,size=3": {
+      "model": "ssbleach:block/quartz/3_19"
+    },
+    "from=20,size=3": {
+      "model": "ssbleach:block/quartz/3_20"
+    },
+    "from=21,size=3": {
+      "model": "ssbleach:block/quartz/3_21"
+    },
+    "from=22,size=3": {
+      "model": "ssbleach:block/quartz/3_22"
+    },
+    "from=23,size=3": {
+      "model": "ssbleach:block/quartz/3_23"
+    },
+    "from=24,size=3": {
+      "model": "ssbleach:block/quartz/3_24"
+    },
+    "from=25,size=3": {
+      "model": "ssbleach:block/quartz/3_25"
+    },
+    "from=26,size=3": {
+      "model": "ssbleach:block/quartz/3_26"
+    }
+  }
+}

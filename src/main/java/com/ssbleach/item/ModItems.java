@@ -2,7 +2,13 @@ package com.ssbleach.item;
 
 import com.ssbleach.SsBleach;
 import com.ssbleach.zanpakuto.ZanpakutoItem;
+import com.ssbleach.hollow.ModEntities;
+import com.ssbleach.hueco.ModBlocks;
 import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ArmorItem;
@@ -38,11 +44,25 @@ public final class ModItems {
     public static final RegistryObject<Item> SANDALS = robes("shihakusho_sandals", ArmorItem.Type.BOOTS, false, Rarity.UNCOMMON);
     public static final RegistryObject<Item> CAPTAINS_HAORI = robes("captains_haori", ArmorItem.Type.CHESTPLATE, true, Rarity.EPIC);
 
+    public static final RegistryObject<Item> GARGANTA_KEY = ITEMS.register("garganta_key", () -> new GargantaKey(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> ASAUCHI = ITEMS.register("asauchi", () -> new Asauchi(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> LESSER_EGG = egg("lesser_hollow", ModEntities.LESSER_HOLLOW, 0x2B333C, 0xECE5D0);
+    public static final RegistryObject<Item> WINGED_EGG = egg("winged_hollow", ModEntities.WINGED_HOLLOW, 0x3A2C48, 0x8C3044);
+    public static final RegistryObject<Item> FISHER_EGG = egg("grand_fisher", ModEntities.GRAND_FISHER, 0x16343C, 0xAAF0FF);
+
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SsBleach.ID);
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
-            .displayItems((params, out) -> List.of(ZANGETSU, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK)
-                    .forEach(i -> out.accept(i.get()))).build());
+            .displayItems((params, out) -> {
+                List.of(ZANGETSU, ASAUCHI, GARGANTA_KEY, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
+                            LESSER_EGG, WINGED_EGG, FISHER_EGG)
+                    .forEach(i -> out.accept(i.get()));
+                ModBlocks.BLOCKS.getEntries().forEach(b -> out.accept(b.get()));
+            }).build());
+
+    private static RegistryObject<Item> egg(String mob, Supplier<? extends EntityType<? extends Mob>> type, int back, int spots) {
+        return ITEMS.register(mob + "_spawn_egg", () -> new ForgeSpawnEggItem(type, back, spots, new Item.Properties()));
+    }
 
     private static RegistryObject<Item> material(String name, Rarity rarity) {
         return ITEMS.register(name, () -> new Item(new Item.Properties().rarity(rarity)));

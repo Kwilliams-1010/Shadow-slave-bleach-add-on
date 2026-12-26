@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "ssbleach:block/pale_stone_pillar"
+    },
+    "axis=z": {
+      "model": "ssbleach:block/pale_stone_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "ssbleach:block/pale_stone_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

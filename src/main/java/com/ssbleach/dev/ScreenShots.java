@@ -30,7 +30,13 @@ public final class ScreenShots {
             return;
         }
         switch (++ticks) {
-            case 40 -> mc.setScreen(new QuizScreen());
+            case 40 -> {
+                if (Boolean.getBoolean("ssbleach.desert")) {
+                    ticks = 140;
+                } else {
+                    mc.setScreen(new QuizScreen());
+                }
+            }
             case 60 -> shot(mc, "quiz1");
             case 61 -> ((AbstractButton) mc.screen.children().get(0)).onPress();
             case 80 -> shot(mc, "quiz2");
@@ -65,7 +71,11 @@ public final class ScreenShots {
         mc.options.pauseOnLostFocus = false;
         mc.gui.getChat().clearMessages(true);
         mc.getToasts().clear();
-        switch (++world) {
+        if (++world > 1 && Boolean.getBoolean("ssbleach.desert")) {
+            Desert.tick(mc, world);
+            return;
+        }
+        switch (world) {
             case 60 -> dress(mc, ModItems.ROBE.get(), 0);
             case 61, 122 -> mc.setScreen(null);
             case 90 -> shot(mc, "world_robe_hand");
@@ -234,7 +244,7 @@ public final class ScreenShots {
         }
     }
 
-    private static void shot(Minecraft mc, String name) {
+    static void shot(Minecraft mc, String name) {
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> SsBleach.LOG.info("[screens] {}", c.getString()));
     }
 

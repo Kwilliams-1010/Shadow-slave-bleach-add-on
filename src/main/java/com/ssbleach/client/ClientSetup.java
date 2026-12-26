@@ -2,12 +2,17 @@ package com.ssbleach.client;
 
 import com.shadowslavemod.api.GuideBookApi;
 import com.ssbleach.SsBleach;
+import com.ssbleach.hollow.ModEntities;
 import com.ssbleach.item.ModItems;
 import com.ssbleach.zanpakuto.Design;
 import com.ssbleach.zanpakuto.Zanpakuto;
 import com.ssbleach.zanpakuto.ZanpakutoItem;
 import net.minecraft.util.FastColor;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
@@ -20,6 +25,13 @@ public final class ClientSetup {
         bus.addListener(ClientSetup::colors);
         bus.addListener(RobeClient::bake);
         bus.addListener(BladeModels::ask);
+        bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
+        bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SkinnedMesh::reload));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(ModEntities.LESSER_HOLLOW.get(), HollowRenderers.Lesser::new);
+            e.registerEntityRenderer(ModEntities.WINGED_HOLLOW.get(), HollowRenderers.Winged::new);
+            e.registerEntityRenderer(ModEntities.GRAND_FISHER.get(), HollowRenderers.Fisher::new);
+        });
         bus.addListener(BladeModels::replace);
         if (Boolean.getBoolean("ssbleach.screens")) {
             try {

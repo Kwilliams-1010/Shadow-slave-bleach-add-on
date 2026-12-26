@@ -3,6 +3,10 @@ package com.ssbleach;
 import com.mojang.logging.LogUtils;
 import com.shadowslavemod.api.event.ShadowSlaveRegisterEvent;
 import com.ssbleach.client.ClientSetup;
+import com.ssbleach.hollow.ModEntities;
+import com.ssbleach.hueco.HuecoMundo;
+import com.ssbleach.hueco.ModBlocks;
+import com.ssbleach.hueco.ModFeatures;
 import com.ssbleach.ichigo.Ichigo;
 import com.ssbleach.item.ModItems;
 import com.ssbleach.net.Net;
@@ -22,10 +26,14 @@ public final class SsBleach {
 
     public SsBleach() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModBlocks.BLOCKS.register(bus);
+        ModFeatures.FEATURES.register(bus);
+        ModEntities.init(bus);
         ModItems.ITEMS.register(bus);
         ModItems.TABS.register(bus);
         bus.addListener((ShadowSlaveRegisterEvent e) -> Ichigo.register());
         Net.register();
+        HuecoMundo.nameForLore();
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientSetup.init(bus));
         if (Boolean.getBoolean("ssbleach.selftest")) {
             try {

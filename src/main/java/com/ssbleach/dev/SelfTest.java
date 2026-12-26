@@ -11,8 +11,14 @@ import com.shadowslavemod.aspect.Abilities;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.SsBleach;
 import com.ssbleach.combat.SlashWaves;
+import com.ssbleach.hollow.GrandFisher;
+import com.ssbleach.hollow.Hollow;
+import com.ssbleach.hollow.ModEntities;
+import com.ssbleach.hueco.HuecoMundo;
+import com.ssbleach.hueco.ModBlocks;
 import com.ssbleach.ichigo.HollowState;
 import com.ssbleach.ichigo.Ichigo;
+import com.ssbleach.item.Asauchi;
 import com.ssbleach.item.ModItems;
 import com.ssbleach.zanpakuto.DevAccess;
 import com.ssbleach.zanpakuto.Zanpakuto;
@@ -142,6 +148,23 @@ public final class SelfTest {
             @Override
             public void teleportTo(double x, double y, double z) {
                 moveTo(x, y, z); // a fake player's connection drops teleports
+            }
+
+            @Override
+            public net.minecraft.world.entity.Entity changeDimension(ServerLevel to, net.minecraftforge.common.util.ITeleporter how) {
+                // The game's own way needs a real connection; Desert.java checks that one with a real player.
+                ResourceKey<Level> from = level().dimension();
+                var at = how.getPortalInfo(this, to, null).pos;
+                setServerLevel(to);
+                moveTo(at.x, at.y, at.z);
+                if (hueco != null) {
+                    hueco.players().remove(this);
+                    if (to == hueco) {
+                        hueco.players().add(this);
+                    }
+                }
+                MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(this, from, to.dimension()));
+                return this;
             }
         };
 
@@ -322,18 +345,25 @@ public final class SelfTest {
         // The quiz and the blade it makes
         step(3, () -> {
             fresh();
-            ResourceKey<Level> nether = Level.NETHER, realm = ResourceKey.create(Registries.DIMENSION, SsBleach.id("white_desert"));
+            ResourceKey<Level> nether = Level.NETHER;
             byte[] answers = {0, 3, 0, 1, 0, 0};
             ZanpakutoEvents.answered(sp, answers);
             check("answers nobody asked for are ignored", !ZanpakutoEvents.carries(sp), "");
             MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(sp, Level.OVERWORLD, nether));
             check("the Nether doesn't open the quiz", !ZanpakutoEvents.isAsked(sp), "");
-            MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(sp, Level.OVERWORLD, realm));
-            check("entering a Bleach realm opens the quiz", ZanpakutoEvents.isAsked(sp), "");
+            PlayerSoulApi.setRank(sp, Rank.SLEEPER);
+            check("the way needs an Awakened", HuecoMundo.refuses(sp) != null && !HuecoMundo.cross(sp), HuecoMundo.refuses(sp));
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            check("the way opens", HuecoMundo.cross(sp) && sp.level().dimension() == HuecoMundo.LEVEL, sp.level().dimension().location() + " " + sp.blockPosition());
+            check("it lands on the sand", sp.level().getBlockState(sp.blockPosition().below()).is(ModBlocks.PALE_SAND.get()) && sp.level().noCollision(sp), sp.level().getBlockState(sp.blockPosition().below()));
+            check("entering Hueco Mundo opens the quiz", ZanpakutoEvents.isAsked(sp), "");
+            check("nothing can hurt you during the quiz", sp.hasEffect(MobEffects.DAMAGE_RESISTANCE) && sp.getEffect(MobEffects.DAMAGE_RESISTANCE).getDuration() > 2000, sp.getActiveEffects());
             ZanpakutoEvents.answered(sp, new byte[]{9, 0, 0, 0, 0, 0});
             check("a broken answer sheet makes nothing", !ZanpakutoEvents.carries(sp) && ZanpakutoEvents.isAsked(sp), "");
             ZanpakutoEvents.answered(sp, answers);
             check("the answers make a blade", ZanpakutoEvents.carries(sp), DevAccess.mine(sp));
+            check("the long protection ends with the quiz", sp.getEffect(MobEffects.DAMAGE_RESISTANCE).getDuration() <= 160, sp.getActiveEffects());
+            check("and the way back leads to where you left", HuecoMundo.cross(sp) && sp.level() == level && sp.distanceToSqr(AT.getX() + 0.5, AT.getY(), AT.getZ() + 0.5) < 2, sp.position());
             check("only once", !ZanpakutoEvents.ask(sp), "");
             check("it survives a save", DevAccess.saveAndLoad(sp).equals(DevAccess.mine(sp)), "");
         });
@@ -379,6 +409,157 @@ public final class SelfTest {
             PlayerSoulApi.setRank(sp, Rank.AWAKENED);
             check("own Bankai needs Transcendent", !DevAccess.bankai(sp, z), PlayerSoulApi.rank(sp));
         });
+        desert(server);
+    }
+
+    private static ServerLevel hueco;
+    private static GrandFisher boss;
+    private static final java.util.Set<GrandFisher.State> SEEN = java.util.EnumSet.noneOf(GrandFisher.State.class);
+
+    private static void desert(MinecraftServer server) {
+        step(60, () -> {
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            hueco = server.getLevel(HuecoMundo.LEVEL);
+            check("someone with a blade isn't asked again", HuecoMundo.cross(sp) && !ZanpakutoEvents.isAsked(sp), sp.blockPosition());
+            java.util.Map<net.minecraft.world.level.block.Block, Integer> n = new java.util.HashMap<>();
+            net.minecraft.world.level.ChunkPos mid = sp.chunkPosition();
+            int low = 999, high = 0;
+            for (int x = -5; x <= 5; x++) {
+                for (int z = -5; z <= 5; z++) {
+                    hueco.setChunkForced(mid.x + x, mid.z + z, true);
+                    var chunk = hueco.getChunk(mid.x + x, mid.z + z);
+                    for (BlockPos p : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), 1, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), 160, chunk.getPos().getMaxBlockZ())) {
+                        n.merge(chunk.getBlockState(p).getBlock(), 1, Integer::sum);
+                    }
+                    int y = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, 8, 8);
+                    low = Math.min(low, y);
+                    high = Math.max(high, y);
+                }
+            }
+            check("the desert has ore and trees", n.getOrDefault(ModBlocks.REISHI_ORE.get(), 0) > 100 && n.getOrDefault(ModBlocks.DEAD_QUARTZ.get(), 0) > 100, n);
+            check("the ground stays in the world", low > 20 && high < 150, low + " to " + high);
+            check("it has its biome", hueco.getBiome(sp.blockPosition()).is(SsBleach.id("white_desert")), "");
+        });
+        step(1, () -> {
+            hueco.getEntitiesOfClass(Hollow.class, sp.getBoundingBox().inflate(130)).forEach(net.minecraft.world.entity.Entity::discard);
+            int books = 0, stacks = 0;
+            var table = server.getLootData().getLootTable(SsBleach.id("chests/white_ruin"));
+            var ctx = new net.minecraft.world.level.storage.loot.LootParams.Builder(hueco).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, sp.position())
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            java.util.Set<String> titles = new java.util.TreeSet<>();
+            for (int i = 0; i < 400; i++) {
+                for (ItemStack s : table.getRandomItems(ctx)) {
+                    stacks++;
+                    if (s.hasTag() && s.getTag().contains("title")) {
+                        books++;
+                        titles.add(s.getTag().getString("title"));
+                    } else if (!s.isEmpty() && s.hasTag()) {
+                        titles.add(s.getHoverName().getString() + s.getTag());
+                    }
+                }
+            }
+            check("ruin chests have loot, and our lore", stacks > 1200, stacks + " stacks, " + books + " books " + String.valueOf(titles).substring(0, Math.min(900, String.valueOf(titles).length())));
+            for (var t : List.of(ModEntities.LESSER_HOLLOW.get(), ModEntities.WINGED_HOLLOW.get(), ModEntities.GRAND_FISHER.get())) {
+                var c = com.shadowslavemod.creature.Creatures.def(t.create(hueco));
+                check("Shadow Slave knows " + t.toShortString(), c != null, c);
+            }
+            for (String r : List.of("garganta_key", "pale_stone", "carved_pale_stone", "pale_stone_stairs", "pale_stone_slab_cutting")) {
+                check("recipe " + r, level.getRecipeManager().byKey(SsBleach.id(r)).isPresent(), "");
+            }
+        });
+        // The mask
+        step(1, () -> {
+            float[] took = new float[2];
+            for (int side = 0; side < 2; side++) {
+                Hollow h = ModEntities.LESSER_HOLLOW.get().create(hueco);
+                h.setNoAi(true);
+                h.moveTo(sp.getX(), sp.getY(), sp.getZ() + 2.4, side == 0 ? 180 : 0, 0);
+                h.yBodyRot = h.yHeadRot = h.getYRot();
+                hueco.addFreshEntity(h);
+                sp.setYRot(0);
+                sp.setYHeadRot(0);
+                sp.setXRot(5);
+                h.hurt(sp.damageSources().playerAttack(sp), 2);
+                took[side] = hurt(h);
+                h.discard();
+            }
+            check("a blow to the mask hurts half again as much", Math.abs(took[0] / took[1] - 1.5) < 0.12, took[0] + " vs " + took[1]);
+        });
+        // Grand Fisher
+        step(5, () -> {
+            check("ten kills light the lamp", !lit(), "");
+            for (int i = 0; i < HuecoMundo.HUNTS; i++) {
+                Hollow h = ModEntities.LESSER_HOLLOW.get().create(hueco);
+                h.setNoAi(true);
+                h.moveTo(sp.getX() + 3, sp.getY(), sp.getZ(), 0, 0);
+                hueco.addFreshEntity(h);
+                h.hurt(sp.damageSources().playerAttack(sp), 100000);
+            }
+            check("Grand Fisher waits in the dunes", lit(), boss == null ? "none" : boss.blockPosition() + " " + boss.state());
+        });
+        step(1, () -> {
+            check("it stays hidden until someone comes", boss.state() == GrandFisher.State.BURIED, boss.state());
+            c = EntityType.IRON_GOLEM.create(hueco);
+            ((Mob) c).setNoAi(true);
+            c.moveTo(boss.getX() + 3, boss.getY(), boss.getZ(), 0, 0);
+            c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1024);
+            c.setHealth(1024);
+            hueco.addFreshEntity(c);
+            sp.moveTo(boss.getX() + 12, boss.getY() + 1, boss.getZ(), 0, 0);
+            boss.hurt(sp.damageSources().playerAttack(sp), 1);
+            check("a hit wakes it", boss.state() == GrandFisher.State.RISING, boss.state());
+        });
+        for (int i = 0; i < 1500; i++) {
+            int k = i;
+            step(1, () -> {
+                if (boss != null && boss.isAlive()) {
+                    boss.setTarget(c);
+                    SEEN.add(boss.state());
+                    if (k > 900) {
+                        keep[3] = Math.max(keep[3], hueco.getEntitiesOfClass(Hollow.class, boss.getBoundingBox().inflate(80), h -> !(h instanceof GrandFisher)).size());
+                    }
+                    if (k % 150 == 80) { // walk the target off, so it has to leap and dig
+                        c.moveTo(boss.getX() + (k % 300 == 80 ? 11 : -12), c.getY(), boss.getZ() + 3, 0, 0);
+                        c.setPos(c.getX(), hueco.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getBlockX(), c.getBlockZ()), c.getZ());
+                    }
+                    if (k == 900) {
+                        keep[3] = 0;
+                        keep[2] = hurt(c);
+                        boss.setHealth(boss.getMaxHealth() * 0.45f);
+                    }
+                }
+            });
+        }
+        step(1, () -> {
+            check("it used every move", SEEN.containsAll(List.of(GrandFisher.State.RISING, GrandFisher.State.HUNTING, GrandFisher.State.SWIPE, GrandFisher.State.LEAP, GrandFisher.State.DIGGING, GrandFisher.State.UNDER, GrandFisher.State.ROAR)), SEEN);
+            check("and they hurt", keep[2] > 40, keep[2] + " in 45 seconds");
+            check("at half health it calls two Hollows", keep[3] >= 2, keep[3]);
+            check("it's still in the open air", !boss.isInWall(), boss.blockPosition());
+            sp.moveTo(boss.getX() + 4, boss.getY(), boss.getZ(), 0, 0);
+            sp.getInventory().clearContent();
+            for (int i = 0; i < 60 && boss.isAlive(); i++) {
+                boss.invulnerableTime = 0;
+                boss.hurt(sp.damageSources().playerAttack(sp), 5000);
+            }
+            check("it can be beaten", !boss.isAlive(), boss.getHealth() + " " + boss.state());
+        });
+        step(1, () -> {
+            check("those who fought it get an Asauchi", sp.getInventory().countItem(ModItems.ASAUCHI.get()) == 1, sp.getInventory().countItem(ModItems.ASAUCHI.get()));
+            PlayerSoulApi.setAspect(sp, null);
+            sp.getInventory().clearContent();
+            check("no Asauchi in hand, no Aspect", !Asauchi.choose(sp, 0), PlayerSoulApi.aspect(sp));
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ASAUCHI.get()));
+            check("nor for a path that isn't there", !Asauchi.choose(sp, 7), "");
+            check("the Asauchi gives the Aspect", Asauchi.choose(sp, 0) && Ichigo.ASPECT.equals(PlayerSoulApi.aspect(sp)), PlayerSoulApi.aspect(sp));
+            check("and is used up", sp.getMainHandItem().getItem() != ModItems.ASAUCHI.get(), sp.getMainHandItem());
+        });
+        step(1, () -> check("home again", HuecoMundo.cross(sp) && sp.level() == level, sp.position()));
+    }
+
+    private static boolean lit() {
+        List<GrandFisher> all = hueco.getEntitiesOfClass(GrandFisher.class, sp.getBoundingBox().inflate(90));
+        boss = all.isEmpty() ? null : all.get(0);
+        return boss != null;
     }
 
     private static ItemStack blade() {
