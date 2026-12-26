@@ -76,7 +76,11 @@ public final class ScreenShots {
             case 170 -> shot(mc, "model_haori");
             case 171 -> mc.setScreen(new Solids());
             case 190 -> shot(mc, "solids");
-            case 200 -> mc.stop();
+            case 191 -> mc.setScreen(new Poses(true));
+            case 210 -> shot(mc, "poses_haori");
+            case 211 -> mc.setScreen(new Poses(false));
+            case 235 -> shot(mc, "poses_robe");
+            case 240 -> mc.stop();
             default -> { }
         }
     }
@@ -101,6 +105,38 @@ public final class ScreenShots {
                 p.walkAnimation.update(i < 3 ? 0 : 0.9f, 1);
                 net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, width / 8 + i * width / 4, height - 14, 98,
                         new org.joml.Quaternionf().rotateZ((float) Math.PI), null, p);
+            }
+        }
+    }
+
+    /** Close-ups of the hand on the grip, a swing and a crouch. */
+    private static final class Poses extends Screen {
+        private final boolean haori;
+
+        private Poses(boolean haori) {
+            super(Component.literal("poses"));
+            this.haori = haori;
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mx, int my, float t) {
+            g.fill(0, 0, width, height, 0xFF59616E);
+            var p = new net.minecraft.client.player.RemotePlayer(minecraft.level, new com.mojang.authlib.GameProfile(new java.util.UUID(7, 7), "Model"));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(haori ? ModItems.CAPTAINS_HAORI.get() : ModItems.ROBE.get()));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.HAKAMA.get()));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.SANDALS.get()));
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, haori ? new ItemStack(ModItems.ZANGETSU.get()) : DevAccess.stacks().get(1));
+            float[] turn = {180 - 88, 180 - 50, 180 - 80, 180 + 160};
+            for (int i = 0; i < 4; i++) {
+                p.yBodyRot = p.yBodyRotO = turn[i];
+                p.setYRot(turn[i]);
+                p.yRotO = turn[i];
+                p.yHeadRot = p.yHeadRotO = turn[i];
+                p.attackAnim = p.oAttackAnim = i == 1 ? 0.35f : 0;
+                p.setPose(i >= 2 ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+                net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, i == 0 ? 50 : 70 + i * width / 4 - (i == 1 ? 0 : 20), i == 0 ? 330 : height - 14, i == 0 ? 210 : 92,
+                        new org.joml.Quaternionf().rotateZ((float) Math.PI), null, p);
+                g.flush();
             }
         }
     }

@@ -11,6 +11,7 @@
     "textures": {
       "steel": "ssbleach:item/mesh/steel_zangetsu",
       "metal": "ssbleach:item/mesh/metal_dark",
+      "guard": "ssbleach:item/mesh/guard_zangetsu",
       "collar": "ssbleach:item/mesh/metal_dark",
       "wrap": "ssbleach:item/mesh/wrap_zangetsu",
       "grip": "ssbleach:item/mesh/grip",
@@ -25,14 +26,14 @@
           55
         ],
         "translation": [
-          0,
-          10.1,
-          -0.55
+          -0.0,
+          8.192,
+          -0.499
         ],
         "scale": [
-          1.7,
-          1.7,
-          1.7
+          1.55,
+          1.55,
+          1.55
         ]
       },
       "thirdperson_lefthand": {
@@ -42,14 +43,14 @@
           -55
         ],
         "translation": [
-          0,
-          10.1,
-          -0.55
+          -0.0,
+          8.192,
+          -0.499
         ],
         "scale": [
-          1.7,
-          1.7,
-          1.7
+          1.55,
+          1.55,
+          1.55
         ]
       },
       "firstperson_righthand": {

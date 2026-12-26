@@ -109,8 +109,6 @@ dump("guide/en_us.json", {"chapters": [
 # Models. The pictures themselves come from art.py.
 from art import draw_all, ELEMENTS, STYLES
 draw_all(root)
-HAND={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,10.1,-0.55],"scale":[1.7,1.7,1.7]},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":[0,10.1,-0.55],"scale":[1.7,1.7,1.7]},
- "firstperson_righthand":{"rotation":[0,-90,32],"translation":[1.13,6.4,-1.2],"scale":[1.1,1.1,1.1]},"firstperson_lefthand":{"rotation":[0,90,-32],"translation":[1.13,6.4,-1.2],"scale":[1.1,1.1,1.1]}}
 import mesh
 mesh.build(root); mesh.robes(root)
 def obj(m, display, **tex):
@@ -120,16 +118,32 @@ def model(name, solid, *layers, **extra):
     """3D in the world, the crisp drawing in the inventory."""
     dump(f"models/item/{name}.json", {"loader":"forge:separate_transforms","gui_light":"front","base":solid,
       "perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{f"layer{i}":f"ssbleach:item/{l}" for i,l in enumerate(layers)}}}, **extra})
-HAND={**HAND,"ground":{"translation":[0,2,0],"scale":[0.7,0.7,0.7]},"fixed":{"rotation":[0,180,0]}}
-def katana(m, steel, metal, collar, wrap, temper=None):
-    return obj(m, HAND, steel="mesh/"+steel, metal="mesh/"+metal, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}))
+import math, numpy as np
+def rot(x,y,z):
+    x,y,z=[math.radians(v) for v in (x,y,z)]; c,q=math.cos,math.sin
+    X=np.array([[1,0,0],[0,c(x),-q(x)],[0,q(x),c(x)]]); Y=np.array([[c(y),0,q(y)],[0,1,0],[-q(y),0,c(y)]]); Z=np.array([[c(z),-q(z),0],[q(z),c(z),0],[0,0,1]]); return X@Y@Z
+GRIP_AT=0.5          # how far along the grip the fist closes: 0 at the pommel, 1 at the guard
+def held(scale, bow=3.0, turn=(0,-90,55)):
+    """The third-person translation that lays the grip in the fist. The fist is centred 9 below the shoulder, 1 out from it."""
+    u=0.9+(mesh.G-0.35-0.9)*GRIP_AT; x,y,z=mesh.place(np.float64(u),0.0,0.0,bow); grip=np.array([x/2-8, 8-y/2, z/2])
+    fist=np.array([-1.0,9.0,0.0]); item=np.linalg.inv(rot(-90,0,0)@rot(0,180,0))@fist      # the arm's own space to the item's
+    t=item-np.array([1.0,2.0,-10.0])-rot(*turn)@(grip*scale)
+    return [round(float(v),3) for v in t]
+THIRD,FIRST=1.55,1.1
+def hand(bow):
+    t=held(THIRD,bow); first=[1.13,6.4,-1.2]
+    d={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":t,"scale":[THIRD]*3},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":t,"scale":[THIRD]*3},
+       "firstperson_righthand":{"rotation":[0,-90,32],"translation":first,"scale":[FIRST]*3},"firstperson_lefthand":{"rotation":[0,90,-32],"translation":first,"scale":[FIRST]*3}}
+    return {**d,"ground":{"translation":[0,2,0],"scale":[0.7,0.7,0.7]},"fixed":{"rotation":[0,180,0]}}
+def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0):
+    return obj(m, hand(bow), steel="mesh/"+steel, metal="mesh/"+metal, guard="mesh/guard_"+guard, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}))
 over=[]
 for i,g in enumerate(STYLES):
     for j,e in enumerate(ELEMENTS):
-        model(f"zanpakuto_{g}_{e}", katana("katana_"+g,"steel","metal","gold","wrap",e), f"zanpakuto_hilt_{g}", "zanpakuto_steel", f"zanpakuto_temper_{e}")
+        model(f"zanpakuto_{g}_{e}", katana("katana_"+g,"steel","metal","gold","wrap",e,g), f"zanpakuto_hilt_{g}", "zanpakuto_steel", f"zanpakuto_temper_{e}")
         over.append({"predicate":{"ssbleach:look":(1+i*8+j)/64},"model":f"ssbleach:item/zanpakuto_{g}_{e}"})
-model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank"), "zanpakuto_blank", overrides=over)
-model("zangetsu", katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line"), "zangetsu")
+model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank",guard="blank"), "zanpakuto_blank", overrides=over)
+model("zangetsu", katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9), "zangetsu")
 PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},"thirdperson_lefthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},
  "ground":{"translation":[0,2,0],"scale":[0.5,0.5,0.5]},"fixed":{"rotation":[0,180,0]},"head":{"rotation":[0,180,0],"translation":[0,13,7]}}

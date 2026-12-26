@@ -11,6 +11,7 @@
     "textures": {
       "steel": "ssbleach:item/mesh/steel_blank",
       "metal": "ssbleach:item/mesh/metal_dark",
+      "guard": "ssbleach:item/mesh/guard_blank",
       "collar": "ssbleach:item/mesh/metal_dark",
       "wrap": "ssbleach:item/mesh/wrap_blank",
       "grip": "ssbleach:item/mesh/grip",
@@ -24,14 +25,14 @@
           55
         ],
         "translation": [
-          0,
-          10.1,
-          -0.55
+          -0.0,
+          8.222,
+          -0.331
         ],
         "scale": [
-          1.7,
-          1.7,
-          1.7
+          1.55,
+          1.55,
+          1.55
         ]
       },
       "thirdperson_lefthand": {
@@ -41,14 +42,14 @@
           -55
         ],
         "translation": [
-          0,
-          10.1,
-          -0.55
+          -0.0,
+          8.222,
+          -0.331
         ],
         "scale": [
-          1.7,
-          1.7,
-          1.7
+          1.55,
+          1.55,
+          1.55
         ]
       },
       "firstperson_righthand": {
