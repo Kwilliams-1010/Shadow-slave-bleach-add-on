@@ -17,6 +17,15 @@ public final class ClientQuiz {
         Minecraft.getInstance().setScreen(new QuizScreen());
     }
 
+    public static void talk(int who, com.ssbleach.seireitei.Talk.Page page) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof TalkScreen t && t.with(who)) {
+            t.turn(page);
+        } else {
+            mc.setScreen(new TalkScreen(who, page));
+        }
+    }
+
     private static Component name(ResourceLocation aspect) {
         return Component.translatable("aspect." + aspect.getNamespace() + "." + aspect.getPath());
     }

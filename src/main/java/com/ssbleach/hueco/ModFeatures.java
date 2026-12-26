@@ -28,6 +28,9 @@ public final class ModFeatures {
     public static final RegistryObject<Feature<?>> SPIRE = FEATURES.register("pale_spire", Spire::new);
     public static final RegistryObject<Feature<?>> RUIN = FEATURES.register("white_ruin", Ruin::new);
 
+    public static final RegistryObject<Feature<?>> TOWN = FEATURES.register("seireitei", com.ssbleach.seireitei.TownFeature::new);
+    public static final RegistryObject<Feature<?>> BLOSSOM = FEATURES.register("blossom_tree", com.ssbleach.seireitei.BlossomTree::new);
+
     private ModFeatures() {
     }
 

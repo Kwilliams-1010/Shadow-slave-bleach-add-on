@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "ssbleach:block/town/roof_ridge"
+    },
+    "axis=z": {
+      "model": "ssbleach:block/town/roof_ridge",
+      "y": 90
+    }
+  }
+}

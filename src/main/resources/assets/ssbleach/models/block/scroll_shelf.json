@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "ssbleach:block/scroll_shelf",
+    "side": "ssbleach:block/dark_timber_planks",
+    "top": "ssbleach:block/dark_timber_planks"
+  }
+}

@@ -82,17 +82,18 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "Ichigo's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world
-L.update(world.TEXT)
+import world, town
+L.update(world.TEXT); L.update(town.TEXT)
 dump("lang/en_us.json", L)
 
 def entry(t, *lines): return {"title": t, "lines": list(lines)}
 dump("guide/en_us.json", {"chapters": [
  {"id": "ssbleach_start", "title": "Start Here", "icon": "ssbleach:zanpakuto", "entries": [
-  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** Hueco Mundo's White Desert, the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. More realms come later.", "", "**First steps:** hunt Lesser Hollows at night, craft a **Garganta Key** and go through."),
-  entry("Your Own Zanpakutō", "The first time you enter **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has, and that name shapes how it looks: its colors, the grain of its steel, the engraving along the blade, its guard, its fittings and its grip. You only get one, so answer honestly."),
+  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. More realms come later.", "", "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."),
+  entry("Your Own Zanpakutō", "The first time you enter the **Seireitei** or **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has, and that name shapes how it looks: its colors, the grain of its steel, the engraving along the blade, its guard, its fittings and its grip. You only get one, so answer honestly."),
   entry("Using It", "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.", "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.", "", "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."),
  ]},
+ town.CHAPTER,
  world.CHAPTER,
  {"id": "ssbleach_blades", "title": "The Five Blades", "icon": "ssbleach:zangetsu", "entries": [
   entry("Ichigo", "A rare Aspect: fast, with heavy slashes from far away.", "", "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.", "2. **Flash Step** (Awakened): dash where you look.", "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.", "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health.", "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."),
@@ -105,6 +106,7 @@ dump("guide/en_us.json", {"chapters": [
   entry("Soul Candy", "Restores 60 essence at once. Craft two from a Reishi Dust, a sugar and a paper."),
   entry("Materials", "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts. **Reishi Ore** also gives Reishi Dust."),
  ]},
+ town.ARCHIVE,
  {"id": "ssbleach_bankai", "title": "Bankai", "icon": "minecraft:nether_star", "entries": [
   entry("Tensa Zangetsu", "Ichigo's transformation, from Transcendent. Press your **Transformation** key.", "", "- 40% faster and 6 more attack damage", "- Getsuga turns black and red and hits 30% harder", "- Flash Step is ready again in under a second", "", "It costs 40 essence to start and 4 a second to hold, lasts up to a minute, and then rests for two."),
  ]}]})
@@ -161,7 +163,7 @@ PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},
  "ground":{"translation":[0,2,0],"scale":[0.5,0.5,0.5]},"fixed":{"rotation":[0,180,0]},"head":{"rotation":[0,180,0],"translation":[0,13,7]}}
 KEY={**PLAIN,**{f"firstperson_{s}hand":{"rotation":[0,-90*k,15*k],"translation":[1.6,2.6,0.4],"scale":[0.4,0.4,0.4]} for s,k in (("right",1),("left",-1))}}
-for n in mesh.ITEMS: model(n, obj(n, KEY if n=="garganta_key" else PLAIN, skin="mesh/"+n), n)
+for n in mesh.ITEMS: model(n, obj(n, KEY if n in ("garganta_key", "hell_butterfly", "soul_phone") else PLAIN, skin="mesh/"+n), n)
 
 # Recipes
 data=os.path.join(sys.argv[1],"data/ssbleach/recipes"); os.makedirs(data,exist_ok=True)
@@ -173,3 +175,4 @@ forge("captains_haori",["CMC","CRC","C C"],{**C,"M":"ssbleach:intact_mask","R":"
 recipe("soul_candy",{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"ssbleach:reishi_dust"},{"item":"minecraft:sugar"},{"item":"minecraft:paper"}],"result":{"item":"ssbleach:soul_candy","count":2}})
 
 world.build(sys.argv[1])
+town.build(sys.argv[1])

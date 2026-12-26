@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "ssbleach:block/court_paving",
+    "top": "ssbleach:block/court_paving",
+    "side": "ssbleach:block/court_paving"
+  }
+}

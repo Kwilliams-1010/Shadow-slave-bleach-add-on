@@ -73,6 +73,7 @@ public final class ZanpakutoEvents {
         Zanpakuto z = Zanpakuto.forge(answers, seed, store::nameTaken);
         store.put(sp.getUUID(), z);
         give(sp, z, store.serial(sp.getUUID()));
+        com.ssbleach.realm.Realms.mark(sp, "named");
         HuecoMundo.quizDone(sp);
         sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(z.meaning())));
         sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal(z.name()).withStyle(s -> s.withColor(z.color()))));
@@ -84,6 +85,22 @@ public final class ZanpakutoEvents {
         ItemStack s = ZanpakutoItem.create(z, sp, serial);
         if (!sp.getInventory().add(s)) {
             sp.drop(s, false);
+        }
+    }
+
+    /** The blade this player has with them, or null. */
+    public static Zanpakuto carried(ServerPlayer sp) {
+        return carries(sp) ? ZanpakutoStore.get(sp.server).of(sp.getUUID()).orElse(null) : null;
+    }
+
+    /** Changes a player's blade everywhere it's written down. */
+    public static void reforge(ServerPlayer sp, Zanpakuto now) {
+        ZanpakutoStore.get(sp.server).change(sp.getUUID(), now);
+        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+            ItemStack s = sp.getInventory().getItem(i);
+            if (ZanpakutoItem.ownedBy(s, sp) && ZanpakutoItem.real(s, sp.level())) {
+                ZanpakutoItem.rewrite(s, now);
+            }
         }
     }
 
@@ -112,7 +129,9 @@ public final class ZanpakutoEvents {
     @SubscribeEvent
     public static void onEnterRealm(PlayerEvent.PlayerChangedDimensionEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp && isRealm(e.getTo())) {
-            ask(sp, 50);
+            if (!ask(sp, 50) && ZanpakutoStore.get(sp.server).of(sp.getUUID()).isPresent()) {
+                com.ssbleach.realm.Realms.mark(sp, "named");
+            }
         }
     }
 

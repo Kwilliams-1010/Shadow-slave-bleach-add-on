@@ -10,15 +10,15 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** Hueco Mundo's White Desert, the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Ichigo Aspect, his Bankai, the Zangetsu Memory, and a zanpakutō of your own. More realms come later.",
             "",
-            "**First steps:** hunt Lesser Hollows at night, craft a **Garganta Key** and go through."
+            "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
         },
         {
           "title": "Your Own Zanpakutō",
           "lines": [
-            "The first time you enter **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.",
+            "The first time you enter the **Seireitei** or **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.",
             "",
             "- **Element:** what its cuts leave behind",
             "- **Style:** what happens when you release it",
@@ -34,6 +34,55 @@
             "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.",
             "",
             "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_seireitei",
+      "title": "The Seireitei",
+      "icon": "ssbleach:hell_butterfly",
+      "entries": [
+        {
+          "title": "The Safe Town",
+          "lines": [
+            "Craft a **Hell Butterfly** from four Mask Shards and a string, or get one from your first quest. Hold right-click for two seconds to follow it.",
+            "",
+            "It works from the Overworld and from Hueco Mundo. Use it again in town to go home. **Any rank can go**, nothing hunts you there, and nobody can build or break anything inside the walls."
+          ]
+        },
+        {
+          "title": "Who's Who",
+          "lines": [
+            "Right-click someone to talk.",
+            "",
+            "- **Captain Amane**, in the hall up the steps: advice, and a patrol you can do once a day.",
+            "- **Old Tetsu**, at the smithy: tempers your zanpakutō, cuts it a new design, mends your gear. His Soul Forge is free to use.",
+            "- **Hachiro**, across from the smithy: trades for Mask Shards and Reishi Dust.",
+            "- **Fumi**, at the archive: talks about the lore you've read, and copies books for you."
+          ]
+        },
+        {
+          "title": "Tempering",
+          "lines": [
+            "Tetsu can harden your own zanpakutō **twice**, for one more damage each time.",
+            "",
+            "- First: 8 Mask Shards and 12 Reishi Dust.",
+            "- Second: an Intact Mask and 24 Reishi Dust.",
+            "",
+            "For 8 Reishi Dust he'll cut it a new guard, wrap and engraving. The name and color stay."
+          ]
+        },
+        {
+          "title": "The Yard",
+          "lines": [
+            "East of the main street. Hit a **straw dummy** and it shows the damage of that blow, and your damage per second. It never breaks. Good for comparing swords and trying out a Shikai."
+          ]
+        },
+        {
+          "title": "Soul Phone",
+          "lines": [
+            "Hachiro sells it for 10 Mask Shards and 4 Reishi Dust. Right-click to learn how far away the nearest Hollow is and in which direction. It also lights the Hollow up for a few seconds."
           ]
         }
       ]
@@ -163,6 +212,37 @@
           "title": "Materials",
           "lines": [
             "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts. **Reishi Ore** also gives Reishi Dust."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_archive",
+      "title": "The Archive",
+      "icon": "ssbleach:scroll_shelf",
+      "entries": [
+        {
+          "title": "Finding Lore",
+          "lines": [
+            "Books turn up in the chests of the White Desert's broken courts, in the Seireitei's archive, and on Grand Fisher. Read one, then ask **Fumi** about it."
+          ]
+        },
+        {
+          "title": "Adding Your Own",
+          "lines": [
+            "Operators can put new books into the world:",
+            "",
+            "- Write a book and sign it.",
+            "- Hold it and type **/ssbleach lore add <place>**, such as **/ssbleach lore add white_desert**. Press Tab to see every place.",
+            "- It starts turning up in that place's chests.",
+            "",
+            "**/ssbleach lore list** shows what has been added, and **/ssbleach lore remove <book>** takes one out again."
+          ]
+        },
+        {
+          "title": "Adding a File",
+          "lines": [
+            "The books are saved in your world's folder, under **datapacks/ssbleach_lore**. You can edit those files, or copy the folder into another world."
           ]
         }
       ]

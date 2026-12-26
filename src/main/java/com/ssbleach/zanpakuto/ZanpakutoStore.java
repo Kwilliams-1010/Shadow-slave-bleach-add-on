@@ -43,6 +43,12 @@ public final class ZanpakutoStore extends SavedData {
         setDirty();
     }
 
+    /** The same blade, changed by a smith. */
+    void change(UUID owner, Zanpakuto blade) {
+        blades.computeIfPresent(owner, (k, o) -> new Owned(blade, o.serial));
+        setDirty();
+    }
+
     void nextSerial(UUID owner) {
         blades.computeIfPresent(owner, (k, o) -> new Owned(o.blade, o.serial + 1));
         setDirty();

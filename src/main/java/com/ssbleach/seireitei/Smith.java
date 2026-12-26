@@ -1,0 +1,118 @@
+package com.ssbleach.seireitei;
+
+import com.ssbleach.item.ModItems;
+import com.ssbleach.seireitei.Pay.Price;
+import com.ssbleach.zanpakuto.Zanpakuto;
+import com.ssbleach.zanpakuto.ZanpakutoEvents;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+
+/** Hardens a player's own zanpakutō, cuts it a new design, and mends everything else. */
+final class Smith {
+    private static final String K = "talk.ssbleach.smith.";
+    private static final int LOOK = 8, PER_DUST = 150;
+
+    private Smith() {
+    }
+
+    /** What the next tempering costs. */
+    static Price[] price(int temper) {
+        return temper == 0 ? new Price[]{new Price(ModItems.MASK_SHARD.get(), 8), new Price(ModItems.REISHI_DUST.get(), 12)} : new Price[]{new Price(ModItems.INTACT_MASK.get(), 1), new Price(ModItems.REISHI_DUST.get(), 24)};
+    }
+
+    static Component temperLabel(ServerPlayer sp) {
+        Zanpakuto z = ZanpakutoEvents.carried(sp);
+        return z != null && z.temper() < Zanpakuto.SMITH_LIMIT ? Component.translatable(K + "ask.temper.cost", prices(price(z.temper()))) : Component.translatable(K + "ask.temper");
+    }
+
+    static Component temper(ServerPlayer sp, Townsfolk smith) {
+        Zanpakuto z = ZanpakutoEvents.carried(sp);
+        if (z == null) {
+            return Component.translatable(K + "no_blade");
+        }
+        if (z.temper() >= Zanpakuto.SMITH_LIMIT) {
+            return Component.translatable(K + "temper.enough", z.name());
+        }
+        if (!Pay.take(sp, price(z.temper()))) {
+            return Component.translatable(K + "short", prices(price(z.temper())));
+        }
+        ZanpakutoEvents.reforge(sp, z.tempered());
+        work(smith);
+        return Component.translatable(K + "temper.done", z.name(), z.temper() + 1, Zanpakuto.SMITH_LIMIT);
+    }
+
+    static Component lookLabel(ServerPlayer sp) {
+        return Component.translatable(K + "ask.look", LOOK);
+    }
+
+    static Component look(ServerPlayer sp, Townsfolk smith) {
+        Zanpakuto z = ZanpakutoEvents.carried(sp);
+        if (z == null) {
+            return Component.translatable(K + "no_blade");
+        }
+        Price p = new Price(ModItems.REISHI_DUST.get(), LOOK);
+        if (!Pay.take(sp, p)) {
+            return Component.translatable(K + "short", prices(p));
+        }
+        ZanpakutoEvents.reforge(sp, z.recut());
+        work(smith);
+        return Component.translatable(K + "look.done", z.name());
+    }
+
+    private static List<ItemStack> worn(ServerPlayer sp) {
+        List<ItemStack> out = new ArrayList<>();
+        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+            ItemStack s = sp.getInventory().getItem(i);
+            if (s.isDamaged() && s.isRepairable()) {
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
+    private static int mendCost(List<ItemStack> worn) {
+        int total = worn.stream().mapToInt(ItemStack::getDamageValue).sum();
+        return total == 0 ? 0 : Math.min(32, (total + PER_DUST - 1) / PER_DUST);
+    }
+
+    static Component mendLabel(ServerPlayer sp) {
+        int cost = mendCost(worn(sp));
+        return cost == 0 ? Component.translatable(K + "ask.mend") : Component.translatable(K + "ask.mend.cost", cost);
+    }
+
+    static Component mend(ServerPlayer sp, Townsfolk smith) {
+        List<ItemStack> worn = worn(sp);
+        if (worn.isEmpty()) {
+            return Component.translatable(K + "mend.nothing");
+        }
+        Price p = new Price(ModItems.REISHI_DUST.get(), mendCost(worn));
+        if (!Pay.take(sp, p)) {
+            return Component.translatable(K + "short", prices(p));
+        }
+        worn.forEach(s -> s.setDamageValue(0));
+        work(smith);
+        return Component.translatable(K + "mend.done", worn.size());
+    }
+
+    private static Component prices(Price... all) {
+        var out = Component.empty();
+        for (int i = 0; i < all.length; i++) {
+            out.append(i == 0 ? "" : ", ").append(all[i].count() + "× ").append(all[i].item().getDescription());
+        }
+        return out;
+    }
+
+    private static void work(Townsfolk smith) {
+        if (smith.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            smith.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            sl.playSound(null, smith.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.8f, 1.1f);
+            sl.sendParticles(ParticleTypes.CRIT, smith.getX(), smith.getY() + 1.1, smith.getZ(), 24, 0.4, 0.2, 0.4, 0.3);
+        }
+    }
+}

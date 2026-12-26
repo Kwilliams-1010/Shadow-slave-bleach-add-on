@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:seireitei",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:seireitei",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:seireitei"
+    }
+  }
+}

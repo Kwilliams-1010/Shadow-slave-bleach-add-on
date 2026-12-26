@@ -278,7 +278,7 @@ def icons(out):
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
     for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
     for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
-ITEMS = {"garganta_key": 1.3, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+ITEMS = {"garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
     for i, g in enumerate(art.STYLES):

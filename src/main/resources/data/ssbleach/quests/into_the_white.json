@@ -1,0 +1,20 @@
+{
+  "type": "story",
+  "order": 9050,
+  "requires": [
+    "ssbleach:around_town"
+  ],
+  "min_rank": "awakened",
+  "icon": "ssbleach:garganta_key",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "hueco",
+      "text": "Enter Hueco Mundo"
+    }
+  ],
+  "rewards": {
+    "coins": 40
+  }
+}

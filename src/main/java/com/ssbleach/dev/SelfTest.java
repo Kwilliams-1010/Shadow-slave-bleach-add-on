@@ -410,6 +410,122 @@ public final class SelfTest {
             check("own Bankai needs Transcendent", !DevAccess.bankai(sp, z), PlayerSoulApi.rank(sp));
         });
         desert(server);
+        town(server);
+    }
+
+    private static boolean open(int x, int y, int z) {
+        net.minecraft.world.level.block.state.BlockState b = townAt(x, y, z);
+        return b == null || b.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState townAt(int x, int y, int z) {
+        return com.ssbleach.seireitei.TownProbe.at(x, y, z);
+    }
+
+    private static void town(MinecraftServer server) {
+        ServerLevel town = server.getLevel(com.ssbleach.seireitei.Seireitei.LEVEL);
+        step(40, () -> {
+            // Walk from the arrival square, a step up or down at a time, and see who can be reached.
+            java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+            java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>();
+            BlockPos start = BlockPos.containing(com.ssbleach.seireitei.Town.ARRIVAL);
+            next.add(start);
+            seen.add(start);
+            while (!next.isEmpty()) {
+                BlockPos p = next.poll();
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    for (int up = 1; up >= -2; up--) {
+                        BlockPos q = p.relative(d).above(up);
+                        if (open(q.getX(), q.getY(), q.getZ()) && open(q.getX(), q.getY() + 1, q.getZ()) && !open(q.getX(), q.getY() - 1, q.getZ()) && (up <= 0 || open(p.getX(), p.getY() + 2, p.getZ()))) {
+                            if (seen.add(q)) {
+                                next.add(q);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            check("the arrival square is clear", seen.size() > 5000, seen.size() + " places to stand");
+            for (com.ssbleach.seireitei.Town.Post p : com.ssbleach.seireitei.Town.posts()) {
+                BlockPos at = BlockPos.containing(p.at());
+                boolean near = seen.stream().anyMatch(q -> q.distSqr(at) <= 9);
+                check("post " + p.id() + " can stand there and be reached", near && open(at.getX(), at.getY(), at.getZ()) && open(at.getX(), at.getY() + 1, at.getZ()) && !open(at.getX(), at.getY() - 1, at.getZ()), at.toShortString() + " reach " + near);
+            }
+            for (int x = -5; x <= 4; x++) {
+                for (int z = -5; z <= 4; z++) {
+                    town.setChunkForced(x, z, true);
+                    town.getChunk(x, z);
+                }
+            }
+            int wrong = 0;
+            for (int x = -74; x <= 74; x += 3) {
+                for (int z = -74; z <= 74; z += 3) {
+                    for (int y = 60; y < 90; y++) {
+                        var want = townAt(x, y, z);
+                        if (want != null && !town.getBlockState(new BlockPos(x, y, z)).is(want.getBlock())) {
+                            wrong++;
+                        }
+                    }
+                }
+            }
+            check("the world matches the drawing", wrong == 0, wrong + " blocks differ");
+        });
+        step(5, () -> {
+            for (int i = 0; i < 2; i++) {
+                com.ssbleach.seireitei.TownProbe.roll(town);
+            }
+            var folk = town.getEntitiesOfClass(com.ssbleach.seireitei.Townsfolk.class, new net.minecraft.world.phys.AABB(-80, 50, -80, 80, 130, 80));
+            var dummies = town.getEntitiesOfClass(com.ssbleach.seireitei.StrawDummy.class, new net.minecraft.world.phys.AABB(-80, 50, -80, 80, 130, 80));
+            check("everyone is home, once", folk.size() + dummies.size() == com.ssbleach.seireitei.Town.posts().size(), folk.size() + " people, " + dummies.size() + " dummies, " + com.ssbleach.seireitei.Town.posts().size() + " posts");
+            check("nobody stands in a wall", folk.stream().noneMatch(net.minecraft.world.entity.Entity::isInWall), "");
+            var d = dummies.get(0);
+            boolean hit = d.hurt(town.damageSources().generic(), 12);
+            check("a dummy shows the blow and shrugs it off", hit && d.getHealth() == d.getMaxHealth() && d.hasCustomName(), d.getCustomName() == null ? "" : d.getCustomName().getString());
+            d.invulnerableTime = 0;
+            d.hurt(town.damageSources().generic(), 1e6f);
+            check("even a huge one", d.isAlive() && d.getHealth() == d.getMaxHealth(), d.getHealth());
+            var who = folk.get(0);
+            check("people can't be hurt", !who.hurt(town.damageSources().generic(), 50), "");
+            check("the town has its biome and no monsters", town.getBiome(BlockPos.ZERO).is(SsBleach.id("seireitei")), "");
+            List<String> bad = new java.util.ArrayList<>();
+            for (var o : com.ssbleach.seireitei.TownProbe.offers()) {
+                if (o.getResult().isEmpty() || o.getBaseCostA().isEmpty()) {
+                    bad.add(o.getResult().toString());
+                }
+            }
+            check("every trade is real", bad.isEmpty(), bad);
+            for (String q : List.of("five_masks", "the_butterfly", "a_name", "the_captain", "around_town", "into_the_white", "thin_them_out", "the_light", "what_came_home")) {
+                check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
+            }
+        });
+        // A book written in the game
+        step(100, () -> {
+            ItemStack b = new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+            b.getOrCreateTag().putString("title", "My First Night, Again!");
+            b.getOrCreateTag().putString("author", "Tester");
+            var pages = new net.minecraft.nbt.ListTag();
+            pages.add(net.minecraft.nbt.StringTag.valueOf(net.minecraft.network.chat.Component.Serializer.toJson(net.minecraft.network.chat.Component.literal("It was dark."))));
+            b.getTag().put("pages", pages);
+            try {
+                String name = com.ssbleach.lore.LoreTools.add(server, b, "white_desert");
+                check("a signed book is saved as lore", "my_first_night_again".equals(name) && com.ssbleach.lore.LoreTools.list(server).contains(name), name);
+                check("an empty one isn't", com.ssbleach.lore.LoreTools.add(server, new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK), "white_desert") == null, "");
+                check("a bad name can't reach other files", !com.ssbleach.lore.LoreTools.remove(server, "../../pack"), "");
+            } catch (java.io.IOException e) {
+                check("a signed book is saved as lore", false, e);
+            }
+        });
+        step(100, () -> {
+            var id = new net.minecraft.resources.ResourceLocation("ssbleach_world", "my_first_night_again");
+            var book = com.shadowslavemod.lore.LoreBooks.get(id);
+            check("and Shadow Slave reads it", book != null && book.areas().contains("ssbleach:white_desert") && book.pages().equals(List.of("It was dark.")), book);
+            try {
+                check("it can be taken out again", com.ssbleach.lore.LoreTools.remove(server, "my_first_night_again"), "");
+            } catch (java.io.IOException e) {
+                check("it can be taken out again", false, e);
+            }
+        });
+        step(1, () -> check("and is gone", com.shadowslavemod.lore.LoreBooks.get(new net.minecraft.resources.ResourceLocation("ssbleach_world", "my_first_night_again")) == null, ""));
     }
 
     private static ServerLevel hueco;

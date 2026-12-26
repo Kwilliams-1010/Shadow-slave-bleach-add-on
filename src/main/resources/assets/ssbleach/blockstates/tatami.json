@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/tatami"
+      },
+      {
+        "model": "ssbleach:block/tatami",
+        "y": 90
+      }
+    ]
+  }
+}

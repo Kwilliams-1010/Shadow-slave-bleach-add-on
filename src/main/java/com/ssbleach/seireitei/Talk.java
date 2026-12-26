@@ -1,0 +1,203 @@
+package com.ssbleach.seireitei;
+
+import com.shadowslavemod.lore.LoreBooks;
+import com.ssbleach.SsBleach;
+import com.ssbleach.net.Net;
+import com.ssbleach.realm.Realms;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+
+/** What people say. The server decides every page and checks every answer; the screen only shows them. */
+public final class Talk {
+    /** Something the player can say or ask for. */
+    public record Option(String id, Component label) {
+    }
+
+    public record Page(Component text, List<Option> options) {
+    }
+
+    /** A question that opens once a book has been read. */
+    private record Asked(String id, String book) {
+    }
+
+    private static final List<Asked> ARCHIVE = List.of(new Asked("nights", "white_desert/count_of_nights"), new Asked("numbers", "white_desert/what_the_hollows_say"), new Asked("voice", "white_desert/the_voice"),
+            new Asked("pillars", "white_desert/for_whoever_digs"), new Asked("light", "grand_fisher/the_light"), new Asked("roll", "seireitei/roll_of_the_third_watch"), new Asked("walls", "seireitei/the_walls"), new Asked("letter", "seireitei/letter_never_sent"));
+    /** Books Fumi hands out herself, one at a time. */
+    private static final List<ResourceLocation> LENDS = List.of(SsBleach.id("seireitei/the_walls"), SsBleach.id("seireitei/letter_never_sent"), SsBleach.id("seireitei/roll_of_the_third_watch"));
+    private static final int GREETINGS = 3;
+
+    private Talk() {
+    }
+
+    private static Component line(Role r, String id, Object... with) {
+        return Component.translatable(r.key() + "." + id, with);
+    }
+
+    private static Option ask(Role r, String id, Object... with) {
+        return new Option(id, Component.translatable(r.key() + ".ask." + id, with));
+    }
+
+    static Page greet(ServerPlayer sp, Townsfolk who) {
+        Role r = who.role();
+        if (r == Role.CAPTAIN) {
+            boolean first = !Realms.done(sp, "met_captain");
+            Realms.mark(sp, "met_captain");
+            if (Realms.done(sp, "fisher") && !Realms.done(sp, "reported")) {
+                Realms.mark(sp, "reported");
+                return page(sp, r, line(r, "reported"));
+            }
+            return page(sp, r, first ? line(r, "first", sp.getGameProfile().getName()) : line(r, "hello." + sp.getRandom().nextInt(GREETINGS)));
+        }
+        if (r == Role.SMITH || r == Role.TRADER || r == Role.ARCHIVIST) {
+            String met = "met_" + r.body;
+            boolean first = !Realms.done(sp, met);
+            Realms.mark(sp, met);
+            return page(sp, r, first ? line(r, "first") : line(r, "hello." + sp.getRandom().nextInt(GREETINGS)));
+        }
+        return page(sp, r, line(r, "hello." + sp.getRandom().nextInt(r == Role.GATEKEEPER ? 1 : 5)));
+    }
+
+    /** What can be said to this person right now. */
+    private static List<Option> options(ServerPlayer sp, Role r) {
+        List<Option> out = new ArrayList<>();
+        switch (r) {
+            case CAPTAIN -> {
+                out.add(ask(r, "next"));
+                out.add(new Option("patrol", Patrol.label(sp)));
+                out.add(ask(r, "place"));
+                out.add(ask(r, "spell"));
+                if (Realms.done(sp, "fisher")) {
+                    out.add(ask(r, "watch"));
+                }
+            }
+            case TRADER -> {
+                out.add(ask(r, "trade"));
+                out.add(ask(r, "shards"));
+                out.add(ask(r, "way"));
+            }
+            case SMITH -> {
+                out.add(new Option("temper", Smith.temperLabel(sp)));
+                out.add(new Option("look", Smith.lookLabel(sp)));
+                out.add(new Option("mend", Smith.mendLabel(sp)));
+                out.add(ask(r, "forge"));
+                out.add(ask(r, "blade"));
+            }
+            case ARCHIVIST -> {
+                if (LENDS.stream().anyMatch(b -> LoreBooks.get(b) != null && !LoreBooks.hasSeen(sp, b))) {
+                    out.add(ask(r, "reading"));
+                }
+                Set<String> read = LoreBooks.readIds(sp);
+                for (Asked a : ARCHIVE) {
+                    if (read.contains(SsBleach.ID + ":" + a.book)) {
+                        out.add(ask(r, a.id));
+                    }
+                }
+                if (ours().stream().anyMatch(b -> read.contains(b.id().toString()))) {
+                    out.add(ask(r, "copies"));
+                }
+                out.add(ask(r, "add"));
+            }
+            default -> {
+            }
+        }
+        return out;
+    }
+
+    private static List<LoreBooks.Book> ours() {
+        return LoreBooks.all().stream().filter(b -> b.id().getNamespace().equals(SsBleach.ID) || b.areas().stream().anyMatch(a -> a.startsWith(SsBleach.ID + ":"))).sorted(Comparator.comparing(b -> b.id().toString())).toList();
+    }
+
+    private static Page page(ServerPlayer sp, Role r, Component text) {
+        if (r == Role.ARCHIVIST) {
+            List<LoreBooks.Book> all = ours();
+            Set<String> read = LoreBooks.readIds(sp);
+            long n = all.stream().filter(b -> read.contains(b.id().toString())).count();
+            text = Component.empty().append(text).append("\n\n").append(line(r, "count", n, all.size()));
+        }
+        return new Page(text, options(sp, r));
+    }
+
+    /** The player picked something. @return the next page, or null when the talk is over */
+    static Page picked(ServerPlayer sp, Townsfolk who, String id) {
+        Role r = who.role();
+        if (r == Role.ARCHIVIST && id.startsWith("copy:")) {
+            return copy(sp, ResourceLocation.tryParse(id.substring(5)));
+        }
+        if (options(sp, r).stream().noneMatch(o -> o.id.equals(id))) {
+            return null;
+        }
+        return switch (id) {
+            case "trade" -> {
+                Shop.open(sp, who);
+                yield null;
+            }
+            case "patrol" -> page(sp, r, Patrol.ask(sp));
+            case "next" -> page(sp, r, line(r, "next." + step(sp)));
+            case "temper" -> page(sp, r, Smith.temper(sp, who));
+            case "look" -> page(sp, r, Smith.look(sp, who));
+            case "mend" -> page(sp, r, Smith.mend(sp, who));
+            case "copies" -> copies(sp);
+            case "reading" -> {
+                LoreBooks.giveNext(sp, LENDS);
+                yield page(sp, r, line(r, id));
+            }
+            default -> page(sp, r, line(r, id));
+        };
+    }
+
+    /** How far along the player is, for the captain's advice. */
+    static String step(ServerPlayer sp) {
+        if (Realms.done(sp, "reported")) {
+            return "rest";
+        }
+        return Realms.done(sp, "fisher") ? "report" : Realms.done(sp, "hueco") ? "hunt" : "key";
+    }
+
+    private static Page copies(ServerPlayer sp) {
+        Set<String> read = LoreBooks.readIds(sp);
+        List<Option> out = new ArrayList<>();
+        for (LoreBooks.Book b : ours()) {
+            if (read.contains(b.id().toString())) {
+                out.add(new Option("copy:" + b.id(), Component.literal(b.title())));
+            }
+        }
+        return new Page(line(Role.ARCHIVIST, "copies"), out);
+    }
+
+    private static Page copy(ServerPlayer sp, ResourceLocation id) {
+        LoreBooks.Book b = id == null ? null : LoreBooks.get(id);
+        if (b == null || !LoreBooks.readIds(sp).contains(id.toString()) || ours().stream().noneMatch(o -> o.id().equals(id))) {
+            return null;
+        }
+        for (ItemStack s : sp.getInventory().items) {
+            if (id.equals(LoreBooks.idOf(s))) {
+                return page(sp, Role.ARCHIVIST, line(Role.ARCHIVIST, "have"));
+            }
+        }
+        ItemStack s = LoreBooks.stack(b);
+        if (!sp.getInventory().add(s)) {
+            sp.drop(s, false);
+        }
+        sp.level().playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 1);
+        return page(sp, Role.ARCHIVIST, line(Role.ARCHIVIST, "given", b.title()));
+    }
+
+    /** From the player's screen, so nothing in it is trusted. */
+    public static void answer(ServerPlayer sp, int entity, String id) {
+        if (sp.level().getEntity(entity) instanceof Townsfolk who && who.distanceToSqr(sp) < 64 && !sp.isSpectator()) {
+            Page next = picked(sp, who, id);
+            if (next != null) {
+                Net.openTalk(sp, entity, next);
+            }
+        }
+    }
+
+}

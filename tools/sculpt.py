@@ -52,8 +52,8 @@ class Figure:
     def weights(self, p):
         """Up to three bones for each point, by how close each bone's own shapes are."""
         names = [b[0] for b in self.bones]; d = np.full((len(names), len(p)), 1e3)
-        for b, f in self.soft + self.hard + self.glow: k = names.index(b); d[k] = np.minimum(d[k], f(p))
-        d = d - d.min(0); w = np.exp(-np.minimum(d, 60) / max(0.5, self.blend * 1.1)); top = np.argsort(-w, 0)[:3]; v = np.take_along_axis(w, top, 0); v[v < 0.04 * v[0]] = 0; return top.T, (v / v.sum(0)).T
+        for b, f in [i for i in self.soft + self.hard + self.glow if i[0]] + getattr(self, 'rig', []): k = names.index(b); d[k] = np.minimum(d[k], f(p))
+        d = d - d.min(0); w = np.exp(-np.minimum(d, 60) / max(0.5, self.blend * 1.1)); w = np.vstack([w, np.zeros((max(0, 3 - len(w)), w.shape[1]))]); top = np.argsort(-w, 0)[:3]; v = np.take_along_axis(w, top, 0); v[v < 0.04 * v[0]] = 0; return top.T, (v / v.sum(0)).T
 def unit(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 def noise3(p, scale, seed, octaves=3):
@@ -88,12 +88,12 @@ def build(fig, paint, lo, hi, step, tris, size, out, name):
     nh = fig.normal(p); ao = np.ones(len(p))
     for h in (0.7, 1.6, 3.4): ao -= np.clip(h - fig.dist(p + nh * h), 0, h) / h * 0.3                          # corners are darker
     s, h, gl = fig.groups(p); kind = np.argmin([s, h, gl], axis=0); edge = np.abs(s - h)
-    c, glow = paint(p, nh, kind, edge); light = 0.62 + 0.38 * np.clip(ao, 0, 1) + 0.16 * np.einsum("ij,ij->i", nh - nlow, np.broadcast_to(A(-0.3, 0.85, -0.45), nh.shape)); c = np.where((kind == 2)[:, None], c, c * np.clip(ao, 0.15, 1)[:, None] ** 0.8 * np.clip(light, 0.3, 1.25)[:, None])
+    c, glow = paint(p, nh, kind, edge); light = 0.62 + 0.38 * np.clip(ao, 0, 1) + 0.16 * np.einsum("ij,ij->i", nh - nlow, np.broadcast_to(A(-0.3, 0.85, -0.45), nh.shape)); c = np.where((kind == 2)[:, None] & (not getattr(fig, 'matte', False)), c, c * np.clip(ao, 0.15, 1)[:, None] ** 0.8 * np.clip(light, 0.3, 1.25)[:, None])
     img = np.zeros((size, size, 3)); img[hit] = np.clip(c, 0, 255); em = np.zeros((size, size, 3)); em[hit] = np.clip(glow, 0, 255)
     i = ndimage.distance_transform_edt(~hit, return_distances=False, return_indices=True); img, em = img[i[0], i[1]], em[i[0], i[1]]           # no seams at the edges of the pieces
     os.makedirs(out + "textures/entity", exist_ok=True); os.makedirs(out + "meshes", exist_ok=True)
     cv2.imwrite(out + f"textures/entity/{name}.png", img[..., ::-1].astype(np.uint8))
-    if fig.glow: cv2.imwrite(out + f"textures/entity/{name}_glow.png", em[..., ::-1].astype(np.uint8))
+    if fig.glow and not getattr(fig, "matte", False): cv2.imwrite(out + f"textures/entity/{name}_glow.png", em[..., ::-1].astype(np.uint8))
     idx, w = fig.weights(P); names = [b[0] for b in fig.bones]
     with open(out + f"meshes/{name}.bin", "wb") as o:
         o.write(struct.pack(">i", len(names)))

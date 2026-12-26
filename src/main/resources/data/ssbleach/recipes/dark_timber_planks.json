@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T"
+  ],
+  "key": {
+    "T": {
+      "item": "ssbleach:dark_timber"
+    }
+  },
+  "result": {
+    "item": "ssbleach:dark_timber_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9030,
+  "requires": [
+    "ssbleach:a_name"
+  ],
+  "min_rank": "sleeper",
+  "icon": "ssbleach:captains_haori",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "met_captain",
+      "text": "Speak to Captain Amane"
+    }
+  ],
+  "rewards": {
+    "coins": 30,
+    "items": [
+      {
+        "item": "ssbleach:mask_shard",
+        "count": 6
+      }
+    ]
+  }
+}

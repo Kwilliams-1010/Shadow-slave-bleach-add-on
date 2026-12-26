@@ -20,7 +20,7 @@ public record Design(int grain, int carving, int cut, int weave, int fittings, i
     private static final int[] METALS = {0xF2CE78, 0xEEF1F6, 0xDB8E62, 0x5C6070, 0xF0B4A8, 0xA98C5A, 0xB9CCE2};
 
     public static Design of(Zanpakuto z) {
-        Random r = new Random(z.name().hashCode() * 0x9E3779B97F4A7C15L + z.color());
+        Random r = new Random(z.name().hashCode() * 0x9E3779B97F4A7C15L + z.color() + z.look() * 0xC2B2AE3D27D4EB4FL);
         r.nextInt();
         int metal = METALS[r.nextInt(METALS.length)];
         float[] c = hsv(z.color());

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "ssbleach:block/dark_timber"
+    },
+    "axis=z": {
+      "model": "ssbleach:block/dark_timber",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "ssbleach:block/dark_timber",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

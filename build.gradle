@@ -24,7 +24,8 @@ minecraft {
             if (project.hasProperty('screens')) {
                 workingDirectory project.file('run-screens')
                 property 'ssbleach.screens', 'true'
-                if (project.hasProperty('desert')) { property 'ssbleach.desert', 'true'; property 'ssbleach.at', project.findProperty('desert') ?: '900' }
+                if (project.hasProperty('town')) { property 'ssbleach.town', 'true' }
+            if (project.hasProperty('desert')) { property 'ssbleach.desert', 'true'; property 'ssbleach.at', project.findProperty('desert') ?: '900' }
             }
         }
         server {
@@ -65,7 +66,7 @@ tasks.named('processResources') {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
-    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*'
+    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*'
     manifest { attributes('Implementation-Title': 'ssbleach', 'Implementation-Version': version) }
     finalizedBy 'reobfJar'
 }

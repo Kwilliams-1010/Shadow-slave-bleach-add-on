@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "ssbleach:block/blossom_log"
+    },
+    "axis=z": {
+      "model": "ssbleach:block/blossom_log",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "ssbleach:block/blossom_log",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

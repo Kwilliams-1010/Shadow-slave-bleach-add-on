@@ -2,12 +2,17 @@ package com.ssbleach.hueco;
 
 import com.ssbleach.SsBleach;
 import com.ssbleach.item.ModItems;
+import com.ssbleach.seireitei.Lantern;
+import com.ssbleach.seireitei.RoofRidge;
+import com.ssbleach.seireitei.RoofTiles;
+import com.ssbleach.seireitei.ScrollShelf;
 import java.util.function.Supplier;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -19,7 +24,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** What Hueco Mundo is made of. */
+/** What the realms are made of. */
 public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, SsBleach.ID);
 
@@ -31,6 +36,34 @@ public final class ModBlocks {
     public static final RegistryObject<Block> PALE_STONE_SLAB = add("pale_stone_slab", () -> new SlabBlock(stone()));
     public static final RegistryObject<Block> REISHI_ORE = add("reishi_ore", () -> new DropExperienceBlock(stone().lightLevel(s -> 5), UniformInt.of(1, 4)));
     public static final RegistryObject<Block> DEAD_QUARTZ = add("dead_quartz", () -> new DeadQuartz(Properties.of().mapColor(MapColor.QUARTZ).strength(1.6f, 3).sound(SoundType.CALCITE).noOcclusion()));
+
+    // The Seireitei
+    public static final RegistryObject<Block> PLASTER = add("white_plaster", () -> new Block(stone()));
+    public static final RegistryObject<Block> TIMBER = add("dark_timber", () -> new RotatedPillarBlock(wood()));
+    public static final RegistryObject<Block> TIMBER_PLANKS = add("dark_timber_planks", () -> new Block(wood()));
+    public static final RegistryObject<Block> TIMBER_FENCE = add("dark_timber_fence", () -> new FenceBlock(wood()));
+    public static final RegistryObject<Block> ROOF_TILES = add("roof_tiles", () -> new RoofTiles(tile()));
+    public static final RegistryObject<Block> ROOF_RIDGE = add("roof_ridge", () -> new RoofRidge(tile()));
+    public static final RegistryObject<Block> PAVING = add("court_paving", () -> new Block(stone()));
+    public static final RegistryObject<Block> PAVING_STAIRS = add("court_paving_stairs", () -> new StairBlock(() -> PAVING.get().defaultBlockState(), stone()));
+    public static final RegistryObject<Block> PAVING_SLAB = add("court_paving_slab", () -> new SlabBlock(stone()));
+    public static final RegistryObject<Block> RAKED_GRAVEL = add("raked_gravel", () -> new Block(Properties.of().mapColor(MapColor.SAND).strength(0.6f).sound(SoundType.GRAVEL)));
+    public static final RegistryObject<Block> SHOJI = add("shoji", () -> new Block(wood().lightLevel(s -> 7)));
+    public static final RegistryObject<Block> TATAMI = add("tatami", () -> new Block(Properties.of().mapColor(MapColor.GRASS).strength(0.8f).sound(SoundType.GRASS)));
+    public static final RegistryObject<Block> SCROLL_SHELF = add("scroll_shelf", () -> new ScrollShelf(wood()));
+    public static final RegistryObject<Block> PAPER_LANTERN = add("paper_lantern", () -> new Lantern(Block.box(4, 1, 4, 12, 13, 12), Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.4f).sound(SoundType.WOOL).noOcclusion().lightLevel(s -> 14)));
+    public static final RegistryObject<Block> STONE_LANTERN = add("stone_lantern", () -> new Lantern(Block.box(3, 0, 3, 13, 16, 13), stone().noOcclusion().lightLevel(s -> 13)));
+    public static final RegistryObject<Block> TURF = add("court_turf", () -> new Block(Properties.of().mapColor(MapColor.GRASS).strength(0.6f).sound(SoundType.GRASS)));
+    public static final RegistryObject<Block> BLOSSOM_LEAVES = add("blossom_leaves", () -> new Block(Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.2f).sound(SoundType.CHERRY_LEAVES).noOcclusion().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+    public static final RegistryObject<Block> BLOSSOM_LOG = add("blossom_log", () -> new RotatedPillarBlock(wood()));
+
+    private static Properties wood() {
+        return Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2, 3).sound(SoundType.WOOD);
+    }
+
+    private static Properties tile() {
+        return stone().mapColor(MapColor.COLOR_GRAY).noOcclusion();
+    }
 
     private ModBlocks() {
     }

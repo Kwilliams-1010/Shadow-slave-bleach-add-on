@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M M",
+    "MSM"
+  ],
+  "key": {
+    "M": {
+      "item": "ssbleach:mask_shard"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "ssbleach:hell_butterfly",
+    "count": 1
+  }
+}

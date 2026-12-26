@@ -1,12 +1,19 @@
 {
   "replace": false,
   "values": [
-    "ssbleach:pale_stone",
     "ssbleach:carved_pale_stone",
+    "ssbleach:court_paving",
+    "ssbleach:court_paving_slab",
+    "ssbleach:court_paving_stairs",
+    "ssbleach:dead_quartz",
+    "ssbleach:pale_stone",
     "ssbleach:pale_stone_pillar",
-    "ssbleach:pale_stone_stairs",
     "ssbleach:pale_stone_slab",
+    "ssbleach:pale_stone_stairs",
     "ssbleach:reishi_ore",
-    "ssbleach:dead_quartz"
+    "ssbleach:roof_ridge",
+    "ssbleach:roof_tiles",
+    "ssbleach:stone_lantern",
+    "ssbleach:white_plaster"
   ]
 }

@@ -11,8 +11,13 @@ import java.util.function.Predicate;
  * @param phrase      what the wielder says to release it
  * @param color       the tint of the blade
  * @param bonusDamage 0 to 2, luck of the forging
+ * @param temper      how often a smith has hardened it; each time adds one damage
+ * @param look        how often its design has been cut anew
  */
-public record Zanpakuto(String name, String meaning, String phrase, Element element, Style style, Trait trait, int color, int bonusDamage) {
+public record Zanpakuto(String name, String meaning, String phrase, Element element, Style style, Trait trait, int color, int bonusDamage, int temper, int look) {
+    /** As hard as the smith in the Seireitei can make it. */
+    public static final int SMITH_LIMIT = 2;
+
     private static final String[] ENDS = {"maru", "kiba", "tsume", "hime", "o", "dama", "bane", "giri", "hana", "ito", "kagami", "mon", "oni", "ryu", "tora", "kane"};
     private static final String[] ENDS_MEAN = {"Blade", "Fang", "Claw", "Princess", "King", "Soul", "Wing", "Severer", "Flower", "Thread", "Mirror", "Gate", "Demon", "Dragon", "Tiger", "Bell"};
     private static final String[] AGAIN = {"Ni", "San", "Shi", "Go", "Roku", "Nana", "Hachi", "Ku", "Ju"};
@@ -42,7 +47,15 @@ public record Zanpakuto(String name, String meaning, String phrase, Element elem
             }
         }
         String phrase = style.verbs[r.nextInt(style.verbs.length)] + " " + OBJECTS[r.nextInt(OBJECTS.length)] + ", " + name;
-        return new Zanpakuto(name, meaning, phrase, element, style, Quiz.trait(answers), tint(element.color, r), r.nextInt(3));
+        return new Zanpakuto(name, meaning, phrase, element, style, Quiz.trait(answers), tint(element.color, r), r.nextInt(3), 0, 0);
+    }
+
+    public Zanpakuto tempered() {
+        return new Zanpakuto(name, meaning, phrase, element, style, trait, color, bonusDamage, temper + 1, look);
+    }
+
+    public Zanpakuto recut() {
+        return new Zanpakuto(name, meaning, phrase, element, style, trait, color, bonusDamage, temper, look + 1);
     }
 
     private static String join(String first, String end) {

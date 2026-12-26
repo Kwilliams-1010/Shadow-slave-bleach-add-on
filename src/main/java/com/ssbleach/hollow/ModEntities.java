@@ -1,6 +1,8 @@
 package com.ssbleach.hollow;
 
 import com.ssbleach.SsBleach;
+import com.ssbleach.seireitei.StrawDummy;
+import com.ssbleach.seireitei.Townsfolk;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -20,6 +22,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<WingedHollow>> WINGED_HOLLOW = TYPES.register("winged_hollow", () -> EntityType.Builder.<WingedHollow>of(WingedHollow::new, MobCategory.MONSTER).sized(1.5f, 1.3f).clientTrackingRange(10).updateInterval(2).build("winged_hollow"));
     public static final RegistryObject<EntityType<GrandFisher>> GRAND_FISHER = TYPES.register("grand_fisher", () -> EntityType.Builder.<GrandFisher>of(GrandFisher::new, MobCategory.MONSTER).sized(3.6f, 3.1f).clientTrackingRange(12).fireImmune().build("grand_fisher"));
 
+    public static final RegistryObject<EntityType<Townsfolk>> TOWNSFOLK = TYPES.register("townsfolk", () -> EntityType.Builder.<Townsfolk>of(Townsfolk::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).fireImmune().build("townsfolk"));
+    public static final RegistryObject<EntityType<StrawDummy>> STRAW_DUMMY = TYPES.register("straw_dummy", () -> EntityType.Builder.<StrawDummy>of(StrawDummy::new, MobCategory.MISC).sized(0.9f, 2.1f).clientTrackingRange(8).fireImmune().build("straw_dummy"));
+
     private ModEntities() {
     }
 
@@ -29,6 +34,8 @@ public final class ModEntities {
             e.put(LESSER_HOLLOW.get(), Hollow.attributes().build());
             e.put(WINGED_HOLLOW.get(), WingedHollow.attributes().build());
             e.put(GRAND_FISHER.get(), GrandFisher.attributes().build());
+            e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());
+            e.put(STRAW_DUMMY.get(), StrawDummy.attributes().build());
         });
         bus.addListener((SpawnPlacementRegisterEvent e) -> {
             e.register(LESSER_HOLLOW.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);

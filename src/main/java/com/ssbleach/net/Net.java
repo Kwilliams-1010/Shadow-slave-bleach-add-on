@@ -3,6 +3,7 @@ package com.ssbleach.net;
 import com.ssbleach.SsBleach;
 import com.ssbleach.client.ClientQuiz;
 import com.ssbleach.item.Asauchi;
+import com.ssbleach.seireitei.Talk;
 import com.ssbleach.zanpakuto.Quiz;
 import com.ssbleach.zanpakuto.ZanpakutoEvents;
 import java.util.Optional;
@@ -15,9 +16,9 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-/** "Open the quiz" to the player; their answers, and what they chose for the Asauchi, back. */
+/** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -36,10 +37,29 @@ public final class Net {
     private record Choose(int path) {
     }
 
+    private record OpenTalk(int who, Talk.Page page) {
+        void write(FriendlyByteBuf b) {
+            b.writeVarInt(who);
+            b.writeComponent(page.text());
+            b.writeCollection(page.options(), (o, x) -> {
+                o.writeUtf(x.id());
+                o.writeComponent(x.label());
+            });
+        }
+
+        static OpenTalk read(FriendlyByteBuf b) {
+            return new OpenTalk(b.readVarInt(), new Talk.Page(b.readComponent(), b.readList(o -> new Talk.Option(o.readUtf(), o.readComponent()))));
+        }
+    }
+
+    private record Reply(int who, String id) {
+    }
+
     private Net() {
     }
 
     public static void register() {
+        registerTalk();
         CHANNEL.registerMessage(0, OpenQuiz.class, (m, b) -> { }, b -> new OpenQuiz(), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientQuiz::open));
             ctx.get().setPacketHandled(true);
@@ -62,6 +82,33 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static void registerTalk() {
+        CHANNEL.registerMessage(3, OpenTalk.class, OpenTalk::write, OpenTalk::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientQuiz.talk(m.who, m.page)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, Reply.class, (m, b) -> {
+            b.writeVarInt(m.who);
+            b.writeUtf(m.id, 200);
+        }, b -> new Reply(b.readVarInt(), b.readUtf(200)), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null) {
+                    Talk.answer(from, m.who, m.id);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void openTalk(ServerPlayer sp, int who, Talk.Page page) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new OpenTalk(who, page));
+    }
+
+    public static void answer(int who, String id) {
+        CHANNEL.sendToServer(new Reply(who, id));
     }
 
     public static void chooseAsauchi(int path) {

@@ -31,6 +31,8 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.LESSER_HOLLOW.get(), HollowRenderers.Lesser::new);
             e.registerEntityRenderer(ModEntities.WINGED_HOLLOW.get(), HollowRenderers.Winged::new);
             e.registerEntityRenderer(ModEntities.GRAND_FISHER.get(), HollowRenderers.Fisher::new);
+            e.registerEntityRenderer(ModEntities.TOWNSFOLK.get(), FolkRenderers.Folk::new);
+            e.registerEntityRenderer(ModEntities.STRAW_DUMMY.get(), FolkRenderers.Dummy::new);
         });
         bus.addListener(BladeModels::replace);
         if (Boolean.getBoolean("ssbleach.screens")) {

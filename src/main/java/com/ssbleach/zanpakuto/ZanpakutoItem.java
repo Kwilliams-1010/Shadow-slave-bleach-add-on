@@ -47,6 +47,11 @@ public final class ZanpakutoItem extends SwordItem {
         return s;
     }
 
+    /** The same sword after a smith has worked on it. */
+    static void rewrite(ItemStack s, Zanpakuto z) {
+        s.getOrCreateTag().put(BLADE, write(z));
+    }
+
     static CompoundTag write(Zanpakuto z) {
         CompoundTag t = new CompoundTag();
         t.putString("name", z.name());
@@ -57,6 +62,8 @@ public final class ZanpakutoItem extends SwordItem {
         t.putString("trait", z.trait().name());
         t.putInt("color", z.color());
         t.putInt("bonus", z.bonusDamage());
+        t.putInt("temper", z.temper());
+        t.putInt("look", z.look());
         return t;
     }
 
@@ -64,7 +71,7 @@ public final class ZanpakutoItem extends SwordItem {
     static Zanpakuto read(CompoundTag t) {
         try {
             return new Zanpakuto(t.getString("name"), t.getString("meaning"), t.getString("phrase"), Element.valueOf(t.getString("element")),
-                    com.ssbleach.zanpakuto.Style.valueOf(t.getString("style")), Trait.valueOf(t.getString("trait")), t.getInt("color"), t.getInt("bonus"));
+                    com.ssbleach.zanpakuto.Style.valueOf(t.getString("style")), Trait.valueOf(t.getString("trait")), t.getInt("color"), t.getInt("bonus"), t.getInt("temper"), t.getInt("look"));
         } catch (IllegalArgumentException e) {
             return null;
         }
@@ -136,7 +143,7 @@ public final class ZanpakutoItem extends SwordItem {
             return super.getAttributeModifiers(slot, s);
         }
         // 7 damage at Dormant, plus the forging's luck, the Heavy trait and one for each rank after.
-        double damage = 6 + z.bonusDamage() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS);
+        double damage = 6 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS);
         ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
         b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Zanpakuto damage", damage, Operation.ADDITION));
         b.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Zanpakuto speed", -2.4, Operation.ADDITION));
@@ -176,6 +183,9 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable(z.element().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.trait().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable("zanpakuto.ssbleach.bankai").withStyle(ChatFormatting.DARK_GRAY));
+        if (z.temper() > 0) {
+            out.add(Component.translatable("zanpakuto.ssbleach.temper", z.temper()).withStyle(ChatFormatting.GOLD));
+        }
         out.add(Component.translatable("zanpakuto.ssbleach.owner", s.getTag().getString(OWNER_NAME)).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

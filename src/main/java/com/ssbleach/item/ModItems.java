@@ -46,6 +46,8 @@ public final class ModItems {
 
     public static final RegistryObject<Item> GARGANTA_KEY = ITEMS.register("garganta_key", () -> new GargantaKey(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> ASAUCHI = ITEMS.register("asauchi", () -> new Asauchi(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> HELL_BUTTERFLY = ITEMS.register("hell_butterfly", () -> new HellButterfly(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> SOUL_PHONE = ITEMS.register("soul_phone", () -> new SoulPhone(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> LESSER_EGG = egg("lesser_hollow", ModEntities.LESSER_HOLLOW, 0x2B333C, 0xECE5D0);
     public static final RegistryObject<Item> WINGED_EGG = egg("winged_hollow", ModEntities.WINGED_HOLLOW, 0x3A2C48, 0x8C3044);
     public static final RegistryObject<Item> FISHER_EGG = egg("grand_fisher", ModEntities.GRAND_FISHER, 0x16343C, 0xAAF0FF);
@@ -54,7 +56,7 @@ public final class ModItems {
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
             .displayItems((params, out) -> {
-                List.of(ZANGETSU, ASAUCHI, GARGANTA_KEY, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
+                List.of(ZANGETSU, ASAUCHI, HELL_BUTTERFLY, GARGANTA_KEY, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK,
                             LESSER_EGG, WINGED_EGG, FISHER_EGG)
                     .forEach(i -> out.accept(i.get()));
                 ModBlocks.BLOCKS.getEntries().forEach(b -> out.accept(b.get()));

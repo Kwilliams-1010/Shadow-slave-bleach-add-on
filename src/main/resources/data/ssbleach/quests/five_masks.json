@@ -1,0 +1,21 @@
+{
+  "type": "story",
+  "order": 9000,
+  "min_rank": "sleeper",
+  "icon": "ssbleach:mask_shard",
+  "objectives": [
+    {
+      "type": "kill",
+      "count": 5,
+      "entity": "ssbleach:lesser_hollow"
+    }
+  ],
+  "rewards": {
+    "coins": 40,
+    "items": [
+      {
+        "item": "ssbleach:hell_butterfly"
+      }
+    ]
+  }
+}

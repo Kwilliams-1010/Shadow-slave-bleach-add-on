@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "ssbleach:block/court_paving_slab"
+    },
+    "type=top": {
+      "model": "ssbleach:block/court_paving_slab_top"
+    },
+    "type=double": {
+      "model": "ssbleach:block/court_paving"
+    }
+  }
+}

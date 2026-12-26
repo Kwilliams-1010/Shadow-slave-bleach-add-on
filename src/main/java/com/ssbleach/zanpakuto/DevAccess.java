@@ -19,7 +19,7 @@ public final class DevAccess {
         List<Zanpakuto> out = new ArrayList<>();
         for (Style s : Style.values()) {
             for (Element e : Element.values()) {
-                out.add(new Zanpakuto("Test", "Test", "Test", e, s, Trait.HEAVY, e.color, 0));
+                out.add(new Zanpakuto("Test", "Test", "Test", e, s, Trait.HEAVY, e.color, 0, 0, 0));
             }
         }
         return out;

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:court_paving"
+    }
+  },
+  "result": {
+    "item": "ssbleach:court_paving_slab",
+    "count": 6
+  }
+}
