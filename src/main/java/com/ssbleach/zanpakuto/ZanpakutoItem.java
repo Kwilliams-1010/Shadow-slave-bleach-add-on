@@ -77,7 +77,7 @@ public final class ZanpakutoItem extends SwordItem {
 
     @Override
     public boolean isFoil(ItemStack s) {
-        return finished(s) || super.isFoil(s);
+        return false; // it has a light of its own, and the glint would hide its colours
     }
 
     public static int form(ItemStack s) {
@@ -329,6 +329,11 @@ public final class ZanpakutoItem extends SwordItem {
     }
 
     @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> out) {
+        out.accept(com.ssbleach.client.SceneView.HOLD);
+    }
+
+    @Override
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
         Zanpakuto z = of(s);
         if (z == null) {
@@ -336,6 +341,10 @@ public final class ZanpakutoItem extends SwordItem {
             return;
         }
         out.add(Component.literal(z.meaning()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        Rarity rare = Rarity.of(s);
+        if (rare != Rarity.STEADY) {
+            out.add(Component.translatable(rare.key()).withStyle(Style.EMPTY.withColor(rare.color)));
+        }
         out.add(Component.translatable("zanpakuto.ssbleach.kind", Component.translatable(z.element().key()), Component.translatable(z.style().key())).withStyle(ChatFormatting.GRAY));
         out.add(Component.literal("\"" + z.phrase() + "!\"").withStyle(Style.EMPTY.withColor(z.color())));
         out.add(Component.translatable("zanpakuto.ssbleach.shikai", Component.translatable(z.style().key() + ".desc")).withStyle(ChatFormatting.BLUE));

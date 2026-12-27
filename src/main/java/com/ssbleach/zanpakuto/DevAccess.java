@@ -104,6 +104,35 @@ public final class DevAccess {
         return Release.bankai(sp, z);
     }
 
+    public static void scenes(boolean on) {
+        Scenes.DEV = on;
+    }
+
+    public static void sceneTick(ServerPlayer sp) {
+        Scenes.tick(sp);
+    }
+
+    public static net.minecraft.network.chat.Component showScene(ServerPlayer sp) {
+        return Scenes.show(sp);
+    }
+
+    /** One like this whose name happens to make it that rare. */
+    public static net.minecraft.world.item.ItemStack rareBlade(ServerPlayer sp, Element e, Style style, Rarity want, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        Zanpakuto z;
+        do {
+            byte[] a = new byte[Quiz.QUESTIONS];
+            for (int k = 0; k < a.length; k++) {
+                a[k] = (byte) r.nextInt(Quiz.ANSWERS);
+            }
+            long s = r.nextLong();
+            z = Zanpakuto.forge(a, s, n -> r.nextInt(3) > 0);
+        } while (z.element() != e || z.style() != style || Rarity.of(z) != want);
+        ZanpakutoStore store = ZanpakutoStore.get(sp.server);
+        store.put(sp.getUUID(), z);
+        return ZanpakutoItem.create(z, sp, store.serial(sp.getUUID()));
+    }
+
     private DevAccess() {
     }
 

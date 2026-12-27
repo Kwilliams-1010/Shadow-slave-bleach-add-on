@@ -180,9 +180,9 @@ final class Flourish {
     static void circle(Conjured e, float age, PoseStack pose, MultiBufferSource b) {
         float s = e.size(), left = e.life() - age, fade = Mth.clamp(left / 10, 0, 1), grow = out(age / 9), turn = Math.floorMod(e.getId() * 37, 63) / 10f;
         jolt(e, age, 0, Math.min(1.4f, s * 0.14f));
-        ground(pose, b, seal((int) e.turn()), Fine.Mode.LIGHT, s * grow, 0.07f, turn + age * 0.012f, e.edge(), 0.95f * fade);
+        ground(pose, b, seal((int) e.turn()), Fine.Mode.LIGHT, s * grow, 0.07f, turn + age * 0.012f, e.edge(), (s > 5 ? 0.7f : 0.95f) * fade);
         ground(pose, b, "fx/shock", Fine.Mode.LIGHT, s * 1.3f * out(age / 10), 0.09f, turn, e.core(), 1 - Mth.clamp(age / 11, 0, 1));
-        ground(pose, b, "fx/soft", Fine.Mode.LIGHT, s * 1.5f, 0.05f, 0, e.edge(), 0.5f * fade * (1 - Mth.clamp(age / 16, 0, 1) * 0.7f));
+        ground(pose, b, "fx/soft", Fine.Mode.LIGHT, s * 1.5f, 0.05f, 0, e.edge(), (s > 5 ? 0.25f : 0.45f) * fade * (1 - Mth.clamp(age / 16, 0, 1) * 0.7f));
         int n = 10;
         for (int i = 0; i < n; i++) { // a fence of light where the ring runs, quickly gone
             float a = Mth.TWO_PI * i / n + turn;
@@ -237,6 +237,26 @@ final class Flourish {
             facing(pose, b, "fx/star", s * w * 0.72f, 0, -w * 0.36f, 0.5f + 0.12f * w, age * 0.2f * s, core, a * 0.8f);
         }
         facing(pose, b, "fx/soft", 0, 0, -deep * 0.4f, w * 0.9f, 0, edge, a * 0.32f);
+    }
+
+    /** Now and then a mote of light leaves a rare blade. */
+    static void motes(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || mc.level == null || mc.isPaused()) {
+            return;
+        }
+        for (Player p : mc.level.players()) {
+            int rare = com.ssbleach.zanpakuto.Rarity.of(p.getMainHandItem()).ordinal();
+            boolean mine = p == mc.player && mc.options.getCameraType().isFirstPerson() && !SceneView.running();
+            if (rare == 0 || mine || p.isInvisible() || p.tickCount % (rare == 2 ? 4 : 9) != 0 || p.distanceToSqr(mc.gameRenderer.getMainCamera().getPosition()) > 900) {
+                continue;
+            }
+            var r = mc.level.random;
+            float a = p.yBodyRot * Mth.DEG_TO_RAD;
+            double out = 0.2 + r.nextDouble() * 1.1, side = 0.38;
+            Vec3 at = p.position().add(-Mth.cos(a) * side - Mth.sin(a) * out, 0.75 + r.nextDouble() * 0.5 + out * 0.25, -Mth.sin(a) * side + Mth.cos(a) * out);
+            mc.level.addParticle(Spark.glow(ZanpakutoItem.of(p.getMainHandItem()).color(), 0.5f), at.x, at.y, at.z, 0, 0.02, 0);
+        }
     }
 
     private static void sparks(Level level, Vec3 at, float s, int element, int rgb, int n) {
@@ -322,7 +342,7 @@ final class Flourish {
             pose.scale(way, 1, 1);
             float turn = Mth.lerp(out(t), 3.4f, 0.1f);
             ground(pose, buffers, "fx/arc", Fine.Mode.LIGHT, r, 0, turn, z.color(), a);
-            ground(pose, buffers, "fx/arc", Fine.Mode.LIGHT, r * 0.985f, 0.015f, turn + 0.05f, 0xFFFFFF, a * 0.6f);
+            ground(pose, buffers, "fx/arc", Fine.Mode.LIGHT, r * 0.985f, 0.015f, turn + 0.05f, 0xFFFFFF, a * 0.9f);
             pose.popPose();
         }
         buffers.endBatch(Fine.of(Fine.at("fx/arc"), Fine.Mode.LIGHT));

@@ -137,17 +137,28 @@ public final class Release {
         if (!ready(sp, BANKAI, Rank.TRANSCENDENT, BANKAI_COST)) {
             return false;
         }
+        if (Scenes.in(sp)) {
+            return false;
+        }
         PlayerSoulApi.spend(sp, BANKAI_COST, BANKAI);
-        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, sp.server.overworld().getGameTime() + Math.round(BANKAI_TICKS * (Shihakusho.wearsHaori(sp) ? Shihakusho.HAORI_BANKAI : 1f)));
-        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_FROM, sp.server.overworld().getGameTime());
         PlayerSoulApi.setCooldown(sp, BANKAI, BANKAI_COOLDOWN);
+        Rarity r = Rarity.of(sp.getMainHandItem());
+        if (!Scenes.begin(sp, z, r, true, () -> awaken(sp, z, Math.round(r.scene * (1 - Scenes.PEAK))))) {
+            awaken(sp, z, 0);
+        }
+        return true;
+    }
+
+    /** @param more ticks on top, for whatever is left of the scene it opened in */
+    private static void awaken(ServerPlayer sp, Zanpakuto z, int more) {
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, sp.server.overworld().getGameTime() + more + Math.round(BANKAI_TICKS * (Shihakusho.wearsHaori(sp) ? Shihakusho.HAORI_BANKAI : 1f)));
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_FROM, sp.server.overworld().getGameTime());
         turn(sp, z);
         com.ssbleach.kin.Kindred.changed(sp);
         com.ssbleach.fx.Conjured.seal(sp.serverLevel(), sp.position(), 6, z.element().ordinal(), z.color(), 0xFFFFFF, 6, 50);
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);
         sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name()).withStyle(s -> s.withColor(z.color())), true);
-        return true;
     }
 
     static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {

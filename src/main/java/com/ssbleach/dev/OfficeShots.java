@@ -119,6 +119,7 @@ final class OfficeShots {
             sp.getInventory().clearContent();
             PlayerSoulApi.setRank(sp, Rank.SUPREME);
             com.ssbleach.realm.Ladder.grant(sp, 7);
+            com.ssbleach.zanpakuto.Scenes.want(sp, false);
             KinProbe.become(sp, Kin.REAPER);
         });
         server(100, sp -> sp.setGameMode(GameType.SURVIVAL));

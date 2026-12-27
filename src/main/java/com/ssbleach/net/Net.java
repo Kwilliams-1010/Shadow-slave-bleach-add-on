@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -73,6 +73,16 @@ public final class Net {
     private record ShowKin(java.util.UUID who, int is, int look, int[] paint) {
     }
 
+    /** Somebody's blade is showing itself. Its owner's camera goes with it; everyone else sees them raise it. */
+    private record Scene(int who, int length, int rarity, int element, int color, float yaw, String name, String meaning, String phrase) {
+    }
+
+    private record SceneOver(int who) {
+    }
+
+    private record SkipScene() {
+    }
+
     private Net() {
     }
 
@@ -80,6 +90,7 @@ public final class Net {
         registerTalk();
         registerKin();
         registerWithin();
+        registerScenes();
         CHANNEL.registerMessage(0, OpenQuiz.class, (m, b) -> { }, b -> new OpenQuiz(), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientQuiz::open));
             ctx.get().setPacketHandled(true);
@@ -186,6 +197,48 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static void registerScenes() {
+        CHANNEL.registerMessage(11, Scene.class, (m, b) -> {
+            b.writeVarInt(m.who);
+            b.writeVarInt(m.length);
+            b.writeVarInt(m.rarity);
+            b.writeVarInt(m.element);
+            b.writeInt(m.color);
+            b.writeFloat(m.yaw);
+            b.writeUtf(m.name);
+            b.writeUtf(m.meaning);
+            b.writeUtf(m.phrase);
+        }, b -> new Scene(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readInt(), b.readFloat(), b.readUtf(), b.readUtf(), b.readUtf()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.SceneView.begin(m.who, m.length, m.rarity, m.element, m.color, m.yaw, m.name, m.meaning, m.phrase)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(12, SceneOver.class, (m, b) -> b.writeVarInt(m.who), b -> new SceneOver(b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.SceneView.over(m.who)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(13, SkipScene.class, (m, b) -> { }, b -> new SkipScene(), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null) {
+                    com.ssbleach.zanpakuto.Scenes.end(from);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void scene(ServerPlayer who, int length, int rarity, com.ssbleach.zanpakuto.Zanpakuto z, float yaw) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> who), new Scene(who.getId(), length, rarity, z.element().ordinal(), z.color(), yaw, z.name(), z.meaning(), z.phrase()));
+    }
+
+    public static void sceneOver(ServerPlayer who) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> who), new SceneOver(who.getId()));
+    }
+
+    public static void skipScene() {
+        CHANNEL.sendToServer(new SkipScene());
     }
 
     public static void useArt(boolean weapon) {

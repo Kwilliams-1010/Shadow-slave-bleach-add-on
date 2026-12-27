@@ -115,6 +115,7 @@ final class ArtShots {
             sp.getInventory().clearContent();
             PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
             com.ssbleach.realm.Ladder.grant(sp, 7);
+            com.ssbleach.zanpakuto.Scenes.want(sp, false);
             sp.serverLevel().setDayTime(13400);
             KinProbe.become(sp, Kin.REAPER);
         });

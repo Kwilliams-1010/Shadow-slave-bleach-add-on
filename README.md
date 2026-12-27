@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 1.6.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 1.7.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -75,6 +75,8 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `hollow/Might.java`: how tough each boss is, and how much each extra player adds.
 - `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py`, `tools/plummet.py` and `tools/palace.py`. Health, damage and timing are at the top of each one.
 - `item/`: Zangetsu, Meridian's bow, Omoshi's weight, the robes, the Captain's Haori, Soul Candy and the materials.
+- `zanpakuto/Rarity.java`, `Scenes.java` and `client/SceneView.java`: rare blades, what happens round them when they open, and the camera that films it.
+- `client/Fine.java` and `FineModel.java`: items draw from their own large, smoothly filtered pictures (`textures/fine/`), not from the sheet every mod shares. `client/Flourish.java`: the light round moves, with pictures by `tools/fx.py`.
 - `captain/`: Byakuya, Hitsugaya, Yamamoto and Aizen, with their Bankai and Memories, and freezing and binding. Damage, costs and cooldowns are in each captain's own file.
 - `fx/`: the add-on's particles, and everything a power brings into the world (ice, swords, the dragon, slash waves).
 - `ichigo/`: the Aspect, its Bankai, the Hollow and the seal. Damage, costs and cooldowns are in `Ichigo.java`.

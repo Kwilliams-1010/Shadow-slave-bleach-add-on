@@ -77,9 +77,15 @@ public final class ZanpakutoEvents {
         com.ssbleach.realm.Realms.mark(sp, "named");
         com.ssbleach.kin.Kindred.hint(sp, answers);
         HuecoMundo.quizDone(sp);
-        sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(z.meaning())));
-        sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal(z.name()).withStyle(s -> s.withColor(z.color()))));
+        Rarity r = Rarity.of(z);
+        if (!Scenes.begin(sp, z, r, true, null)) {
+            sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(z.meaning())));
+            sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal(z.name()).withStyle(s -> s.withColor(z.color()))));
+        }
         sp.sendSystemMessage(Component.translatable("quiz.ssbleach.done", Component.literal(z.name()).withStyle(s -> s.withColor(z.color())), z.phrase()));
+        if (r != Rarity.STEADY) {
+            sp.sendSystemMessage(Component.translatable(r.key() + ".born").withStyle(s -> s.withColor(r.color)));
+        }
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 1f, 0.7f);
     }
 

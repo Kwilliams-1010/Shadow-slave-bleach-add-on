@@ -29,8 +29,10 @@ public final class ClientSetup {
         bus.addListener(KinLayer::add);
         bus.addListener(ClientKin::keys);
         bus.addListener(BladeModels::ask);
+        SceneView.listen();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::look);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::swings);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::motes);
         bus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders e) -> e.register("fine", new FineModel.Loader()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("menos_forest"), new ForestSky()));
@@ -105,8 +107,8 @@ public final class ClientSetup {
                 case BladeModels.FITTINGS -> d.fittings();
                 case BladeModels.WRAP -> d.wrap();
                 case BladeModels.INLAY -> d.inlay();
-                case BladeModels.SHINE -> dim(d.inlay(), shine(s, 0.38f, 0.62f));
-                case BladeModels.SHEEN -> dim(z.color(), shine(s, 0.10f, 0.26f));
+                case BladeModels.SHINE -> dim(gleam(s, d.inlay(), z.color()), shine(s, 0.38f, 0.62f));
+                case BladeModels.SHEEN -> dim(gleam(s, z.color(), d.inlay()), shine(s, 0.10f, 0.26f));
                 default -> 0xFFFFFF;
             };
         }, ModItems.ZANPAKUTO.get());
@@ -125,7 +127,15 @@ public final class ClientSetup {
     private static float shine(net.minecraft.world.item.ItemStack s, float asleep, float awake) {
         boolean out = ZanpakutoItem.released(s) > 0;
         double t = net.minecraft.Util.getMillis() / 1000.0 * (out ? 2.6 : 1.1);
-        return (out ? awake : asleep) * (0.82f + 0.18f * (float) Math.sin(t));
+        return (1 + 0.55f * com.ssbleach.zanpakuto.Rarity.of(s).ordinal()) * (out ? awake : asleep) * (0.82f + 0.18f * (float) Math.sin(t));
+    }
+
+    /** The light in the rarest blades drifts from one of their colours to another. */
+    private static int gleam(net.minecraft.world.item.ItemStack s, int a, int b) {
+        if (com.ssbleach.zanpakuto.Rarity.of(s) != com.ssbleach.zanpakuto.Rarity.AGELESS) {
+            return a;
+        }
+        return FastColor.ARGB32.lerp(0.5f + 0.5f * (float) Math.sin(net.minecraft.Util.getMillis() / 1400.0), 0xFF000000 | a, 0xFFFFFFFF & (0xFF000000 | b)) & 0xFFFFFF;
     }
 
     private static int dim(int rgb, float k) {

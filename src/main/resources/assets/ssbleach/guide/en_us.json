@@ -51,6 +51,23 @@
           ]
         },
         {
+          "title": "Rare Blades",
+          "lines": [
+            "Some blades are born rarer than others. Hold your cursor over yours to see. It follows from the name, so a blade you already have may turn out to be one.",
+            "",
+            "- **Radiant:** about one in five. Light burns in its engraving.",
+            "- **Ageless:** one in twenty-five. Its light never settles on one color.",
+            "",
+            "A blade finished in the **Falling Palace** becomes Radiant if it wasn't already, so everyone can get there.",
+            "",
+            "Rare blades have a **scene** of their own when you call Bankai: the camera leaves you, the ground answers, and the blade says its name. Nothing can hurt you while it lasts, and you can't hurt anything either. Rarity is for show: it doesn't make a blade hit harder.",
+            "",
+            "- **Sneak** or **jump:** skip it",
+            "- **/ssbleach scenes off** and **on:** never play them, or play them again",
+            "- **/ssbleach scenes play:** watch your own, whatever blade you have. It gives no Bankai, and anything that hits you ends it."
+          ]
+        },
+        {
           "title": "Arts",
           "lines": [
             "A blade has more to say once it's awake. **Release it first** (right-click for Shikai): it stays released for 30 seconds, and everything here works until then, or for as long as Bankai lasts.",

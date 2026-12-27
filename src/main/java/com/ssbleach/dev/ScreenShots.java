@@ -80,6 +80,10 @@ public final class ScreenShots {
             mc.setScreen(null);
             return;
         }
+        if (Boolean.getBoolean("ssbleach.scenes")) {
+            SceneShots.tick(mc, ++world);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.gallery")) {
             Gallery.tick(mc, ++world);
             return;

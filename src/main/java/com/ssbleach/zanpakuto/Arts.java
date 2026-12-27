@@ -142,7 +142,7 @@ public final class Arts {
     }
 
     /** Its colour, a little lighter: these are big. */
-    private static int pale(Zanpakuto z) {
+    static int pale(Zanpakuto z) {
         return net.minecraft.util.FastColor.ARGB32.lerp(0.15f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
     }
 

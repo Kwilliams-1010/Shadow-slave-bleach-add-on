@@ -435,6 +435,7 @@ public final class SelfTest {
         palace(server);
         offices();
         ladder();
+        rare();
         bosses();
         races();
         desert(server);
@@ -1383,6 +1384,72 @@ public final class SelfTest {
     private static net.minecraft.nbt.CompoundTag kept;
 
     /** Somebody who starts with nothing and does everything in order. */
+    /** Rare blades and the scenes they have. */
+    private static void rare() {
+        step(1, () -> {
+            fresh();
+            int[] n = new int[3];
+            java.util.Set<com.ssbleach.zanpakuto.Rarity> plain = new java.util.HashSet<>();
+            for (ItemStack s : DevAccess.made(400)) {
+                var r = com.ssbleach.zanpakuto.Rarity.of(ZanpakutoItem.of(s));
+                n[r.ordinal()]++;
+                check2(r == com.ssbleach.zanpakuto.Rarity.of(ZanpakutoItem.of(s)));
+                s.getTag().putBoolean("final", true);
+                plain.add(com.ssbleach.zanpakuto.Rarity.of(s));
+            }
+            check("some blades are rarer than others", n[0] > n[1] && n[1] > n[2] && n[2] > 0, java.util.Arrays.toString(n));
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            com.ssbleach.realm.Ladder.grant(sp, 7);
+            PlayerSoulApi.setEssence(sp, 500);
+            DevAccess.restBankai(sp);
+            DevAccess.release(sp, 0);
+            DevAccess.scenes(true);
+            sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.rareBlade(sp, com.ssbleach.zanpakuto.Element.STONE, com.ssbleach.zanpakuto.Style.WARD, com.ssbleach.zanpakuto.Rarity.AGELESS, 3));
+            var z = ZanpakutoItem.of(sp.getMainHandItem());
+            check("a rare blade's Bankai starts a scene first", DevAccess.bankai(sp, z) && com.ssbleach.zanpakuto.Scenes.in(sp) && !com.ssbleach.zanpakuto.Release.inBankai(sp), "");
+            check("and can't be asked for twice", !DevAccess.bankai(sp, z), "");
+            float had = sp.getHealth(), foe = hurt(a);
+            sp.invulnerableTime = 0;
+            sp.hurt(sp.damageSources().generic(), 3);
+            a.invulnerableTime = 0;
+            a.hurt(sp.damageSources().playerAttack(sp), 5);
+            check("nobody is hurt while it lasts", sp.getHealth() == had && hurt(a) == foe, sp.getHealth() + " " + hurt(a));
+            int opened = -1, k = 0;
+            for (; k < 200 && com.ssbleach.zanpakuto.Scenes.in(sp); k++) {
+                DevAccess.sceneTick(sp);
+                if (opened < 0 && com.ssbleach.zanpakuto.Release.inBankai(sp)) {
+                    opened = k;
+                }
+            }
+            check("it opens part of the way in, and then it's over", opened > 50 && opened < 80 && k >= 110 && k < 115, opened + " of " + k);
+            DevAccess.release(sp, 0);
+            check("only looking gives no Bankai", DevAccess.showScene(sp) == null && com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            com.ssbleach.zanpakuto.Scenes.end(sp);
+            check("even when it's skipped", !com.ssbleach.zanpakuto.Release.inBankai(sp) && !com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            DevAccess.restBankai(sp);
+            PlayerSoulApi.setEssence(sp, 500);
+            DevAccess.bankai(sp, z);
+            com.ssbleach.zanpakuto.Scenes.end(sp);
+            check("a skipped scene still ends in Bankai", com.ssbleach.zanpakuto.Release.inBankai(sp), "");
+            DevAccess.release(sp, 0);
+            DevAccess.restBankai(sp);
+            PlayerSoulApi.setEssence(sp, 500);
+            com.ssbleach.zanpakuto.Scenes.want(sp, false);
+            check("turned off, there's no scene", DevAccess.bankai(sp, z) && com.ssbleach.zanpakuto.Release.inBankai(sp) && !com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            com.ssbleach.zanpakuto.Scenes.want(sp, true);
+            DevAccess.scenes(false);
+            DevAccess.release(sp, 0);
+            DevAccess.restBankai(sp);
+            sp.getInventory().clearContent();
+        });
+    }
+
+    private static void check2(boolean ok) {
+        if (!ok) {
+            check("a blade's rarity never changes", false, "");
+        }
+    }
+
     private static void ladder() {
         step(3, () -> {
             fresh();
