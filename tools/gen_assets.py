@@ -201,13 +201,17 @@ def held(scale, bow=3.0, turn=(0,-90,55)):
     t=item-np.array([1.0,2.0,-10.0])-rot(*turn)@(grip*scale)
     return [round(float(v),3) for v in t]
 THIRD,FIRST=1.18,0.85
-def hand(bow):
-    t=held(THIRD,bow); first=[1.13,5.0,-0.3]
+# Every named sword has a length of its own, next to the blank one.
+SIZES={"zangetsu":1.34,"senbonzakura":0.93,"hyorinmaru":1.12,"shirotsuno_blade":1.22,"ryujin_jakka":1.05,"kyoka_suigetsu":0.98,"kazoe_blade":1.16,"kotae":1.08,"asauchi":0.9}
+def hand(bow, size=1.0):
+    THIRD,FIRST=globals()["THIRD"]*size,globals()["FIRST"]*(1+(size-1)*0.45); t=held(THIRD,bow)
+    u=0.9+(mesh.G-0.35-0.9)*GRIP_AT; x,y,z=mesh.place(np.float64(u),0.0,0.0,bow); grip=np.array([x/2-8, 8-y/2, z/2])
+    first=[round(float(v),3) for v in np.array([1.13,5.0,-0.3])+rot(0,-90,32)@(grip*(globals()["FIRST"]-FIRST))]      # the grip stays where it was
     d={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":t,"scale":[THIRD]*3},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":t,"scale":[THIRD]*3},
        "firstperson_righthand":{"rotation":[0,-90,32],"translation":first,"scale":[FIRST]*3},"firstperson_lefthand":{"rotation":[0,90,-32],"translation":first,"scale":[FIRST]*3}}
     return {**d,"ground":{"translation":[0,2,0],"scale":[0.7,0.7,0.7]},"fixed":{"rotation":[0,180,0]}}
-def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0, carving=None):
-    return obj(m, hand(bow), steel="mesh/"+steel, metal="mesh/"+metal, guard="mesh/guard_"+guard, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}), **({"carving":"mesh/carving_"+carving} if carving else {}))
+def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0, carving=None, size=1.0):
+    return obj(m, hand(bow, size), steel="mesh/"+steel, metal="mesh/"+metal, guard="mesh/guard_"+guard, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}), **({"carving":"mesh/carving_"+carving} if carving else {}))
 # The players' own blades: one little model for each part, which BladeModels.java puts together.
 def part(name, m, tex, *mats): dump(f"models/item/part/{name}.json", obj(m, {}, **{k: "mesh/"+tex for k in mats}))
 os.makedirs(os.path.join(root,"models/item/part"),exist_ok=True)
@@ -225,11 +229,11 @@ part("grip","part_grip","grip","grip"); part("fittings","part_fittings","fitting
 for f in sorted(os.listdir(os.path.join(root,"textures/item/mesh"))):
     if f.startswith("icon_"): dump(f"models/item/part/{f[:-4]}.json", fine("flat", {}, [{"texture":f[:-4],"mode":"clear"}], "steel"))
 model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank",guard="blank"), "zanpakuto_blank")
-z=katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9,"zangetsu")
+z=katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9,"zangetsu",SIZES["zangetsu"])
 model("zangetsu", z, "zangetsu")
 for n, w_, m_, bow_ in (("senbonzakura","wind","metal_rose",3.3),("hyorinmaru","ice","metal_frost",2.6),("shirotsuno_blade","flame","metal_bone",4.0),("ryujin_jakka","flame","metal_ember",2.2),("kyoka_suigetsu","moon","metal_mirror",3.7),("kazoe_blade","stone","metal_brass",2.9),("kotae","line","metal_dawn",3.1)):
-    model(n, katana(n,"steel_"+n,m_,m_,"wrap_"+n,w_,n,bow_,n), n)
-model("asauchi", katana("katana_blank","steel_asauchi","fitting","fitting","weave_1",guard="asauchi"), "asauchi")
+    model(n, katana(n,"steel_"+n,m_,m_,"wrap_"+n,w_,n,bow_,n,SIZES[n]), n)
+model("asauchi", katana("katana_blank","steel_asauchi","fitting","fitting","weave_1",guard="asauchi",size=SIZES["asauchi"]), "asauchi")
 PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},"thirdperson_lefthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},
  "ground":{"translation":[0,2,0],"scale":[0.5,0.5,0.5]},"fixed":{"rotation":[0,180,0]},"head":{"rotation":[0,180,0],"translation":[0,13,7]}}

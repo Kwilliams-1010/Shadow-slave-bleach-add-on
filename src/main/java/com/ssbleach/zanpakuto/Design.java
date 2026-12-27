@@ -14,9 +14,11 @@ import java.util.Random;
  * @param wrap     colour of the grip
  * @param inlay    colour set into the engraving
  * @param arm      which of its style's two weapons it turns into when it's released
+ * @param size     how long it is next to others of its kind, 1 being the middle
  */
-public record Design(int grain, int carving, int cut, int weave, int fittings, int wrap, int inlay, int arm) {
+public record Design(int grain, int carving, int cut, int weave, int fittings, int wrap, int inlay, int arm, float size) {
     public static final int GRAINS = 6, CARVINGS = 4, CUTS = 8, WEAVES = 6, ARMS = 2;
+    public static final float SHORT = 0.88f, LONG = 1.14f;
     /** Gold, silver, copper, black iron, rose gold, old bronze, pale steel-blue. */
     private static final int[] METALS = {0xF2CE78, 0xEEF1F6, 0xDB8E62, 0x5C6070, 0xF0B4A8, 0xA98C5A, 0xB9CCE2};
 
@@ -34,7 +36,7 @@ public record Design(int grain, int carving, int cut, int weave, int fittings, i
         };
         int wrap = rgb(c[0] + turn, 0.35f + 0.5f * r.nextFloat(), 0.3f + 0.5f * r.nextFloat());
         int inlay = rgb(c[0] + (r.nextFloat() - 0.5f) * 0.16f + (r.nextInt(3) == 0 ? 0.5f : 0), Math.min(0.75f, c[1] * 0.8f + 0.15f), 1);
-        return new Design(r.nextInt(GRAINS), r.nextInt(CARVINGS), r.nextInt(CUTS), r.nextInt(WEAVES), metal, wrap, inlay, r.nextInt(ARMS));
+        return new Design(r.nextInt(GRAINS), r.nextInt(CARVINGS), r.nextInt(CUTS), r.nextInt(WEAVES), metal, wrap, inlay, r.nextInt(ARMS), SHORT + (LONG - SHORT) * r.nextFloat());
     }
 
     static float[] hsv(int rgb) {

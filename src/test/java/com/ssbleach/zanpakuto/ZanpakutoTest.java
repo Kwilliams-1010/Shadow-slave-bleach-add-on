@@ -107,4 +107,15 @@ class ZanpakutoTest {
             assertTrue(n > 80, k + " " + n);
         });
     }
+
+    @Test
+    void bladesAreNotAllAsLong() {
+        Set<Integer> sizes = new HashSet<>();
+        for (int i = 0; i < 300; i++) {
+            float s = Design.of(Zanpakuto.forge(answers(i), i * 7919L, n -> false)).size();
+            assertTrue(s >= Design.SHORT && s <= Design.LONG, "" + s);
+            sizes.add(Math.round(s * 100));
+        }
+        assertTrue(sizes.size() > 20, sizes.toString());
+    }
 }

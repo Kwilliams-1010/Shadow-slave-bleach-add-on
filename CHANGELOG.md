@@ -2,6 +2,14 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 1.8.1 (2026-12-27): Every weapon its own size
+
+- Each of the 16 released weapons has its own size. The scythe, glaive, great hammer and great cleaver are much bigger; the fans and short blades are smaller.
+- Every player's own blade is a little longer or shorter than others of its kind, following from its name.
+- The Aspects' swords and the story bosses' swords each have their own length too. Zangetsu is the longest.
+- The scythe, glaive, hooked chain and great cleaver are turned over, so their edges face the ground.
+- The light behind a swing grows with the weapon.
+
 ## 1.8.0 (2026-12-27): More Shikai, more Bankai, more cutscenes
 
 - **Four new kinds of Shikai**, making eight:

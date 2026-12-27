@@ -348,7 +348,7 @@ final class Flourish {
             }
             int loose = ZanpakutoItem.released(p.getMainHandItem());
             boolean mine = p == mc.player && mc.options.getCameraType().isFirstPerson();
-            float a = Mth.sin(t * Mth.PI) * (loose == 0 ? 0.42f : loose == 1 ? 0.8f : 1) * (mine ? 0.6f : 1), r = (loose == 2 ? 2.7f : loose == 1 ? 2.2f : 1.8f);
+            float a = Mth.sin(t * Mth.PI) * (loose == 0 ? 0.42f : loose == 1 ? 0.8f : 1) * (mine ? 0.6f : 1), r = (loose == 2 ? 2.7f : loose == 1 ? 2.2f : 1.8f) * (0.55f + 0.45f * BladeModels.size(p.getMainHandItem()));
             int way = (p.tickCount - (int) (t * 6)) / 7 % 2 == 0 ? 1 : -1;
             pose.pushPose();
             pose.translate(Mth.lerp(e.getPartialTick(), p.xOld, p.getX()) - eye.x, Mth.lerp(e.getPartialTick(), p.yOld, p.getY()) - eye.y + p.getBbHeight() * (mine ? 0.62f : 0.66f), Mth.lerp(e.getPartialTick(), p.zOld, p.getZ()) - eye.z);

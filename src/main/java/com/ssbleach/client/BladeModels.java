@@ -1,6 +1,7 @@
 package com.ssbleach.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.ssbleach.SsBleach;
 import com.ssbleach.client.FineModel.Layer;
 import com.ssbleach.zanpakuto.Design;
@@ -29,6 +30,7 @@ import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** Puts each player's zanpakutō together from its parts. A combination is built the first time it's seen, then kept. */
@@ -102,6 +104,36 @@ final class BladeModels {
             {new Spot(4.6f, 0, 0.98f), new Spot(-6.8f, 180, 0.6f)}, {new Spot(5.0f, 0, 0.7f), new Spot(-5.0f, 180, 0.7f)},
             {new Spot(15.6f, 0, 0.8f), new Spot(-9.6f, 180, 0.65f)}, {new Spot(3.8f, 0, 1.05f), new Spot(-6.8f, 180, 0.65f)}};
 
+    /**
+     * How a weapon is held: how big it is in Shikai and in Bankai, how far its head is lifted, and whether it's turned over so its edge faces the ground.
+     * The point that stays in the fist is where it all turns.
+     */
+    private record Hold(float shikai, float bankai, float lift, boolean over) {
+        float size(int out) {
+            return out == 2 ? bankai : out == 1 ? shikai : 1;
+        }
+    }
+
+    private static final Hold SEALED = new Hold(1, 1, 0, false), BOW = new Hold(1.08f, 1.22f, 0, false), CLAW = new Hold(1.12f, 1.3f, 0, false);
+    /** In the same order as the spots. */
+    private static final Hold[] HOLDS = {new Hold(1.12f, 1.18f, 0, false), new Hold(1.6f, 1.45f, 14, true), new Hold(0.86f, 0.9f, 0, false), new Hold(1.0f, 1.08f, 0, false),
+            new Hold(1.2f, 1.15f, 0, false), new Hold(1.95f, 1.75f, 30, true), new Hold(1.3f, 1.3f, 0, false), new Hold(1.22f, 1.2f, 0, false),
+            new Hold(0.95f, 1.0f, 8, true), new Hold(1.36f, 1.3f, 0, false), new Hold(0.9f, 0.96f, 0, false), new Hold(1.06f, 1.12f, 0, false),
+            new Hold(0.92f, 1.0f, 0, false), new Hold(1.02f, 1.06f, 0, false), new Hold(1.6f, 1.42f, 14, false), new Hold(1.45f, 1.36f, 10, true)};
+    /** Next to an ordinary sword, how big this one is in the hand right now. */
+    static float size(ItemStack s) {
+        Zanpakuto z = ZanpakutoItem.of(s);
+        if (z == null) {
+            return 1;
+        }
+        Design d = Design.of(z);
+        int form = ZanpakutoItem.form(s), out = Math.min(2, ZanpakutoItem.released(s));
+        Hold h = form == ZanpakutoItem.BOW_FORM ? BOW : form != ZanpakutoItem.BLADE_FORM ? CLAW : out == 0 ? SEALED : HOLDS[z.style().ordinal() * 2 + d.arm()];
+        return d.size() * h.size(out);
+    }
+
+    private static final float GRIP_X = 6.2f / 32, GRIP_Y = 1 - 25.0f / 32, LEAN = 11.3f;
+
     private static String arm(Look l) {
         return "arm_" + name(l.style) + "_" + l.arm + "_";
     }
@@ -112,7 +144,7 @@ final class BladeModels {
         List<Layer> out = new ArrayList<>();
         Spot[] spots = SPOTS[l.style.ordinal() * 2 + l.arm];
         // in the hand it stands where the sword's grip was, leaning the way the sword did
-        Matrix4f all = icon ? new Matrix4f() : place(6.2f / 32, 1 - 25.0f / 32, 11.3f, l.out == 2 ? 1.42f : 1.08f, FIST_X / 32, 1 - FIST_Y / 32);
+        Matrix4f all = icon ? new Matrix4f() : place(GRIP_X, GRIP_Y, LEAN, l.out == 2 ? 1.42f : 1.08f, FIST_X / 32, 1 - FIST_Y / 32);
         for (int i = l.out == 2 ? 1 : 0; i >= 0; i--) {
             Spot s = i == 0 && l.out == 2 ? new Spot(spots[0].u, spots[0].turn, spots[0].size * 1.25f) : spots[i];
             out.addAll(moved(gather(models, ornament(l.element, icon), icon), new Matrix4f(all).mul(s.on(FIST_X, FIST_Y)), icon));
@@ -236,6 +268,18 @@ final class BladeModels {
                     }
                     Design d = Design.of(z);
                     int form = ZanpakutoItem.form(s), out = Math.min(2, ZanpakutoItem.released(s));
+                    BakedModel m = parts(z, d, form, out);
+                    if (form == ZanpakutoItem.BOW_FORM) {
+                        return new Held(m, BOW, d.size() * BOW.size(out), 8.6f / 32, 1 - 8.6f / 32);
+                    }
+                    if (form != ZanpakutoItem.BLADE_FORM) {
+                        return new Held(m, CLAW, d.size() * CLAW.size(out), 13.3f / 32, 1 - 18.7f / 32);
+                    }
+                    Hold h = out == 0 ? SEALED : HOLDS[z.style().ordinal() * 2 + d.arm()];
+                    return new Held(m, h, d.size() * h.size(out), GRIP_X, GRIP_Y);
+                }
+
+                private BakedModel parts(Zanpakuto z, Design d, int form, int out) {
                     if (form != ZanpakutoItem.BLADE_FORM) {
                         boolean bow = form == ZanpakutoItem.BOW_FORM;
                         String f = bow ? "bow" : "claw";
@@ -269,6 +313,38 @@ final class BladeModels {
             }
         }
         return sorted(out);
+    }
+
+    /** One blade in somebody's hand. The parts are shared with others like it; the size isn't. */
+    private static final class Held extends BakedModelWrapper<BakedModel> {
+        private final Hold hold;
+        private final float size, x, y;
+
+        Held(BakedModel parts, Hold hold, float size, float x, float y) {
+            super(parts);
+            this.hold = hold;
+            this.size = size;
+            this.x = x - 0.5f;
+            this.y = y - 0.5f;
+        }
+
+        @Override
+        public BakedModel applyTransform(ItemDisplayContext where, PoseStack pose, boolean left) {
+            BakedModel m = super.applyTransform(where, pose, left);
+            boolean own = where.firstPerson();
+            if (own || where == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || where == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+                float s = own ? 1 + (size - 1) * 0.45f : size; // a big one mustn't fill your own view
+                pose.translate(x, y, 0);
+                pose.mulPose(Axis.ZP.rotationDegrees(own ? 0 : -hold.lift));
+                if (hold.over) {
+                    float a = (45 + LEAN) * Mth.DEG_TO_RAD;
+                    pose.mulPose(new Quaternionf().rotationAxis(Mth.PI, Mth.cos(a), Mth.sin(a), 0)); // round its own haft
+                }
+                pose.scale(s, s, s);
+                pose.translate(-x, -y, 0);
+            }
+            return m;
+        }
     }
 
     /** Stands and turns exactly like the blank sword, but shows its own parts. */
