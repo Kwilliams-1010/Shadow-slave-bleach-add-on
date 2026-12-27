@@ -2,22 +2,57 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/kyoka_suigetsu.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "kyoka_suigetsu",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_kyoka_suigetsu",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "metal_mirror"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_kyoka_suigetsu"
+      },
+      {
+        "part": "collar",
+        "texture": "metal_mirror"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "wrap_kyoka_suigetsu",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "temper",
+        "texture": "temper_moon",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "carving",
+        "texture": "carving_kyoka_suigetsu",
+        "mode": "clear"
+      },
+      {
+        "part": "carving",
+        "texture": "carving_kyoka_suigetsu",
+        "mode": "glow",
+        "strength": 0.55
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_kyoka_suigetsu",
-      "metal": "ssbleach:item/mesh/metal_mirror",
-      "guard": "ssbleach:item/mesh/guard_kyoka_suigetsu",
-      "collar": "ssbleach:item/mesh/metal_mirror",
-      "wrap": "ssbleach:item/mesh/wrap_kyoka_suigetsu",
-      "grip": "ssbleach:item/mesh/grip",
-      "temper": "ssbleach:item/mesh/temper_moon",
-      "particle": "ssbleach:item/mesh/steel_kyoka_suigetsu",
-      "carving": "ssbleach:item/mesh/carving_kyoka_suigetsu"
+      "particle": "ssbleach:item/bit/kyoka_suigetsu"
     },
     "display": {
       "thirdperson_righthand": {
@@ -111,10 +146,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/kyoka_suigetsu",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/kyoka_suigetsu"
-      }
+        "particle": "ssbleach:item/bit/kyoka_suigetsu"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/kyoka_suigetsu"
   }
 }

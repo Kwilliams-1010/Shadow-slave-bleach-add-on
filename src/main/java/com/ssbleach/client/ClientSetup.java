@@ -29,6 +29,7 @@ public final class ClientSetup {
         bus.addListener(KinLayer::add);
         bus.addListener(ClientKin::keys);
         bus.addListener(BladeModels::ask);
+        bus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders e) -> e.register("fine", new FineModel.Loader()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("menos_forest"), new ForestSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("court_of_zero"), new HuecoSky()));
@@ -40,6 +41,7 @@ public final class ClientSetup {
             e.register(SsBleach.id("still_water"), new StillSky());
         });
         bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SkinnedMesh::reload));
+        bus.addListener((net.minecraftforge.client.event.ModelEvent.BakingCompleted e) -> FineModel.forget());
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.LESSER_HOLLOW.get(), HollowRenderers.Lesser::new);
             e.registerEntityRenderer(ModEntities.WINGED_HOLLOW.get(), HollowRenderers.Winged::new);
@@ -101,6 +103,8 @@ public final class ClientSetup {
                 case BladeModels.FITTINGS -> d.fittings();
                 case BladeModels.WRAP -> d.wrap();
                 case BladeModels.INLAY -> d.inlay();
+                case BladeModels.SHINE -> dim(d.inlay(), shine(s, 0.38f, 0.62f));
+                case BladeModels.SHEEN -> dim(z.color(), shine(s, 0.10f, 0.26f));
                 default -> 0xFFFFFF;
             };
         }, ModItems.ZANPAKUTO.get());
@@ -113,5 +117,17 @@ public final class ClientSetup {
         e.register((s, layer) -> layer == 2 ? 0xFF7A2E : 0xFFFFFF, ModItems.RYUJIN_JAKKA.get());
         e.register((s, layer) -> layer == 2 ? 0xFFCE70 : 0xFFFFFF, ModItems.KAZOE_BLADE.get());
         e.register((s, layer) -> layer == 2 ? 0xC9A6FF : 0xFFFFFF, ModItems.KYOKA_SUIGETSU.get());
+    }
+
+    /** How brightly a blade's own light burns just now: a slow breath, stronger once it's released. */
+    private static float shine(net.minecraft.world.item.ItemStack s, float asleep, float awake) {
+        boolean out = ZanpakutoItem.released(s) > 0;
+        double t = net.minecraft.Util.getMillis() / 1000.0 * (out ? 2.6 : 1.1);
+        return (out ? awake : asleep) * (0.82f + 0.18f * (float) Math.sin(t));
+    }
+
+    private static int dim(int rgb, float k) {
+        k = Math.min(1, k);
+        return (int) ((rgb >> 16 & 255) * k) << 16 | (int) ((rgb >> 8 & 255) * k) << 8 | (int) ((rgb & 255) * k);
     }
 }

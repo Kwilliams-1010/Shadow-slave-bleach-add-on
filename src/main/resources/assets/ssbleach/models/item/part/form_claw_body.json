@@ -1,13 +1,15 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/form_claw_body.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "form_claw_body",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "form_claw_body"
+    }
+  ],
   "textures": {
-    "skin": "ssbleach:item/mesh/form_claw_body",
-    "particle": "ssbleach:item/mesh/form_claw_body"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

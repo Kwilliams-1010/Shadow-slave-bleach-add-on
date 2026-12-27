@@ -2,6 +2,7 @@ package com.ssbleach.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.ssbleach.SsBleach;
+import com.ssbleach.client.FineModel.Layer;
 import com.ssbleach.zanpakuto.Design;
 import com.ssbleach.zanpakuto.Element;
 import com.ssbleach.zanpakuto.Style;
@@ -16,16 +17,14 @@ import javax.annotation.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import org.joml.Matrix3f;
@@ -35,12 +34,17 @@ import org.joml.Vector3f;
 /** Puts each player's zanpakutō together from its parts. A combination is built the first time it's seen, then kept. */
 final class BladeModels {
     static final int STEEL = 1, TEMPER = 2, FITTINGS = 3, WRAP = 4, INLAY = 5, PLAIN = -1;
+    /** The light that comes off the engravings, and off the temper line or whatever its element grew. */
+    static final int SHINE = 6, SHEEN = 7;
 
     /** Everything that changes the shape or the pictures. Colours are not in it: they're tints. */
     private record Look(Style style, Element element, int grain, int carving, int cut, int weave, int form, int arm, int out) {
     }
 
-    private record Part(String model, int tint) {
+    private record Part(String model, int tint, boolean glows) {
+        Part(String model, int tint) {
+            this(model, tint, false);
+        }
     }
 
     private BladeModels() {
@@ -53,7 +57,8 @@ final class BladeModels {
     /** In drawing order: what is laid over something comes after it. */
     private static List<Part> solid(Look l) {
         return List.of(new Part("steel_" + l.grain, STEEL), new Part("grip", PLAIN), new Part("fittings", FITTINGS), new Part("guard_" + name(l.style) + "_" + l.cut, FITTINGS),
-                new Part("wrap_" + l.weave, WRAP), new Part("temper_" + name(l.element), TEMPER), new Part("carving_" + name(l.element) + "_" + l.carving, INLAY));
+                new Part("wrap_" + l.weave, WRAP), new Part("temper_" + name(l.element), TEMPER), new Part("carving_" + name(l.element) + "_" + l.carving, INLAY),
+                new Part("temper_" + name(l.element), SHEEN, true), new Part("carving_" + name(l.element) + "_" + l.carving, SHINE, true));
     }
 
     private static List<Part> flat(Look l) {
@@ -64,7 +69,13 @@ final class BladeModels {
     /** The other shapes a blade can take: a body that's always the same, and the parts that carry its owner's colours. */
     private static List<Part> forms(String f, boolean icon) {
         String p = (icon ? "icon_" : "") + "form_" + f + "_";
-        return List.of(new Part(p + "body", STEEL), new Part(p + "trim", FITTINGS), new Part(p + "light", INLAY));
+        return icon ? List.of(new Part(p + "body", STEEL), new Part(p + "trim", FITTINGS), new Part(p + "light", INLAY))
+                : List.of(new Part(p + "body", STEEL), new Part(p + "trim", FITTINGS), new Part(p + "light", INLAY), new Part(p + "light", SHINE, true));
+    }
+
+    private static List<Part> ornament(Element e, boolean icon) {
+        String p = (icon ? "icon_orn_" : "orn_") + name(e);
+        return icon ? List.of(new Part(p, TEMPER)) : List.of(new Part(p, TEMPER), new Part(p, SHEEN, true));
     }
 
     /** A place on a weapon's picture where an ornament sits: how far along from the fist, how much it's turned, and how big. */
@@ -92,28 +103,32 @@ final class BladeModels {
     }
 
     /** The weapon it turns into, in its own colours, with what its element grows on it. */
-    private static List<BakedQuad> released(Map<ResourceLocation, BakedModel> models, Look l, boolean icon) {
+    private static List<Layer> released(Map<ResourceLocation, BakedModel> models, Look l, boolean icon) {
         String p = icon ? "icon_" : "";
-        List<BakedQuad> out = new ArrayList<>();
+        List<Layer> out = new ArrayList<>();
         Spot[] spots = SPOTS[l.style.ordinal() * 2 + l.arm];
         // in the hand it stands where the sword's grip was, leaning the way the sword did
         Matrix4f all = icon ? new Matrix4f() : place(6.2f / 32, 1 - 25.0f / 32, 11.3f, l.out == 2 ? 1.42f : 1.08f, FIST_X / 32, 1 - FIST_Y / 32);
         for (int i = l.out == 2 ? 1 : 0; i >= 0; i--) {
             Spot s = i == 0 && l.out == 2 ? new Spot(spots[0].u, spots[0].turn, spots[0].size * 1.25f) : spots[i];
-            out.addAll(moved(gather(models, List.of(new Part(p + "orn_" + name(l.element), TEMPER)), icon), new Matrix4f(all).mul(s.on(FIST_X, FIST_Y)), icon));
+            out.addAll(moved(gather(models, ornament(l.element, icon), icon), new Matrix4f(all).mul(s.on(FIST_X, FIST_Y)), icon));
         }
         String a = p + arm(l);
-        out.addAll(moved(gather(models, List.of(new Part(a + "body", STEEL), new Part(a + "trim", FITTINGS), new Part(a + "light", INLAY)), icon), all, icon));
-        return List.copyOf(out);
+        List<Part> weapon = new ArrayList<>(List.of(new Part(a + "body", STEEL), new Part(a + "trim", FITTINGS), new Part(a + "light", INLAY)));
+        if (!icon) {
+            weapon.add(new Part(a + "light", SHINE, true));
+        }
+        out.addAll(moved(gather(models, weapon, icon), all, icon));
+        return sorted(out);
     }
 
     /** A bow or claws stay what they are, but they grow the same things. */
-    private static List<BakedQuad> grown(Map<ResourceLocation, BakedModel> models, Look l, String f, boolean icon) {
-        List<BakedQuad> out = new ArrayList<>();
+    private static List<Layer> grown(Map<ResourceLocation, BakedModel> models, Look l, String f, boolean icon) {
+        List<Layer> out = new ArrayList<>();
         if (l.out > 0) {
             boolean bow = f.equals("bow");
             boolean big = l.out == 2;
-            List<BakedQuad> orn = gather(models, List.of(new Part((icon ? "icon_" : "") + "orn_" + name(l.element), TEMPER)), icon);
+            List<Layer> orn = gather(models, ornament(l.element, icon), icon);
             if (bow) {
                 out.addAll(moved(orn, place(8.6f / 32, 1 - 8.6f / 32, 90, big ? 0.95f : 0.66f, 0.5f, 0.5f), icon));
             } else { // at both ends of the bar
@@ -123,10 +138,23 @@ final class BladeModels {
             }
         }
         out.addAll(gather(models, forms(f, icon), icon));
+        return sorted(out);
+    }
+
+    /** Light goes over everything else, and neighbours with the same picture become one. */
+    private static List<Layer> sorted(List<Layer> in) {
+        List<Layer> out = new ArrayList<>();
+        for (boolean light : new boolean[] {false, true}) {
+            in.stream().filter(l -> (l.mode() == Fine.Mode.GLOW) == light).forEach(l -> FineModel.join(out, l.picture(), l.mode(), l.quads()));
+        }
         return List.copyOf(out);
     }
 
-    private static List<BakedQuad> moved(List<BakedQuad> in, Matrix4f m, boolean flat) {
+    private static List<Layer> moved(List<Layer> in, Matrix4f m, boolean flat) {
+        return in.stream().map(l -> new Layer(l.picture(), l.mode(), turned(l.quads(), m, flat))).toList();
+    }
+
+    private static List<BakedQuad> turned(List<BakedQuad> in, Matrix4f m, boolean flat) {
         List<BakedQuad> out = new ArrayList<>(in.size());
         Vector3f p = new Vector3f();
         Matrix3f turn = new Matrix3f(m).normal();
@@ -223,61 +251,41 @@ final class BladeModels {
         }
     }
 
-    private static List<BakedQuad> gather(Map<ResourceLocation, BakedModel> models, List<Part> parts, boolean frontOnly) {
-        List<BakedQuad> out = new ArrayList<>();
-        RandomSource random = RandomSource.create(0);
+    private static List<Layer> gather(Map<ResourceLocation, BakedModel> models, List<Part> parts, boolean flat) {
+        List<Layer> out = new ArrayList<>();
         for (Part p : parts) {
-            BakedModel m = models.get(at(p.model));
-            if (m == null) {
+            if (!(models.get(at(p.model)) instanceof FineModel.Baked m)) {
                 SsBleach.LOG.error("The sword part {} is missing", p.model);
                 continue;
             }
-            for (BakedQuad q : m.getQuads(null, null, random)) {
-                if (!frontOnly || q.getDirection() == Direction.SOUTH) {
-                    out.add(new BakedQuad(q.getVertices(), p.tint, q.getDirection(), q.getSprite(), q.isShade()));
+            for (Layer l : m.layers) {
+                if (l.mode() != Fine.Mode.GLOW) {
+                    out.add(new Layer(l.picture(), p.glows ? Fine.Mode.GLOW : l.mode(), l.quads().stream().map(q -> new BakedQuad(q.getVertices(), p.tint, q.getDirection(), q.getSprite(), q.isShade())).toList()));
                 }
             }
         }
-        return List.copyOf(out);
+        return sorted(out);
     }
 
     /** Stands and turns exactly like the blank sword, but shows its own parts. */
     private static final class Finished extends BakedModelWrapper<BakedModel> {
-        private final List<BakedQuad> solid, flat;
+        private final BakedModel solid, flat;
 
-        Finished(BakedModel blank, List<BakedQuad> solid, List<BakedQuad> flat) {
+        Finished(BakedModel blank, List<Layer> solid, List<Layer> flat) {
             super(blank);
-            this.solid = solid;
-            this.flat = flat;
+            this.solid = new FineModel.Baked(solid, blank.getParticleIcon(), ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY);
+            this.flat = new FineModel.Baked(flat, blank.getParticleIcon(), ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY);
         }
 
         @Override
         public BakedModel applyTransform(ItemDisplayContext where, PoseStack pose, boolean left) {
-            return new Shown(super.applyTransform(where, pose, left), where == ItemDisplayContext.GUI ? flat : solid);
-        }
-
-        @Override
-        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
-            return side == null ? solid : List.of();
-        }
-    }
-
-    private static final class Shown extends BakedModelWrapper<BakedModel> {
-        private final List<BakedQuad> quads;
-
-        Shown(BakedModel like, List<BakedQuad> quads) {
-            super(like);
-            this.quads = quads;
-        }
-
-        @Override
-        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
-            return side == null ? quads : List.of();
+            super.applyTransform(where, pose, left);
+            return where == ItemDisplayContext.GUI ? flat : solid;
         }
 
         @Override
         public List<BakedModel> getRenderPasses(ItemStack s, boolean fabulous) {
-            return List.of(this);
+            return solid.getRenderPasses(s, fabulous);
         }
     }
 }

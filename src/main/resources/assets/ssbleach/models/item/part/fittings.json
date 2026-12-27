@@ -1,14 +1,19 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_fittings.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_fittings",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "metal",
+      "texture": "fitting"
+    },
+    {
+      "part": "collar",
+      "texture": "fitting"
+    }
+  ],
   "textures": {
-    "metal": "ssbleach:item/mesh/fitting",
-    "collar": "ssbleach:item/mesh/fitting",
-    "particle": "ssbleach:item/mesh/fitting"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

@@ -8,7 +8,7 @@ ARMS = ("fang_0", "fang_1", "bloom_0", "bloom_1", "step_0", "step_1", "ward_0", 
 H = math.sqrt(0.5)
 class Pen(Draw):
     """Draws along the weapon: u towards the tip, v towards the edge. The fist closes at u = 0."""
-    def __init__(self, x, y): super().__init__(); self.o = (x, y)
+    def __init__(self, x, y): super().__init__(512, 512, 16); self.o = (x, y)
     def at(self, u, v): return self.o[0] + H * (u + v), self.o[1] + H * (v - u)
     def go(self, *steps):
         """('M', u, v), ('L', u, v), ('C', u1, v1, u2, v2, u, v), 'Z'"""
@@ -86,12 +86,25 @@ def ornament(e):
 def build(item, meshes, part):
     """Pictures for the inventory, and solids for the hand."""
     import mesh
-    def write(n, p):
-        im = p.rgba(); u = im if im.dtype == np.uint8 else (np.clip(im, 0, 1) * 255).astype(np.uint8); q = os.path.join(item, "mesh", f"icon_{n}.png"); cv2.imwrite(q, u[..., [2, 1, 0, 3]]); mesh.solid_tex(q, os.path.join(item, "mesh", n + ".png")); return q
+    def write(n, p, kind="metal"):
+        im = p.rgba(); u = im if im.dtype == np.uint8 else (np.clip(im, 0, 1) * 255).astype(np.uint8); u = u[..., [2, 1, 0, 3]]; q = os.path.join(item, "mesh", f"icon_{n}.png"); big = q[:-4] + "_big.png"; cv2.imwrite(big, u)
+        a = u[..., 3:].astype(np.float32) / 255; s = cv2.resize(np.dstack([u[..., :3] * a, a * 255]).astype(np.float32), (256, 256), interpolation=cv2.INTER_AREA); cv2.imwrite(q, np.dstack([s[..., :3] / np.maximum(s[..., 3:] / 255, 1e-3), s[..., 3]]).clip(0, 255).astype(np.uint8))
+        out = os.path.join(item, "mesh", n + ".png"); mesh.solid_tex(big, out, kind, light=0.22); return big, out
+    def forge(out, src):
+        """A worked blade: a bright honed edge, a line cut along inside it, and folds in the steel."""
+        c = cv2.imread(out, -1).astype(np.float32); d = cv2.resize(mesh.outline(src), (512, 512)); y, x = np.mgrid[0:512, 0:512] / 16.0; u, v = (x - y), (x + y); g = np.sin(v * 5 + 1.6 * np.sin(u * 0.55) + mesh.noise(u * 0.5, v * 0.5, 7) * 2.2); f = lambda w, k: np.exp(-((d - w) / k) ** 2)
+        m = (1 + 0.055 * g * mesh.smooth(0.9, 1.6, d)) * (1 - 0.34 * f(1.18, 0.07) + 0.16 * f(1.34, 0.08)) + 0.22 * (1 - mesh.smooth(0.25, 0.75, d)); c[..., :3] = np.clip(c[..., :3] * m[..., None], 0, 255); cv2.imwrite(out, c.astype(np.uint8))
+    def grown(out, src, e):
+        """Each element's own stuff: veins of fire, facets, feather barbs, petals, stone."""
+        c = cv2.imread(out, -1).astype(np.float32); d = cv2.resize(mesh.outline(src), (512, 512)); y, x = np.mgrid[0:512, 0:512] / 16.0; k = ELEMENTS.index(e); w = mesh.noise(x * 0.8, y * 0.8, 60 + k); r = np.hypot(x - 16, y - 16); a = np.arctan2(y - 16, x - 16); vein = lambda q, s: np.exp(-(q / s) ** 2)
+        m = {"flame": 1 + 0.30 * vein(np.sin(r * 0.9 + w * 2.6), 0.22), "ice": 1 + 0.16 * np.sign(np.sin(a * 11 + r * 0.7)) + 0.2 * vein(np.sin(a * 11 + r * 0.7), 0.12), "storm": 1 + 0.26 * vein(np.sin(r * 1.4 + 2 * w), 0.2), "wind": 1 + 0.15 * np.sin(r * 4.2 + a * 5 + w), "shadow": 1 + 0.20 * np.sin(r * 5 + a * 9 + w), "moon": 1 + 0.12 * w, "blood": 1 - 0.26 * vein(np.sin(a * 6 + w * 1.5), 0.2), "stone": 1 - 0.30 * vein(np.sin(w * 4 + r * 0.6), 0.1) + 0.1 * w}[e]
+        c[..., :3] = np.clip(c[..., :3] * (m + 0.2 * np.exp(-(d / 0.3) ** 2))[..., None], 0, 255); cv2.imwrite(out, c.astype(np.uint8))
+    trash = []
     for a in ARMS:
-        q = {k: write(f"arm_{a}_{k}", p) for k, p in weapon(a).items()}
-        for k, h, N in (("body", 0.95, 100), ("trim", 1.3, 84), ("light", 0.4, 72)): mesh.puffed(meshes, f"arm_{a}_{k}", q[k], h, 2.0, N, [(q["body"], 0.95), (q["trim"], 1.3)] if k == "light" else (), lens=True); part(f"arm_{a}_{k}", f"arm_{a}_{k}", f"arm_{a}_{k}", "skin")
-    for e in ELEMENTS: q = write(f"orn_{e}", ornament(e)); mesh.puffed(meshes, f"orn_{e}", q, 1.15, 1.7, 100, lens=True); part(f"orn_{e}", f"orn_{e}", f"orn_{e}", "skin")
+        q = {k: write(f"arm_{a}_{k}", p) for k, p in weapon(a).items()}; forge(q["body"][1], q["body"][0]); s = {k: v[0] for k, v in q.items()}; trash += s.values()
+        for k, h, N in (("body", 0.95, 104), ("trim", 1.3, 104), ("light", 0.4, 112)): mesh.puffed(meshes, f"arm_{a}_{k}", s[k], h, 2.0, N, [(s["body"], 0.95), (s["trim"], 1.3)] if k == "light" else (), lens=True); part(f"arm_{a}_{k}", f"arm_{a}_{k}", f"arm_{a}_{k}", "skin")
+    for e in ELEMENTS: big, out = write(f"orn_{e}", ornament(e)); grown(out, big, e); trash.append(big); mesh.puffed(meshes, f"orn_{e}", big, 1.15, 1.7, 108, lens=True); part(f"orn_{e}", f"orn_{e}", f"orn_{e}", "skin")
+    for q in trash: os.remove(q)
 if __name__ == "__main__":
     def show(p): im = p.rgba(); im = im if im.dtype == np.uint8 else (np.clip(im, 0, 1) * 255).astype(np.uint8); return im
     def lay(ps, cols):

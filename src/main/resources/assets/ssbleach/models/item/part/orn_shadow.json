@@ -1,13 +1,15 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/orn_shadow.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "orn_shadow",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "orn_shadow"
+    }
+  ],
   "textures": {
-    "skin": "ssbleach:item/mesh/orn_shadow",
-    "particle": "ssbleach:item/mesh/orn_shadow"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

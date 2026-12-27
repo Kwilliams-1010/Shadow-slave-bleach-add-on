@@ -1,0 +1,124 @@
+package com.ssbleach.client;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.ssbleach.SsBleach;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+/** Large, smoothly filtered pictures that belong to one thing each, and the ways to draw with them. They're read when first needed, off the main thread. */
+final class Fine extends RenderType {
+    enum Mode {
+        /** Has no holes worth sorting. */
+        SOLID,
+        /** Laid over something. */
+        CLEAR,
+        /** Adds its own light, whatever the time of day. */
+        GLOW
+    }
+
+    private record Key(ResourceLocation at, Mode mode) {
+    }
+
+    private static final Map<Key, RenderType> TYPES = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Boolean> KNOWN = new ConcurrentHashMap<>();
+
+    private Fine(String n, VertexFormat f, VertexFormat.Mode m, int size, boolean crumbles, boolean sorts, Runnable on, Runnable off) {
+        super(n, f, m, size, crumbles, sorts, on, off);
+    }
+
+    static ResourceLocation at(String picture) {
+        return SsBleach.id("textures/fine/" + picture + ".png");
+    }
+
+    static RenderType of(ResourceLocation at, Mode mode) {
+        if (KNOWN.putIfAbsent(at, true) == null) {
+            Minecraft.getInstance().getTextureManager().register(at, new Picture(at));
+        }
+        return TYPES.computeIfAbsent(new Key(at, mode), k -> make(at, mode));
+    }
+
+    private static RenderType make(ResourceLocation at, Mode mode) {
+        var look = new TextureStateShard(at, true, true);
+        CompositeState.CompositeStateBuilder s = CompositeState.builder().setTextureState(look);
+        switch (mode) {
+            case SOLID -> s.setShaderState(RENDERTYPE_ENTITY_CUTOUT_SHADER).setTransparencyState(NO_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
+            case CLEAR -> s.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
+            default -> s.setShaderState(RENDERTYPE_EYES_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).setLayeringState(POLYGON_OFFSET_LAYERING);
+        }
+        return create("ssbleach_fine_" + mode.name().toLowerCase(java.util.Locale.ROOT), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, mode == Mode.CLEAR, s.createCompositeState(mode != Mode.GLOW));
+    }
+
+    /** A picture with every smaller size made ready, so it stays smooth from any distance. */
+    private static final class Picture extends AbstractTexture {
+        private final ResourceLocation at;
+
+        Picture(ResourceLocation at) {
+            this.at = at;
+        }
+
+        @Override
+        public void load(ResourceManager all) throws IOException {
+            var file = all.getResourceOrThrow(at);
+            RenderSystem.assertOnRenderThreadOrInit();
+            TextureUtil.prepareImage(getId(), 1, 1); // nothing to see until it's here, which is a frame or two
+            new NativeImage(1, 1, true).upload(0, 0, 0, 0, 0, 1, 1, false, false, false, true);
+            CompletableFuture.supplyAsync(() -> {
+                try (InputStream in = file.open()) {
+                    return smaller(NativeImage.read(in));
+                } catch (IOException e) {
+                    SsBleach.LOG.error("Couldn't read {}", at, e);
+                    return null;
+                }
+            }, Util.backgroundExecutor()).thenAcceptAsync(this::put, Minecraft.getInstance());
+        }
+
+        private void put(NativeImage[] sizes) {
+            if (sizes == null) {
+                return;
+            }
+            TextureUtil.prepareImage(getId(), sizes.length - 1, sizes[0].getWidth(), sizes[0].getHeight());
+            for (int i = 0; i < sizes.length; i++) {
+                sizes[i].upload(i, 0, 0, 0, 0, sizes[i].getWidth(), sizes[i].getHeight(), true, true, true, true);
+            }
+        }
+
+        private static NativeImage[] smaller(NativeImage full) {
+            int n = Math.min(7, 31 - Integer.numberOfLeadingZeros(Math.min(full.getWidth(), full.getHeight())));
+            NativeImage[] out = new NativeImage[n + 1];
+            out[0] = full;
+            for (int i = 1; i <= n; i++) {
+                NativeImage a = out[i - 1], b = new NativeImage(a.getWidth() / 2, a.getHeight() / 2, false);
+                for (int y = 0; y < b.getHeight(); y++) {
+                    for (int x = 0; x < b.getWidth(); x++) {
+                        b.setPixelRGBA(x, y, mean(a.getPixelRGBA(x * 2, y * 2), a.getPixelRGBA(x * 2 + 1, y * 2), a.getPixelRGBA(x * 2, y * 2 + 1), a.getPixelRGBA(x * 2 + 1, y * 2 + 1)));
+                    }
+                }
+                out[i] = b;
+            }
+            return out;
+        }
+    }
+
+    /** The mean of four colours, counting each for as much as it shows. */
+    static int mean(int a, int b, int c, int d) {
+        int w0 = (a >>> 24) + 1, w1 = (b >>> 24) + 1, w2 = (c >>> 24) + 1, w3 = (d >>> 24) + 1, w = w0 + w1 + w2 + w3;
+        int out = (w - 4 + 2) / 4 << 24;
+        for (int s = 0; s < 24; s += 8) {
+            out |= ((a >> s & 255) * w0 + (b >> s & 255) * w1 + (c >> s & 255) * w2 + (d >> s & 255) * w3 + w / 2) / w << s;
+        }
+        return out;
+    }
+}

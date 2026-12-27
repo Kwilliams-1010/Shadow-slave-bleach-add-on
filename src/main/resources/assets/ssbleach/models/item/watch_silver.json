@@ -2,15 +2,17 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/watch_silver.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "watch_silver",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "skin",
+        "texture": "watch_silver"
+      }
+    ],
     "textures": {
-      "skin": "ssbleach:item/mesh/watch_silver",
-      "particle": "ssbleach:item/mesh/watch_silver"
+      "particle": "ssbleach:item/bit/watch_silver"
     },
     "display": {
       "thirdperson_righthand": {
@@ -106,10 +108,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/watch_silver",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/watch_silver"
-      }
+        "particle": "ssbleach:item/bit/watch_silver"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/watch_silver"
   }
 }

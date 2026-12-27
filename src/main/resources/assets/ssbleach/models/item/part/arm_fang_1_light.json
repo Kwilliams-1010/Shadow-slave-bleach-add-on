@@ -1,13 +1,15 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/arm_fang_1_light.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "arm_fang_1_light",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "arm_fang_1_light"
+    }
+  ],
   "textures": {
-    "skin": "ssbleach:item/mesh/arm_fang_1_light",
-    "particle": "ssbleach:item/mesh/arm_fang_1_light"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

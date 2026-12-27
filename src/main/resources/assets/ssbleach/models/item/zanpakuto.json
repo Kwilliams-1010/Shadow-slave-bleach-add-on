@@ -2,20 +2,40 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/katana_blank.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "katana_blank",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_blank",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "metal_dark"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_blank"
+      },
+      {
+        "part": "collar",
+        "texture": "metal_dark"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "wrap_blank",
+        "mode": "clear",
+        "tint": 2
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_blank",
-      "metal": "ssbleach:item/mesh/metal_dark",
-      "guard": "ssbleach:item/mesh/guard_blank",
-      "collar": "ssbleach:item/mesh/metal_dark",
-      "wrap": "ssbleach:item/mesh/wrap_blank",
-      "grip": "ssbleach:item/mesh/grip",
-      "particle": "ssbleach:item/mesh/steel_blank"
+      "particle": "ssbleach:item/bit/zanpakuto_blank"
     },
     "display": {
       "thirdperson_righthand": {
@@ -109,10 +129,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/zanpakuto_blank",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/zanpakuto_blank"
-      }
+        "particle": "ssbleach:item/bit/zanpakuto_blank"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/zanpakuto_blank"
   }
 }

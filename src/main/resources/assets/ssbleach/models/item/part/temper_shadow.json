@@ -1,13 +1,17 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_temper.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_temper",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "temper",
+      "texture": "temper_shadow",
+      "mode": "clear",
+      "tint": 2
+    }
+  ],
   "textures": {
-    "temper": "ssbleach:item/mesh/temper_shadow",
-    "particle": "ssbleach:item/mesh/temper_shadow"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

@@ -2,22 +2,57 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/kotae.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "kotae",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_kotae",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "metal_dawn"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_kotae"
+      },
+      {
+        "part": "collar",
+        "texture": "metal_dawn"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "wrap_kotae",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "temper",
+        "texture": "temper_line",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "carving",
+        "texture": "carving_kotae",
+        "mode": "clear"
+      },
+      {
+        "part": "carving",
+        "texture": "carving_kotae",
+        "mode": "glow",
+        "strength": 0.55
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_kotae",
-      "metal": "ssbleach:item/mesh/metal_dawn",
-      "guard": "ssbleach:item/mesh/guard_kotae",
-      "collar": "ssbleach:item/mesh/metal_dawn",
-      "wrap": "ssbleach:item/mesh/wrap_kotae",
-      "grip": "ssbleach:item/mesh/grip",
-      "temper": "ssbleach:item/mesh/temper_line",
-      "particle": "ssbleach:item/mesh/steel_kotae",
-      "carving": "ssbleach:item/mesh/carving_kotae"
+      "particle": "ssbleach:item/bit/kotae"
     },
     "display": {
       "thirdperson_righthand": {
@@ -111,10 +146,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/kotae",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/kotae"
-      }
+        "particle": "ssbleach:item/bit/kotae"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/kotae"
   }
 }

@@ -1,13 +1,17 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_wrap.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_wrap",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "wrap",
+      "texture": "weave_2",
+      "mode": "clear",
+      "tint": 2
+    }
+  ],
   "textures": {
-    "wrap": "ssbleach:item/mesh/weave_2",
-    "particle": "ssbleach:item/mesh/weave_2"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

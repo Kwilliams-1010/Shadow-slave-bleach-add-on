@@ -2,15 +2,17 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/cloak_of_threads.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "cloak_of_threads",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "skin",
+        "texture": "cloak_of_threads"
+      }
+    ],
     "textures": {
-      "skin": "ssbleach:item/mesh/cloak_of_threads",
-      "particle": "ssbleach:item/mesh/cloak_of_threads"
+      "particle": "ssbleach:item/bit/cloak_of_threads"
     },
     "display": {
       "thirdperson_righthand": {
@@ -106,10 +108,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/cloak_of_threads",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/cloak_of_threads"
-      }
+        "particle": "ssbleach:item/bit/cloak_of_threads"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/cloak_of_threads"
   }
 }

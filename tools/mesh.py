@@ -6,12 +6,13 @@ from art import L, G, GRIP, col, mix, smooth, width_at, wave, Draw
 
 class Mesh:
     def __init__(self): self.v, self.t, self.n, self.f = [], [], [], {}
-    def grid(self, mat, pos, uv, flip=False, keep=None, normal=None):
+    def grid(self, mat, pos, uv, flip=False, keep=None, normal=None, normals=None):
         """A sheet of quads through pos[i][j] (32-unit space, y down), smooth-shaded."""
         pos = np.asarray(pos, float); uv = np.asarray(uv, float); P = np.stack([pos[..., 0] / 32, 1 - pos[..., 1] / 32, 0.5 + pos[..., 2] / 32], -1)
         du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(du, dv) * (-1 if flip else 1)
         N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
         if normal is not None: N = np.broadcast_to(np.asarray(normal, float), P.shape) / np.linalg.norm(normal, axis=-1, keepdims=True)
+        if normals is not None: N = np.asarray(normals, float)
         a, b = P.shape[:2]; base = len(self.v); self.v += P.reshape(-1, 3).tolist(); self.t += uv.reshape(-1, 2).tolist(); self.n += N.reshape(-1, 3).tolist()
         out = self.f.setdefault(mat, [])
         for i in range(a - 1):
@@ -105,19 +106,25 @@ def sword(folder, name, style, parts=None, w=1.15, bow=3.0, thick=0.36, tempered
 def write(path, rgb, a=None):
     a = np.ones(rgb.shape[:2]) if a is None else a
     cv2.imwrite(path, cv2.cvtColor((np.clip(np.dstack([rgb, a]), 0, 1) * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGBA2BGRA))
-def blade_space(W=1024, H=128, ss=2):
+SHEET = (2048, 256)                                                               # one blade's side, along and across
+def blade_space(W=SHEET[0], H=SHEET[1], ss=2):
     x, y = np.meshgrid((np.arange(W * ss) + 0.5) / (W * ss), (np.arange(H * ss) + 0.5) / (H * ss)); return x * (L - G), y * 2 - 1, lambda i: cv2.resize(i.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
+def polish(n, q, seed=4):
+    """What a stone leaves on steel: hairlines along the blade, and a slow drift of brightness."""
+    r = np.random.default_rng(seed); h = cv2.GaussianBlur(r.normal(0, 1, n.shape).astype(np.float32), (0, 0), sigmaX=60, sigmaY=0.9); return 1 + 0.022 * h / h.std() + 0.03 * np.sin(n * 0.9 + 1.4 * q)
 def steel_tex(path, back, ridge, flat, edge):
     n, q, down = blade_space(); r = np.random.default_rng(3)
     c = mix(np.broadcast_to(col(*back), n.shape + (3,)), col(*[(b + 2 * f) / 3 for b, f in zip(back, flat)]), smooth(-1, -0.55, q))
     c = mix(c, col(*flat), smooth(-0.52, -0.46, q)); c = mix(c, col(*ridge), np.exp(-((q + 0.48) / 0.05) ** 2)); c = mix(c, col(*edge), smooth(0.4, 0.95, q))
-    grain = cv2.GaussianBlur(r.normal(0, 1, n.shape).astype(np.float32), (0, 0), 14, sigmaY=1.2); grain /= grain.std()                   # folded steel
-    write(path, down(c * (1 + 0.025 * grain * (q < 0.5))[..., None]))
+    grain = cv2.GaussianBlur(r.normal(0, 1, n.shape).astype(np.float32), (0, 0), 28, sigmaY=2.4); grain /= grain.std()                   # folded steel
+    write(path, down(c * ((1 + 0.03 * grain * (q < 0.5)) * polish(n, q))[..., None]))
 def temper_tex(path, element):
     n, q, down = blade_space(); h = wave(element, n)
     band = smooth(h - 0.12, h + 0.04, q) * (1 - 0.6 * smooth(0.82, 1, q)); mist = 0.35 * smooth(h - 0.5, h, q) * (1 - band)
-    write(path, down(np.repeat((0.86 + 0.14 * np.exp(-((q - h - 0.05) / 0.07) ** 2))[..., None], 3, 2)), down(np.maximum(band, mist)))
-def wrap_tex(path, color=None, W=256, H=256, ss=2):
+    r = np.random.default_rng(9); dust = cv2.GaussianBlur((r.random(n.shape) > 0.988).astype(np.float32), (0, 0), 1.5) * 9; near = np.exp(-((q - h + 0.06) / 0.17) ** 2)      # bright crystals along the line
+    legs = np.clip(cv2.GaussianBlur(r.normal(0, 1, n.shape).astype(np.float32), (0, 0), sigmaX=5, sigmaY=14) * 9, 0, 1) * np.exp(-((q - h - 0.12) / 0.16) ** 2) * 0.35
+    write(path, down(np.repeat((0.84 + 0.16 * np.exp(-((q - h - 0.05) / 0.07) ** 2) + 0.3 * np.clip(dust * near, 0, 1))[..., None], 3, 2)), down(np.clip(np.maximum(band - legs, mist) + np.clip(dust, 0, 1) * near * 0.7, 0, 1)))
+def wrap_tex(path, color=None, W=512, H=512, ss=2):
     x, y = np.meshgrid((np.arange(W * ss) + 0.5) / (W * ss) * (G - 1.25) * 0.62, (np.arange(H * ss) + 0.5) / (H * ss) * 3.2)
     a, b = (x + y) % 1.6, (x - y) % 1.6; ma, mb = np.abs(a - 0.8), np.abs(b - 0.8); on = lambda t: np.clip((0.56 - t) / 0.03, 0, 1)
     first = ((x / 1.6) % 1) < 0.5; t = np.where(first & (ma < 0.56) | (mb >= 0.56), ma, mb)
@@ -125,45 +132,72 @@ def wrap_tex(path, color=None, W=256, H=256, ss=2):
     c = np.repeat(((1 - 0.4 * np.clip(t / 0.56, 0, 1) ** 2.2) * weave)[..., None], 3, 2)
     if color: c = c * col(*color)
     d = lambda i: cv2.resize(i.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA); write(path, d(c), d(np.maximum(on(ma), on(mb))))
-def metal_tex(path, light, dark, S=256):
+def metal_tex(path, light, dark, S=512):
     k = (np.arange(S) + 0.5) / S * 2 - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(y, x)
     c = mix(np.broadcast_to(col(*light), (S, S, 3)), col(*dark), 0.5 + 0.32 * np.sin(a * 2 + 0.6) + 0.1 * np.sin(r * 90))        # turned metal
-    c = c * (1 - 0.35 * np.exp(-((r - 0.66) / 0.05) ** 2))[..., None]; c = mix(c, col(*light), 0.7 * np.exp(-((r - 0.8) / 0.07) ** 2)); write(path, c)
-def guard_tex(path, style, light, dark, S=512):
+    c = c * (1 - 0.35 * np.exp(-((r - 0.66) / 0.05) ** 2))[..., None]; c = mix(c, col(*light), 0.7 * np.exp(-((r - 0.8) / 0.07) ** 2)); f = cv2.GaussianBlur(np.random.default_rng(8).normal(0, 1, (S, S)).astype(np.float32), (0, 0), sigmaX=7, sigmaY=0.8); write(path, c * (1 + 0.03 * f / f.std())[..., None])
+def guard_tex(path, style, light, dark, S=1024):
     """Turned metal with a pattern cut into it. The cut has a dark side and a bright side, so it reads as depth."""
     metal_tex(path, light, dark, S); img = cv2.cvtColor(cv2.imread(path, -1), cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
     k = (np.arange(S) + 0.5) / S * 2 - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(x, y); field = lambda d, w: np.clip(1 - np.abs(d) / w, 0, 1)
     cut = {"disc": field(r - 0.52, 0.02), "blank": 0 * r, "snow": np.maximum(np.maximum(field(np.sin(3 * a), 0.07), field(r - 0.36 - 0.34 * np.abs(np.sin(3 * a)), 0.03)), field(r - 0.6 - 0.2 * np.abs(np.sin(3 * a)), 0.026)), "sakura": np.maximum(field(r - 0.34 - 0.34 * np.abs(np.cos(2.5 * a)) ** 0.6, 0.03), field(np.sin(2.5 * a), 0.035) * (r < 0.62)), "sun": np.maximum(np.maximum(field(r - 0.34, 0.03), field(np.sin(8 * a), 0.16) * (r > 0.40) * (r < 0.40 + 0.26 * np.abs(np.cos(4 * a)) ** 0.7)), field(r - 0.70, 0.018)), "mirror": np.maximum(np.maximum(field(np.hypot(x - 0.12, y) - 0.46, 0.022), field(np.hypot(x + 0.12, y) - 0.46, 0.022)), np.maximum(field(np.abs(y) - 0.62, 0.02), field(r - 0.20, 0.018))), "hours": np.maximum(np.maximum(field(np.sin(5 * a), 0.07) * (r > 0.52), field(r - 0.52, 0.02)), field(np.abs(x) - (0.04 + 0.62 * np.abs(y)), 0.05) * (np.abs(y) < 0.42)), "zangetsu": np.maximum(field(r - 0.5, 0.018), field(np.sin(4 * a), 0.12) * (r > 0.5)),
            "fang": field(np.sin(3 * a + 9 * r), 0.16), "bloom": np.maximum(field(r - 0.36 - 0.2 * np.abs(np.cos(3 * a)), 0.03), field(np.sin(3 * a), 0.05)),
            "step": field(np.sin(16 * y + 2.2 * np.sin(3 * x)), 0.2), "ward": np.maximum(field(((x + y) * 3.2) % 1 - 0.5, 0.09), field(((x - y) * 3.2) % 1 - 0.5, 0.09))}[style] * (r > 0.3) * (r < 0.76)
-    cut = cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 1.6); gy, gx = np.gradient(cut); rel = np.clip((gx + gy) * 5, -0.5, 0.5)
+    cut = cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 1.6 * S / 512); gy, gx = np.gradient(cut); rel = np.clip((gx + gy) * 5 * S / 512, -0.5, 0.5)
     write(path, img[..., :3] * (1 - 0.45 * cut + rel)[..., None])
-def skin_tex(path, light, S=128):
+def skin_tex(path, light, S=256):
     r = np.random.default_rng(5); n = cv2.GaussianBlur(r.normal(0, 1, (S, S)).astype(np.float32), (0, 0), 1.6); n /= n.std(); write(path, col(*light) * (0.92 + 0.07 * n)[..., None])
 
-def puffed(folder, name, icon, half=1.5, reach=3.2, N=72, over=(), lens=False):
-    """Turns an icon into a rounded solid: thick in the middle, meeting at its outline. {over}: other icons, with their own half, that this one has to lie on top of."""
-    img = cv2.imread(icon, -1); S = img.shape[0]; solid = (img[..., 3] > 90).astype(np.uint8)
-    dist = cv2.distanceTransform(solid, cv2.DIST_L2, 5) * 32 / S; dist = cv2.GaussianBlur(dist, (0, 0), S / 80) * solid
-    k = np.linspace(0, 32, N + 1); i = np.clip((k / 32 * S).astype(int), 0, S - 1); d = np.clip(dist[np.ix_(i, i)] / reach, 0, 1); z = half * np.sqrt(1 - (1 - d) ** 2)
-    for other, h in over:
-        so = (cv2.imread(other, -1)[..., 3] > 90).astype(np.uint8); do = cv2.distanceTransform(so, cv2.DIST_L2, 5) * 32 / S; do = cv2.GaussianBlur(do, (0, 0), S / 80) * so; z = np.maximum(z, h * np.sqrt(1 - (1 - np.clip(do[np.ix_(i, i)] / reach, 0, 1)) ** 2) + 0.10)
-    if lens: z = half * d * (2 - d) * np.clip(0.55 + 0.45 * d, 0, 1)                      # a gentler edge, for things you see from the side
-    for other, h in over if lens else ():
-        so = (cv2.imread(other, -1)[..., 3] > 90).astype(np.uint8); do = cv2.distanceTransform(so, cv2.DIST_L2, 5) * 32 / S; do = np.clip((cv2.GaussianBlur(do, (0, 0), S / 80) * so)[np.ix_(i, i)] / reach, 0, 1); z = np.maximum(z, h * do * (2 - do) * (0.55 + 0.45 * do) + 0.07)
-    x, y = np.meshgrid(k, k); uv = np.stack([x / 32, y / 32], -1); step = S // N + 1
-    keep = np.array([[img[i[r]:i[r] + step, i[c]:i[c] + step, 3].max() > 40 for c in range(N)] for r in range(N)])
-    m = Mesh(); m.grid("skin", np.stack([x, y, z + 0.03], -1), uv, flip=False, keep=keep); m.grid("skin", np.stack([x, y, -z - 0.03], -1), uv, flip=True, keep=keep); m.save(folder, name, {"skin": None})
+def outline(icon, R=1024):
+    """How deep inside the drawing each point is (in 32-unit space, negative outside), and which way is in."""
+    al = icon if isinstance(icon, np.ndarray) else cv2.imread(icon, -1)[..., 3]; al = cv2.GaussianBlur(cv2.resize(al, (R, R), interpolation=cv2.INTER_CUBIC).astype(np.float32), (0, 0), R / 512)
+    s = (al > 100).astype(np.uint8); d = (cv2.distanceTransform(s, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) - cv2.distanceTransform(1 - s, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)) * 32 / R; return cv2.GaussianBlur(d, (0, 0), R / 700)
+def at(field, x, y): R = field.shape[0]; return cv2.remap(field.astype(np.float32), (x * R / 32 - 0.5).astype(np.float32), (y * R / 32 - 0.5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+def dome(d, half, reach, lens):
+    """The height of the solid, by how deep inside its outline a point is."""
+    d = np.clip(d / reach, 0, 1); return half * d * (2 - d) * (0.55 + 0.45 * d) if lens else half * np.sqrt(np.maximum(1 - (1 - d) ** 2, 0))
+def puffed(folder, name, icon, half=1.5, reach=3.2, N=88, over=(), lens=False, relief=None):
+    """Turns a drawing into a rounded solid whose edge follows the drawing's outline exactly: grid points near the outline are moved onto it, so nothing is stepped.
+    {over}: other drawings, with their own half, that this one has to lie on top of. {relief}: small raised and cut detail."""
+    sd = outline(icon); R = sd.shape[0]; cell = 32 / N; soft = cv2.GaussianBlur(sd, (0, 0), R / 110); deep = np.where(sd > 0, np.minimum(sd, np.maximum(soft, 0) + sd * 0.0 + np.minimum(sd, 0.5)), 0)      # ridges along the middle are rounded off
+    z = dome(deep, half, reach, lens); on = [dome(np.maximum(cv2.GaussianBlur(outline(o), (0, 0), R / 160), 0), h, reach, lens) for o, h in over]
+    for h in on: z = np.maximum(z, h + 0.07)
+    if relief is not None: z = np.maximum(z + cv2.resize(relief.astype(np.float32), (R, R)) * np.clip(sd / 0.8, 0, 1), 0)
+    inn = (sd > 0).astype(np.float32); calm = lambda f, s: cv2.GaussianBlur((f * inn).astype(np.float32), (0, 0), s * R / 32) / np.maximum(cv2.GaussianBlur(inn, (0, 0), s * R / 32), 1e-3)
+    gy, gx = np.gradient(cv2.GaussianBlur(sd, (0, 0), R / 400)); fz = z; b = np.clip(sd / (1.6 * cell), 0, 1); z = z * (1 - b) + calm(z, 0.55 * cell) * b; hy, hx = np.gradient(z); hy, hx = calm(hy, 1.3 * cell), calm(hx, 1.3 * cell); hx, hy = hx * R / 32, hy * R / 32
+    k = np.linspace(0, 32, N + 1); x, y = np.meshgrid(k, k); s = at(sd, x, y); inside = s > 0.22 * cell; move = ~inside; edge = np.zeros_like(inside)
+    keep = inside[:-1, :-1] | inside[1:, :-1] | inside[:-1, 1:] | inside[1:, 1:]; near = np.zeros_like(inside)
+    for i, j in ((0, 0), (1, 0), (0, 1), (1, 1)): near[i:i + N, j:j + N] |= keep
+    move &= near; X, Y = x.copy(), y.copy()
+    for _ in range(6):
+        s = at(sd, X, Y); a, b = at(gx, X, Y), at(gy, X, Y); n = np.maximum(np.hypot(a, b), 1e-6); st = np.clip(-s, -cell, cell) * 0.9; X = np.where(move, X + a / n * st, X); Y = np.where(move, Y + b / n * st, Y)
+    far = np.hypot(X - x, Y - y); lim = np.minimum(1, 1.5 * cell / np.maximum(far, 1e-6)); X, Y = x + (X - x) * lim, y + (Y - y) * lim
+    Z = np.where(move, 0 if not on else at(z, X, Y), at(z, X, Y)); a, b = at(hx, X, Y), at(hy, X, Y); q, r = at(gx, X, Y), at(gy, X, Y); n = np.maximum(np.hypot(q, r), 1e-6)
+    N3 = np.stack([-a, b, np.ones_like(a)], -1); rim = np.stack([-q / n, r / n, np.full_like(a, 0.25 if not lens else 0.9)], -1); N3 = np.where((move & (not on))[..., None] if not on else np.zeros_like(move)[..., None], rim, N3)
+    N3 /= np.linalg.norm(N3, axis=-1, keepdims=True); uv = np.stack([X / 32, Y / 32], -1); m = Mesh()
+    m.grid("skin", np.stack([X, Y, Z], -1), uv, flip=False, keep=keep, normals=N3); m.grid("skin", np.stack([X, Y, -Z], -1), uv, flip=True, keep=keep, normals=N3 * (1, 1, -1)); m.trim().save(folder, name, {"skin": None})
 
-def solid_tex(icon, path):
-    """The icon without its ink outline: colour from just inside runs out over the rounded sides."""
-    img = cv2.imread(icon, -1); solid = (img[..., 3] > 90).astype(np.uint8); S = len(img)
-    core = cv2.erode(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (S // 14 | 1,) * 2)); keep = core if core.sum() > 0.25 * solid.sum() else cv2.erode(solid, np.ones((7, 7)))
-    keep = np.maximum(keep, (solid & (cv2.distanceTransform(solid, cv2.DIST_L2, 5) > S / 32)).astype(np.uint8))
+MATERIAL = {"intact_mask": "bone", "mask_shard": "bone", "garganta_key": "bone", "menos_cloth": "cloth", "cloak_of_threads": "cloth", "hell_butterfly": "wing", "soul_candy": "glass", "grain_of_zero": "glass", "reishi_dust": "glass", "remembering_glass": "glass", "dawn_thread": "thread"}
+def fine(kind, S=512, seed=3):
+    """The surface of a thing seen close: about -1 to 1."""
+    r = np.random.default_rng(seed); n = lambda sx, sy, k=1.0: (lambda g: g / max(1e-6, np.abs(g).max()) * k)(cv2.GaussianBlur(r.standard_normal((S, S)).astype(np.float32), (0, 0), sigmaX=sx, sigmaY=sy)); y, x = np.mgrid[0:S, 0:S].astype(np.float32)
+    if kind == "bone": c = np.abs(n(S / 26, S / 14) + n(S / 60, S / 40, 0.35)); return n(1.2, 5) * 0.45 - np.clip(1 - c / 0.02, 0, 1) * 0.9 + n(S / 9, S / 9) * 0.4      # hairline cracks and pores
+    if kind == "cloth": return np.sin(x * 1.57) * np.sin(y * 1.57) * 0.55 + n(3, 26) * 0.5
+    if kind == "wing": return n(2.2, 2.2) * 0.6 + np.sin(np.hypot(x - S / 2, y - S / 2) * 0.55) * 0.3
+    if kind == "glass": return n(S / 12, S / 12) * 0.35
+    if kind == "thread": return np.sin(y * 1.3 + 0.03 * x) * 0.6
+    return n(9, 0.8) * 0.55 + n(S / 10, S / 10) * 0.35                                                     # brushed metal
+def solid_tex(icon, path, kind="metal", S=512, light=0.3):
+    """The drawing without its ink outline, twice as fine: colour from just inside runs out over the sides, with the surface of what it's made of and soft light worked in."""
+    img = cv2.imread(icon, -1); img = cv2.resize(img, (S, S), interpolation=cv2.INTER_CUBIC) if len(img) != S else img; solid = (img[..., 3] > 90).astype(np.uint8); D = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    core = (D > S / 26).astype(np.uint8); keep = core if core.sum() > 0.25 * solid.sum() else (D > S / 80).astype(np.uint8)
     keep = keep if keep.any() else solid                                                  # a line too thin to have an inside
-    d, lab = cv2.distanceTransformWithLabels(1 - keep, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(keep); at = np.zeros((lab.max() + 1, 2), int); at[lab[ys, xs]] = np.stack([ys, xs], 1)
-    out = img.copy(); out[..., :3] = cv2.GaussianBlur(img[at[lab][..., 0], at[lab][..., 1], :3], (0, 0), 1.5) * (d > 0)[..., None] + img[..., :3] * (d == 0)[..., None]
-    cv2.imwrite(path, out)
+    thin = cv2.dilate(keep, np.ones((3, 3), np.uint8), iterations=S // 22); keep = np.maximum(keep, ((thin == 0) & (D > S / 100)).astype(np.uint8))
+    d, lab = cv2.distanceTransformWithLabels(1 - keep, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(keep); at_ = np.zeros((lab.max() + 1, 2), int); at_[lab[ys, xs]] = np.stack([ys, xs], 1)
+    c = cv2.GaussianBlur(img[at_[lab][..., 0], at_[lab][..., 1], :3], (0, 0), 2.5).astype(np.float32); c = np.where((d == 0)[..., None], img[..., :3], c) / 255
+    h = cv2.GaussianBlur(np.minimum(D, S / 12).astype(np.float32), (0, 0), S / 90) / (S / 12); gy, gx = np.gradient(h); lum = cv2.GaussianBlur(c.mean(-1), (0, 0), 1.6); ly, lx = np.gradient(lum); s = -(gx + gy) * S / 60
+    v = 1 + light * np.clip(s, -0.7, 0.8) + 0.075 * fine(kind, S) + np.clip((lx + ly) * 0.9, -0.12, 0.12); c = c * v[..., None] + (np.clip(s - 0.35, 0, 1) ** 2 * (0.35 if kind in ("metal", "glass") else 0.12))[..., None]
+    cv2.imwrite(path, np.dstack([np.clip(c, 0, 1) * 255 + 0.5, np.full((S, S), 255.0)]).astype(np.uint8))
 # ---- what makes each blade its own: 6 steels, 4 layouts of 8 engravings, 8 guards, 6 grips
 GRAINS, CARVINGS, CUTS, WEAVES = 6, 4, 8, 6
 def noise(x, y, seed):
@@ -184,7 +218,7 @@ def grain_tex(path, kind):
     n, q, down = blade_space(); flat = (170,176,190)
     c = mix(np.broadcast_to(col(108,114,128), n.shape + (3,)), col(*[(108+2*f)/3 for f in flat]), smooth(-1, -0.55, q)); c = mix(c, col(*flat), smooth(-0.52, -0.46, q))
     c = mix(c, col(224,229,240), np.exp(-((q + 0.48) / 0.05) ** 2)); g = np.clip(grain(kind, n, q), -1, 1)
-    c = c * (1 + 0.17 * g * (1 - smooth(0.45, 0.75, q)))[..., None]; write(path, down(mix(c, col(252,253,255), smooth(0.5, 0.96, q))))
+    c = c * (1 + 0.17 * g * (1 - smooth(0.45, 0.75, q)))[..., None]; write(path, down(mix(c, col(252,253,255), smooth(0.5, 0.96, q)) * polish(n, q, kind)[..., None]))
 
 def glyph(d, element, r):
     """One engraved sign, drawn around 0,0 at size r. The blade's point is towards +x and its edge towards +y."""
@@ -221,7 +255,7 @@ def glyph(d, element, r):
     elif element == "zangetsu":
         for k in (-0.5, 0, 0.5): d.path(f"M -1 {k*0.8+0.3} C -0.2 {k*0.8-0.35} 0.5 {k*0.8-0.4} 1.05 {k*0.6-0.1} C 0.5 {k*0.8-0.16} -0.2 {k*0.8-0.05} -1 {k*0.8+0.3} Z").fill((255,255,255), (255,255,255))
     c.restore()
-def carving_mask(element, how, W=1024, H=128, wide=1.15):
+def carving_mask(element, how, W=SHEET[0], H=SHEET[1], wide=1.15):
     d = Draw(W * 2, H * 2, 1); c = d.c; c.scale(W * 2 / (L - G), H / wide); c.translate(0, wide)                # units along and across the blade
     def put(x, y, r, turn=0): c.save(); c.translate(x, y * wide); c.rotate(turn); glyph(d, element, r * wide); c.restore()
     line = lambda s, w: d.path(s).pen((255,255,255), w)
@@ -245,7 +279,7 @@ def carving_mask(element, how, W=1024, H=128, wide=1.15):
     a = d.rgba()[..., 3]; return cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)
 def carve(mask):
     """Cut into the steel: dark on the near wall, bright on the far lip, colour laid in between."""
-    m = np.clip(mask * 1.15, 0, 1); soft = cv2.GaussianBlur(m, (0, 0), 1.7); gy, _ = np.gradient(soft); lip = np.clip(cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 5))), (0, 0), 1.0) - m, 0, 1)
+    k = mask.shape[1] / 1024; m = np.clip(mask * 1.15, 0, 1); soft = cv2.GaussianBlur(m, (0, 0), 1.7 * k); gy, _ = np.gradient(soft); gy = gy * k; lip = np.clip(cv2.GaussianBlur(cv2.dilate(m, np.ones((int(2 * k) + 1, int(4 * k) + 1))), (0, 0), 1.0 * k) - m, 0, 1)
     v = np.clip(0.86 - gy * 3.2, 0.12, 1.0); v = v * m + (1 - m) * np.where(gy > 0, 0.1, 1.0)
     return np.repeat(v[..., None], 3, 2), np.clip(m * 0.96 + lip * 0.8, 0, 1)
 def cut_field(kind, x, y, r, a):
@@ -259,10 +293,10 @@ def field_old(style, x, y, r, a):
     f = lambda d, w: np.clip(1 - np.abs(d) / w, 0, 1)
     return {"fang": f(np.sin(3 * a + 9 * r), 0.16), "bloom": np.maximum(f(r - 0.36 - 0.2 * np.abs(np.cos(3 * a)), 0.03), f(np.sin(3 * a), 0.05)), "step": f(np.sin(16 * y + 2.2 * np.sin(3 * x)), 0.2),
             "ward": np.maximum(f(((x + y) * 3.2) % 1 - 0.5, 0.09), f(((x - y) * 3.2) % 1 - 0.5, 0.09))}[style]
-def cut_tex(path, kind, S=256):
+def cut_tex(path, kind, S=512):
     k = (np.arange(S * 2) + 0.5) / S - 1; x, y = np.meshgrid(k, k); r = np.hypot(x, y); a = np.arctan2(x, y)
     c = 0.9 - 0.2 * np.sin(np.arctan2(y, x) * 2 + 0.6); c = c * (1 - 0.35 * np.exp(-((r - 0.66 - 0.12) / 0.04) ** 2)) + 0.12 * np.exp(-((r - 0.88) / 0.06) ** 2)
-    m = np.clip(cut_field(kind, x, y, r, a), 0, 1) * (r > 0.3) * (r < 0.76); m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6); gy, gx = np.gradient(m); v = np.clip(c * (1 - 0.62 * m) + np.clip((gx + gy) * 4, -0.4, 0.4), 0, 1)
+    m = np.clip(cut_field(kind, x, y, r, a), 0, 1) * (r > 0.3) * (r < 0.76); m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6 * S / 256); gy, gx = np.gradient(m); v = np.clip(c * (1 - 0.62 * m) + np.clip((gx + gy) * 4 * S / 256, -0.4, 0.4), 0, 1)
     write(path, cv2.resize(np.repeat(v[..., None], 3, 2).astype(np.float32), (S, S), interpolation=cv2.INTER_AREA))
 def weave(kind, x, y):
     """Grip cloth at x along and y around (0 to 3.2): where it covers, and its shading."""
@@ -277,14 +311,14 @@ def weave(kind, x, y):
     if kind == 4:                                                                                         # rings of cord, crossed at every third
         t = np.abs((x * 2.4) % 0.8 - 0.4); m, sh = on(t, 0.37), hump(t, 0.37); k = ((x / 2.4) % 1) < 0.42; mc, sc = cross(0.5); return np.where(k, mc, m), np.where(k, sc, sh)
     p, q = (x * 1.9) % 0.8 - 0.4, y % 0.8 - 0.4; odd = (np.floor(x * 1.9 / 0.8) + np.floor(y / 0.8)) % 2 < 1; t = np.where(odd, np.abs(p), np.abs(q)); return np.clip((0.4 - t) / 0.012, 0, 1), hump(t, 0.4) * (0.94 + 0.06 * odd)      # basket weave
-def weave_tex(path, kind, W=256, H=256, ss=2):
+def weave_tex(path, kind, W=512, H=512, ss=2):
     x, y = np.meshgrid((np.arange(W * ss) + 0.5) / (W * ss) * (G - 1.25) * 0.62, (np.arange(H * ss) + 0.5) / (H * ss) * 3.2); m, v = weave(kind, x, y); v = v * (0.95 + 0.05 * np.sin((x + y) * 60))
     d = lambda i: cv2.resize(i.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA); write(path, d(np.repeat(v[..., None], 3, 2)), d(m))
 
 def icons(out):
     """The same parts drawn flat, for the inventory."""
     u, s = art.grid(3.0); wd = width_at(u, 1.15); q = s / wd; n = u - G
-    small = lambda i: np.dstack([cv2.resize((i[..., :3] * i[..., 3:]).astype(np.float32), (160, 160), interpolation=cv2.INTER_AREA) / np.maximum(cv2.resize(i[..., 3].astype(np.float32), (160, 160), interpolation=cv2.INTER_AREA)[..., None], 1e-4), cv2.resize(i[..., 3].astype(np.float32), (160, 160), interpolation=cv2.INTER_AREA)])
+    small = lambda i: i
     keep = lambda name, i: art.save(os.path.join(out, f"icon_{name}.png"), small(i))
     base, geo = art.blade()
     for k in range(GRAINS): g = art.down(np.repeat((1 + 0.2 * np.clip(grain(k, n, q), -1, 1) * (1 - smooth(0.45, 0.75, q)))[..., None], 3, 2), np.ones(u.shape)); keep(f"steel_{k}", art.rim(np.dstack([np.clip(base[..., :3] * g[..., :3], 0, 1), base[..., 3:]])))
@@ -292,7 +326,7 @@ def icons(out):
     fit = art.inside(np.maximum(s - geo[3], np.maximum(-wd - s, G + 1.9 - u)))
     for e in art.ELEMENTS:
         for k in range(CARVINGS):
-            rgb, al = carve(carving_mask(e, k)); mx, my = (n / (L - G) * 1024).astype(np.float32), ((q + 1) / 2 * 128).astype(np.float32)
+            rgb, al = carve(carving_mask(e, k)); mx, my = (n / (L - G) * SHEET[0]).astype(np.float32), ((q + 1) / 2 * SHEET[1]).astype(np.float32)
             keep(f"carving_{e}_{k}", art.down(cv2.remap(rgb.astype(np.float32), mx, my, cv2.INTER_LINEAR), cv2.remap(al.astype(np.float32), mx, my, cv2.INTER_LINEAR) * fit))
     grip = art.inside(np.maximum(np.abs(s) - GRIP, np.maximum(1.2 - u, u - G + 0.5))); cyl = 1 - 0.5 * (s / GRIP) ** 2; keep("grip", art.rim(art.down(np.broadcast_to(col(236,230,214), u.shape + (3,)) * np.clip(cyl, 0, 1)[..., None], grip)))
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
@@ -335,9 +369,11 @@ def build(root):
     guard_tex(t + "guard_kazoe_blade.png", "hours", (246,210,134), (120,78,34)); metal_tex(t + "metal_brass.png", (246,210,134), (120,78,34)); wrap_tex(t + "wrap_kazoe_blade.png", (28,72,80))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
-        flat = t + "flat_" + n + ".png"                                             # a drawing without its ink, for things too thin to lose their edges
-        if os.path.exists(flat): puffed(f, n, flat, h, reach=1.6, N=110); os.replace(flat, t + n + ".png")
-        else: solid_tex(os.path.join(root, f"textures/item/{n}.png"), t + n + ".png"); puffed(f, n, os.path.join(root, f"textures/item/{n}.png"), h)
+        flat = t + "flat_" + n + ".png"; thin = os.path.exists(flat); src = flat if thin else os.path.join(root, f"textures/item/{n}.png")      # a drawing without its ink, for things too thin to lose their edges
+        big = t + "big_" + n + ".png"; src = big if os.path.exists(big) else src
+        solid_tex(src, t + n + ".png", MATERIAL.get(n, "metal")); puffed(f, n, src, h, **(dict(reach=1.6, N=120) if thin else {}))
+        for q in (flat, big):
+            if os.path.exists(q): os.remove(q)
 
 # ---- worn cloth: 1024-pixel sheets, unrolled so the front is in the middle. RobeModel.java holds the same places.
 def fabric(w, h, top, mid, bottom, seed, depth=0.16, wraps=True):

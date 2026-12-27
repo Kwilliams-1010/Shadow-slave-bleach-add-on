@@ -2,22 +2,57 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/kazoe_blade.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "kazoe_blade",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_kazoe_blade",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "metal_brass"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_kazoe_blade"
+      },
+      {
+        "part": "collar",
+        "texture": "metal_brass"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "wrap_kazoe_blade",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "temper",
+        "texture": "temper_stone",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "carving",
+        "texture": "carving_kazoe_blade",
+        "mode": "clear"
+      },
+      {
+        "part": "carving",
+        "texture": "carving_kazoe_blade",
+        "mode": "glow",
+        "strength": 0.55
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_kazoe_blade",
-      "metal": "ssbleach:item/mesh/metal_brass",
-      "guard": "ssbleach:item/mesh/guard_kazoe_blade",
-      "collar": "ssbleach:item/mesh/metal_brass",
-      "wrap": "ssbleach:item/mesh/wrap_kazoe_blade",
-      "grip": "ssbleach:item/mesh/grip",
-      "temper": "ssbleach:item/mesh/temper_stone",
-      "particle": "ssbleach:item/mesh/steel_kazoe_blade",
-      "carving": "ssbleach:item/mesh/carving_kazoe_blade"
+      "particle": "ssbleach:item/bit/kazoe_blade"
     },
     "display": {
       "thirdperson_righthand": {
@@ -111,10 +146,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/kazoe_blade",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/kazoe_blade"
-      }
+        "particle": "ssbleach:item/bit/kazoe_blade"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/kazoe_blade"
   }
 }

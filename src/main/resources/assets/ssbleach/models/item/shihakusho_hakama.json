@@ -2,15 +2,17 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/shihakusho_hakama.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "shihakusho_hakama",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "skin",
+        "texture": "shihakusho_hakama"
+      }
+    ],
     "textures": {
-      "skin": "ssbleach:item/mesh/shihakusho_hakama",
-      "particle": "ssbleach:item/mesh/shihakusho_hakama"
+      "particle": "ssbleach:item/bit/shihakusho_hakama"
     },
     "display": {
       "thirdperson_righthand": {
@@ -106,10 +108,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/shihakusho_hakama",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/shihakusho_hakama"
-      }
+        "particle": "ssbleach:item/bit/shihakusho_hakama"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/shihakusho_hakama"
   }
 }

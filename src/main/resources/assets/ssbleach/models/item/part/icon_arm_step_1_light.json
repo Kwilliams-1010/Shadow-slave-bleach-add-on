@@ -1,6 +1,15 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "ssbleach:fine",
+  "mesh": "flat",
+  "gui_light": "front",
+  "layers": [
+    {
+      "texture": "icon_arm_step_1_light",
+      "mode": "clear"
+    }
+  ],
   "textures": {
-    "layer0": "ssbleach:item/mesh/icon_arm_step_1_light"
-  }
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
 }

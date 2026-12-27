@@ -2,22 +2,57 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/hyorinmaru.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "hyorinmaru",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_hyorinmaru",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "metal_frost"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_hyorinmaru"
+      },
+      {
+        "part": "collar",
+        "texture": "metal_frost"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "wrap_hyorinmaru",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "temper",
+        "texture": "temper_ice",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "carving",
+        "texture": "carving_hyorinmaru",
+        "mode": "clear"
+      },
+      {
+        "part": "carving",
+        "texture": "carving_hyorinmaru",
+        "mode": "glow",
+        "strength": 0.55
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_hyorinmaru",
-      "metal": "ssbleach:item/mesh/metal_frost",
-      "guard": "ssbleach:item/mesh/guard_hyorinmaru",
-      "collar": "ssbleach:item/mesh/metal_frost",
-      "wrap": "ssbleach:item/mesh/wrap_hyorinmaru",
-      "grip": "ssbleach:item/mesh/grip",
-      "temper": "ssbleach:item/mesh/temper_ice",
-      "particle": "ssbleach:item/mesh/steel_hyorinmaru",
-      "carving": "ssbleach:item/mesh/carving_hyorinmaru"
+      "particle": "ssbleach:item/bit/hyorinmaru"
     },
     "display": {
       "thirdperson_righthand": {
@@ -111,10 +146,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/hyorinmaru",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/hyorinmaru"
-      }
+        "particle": "ssbleach:item/bit/hyorinmaru"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/hyorinmaru"
   }
 }

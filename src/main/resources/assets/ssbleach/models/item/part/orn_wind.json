@@ -1,13 +1,15 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/orn_wind.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "orn_wind",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "orn_wind"
+    }
+  ],
   "textures": {
-    "skin": "ssbleach:item/mesh/orn_wind",
-    "particle": "ssbleach:item/mesh/orn_wind"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

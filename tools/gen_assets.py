@@ -1,3 +1,4 @@
+import shutil
 """Writes the add-on's text, item models, guide pages and (original) item textures."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -151,13 +152,21 @@ draw_all(root)
 import mesh
 kin.emblems(os.path.join(root,"textures/gui"), os.path.join(root,"textures/item"))
 mesh.build(root); mesh.robes(root)
+SHEER={"temper","carving","wrap"}; TINT={"steel":1,"wrap":2,"temper":2}
+def fine(m, display, layers, bit):
+    """Drawn by client/FineModel.java from its own pictures, so they can be as large as they like: the sheet every mod shares never sees them."""
+    return {"loader":"ssbleach:fine","mesh":m,"gui_light":"front","layers":layers,"textures":{"particle":"ssbleach:item/bit/"+bit},"display":display}
 def obj(m, display, **tex):
-    t={k:"ssbleach:item/"+v for k,v in tex.items()}; t["particle"]=next(iter(t.values()))
-    return {"loader":"forge:obj","model":f"ssbleach:models/item/mesh/{m}.obj","flip_v":False,"automatic_culling":False,"render_type":"minecraft:translucent","gui_light":"front","textures":t,"display":display}
+    """tex: which picture goes on which part of the mesh. What is laid over something comes after it, and engravings hold a little light."""
+    order=sorted(tex, key=lambda k: ["temper","carving"].index(k)+2 if k in ("temper","carving") else k in SHEER)
+    ls=[{"part":k,"texture":tex[k].replace("mesh/",""),**({"mode":"clear"} if k in SHEER else {}), **({"tint":TINT[k]} if k in TINT else {})} for k in order]
+    if "carving" in tex: ls.append({"part":"carving","texture":tex["carving"].replace("mesh/",""),"mode":"glow","strength":0.55})
+    return fine(m, display, ls, "steel")
 def model(name, solid, *layers, **extra):
     """3D in the world, the crisp drawing in the inventory."""
+    solid["textures"]["particle"]="ssbleach:item/bit/"+layers[0]
     dump(f"models/item/{name}.json", {"loader":"forge:separate_transforms","gui_light":"front","base":solid,
-      "perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{f"layer{i}":f"ssbleach:item/{l}" for i,l in enumerate(layers)}}}, **extra})
+      "perspectives":{"gui":fine("flat", {}, [{"texture":"flat/"+l,"mode":"clear"} for l in layers], layers[0])}, "textures":{"particle":"ssbleach:item/bit/"+layers[0]}, **extra})
 import math, numpy as np
 def rot(x,y,z):
     x,y,z=[math.radians(v) for v in (x,y,z)]; c,q=math.cos,math.sin
@@ -175,8 +184,8 @@ def hand(bow):
     d={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":t,"scale":[THIRD]*3},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":t,"scale":[THIRD]*3},
        "firstperson_righthand":{"rotation":[0,-90,32],"translation":first,"scale":[FIRST]*3},"firstperson_lefthand":{"rotation":[0,90,-32],"translation":first,"scale":[FIRST]*3}}
     return {**d,"ground":{"translation":[0,2,0],"scale":[0.7,0.7,0.7]},"fixed":{"rotation":[0,180,0]}}
-def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0):
-    return obj(m, hand(bow), steel="mesh/"+steel, metal="mesh/"+metal, guard="mesh/guard_"+guard, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}))
+def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0, carving=None):
+    return obj(m, hand(bow), steel="mesh/"+steel, metal="mesh/"+metal, guard="mesh/guard_"+guard, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}), **({"carving":"mesh/carving_"+carving} if carving else {}))
 # The players' own blades: one little model for each part, which BladeModels.java puts together.
 def part(name, m, tex, *mats): dump(f"models/item/part/{name}.json", obj(m, {}, **{k: "mesh/"+tex for k in mats}))
 os.makedirs(os.path.join(root,"models/item/part"),exist_ok=True)
@@ -192,12 +201,12 @@ for g in STYLES:
 for k in range(mesh.WEAVES): part(f"wrap_{k}","part_wrap",f"weave_{k}","wrap")
 part("grip","part_grip","grip","grip"); part("fittings","part_fittings","fitting","metal","collar")
 for f in sorted(os.listdir(os.path.join(root,"textures/item/mesh"))):
-    if f.startswith("icon_"): dump(f"models/item/part/{f[:-4]}.json", {"parent":"minecraft:item/generated","textures":{"layer0":"ssbleach:item/mesh/"+f[:-4]}})
+    if f.startswith("icon_"): dump(f"models/item/part/{f[:-4]}.json", fine("flat", {}, [{"texture":f[:-4],"mode":"clear"}], "steel"))
 model("zanpakuto", katana("katana_blank","steel_blank","metal_dark","metal_dark","wrap_blank",guard="blank"), "zanpakuto_blank")
-z=katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9); z["textures"]["carving"]="ssbleach:item/mesh/carving_zangetsu"
+z=katana("zangetsu","steel_zangetsu","metal_dark","metal_dark","wrap_zangetsu","line","zangetsu",1.9,"zangetsu")
 model("zangetsu", z, "zangetsu")
 for n, w_, m_, bow_ in (("senbonzakura","wind","metal_rose",3.3),("hyorinmaru","ice","metal_frost",2.6),("shirotsuno_blade","flame","metal_bone",4.0),("ryujin_jakka","flame","metal_ember",2.2),("kyoka_suigetsu","moon","metal_mirror",3.7),("kazoe_blade","stone","metal_brass",2.9),("kotae","line","metal_dawn",3.1)):
-    q=katana(n,"steel_"+n,m_,m_,"wrap_"+n,w_,n,bow_); q["textures"]["carving"]="ssbleach:item/mesh/carving_"+n; model(n, q, n)
+    model(n, katana(n,"steel_"+n,m_,m_,"wrap_"+n,w_,n,bow_,n), n)
 model("asauchi", katana("katana_blank","steel_asauchi","fitting","fitting","weave_1",guard="asauchi"), "asauchi")
 PLAIN={"thirdperson_righthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},"thirdperson_lefthand":{"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]},
@@ -209,6 +218,24 @@ MAUL={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,5.5,1.2],"
 for n in mesh.ITEMS:
     more={"overrides":[{"predicate":{"ssbleach:pull":0.01},"model":"ssbleach:item/sleepless_drawn_0"},{"predicate":{"ssbleach:pull":0.95},"model":"ssbleach:item/sleepless_drawn_1"}]} if n=="sleepless" else {}
     model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone", "plumb_line", "remembering_glass") else PLAIN, skin="mesh/"+n), n, **more)
+
+# Every picture the items use, moved out of the shared sheet. Colour runs on under the see-through parts, so smoothing never pulls a dark line in.
+def settle(a, b):
+    im=cv2.imread(a,-1)
+    if im.shape[2]==4 and im[...,3].min()<255:
+        w=(im[...,3:].astype(np.float32)/255); c=im[...,:3].astype(np.float32)*w; out=im[...,:3].astype(np.float32); known=(w[...,0]>0.02)
+        if known.any():
+            cc,ww=c,w
+            for s in (2,6,18,54): g=cv2.GaussianBlur(cc,(0,0),s); h=cv2.GaussianBlur(ww,(0,0),s); h=h[...,None] if h.ndim==2 else h; put=~known&(h[...,0]>1e-3); out[put]=(g/np.maximum(h,1e-6))[put]; known|=put
+        im=np.dstack([np.clip(out,0,255),im[...,3]]).astype(np.uint8)
+    else: im=im[...,:3]
+    cv2.imwrite(b,im)
+import cv2
+tx=os.path.join(root,"textures"); fd=os.path.join(tx,"fine"); shutil.rmtree(fd,ignore_errors=True); os.makedirs(fd+"/flat"); bd=os.path.join(tx,"item/bit"); os.makedirs(bd,exist_ok=True)
+for f in sorted(os.listdir(tx+"/item/mesh")): settle(f"{tx}/item/mesh/{f}", f"{fd}/{f}")
+for f in sorted(os.listdir(tx+"/item")):
+    if f.endswith(".png"): settle(f"{tx}/item/{f}", f"{fd}/flat/{f}"); cv2.imwrite(f"{bd}/{f}", cv2.resize(cv2.imread(f"{tx}/item/{f}",-1),(32,32),interpolation=cv2.INTER_AREA)); os.remove(f"{tx}/item/{f}")
+cv2.imwrite(bd+"/steel.png", np.full((16,16,4),(214,206,200,255),np.uint8)); shutil.rmtree(tx+"/item/mesh")
 
 # Recipes
 data=os.path.join(sys.argv[1],"data/ssbleach/recipes"); os.makedirs(data,exist_ok=True)

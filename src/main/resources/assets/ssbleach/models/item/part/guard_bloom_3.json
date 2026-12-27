@@ -1,13 +1,15 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_guard_bloom.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_guard_bloom",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "guard",
+      "texture": "cut_3"
+    }
+  ],
   "textures": {
-    "guard": "ssbleach:item/mesh/cut_3",
-    "particle": "ssbleach:item/mesh/cut_3"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

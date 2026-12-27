@@ -2,15 +2,17 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/captains_haori.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "captains_haori",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "skin",
+        "texture": "captains_haori"
+      }
+    ],
     "textures": {
-      "skin": "ssbleach:item/mesh/captains_haori",
-      "particle": "ssbleach:item/mesh/captains_haori"
+      "particle": "ssbleach:item/bit/captains_haori"
     },
     "display": {
       "thirdperson_righthand": {
@@ -106,10 +108,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/captains_haori",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/captains_haori"
-      }
+        "particle": "ssbleach:item/bit/captains_haori"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/captains_haori"
   }
 }

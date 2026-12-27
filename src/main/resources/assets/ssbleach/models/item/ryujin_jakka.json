@@ -2,22 +2,57 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/ryujin_jakka.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "ryujin_jakka",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_ryujin_jakka",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "metal_ember"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_ryujin_jakka"
+      },
+      {
+        "part": "collar",
+        "texture": "metal_ember"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "wrap_ryujin_jakka",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "temper",
+        "texture": "temper_flame",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "carving",
+        "texture": "carving_ryujin_jakka",
+        "mode": "clear"
+      },
+      {
+        "part": "carving",
+        "texture": "carving_ryujin_jakka",
+        "mode": "glow",
+        "strength": 0.55
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_ryujin_jakka",
-      "metal": "ssbleach:item/mesh/metal_ember",
-      "guard": "ssbleach:item/mesh/guard_ryujin_jakka",
-      "collar": "ssbleach:item/mesh/metal_ember",
-      "wrap": "ssbleach:item/mesh/wrap_ryujin_jakka",
-      "grip": "ssbleach:item/mesh/grip",
-      "temper": "ssbleach:item/mesh/temper_flame",
-      "particle": "ssbleach:item/mesh/steel_ryujin_jakka",
-      "carving": "ssbleach:item/mesh/carving_ryujin_jakka"
+      "particle": "ssbleach:item/bit/ryujin_jakka"
     },
     "display": {
       "thirdperson_righthand": {
@@ -111,10 +146,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/ryujin_jakka",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/ryujin_jakka"
-      }
+        "particle": "ssbleach:item/bit/ryujin_jakka"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/ryujin_jakka"
   }
 }

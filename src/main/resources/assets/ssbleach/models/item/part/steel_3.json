@@ -1,13 +1,16 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_steel.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_steel",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "steel",
+      "texture": "grain_3",
+      "tint": 1
+    }
+  ],
   "textures": {
-    "steel": "ssbleach:item/mesh/grain_3",
-    "particle": "ssbleach:item/mesh/grain_3"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

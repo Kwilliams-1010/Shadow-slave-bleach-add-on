@@ -2,15 +2,17 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/hourglass_steel.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "hourglass_steel",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "skin",
+        "texture": "hourglass_steel"
+      }
+    ],
     "textures": {
-      "skin": "ssbleach:item/mesh/hourglass_steel",
-      "particle": "ssbleach:item/mesh/hourglass_steel"
+      "particle": "ssbleach:item/bit/hourglass_steel"
     },
     "display": {
       "thirdperson_righthand": {
@@ -106,10 +108,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/hourglass_steel",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/hourglass_steel"
-      }
+        "particle": "ssbleach:item/bit/hourglass_steel"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/hourglass_steel"
   }
 }

@@ -2,22 +2,57 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/shirotsuno_blade.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "shirotsuno_blade",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_shirotsuno_blade",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "metal_bone"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_shirotsuno_blade"
+      },
+      {
+        "part": "collar",
+        "texture": "metal_bone"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "wrap_shirotsuno_blade",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "temper",
+        "texture": "temper_flame",
+        "mode": "clear",
+        "tint": 2
+      },
+      {
+        "part": "carving",
+        "texture": "carving_shirotsuno_blade",
+        "mode": "clear"
+      },
+      {
+        "part": "carving",
+        "texture": "carving_shirotsuno_blade",
+        "mode": "glow",
+        "strength": 0.55
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_shirotsuno_blade",
-      "metal": "ssbleach:item/mesh/metal_bone",
-      "guard": "ssbleach:item/mesh/guard_shirotsuno_blade",
-      "collar": "ssbleach:item/mesh/metal_bone",
-      "wrap": "ssbleach:item/mesh/wrap_shirotsuno_blade",
-      "grip": "ssbleach:item/mesh/grip",
-      "temper": "ssbleach:item/mesh/temper_flame",
-      "particle": "ssbleach:item/mesh/steel_shirotsuno_blade",
-      "carving": "ssbleach:item/mesh/carving_shirotsuno_blade"
+      "particle": "ssbleach:item/bit/shirotsuno_blade"
     },
     "display": {
       "thirdperson_righthand": {
@@ -111,10 +146,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/shirotsuno_blade",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/shirotsuno_blade"
-      }
+        "particle": "ssbleach:item/bit/shirotsuno_blade"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/shirotsuno_blade"
   }
 }

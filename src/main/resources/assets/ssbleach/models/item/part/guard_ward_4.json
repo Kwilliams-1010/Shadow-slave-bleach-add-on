@@ -1,13 +1,15 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_guard_ward.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_guard_ward",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "guard",
+      "texture": "cut_4"
+    }
+  ],
   "textures": {
-    "guard": "ssbleach:item/mesh/cut_4",
-    "particle": "ssbleach:item/mesh/cut_4"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

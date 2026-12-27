@@ -1,13 +1,22 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_carving.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_carving",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "carving",
+      "texture": "carving_blood_0",
+      "mode": "clear"
+    },
+    {
+      "part": "carving",
+      "texture": "carving_blood_0",
+      "mode": "glow",
+      "strength": 0.55
+    }
+  ],
   "textures": {
-    "carving": "ssbleach:item/mesh/carving_blood_0",
-    "particle": "ssbleach:item/mesh/carving_blood_0"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }

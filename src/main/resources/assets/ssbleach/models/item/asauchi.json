@@ -2,20 +2,40 @@
   "loader": "forge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "loader": "forge:obj",
-    "model": "ssbleach:models/item/mesh/katana_blank.obj",
-    "flip_v": false,
-    "automatic_culling": false,
-    "render_type": "minecraft:translucent",
+    "loader": "ssbleach:fine",
+    "mesh": "katana_blank",
     "gui_light": "front",
+    "layers": [
+      {
+        "part": "steel",
+        "texture": "steel_asauchi",
+        "tint": 1
+      },
+      {
+        "part": "metal",
+        "texture": "fitting"
+      },
+      {
+        "part": "guard",
+        "texture": "guard_asauchi"
+      },
+      {
+        "part": "collar",
+        "texture": "fitting"
+      },
+      {
+        "part": "grip",
+        "texture": "grip"
+      },
+      {
+        "part": "wrap",
+        "texture": "weave_1",
+        "mode": "clear",
+        "tint": 2
+      }
+    ],
     "textures": {
-      "steel": "ssbleach:item/mesh/steel_asauchi",
-      "metal": "ssbleach:item/mesh/fitting",
-      "guard": "ssbleach:item/mesh/guard_asauchi",
-      "collar": "ssbleach:item/mesh/fitting",
-      "wrap": "ssbleach:item/mesh/weave_1",
-      "grip": "ssbleach:item/mesh/grip",
-      "particle": "ssbleach:item/mesh/steel_asauchi"
+      "particle": "ssbleach:item/bit/asauchi"
     },
     "display": {
       "thirdperson_righthand": {
@@ -109,10 +129,22 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "minecraft:item/generated",
+      "loader": "ssbleach:fine",
+      "mesh": "flat",
+      "gui_light": "front",
+      "layers": [
+        {
+          "texture": "flat/asauchi",
+          "mode": "clear"
+        }
+      ],
       "textures": {
-        "layer0": "ssbleach:item/asauchi"
-      }
+        "particle": "ssbleach:item/bit/asauchi"
+      },
+      "display": {}
     }
+  },
+  "textures": {
+    "particle": "ssbleach:item/bit/asauchi"
   }
 }

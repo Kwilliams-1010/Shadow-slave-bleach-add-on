@@ -1,13 +1,15 @@
 {
-  "loader": "forge:obj",
-  "model": "ssbleach:models/item/mesh/part_grip.obj",
-  "flip_v": false,
-  "automatic_culling": false,
-  "render_type": "minecraft:translucent",
+  "loader": "ssbleach:fine",
+  "mesh": "part_grip",
   "gui_light": "front",
+  "layers": [
+    {
+      "part": "grip",
+      "texture": "grip"
+    }
+  ],
   "textures": {
-    "grip": "ssbleach:item/mesh/grip",
-    "particle": "ssbleach:item/mesh/grip"
+    "particle": "ssbleach:item/bit/steel"
   },
   "display": {}
 }
