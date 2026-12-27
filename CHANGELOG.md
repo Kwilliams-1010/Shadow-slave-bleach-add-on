@@ -1,0 +1,94 @@
+# What's been added
+
+Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
+
+## In progress: 1.8.0
+
+- New kinds of Shikai, with new weapon shapes
+- Different kinds of Bankai, following from the blade's name
+- More cutscenes
+
+## 1.7.0 (2026-12-27): Looks and cutscenes
+
+- **Items:** smooth outlines, much larger textures and engravings that glow. They no longer take up room in the texture sheet all mods share.
+- **Move effects:** seals with each element's sign, shockwaves, cracked ground, light pillars, dash trails, a trail behind each swing, and a small screen shake on big hits.
+- **Rare zanpakutō:** Radiant (about 1 in 5) and Ageless (1 in 25). For looks only.
+- **Bankai cutscenes** for rare blades, one for each of the eight elements. They can be skipped, turned off or replayed (`/ssbleach scenes on`, `off`, `play`).
+
+## 1.6.0 (2026-12-27): The road
+
+- Areas unlock by rank and story, one boss after another.
+- The blade's level, its arts, Bankai and all powers grow with the story.
+- Bosses are about 2 to 3 times as tough, and tougher still with more players.
+- `/ssbleach story` and a guide chapter, "The Road".
+
+## 1.5.0 (2026-12-27): Fourteen Aspects
+
+- Nine new Aspects: Lamplighter, Gravekeeper, Kite Runner, Bell Ringer, Thornwright, Wirewalker, Tidewright, Weighmaster and Wordless. With the first five, that's two for each of the seven ranks.
+- A player's own zanpakutō is now a Memory. It can be summoned and dismissed, and it levels up.
+- About twice as many monsters, and stronger blades.
+
+## 1.4.0 (2026-12-27): Arts
+
+- Element arts, weapon arts, a bonus on every fourth hit, and a last act that ends a Bankai.
+
+## 1.3.0 (2026-12-26): Forms
+
+- Masks, crests and wings that follow from each player's own blade.
+- Zanpakutō turn into another weapon in Shikai, and a larger one in Bankai.
+
+## 1.2.0 (2026-12-26): The Still Water
+
+- A Hollow can break its mask and become Unmasked.
+- A Reaper can beat the rest of themselves and become a Maskbearer.
+
+## 1.1.0 (2026-12-26): Races
+
+- Reaper, Hollow, Unmasked, Wakeful and Keepsaker, each with powers, deeds and a transformation.
+
+## 1.0.0 (2026-12-26): The Falling Palace
+
+- A castle in the sky with five keepers and five trials.
+- The last boss, Toi, and the end of the story.
+- Finishing your zanpakutō.
+
+## 0.9.0 (2026-12-26): The Plummet
+
+- A pit with weights, gates and the chained dead. Boss: Omoshi.
+
+## 0.8.0 (2026-12-26): The Seam and the Long Watch
+
+- A timed run between worlds, the Wakeful Archers, a bow, and the boss Meridian.
+
+## 0.7.0 (2026-12-26): The Court of Zero
+
+- The palace, its soldiers the Countsworn, and the boss Kazoe.
+- Two more temperings at the smith, and a first balance pass.
+
+## 0.6.0 (2026-12-26): Yamamoto and Aizen
+
+- Two more Aspects, each with a Bankai and a Memory.
+
+## 0.5.0 (2026-12-26): The Forest of Menos
+
+- A cavern of huge trunks under the desert. Menos Grande, Adjuchas, and the boss Shirotsuno.
+
+## 0.4.0 (2026-12-26): Byakuya and Hitsugaya
+
+- Two more Aspects, each with a Bankai and a Memory. The Asauchi now lets you choose.
+
+## 0.3.0 (2026-12-26): The Seireitei
+
+- The town, its people, quests, the smith, the trader and daily patrols.
+- Tools for adding your own lore books.
+
+## 0.2.0 (2026-12-25): Hueco Mundo
+
+- The White Desert, Lesser and Winged Hollows, the boss Grand Fisher, the Garganta Key and the Asauchi.
+
+## 0.1.0 to 0.1.4 (2026-12-25): The start
+
+- The Ichigo Aspect.
+- The quiz that gives every player a zanpakutō of their own, with its own name, colors, grain, engraving, guard and grip.
+- 3D swords and items, and the Shihakushō robes.
+- The guide book chapters.
