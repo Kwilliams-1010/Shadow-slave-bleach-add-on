@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -55,13 +55,16 @@ public final class Net {
     private record Reply(int who, String id) {
     }
 
-    private record OpenKin(int is, int hint, boolean may, int[] deeds) {
+    private record OpenKin(int is, int hint, boolean may, int[] deeds, int way, boolean own) {
     }
 
     private record ChooseKin(int which) {
     }
 
     private record UsePower() {
+    }
+
+    private record GoWithin() {
     }
 
     private record ShowKin(java.util.UUID who, int is, int look) {
@@ -73,6 +76,7 @@ public final class Net {
     public static void register() {
         registerTalk();
         registerKin();
+        registerWithin();
         CHANNEL.registerMessage(0, OpenQuiz.class, (m, b) -> { }, b -> new OpenQuiz(), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientQuiz::open));
             ctx.get().setPacketHandled(true);
@@ -122,8 +126,10 @@ public final class Net {
             b.writeVarInt(m.hint);
             b.writeBoolean(m.may);
             b.writeVarIntArray(m.deeds);
-        }, b -> new OpenKin(b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarIntArray(3)), (m, ctx) -> {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClientKin.open(m.is, m.hint, m.may, m.deeds)));
+            b.writeVarInt(m.way);
+            b.writeBoolean(m.own);
+        }, b -> new OpenKin(b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarIntArray(3), b.readVarInt(), b.readBoolean()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClientKin.open(m.is, m.hint, m.may, m.deeds, m.way, m.own)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(6, ChooseKin.class, (m, b) -> b.writeVarInt(m.which), b -> new ChooseKin(b.readVarInt()), (m, ctx) -> {
@@ -154,8 +160,27 @@ public final class Net {
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
-    public static void openKin(ServerPlayer sp, int is, int hint, boolean may, int[] deeds) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new OpenKin(is, hint, may, deeds));
+    private static void registerWithin() {
+        CHANNEL.registerMessage(9, GoWithin.class, (m, b) -> { }, b -> new GoWithin(), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null) {
+                    net.minecraft.network.chat.Component no = com.ssbleach.kin.Inside.begin(from);
+                    if (no != null) {
+                        from.displayClientMessage(no, false);
+                    }
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void goWithin() {
+        CHANNEL.sendToServer(new GoWithin());
+    }
+
+    public static void openKin(ServerPlayer sp, int is, int hint, boolean may, int[] deeds, int way, boolean own) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new OpenKin(is, hint, may, deeds, way, own));
     }
 
     /** To everyone who can see them, and to themselves. */

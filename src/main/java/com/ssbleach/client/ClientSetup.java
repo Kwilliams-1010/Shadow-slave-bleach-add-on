@@ -37,6 +37,7 @@ public final class ClientSetup {
             e.register(SsBleach.id("long_watch"), new WatchSky());
             e.register(SsBleach.id("the_plummet"), new ShaftSky());
             e.register(SsBleach.id("falling_palace"), new DawnSky());
+            e.register(SsBleach.id("still_water"), new StillSky());
         });
         bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SkinnedMesh::reload));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
@@ -56,6 +57,7 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.OMOSHI.get(), PlummetRenderers.Giant::new);
             e.registerEntityRenderer(ModEntities.MURMUR.get(), PalaceRenderers.Whisper::new);
             e.registerEntityRenderer(ModEntities.REFLECTION.get(), PalaceRenderers.Mirror::new);
+            e.registerEntityRenderer(ModEntities.WITHIN.get(), WithinRenderer::new);
             e.registerEntityRenderer(ModEntities.TOI.get(), PalaceRenderers.Asker::new);
             e.registerEntityRenderer(ModEntities.DECOY.get(), DecoyRenderer::new);
             e.registerEntityRenderer(ModEntities.CONJURED.get(), ConjuredRenderer::new);

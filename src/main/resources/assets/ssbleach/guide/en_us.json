@@ -106,6 +106,41 @@
           ]
         },
         {
+          "title": "The Still Water",
+          "lines": [
+            "At **Ascended**, a Reaper or a Hollow can go further. Your screen (**/ssbleach race**) gets a new button, and it takes you **inside your own sword**. Somebody is waiting there with your face and your weapon.",
+            "",
+            "- Go from the Overworld, the Seireitei, Hueco Mundo or the Forest of Menos.",
+            "- **You can't die in there.** If you lose, you wake up where you were and can try again after 30 seconds.",
+            "- The door behind you is always open.",
+            "- It cuts, it lunges, and it **howls**: jump as the ring goes off, or keep 7 blocks away. When it **sinks** into the floor, it's about to come up behind you.",
+            "- No single blow takes more than about a tenth of its health."
+          ]
+        },
+        {
+          "title": "Hollow to Unmasked",
+          "lines": [
+            "Break your own mask.",
+            "",
+            "- Only blows to its **face** do full damage.",
+            "- It cracks three times, and **each crack costs you a quarter of the health you have left**.",
+            "- At the end, **take the last piece** and you're Unmasked for good. Or walk out by the door and stay a Hollow.",
+            "- An Unmasked who did it this way is stronger: defeating enemies heals you a little, **Unfold lasts 30 seconds**, and the splinters follow you about."
+          ]
+        },
+        {
+          "title": "Reaper to Maskbearer",
+          "lines": [
+            "Meet the rest of you.",
+            "",
+            "- At half health it puts its mask on. It gets faster, and its blows heal it.",
+            "- When it kneels, **stop**. Hold out your hand with right-click. If you strike it, it gets up again.",
+            "- A **Maskbearer** keeps everything a Reaper has, with any Aspect.",
+            "- **Sneak and press Z** for your mask (35 essence, a minute's rest): 30% more damage, healing from your hits, 15% less damage taken, and speed. It lasts 15 seconds, and a second longer for every 10 enemies you defeat with it on, up to 30.",
+            "- If it runs out by itself, you're weak for 4 seconds. Take it off early and it's ready sooner."
+          ]
+        },
+        {
           "title": "Changing Your Mind",
           "lines": [
             "An **Unwritten Name** lets you choose again. It's only used up if you go through with it. Make one on the Soul Forge from a Grain of Zero, 2 Intact Masks, 4 paper and 2 Reishi Dust, or finish all three deeds for a free one.",

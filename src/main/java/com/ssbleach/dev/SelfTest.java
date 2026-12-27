@@ -1335,6 +1335,10 @@ public final class SelfTest {
         sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, s);
     }
 
+    private static MinecraftServer server(net.minecraft.server.level.ServerPlayer p) {
+        return p.server;
+    }
+
     private static void races() {
         step(1, () -> {
             fresh();
@@ -1447,6 +1451,46 @@ public final class SelfTest {
             check("another race starts from its own deeds", !com.ssbleach.kin.Kindred.master(sp), "");
             com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.KEEPSAKER);
             check("and these are remembered", com.ssbleach.kin.Kindred.master(sp), "");
+            // the two ways on
+            var R = com.ssbleach.kin.Kin.REAPER;
+            var B = com.ssbleach.kin.Kin.BEARER;
+            check("quest what_you_hide", com.shadowslavemod.quest.QuestLoader.get(SsBleach.id("what_you_hide")) != null, "");
+            check("lore for both", com.shadowslavemod.lore.LoreBooks.get(SsBleach.id("kin/bearer")) != null && com.shadowslavemod.lore.LoreBooks.get(SsBleach.id("kin/broken")) != null, "");
+            check("the Still Water exists", server(sp).getLevel(com.ssbleach.kin.Inside.LEVEL) != null, "");
+            check("a Keepsaker has nobody to face", com.ssbleach.kin.Inside.way(sp) == 0 && com.ssbleach.kin.Inside.begin(sp) != null, "");
+            com.ssbleach.kin.KinProbe.become(sp, R);
+            PlayerSoulApi.setRank(sp, Rank.AWAKENED);
+            check("an Awakened Reaper can't go yet", com.ssbleach.kin.Inside.way(sp) == 1 && com.ssbleach.kin.Inside.begin(sp) != null, "");
+            PlayerSoulApi.setRank(sp, Rank.ASCENDED);
+            check("an Ascended one can", com.ssbleach.kin.Inside.way(sp) == 2, "");
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.WAKEFUL);
+            com.ssbleach.kin.Kindred.again(sp);
+            check("nobody can just choose to be a Maskbearer", !com.ssbleach.kin.Kindred.choose(sp, B.ordinal()) && com.ssbleach.kin.Kindred.of(sp) == com.ssbleach.kin.Kin.WAKEFUL, "");
+            com.ssbleach.kin.KinProbe.earn(sp, R);
+            check("facing it makes one", com.ssbleach.kin.Kindred.of(sp) == B && Realms.done(sp, "within"), com.ssbleach.kin.Kindred.of(sp));
+            inHand(DevAccess.realBlade(sp));
+            fresh();
+            a = golem(2, 0);
+            a.hurt(sp.damageSources().playerAttack(sp), 20);
+            float bare = hurt(a);
+            sp.setHealth(10);
+            PlayerSoulApi.setEssence(sp, 60);
+            sp.setShiftKeyDown(true);
+            check("the mask goes on", com.ssbleach.kin.Kindred.power(sp) && com.ssbleach.kin.Kindred.masked(sp) && Math.abs(PlayerSoulApi.essence(sp) - 25) < 1, PlayerSoulApi.essence(sp));
+            a.setHealth(a.getMaxHealth());
+            a.invulnerableTime = 0;
+            a.hurt(sp.damageSources().playerAttack(sp), 20);
+            check("it hits harder, and heals", hurt(a) > bare * 1.25f && hurt(a) < bare * 1.4f && sp.getHealth() > 10, bare + " " + hurt(a) + " " + sp.getHealth());
+            check("sneak and press again takes it off, and it rests", com.ssbleach.kin.Kindred.power(sp) && !com.ssbleach.kin.Kindred.masked(sp) && !com.ssbleach.kin.Kindred.power(sp), "");
+            sp.setShiftKeyDown(false);
+            com.ssbleach.kin.KinProbe.rested(sp);
+            check("a Maskbearer still has Stillness", com.ssbleach.kin.Kindred.power(sp), "");
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.WAKEFUL);
+            sp.getInventory().add(new ItemStack(ModItems.UNWRITTEN_NAME.get()));
+            com.ssbleach.kin.Kindred.again(sp);
+            check("coming back to Reaper brings it along", com.ssbleach.kin.Kindred.choose(sp, R.ordinal()) && com.ssbleach.kin.Kindred.of(sp) == B, com.ssbleach.kin.Kindred.of(sp));
+            com.ssbleach.kin.KinProbe.earn(sp, com.ssbleach.kin.Kin.HOLLOW);
+            check("breaking your own mask is remembered", com.ssbleach.kin.Kindred.own(sp), "");
             com.ssbleach.palace.Voice.take(sp, com.ssbleach.kin.Kindred.POWER, 200);
             com.ssbleach.kin.KinProbe.rested(sp);
             check("Toi can take a race's power too", !com.ssbleach.kin.Kindred.power(sp), "");

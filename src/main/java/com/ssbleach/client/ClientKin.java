@@ -52,10 +52,10 @@ public final class ClientKin {
         return SEEN.getOrDefault(who, NOBODY);
     }
 
-    public static void open(int is, int hint, boolean may, int[] deeds) {
+    public static void open(int is, int hint, boolean may, int[] deeds, int way, boolean own) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.setScreen(new KinScreen(is, hint, may, deeds));
+            mc.setScreen(new KinScreen(is, hint, may, deeds, way, own));
         }
     }
 }

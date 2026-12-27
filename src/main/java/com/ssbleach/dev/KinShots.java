@@ -26,8 +26,8 @@ import net.minecraft.world.level.GameType;
 final class KinShots {
     private static final AtomicInteger PENDING = new AtomicInteger();
     private static int held;
-    /** Race, rank, robes on, power on. */
-    private static final Object[][] LOOKS = {{"hollow1", Kin.HOLLOW, Rank.SLEEPER, true, false}, {"hollow2", Kin.HOLLOW, Rank.AWAKENED, true, false}, {"hollow3", Kin.HOLLOW, Rank.TRANSCENDENT, true, false}, {"unmasked", Kin.UNMASKED, Rank.TRANSCENDENT, true, false}, {"unfolded", Kin.UNMASKED, Rank.TRANSCENDENT, true, true}, {"wakeful", Kin.WAKEFUL, Rank.TRANSCENDENT, true, false}, {"keepsaker", Kin.KEEPSAKER, Rank.TRANSCENDENT, false, false}, {"bare3", Kin.HOLLOW, Rank.TRANSCENDENT, false, false}};
+    /** Race, rank, robes on, power on, and whether it was earned. */
+    private static final Object[][] LOOKS = {{"hollow1", Kin.HOLLOW, Rank.SLEEPER, true, false}, {"hollow2", Kin.HOLLOW, Rank.AWAKENED, true, false}, {"hollow3", Kin.HOLLOW, Rank.TRANSCENDENT, true, false}, {"unmasked", Kin.UNMASKED, Rank.TRANSCENDENT, true, false}, {"unfolded", Kin.UNMASKED, Rank.TRANSCENDENT, true, true}, {"wakeful", Kin.WAKEFUL, Rank.TRANSCENDENT, true, false}, {"keepsaker", Kin.KEEPSAKER, Rank.TRANSCENDENT, false, false}, {"bearer", Kin.BEARER, Rank.TRANSCENDENT, true, false}, {"bearer_on", Kin.BEARER, Rank.TRANSCENDENT, true, true}, {"broken", Kin.UNMASKED, Rank.TRANSCENDENT, true, false, 1}, {"broken_open", Kin.UNMASKED, Rank.TRANSCENDENT, true, true, 1}, {"bare3", Kin.HOLLOW, Rank.TRANSCENDENT, false, false}};
 
     private KinShots() {
     }
@@ -117,7 +117,11 @@ final class KinShots {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 });
                 PlayerSoulApi.setRank(sp, (Rank) v[2]);
-                KinProbe.become(sp, (Kin) v[1]);
+                if (v.length > 5) {
+                    KinProbe.earn(sp, Kin.HOLLOW);
+                } else {
+                    KinProbe.become(sp, (Kin) v[1]);
+                }
                 KinProbe.rested(sp);
                 boolean robes = (boolean) v[3];
                 sp.setItemSlot(EquipmentSlot.CHEST, robes ? new ItemStack(ModItems.ROBE.get()) : ItemStack.EMPTY);
@@ -130,7 +134,10 @@ final class KinShots {
                     sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.realBlade(sp));
                 }
                 if ((boolean) v[4]) {
-                    say("Unfold", Kindred.power(sp), "");
+                    KinProbe.maskRested(sp);
+                    sp.setShiftKeyDown(v[1] == Kin.BEARER);
+                    say(n + " power", Kindred.power(sp), "");
+                    sp.setShiftKeyDown(false);
                 }
                 sp.connection.teleport(sp.getX(), sp.getY(), sp.getZ(), 200, 0);
             });

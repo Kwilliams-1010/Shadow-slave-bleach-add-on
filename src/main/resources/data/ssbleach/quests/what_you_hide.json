@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9208,
+  "requires": [
+    "ssbleach:what_you_become"
+  ],
+  "min_rank": "ascended",
+  "icon": "ssbleach:asauchi",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "within",
+      "text": "Face what's behind your mask"
+    }
+  ],
+  "rewards": {
+    "coins": 400,
+    "items": [
+      {
+        "item": "ssbleach:soul_candy",
+        "count": 16
+      }
+    ]
+  }
+}

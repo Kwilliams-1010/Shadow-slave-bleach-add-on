@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:still_water",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:still_water",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:still_water"
+    }
+  }
+}

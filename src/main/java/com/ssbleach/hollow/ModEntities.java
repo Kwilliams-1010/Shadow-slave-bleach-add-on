@@ -41,6 +41,8 @@ public final class ModEntities {
 
     // The Falling Palace
     public static final RegistryObject<EntityType<Murmur>> MURMUR = TYPES.register("murmur", () -> EntityType.Builder.<Murmur>of(Murmur::new, MobCategory.MONSTER).sized(0.85f, 2.1f).clientTrackingRange(10).updateInterval(2).fireImmune().build("murmur"));
+    /** Whoever's inside your own sword. */
+    public static final RegistryObject<EntityType<com.ssbleach.kin.Within>> WITHIN = TYPES.register("within", () -> EntityType.Builder.<com.ssbleach.kin.Within>of(com.ssbleach.kin.Within::new, MobCategory.MONSTER).sized(0.7f, 1.9f).clientTrackingRange(10).updateInterval(1).fireImmune().build("within"));
     public static final RegistryObject<EntityType<Reflection>> REFLECTION = TYPES.register("reflection", () -> EntityType.Builder.<Reflection>of(Reflection::new, MobCategory.MONSTER).sized(0.7f, 1.95f).clientTrackingRange(10).updateInterval(1).fireImmune().build("reflection"));
     public static final RegistryObject<EntityType<Toi>> TOI = TYPES.register("toi", () -> EntityType.Builder.<Toi>of(Toi::new, MobCategory.MONSTER).sized(2.7f, 7.2f).clientTrackingRange(14).updateInterval(1).fireImmune().build("toi"));
 
@@ -73,6 +75,7 @@ public final class ModEntities {
             e.put(OMOSHI.get(), Omoshi.attributes().build());
             e.put(MURMUR.get(), Murmur.attributes().build());
             e.put(REFLECTION.get(), Reflection.attributes().build());
+            e.put(WITHIN.get(), com.ssbleach.kin.Within.attributes().build());
             e.put(TOI.get(), Toi.attributes().build());
             e.put(DECOY.get(), com.ssbleach.captain.Decoy.attributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());

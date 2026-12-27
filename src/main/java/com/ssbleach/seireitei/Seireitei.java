@@ -65,7 +65,7 @@ public final class Seireitei {
 
     /** The town's walls and everything in them, up to the sky, and the Court of Zero. */
     public static boolean guarded(Level level, BlockPos at) {
-        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4) || com.ssbleach.court.CourtOfZero.guarded(level, at) || com.ssbleach.watch.LongWatch.guarded(level, at) || level.dimension() == com.ssbleach.seam.Seam.LEVEL || com.ssbleach.plummet.Plummet.guarded(level, at) || com.ssbleach.palace.Palace.guarded(level, at);
+        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4) || com.ssbleach.court.CourtOfZero.guarded(level, at) || com.ssbleach.watch.LongWatch.guarded(level, at) || level.dimension() == com.ssbleach.seam.Seam.LEVEL || com.ssbleach.plummet.Plummet.guarded(level, at) || com.ssbleach.palace.Palace.guarded(level, at) || com.ssbleach.kin.Inside.guarded(level, at);
     }
 
     private static boolean mayBuild(Entity e) {

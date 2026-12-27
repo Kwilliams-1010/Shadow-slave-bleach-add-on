@@ -30,6 +30,23 @@ public final class KinProbe {
         Kindred.did(sp, k, n, by);
     }
 
+    /** As if they'd done it by hand. */
+    public static void earn(ServerPlayer sp, Kin was) {
+        Inside.won(sp, was);
+    }
+
+    public static Within facing(ServerPlayer sp) {
+        return Inside.facing(sp);
+    }
+
+    public static void again(ServerPlayer sp) {
+        Kindred.tag(sp).remove("inside_rest");
+    }
+
+    public static void maskRested(ServerPlayer sp) {
+        Kindred.tag(sp).remove("mask_rest");
+    }
+
     public static boolean mine(ItemStack s, ServerPlayer sp) {
         return Keepsake.mine(s, sp);
     }

@@ -51,6 +51,10 @@ public final class Talk {
     /** The first time somebody in town notices what you are. */
     private static Page noticed(ServerPlayer sp, Role r) {
         var kin = com.ssbleach.kin.Kindred.of(sp);
+        if (r == Role.CAPTAIN && com.ssbleach.kin.Kindred.own(sp) && !Realms.done(sp, "kin_captain_broke")) {
+            Realms.mark(sp, "kin_captain_broke");
+            return page(sp, r, Component.translatable("kin.ssbleach.unmasked.captain.own"));
+        }
         String who = r == Role.GUARD ? "gatekeeper" : r.body.equals("guard") ? "gatekeeper" : r.body, flag = "kin_" + who + "_" + kin.id();
         if (kin == com.ssbleach.kin.Kin.NONE || r != Role.CAPTAIN && r != Role.TRADER && r != Role.SMITH && r != Role.ARCHIVIST && r != Role.GATEKEEPER && r != Role.GUARD || Realms.done(sp, flag)) {
             return null;

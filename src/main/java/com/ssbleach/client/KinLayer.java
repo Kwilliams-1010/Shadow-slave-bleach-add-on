@@ -35,7 +35,8 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
     private static String mesh(int[] k) {
         return switch (Kin.at(k[0])) {
             case HOLLOW -> "kin_hollow_" + Mth.clamp(k[1], 1, 3);
-            case UNMASKED -> k[1] == 1 ? "kin_unmasked_open" : "kin_unmasked";
+            case UNMASKED -> new String[] {"kin_unmasked", "kin_unmasked_open", "kin_broken", "kin_broken_open"}[k[1] & 3];
+            case BEARER -> k[1] == 1 ? "kin_bearer" : "kin_bearer_hip";
             case WAKEFUL -> "kin_wakeful";
             case KEEPSAKER -> k[1] == 1 ? "kin_keepsaker" : null;
             default -> null;
@@ -57,11 +58,17 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer who, float walk, float speed, float partial, float age, float yaw, float pitch) {
         String name = who.isInvisible() ? null : mesh(ClientKin.of(who.getUUID()));
-        SkinnedMesh m = name == null ? null : SkinnedMesh.get(name);
+        if (name != null) {
+            draw(name, getParentModel(), pose, buffers, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(who, 0), walk, speed, age, 1);
+        }
+    }
+
+    /** One of these on any body shaped like a player. */
+    static void draw(String name, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade) {
+        SkinnedMesh m = SkinnedMesh.get(name);
         if (m == null) {
             return;
         }
-        PlayerModel<AbstractClientPlayer> body = getParentModel();
         m.rest();
         follow(m, "head", body.head);
         follow(m, "body", body.body);
@@ -73,8 +80,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             t.yRot = Mth.sin(age * 0.05f - i * 0.8f) * 0.16f + Mth.sin(walk * 0.6f - i) * 0.14f * Math.min(1, speed);
         }
         m.bend();
-        int over = net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(who, 0);
-        m.draw(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SsBleach.id("textures/entity/" + name + ".png"))), light, over, 1, 1, 1, 1);
+        m.draw(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SsBleach.id("textures/entity/" + name + ".png"))), light, over, shade, shade, shade, 1);
         if (Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + name + "_glow.png")).isPresent()) {
             m.draw(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + name + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         }
