@@ -52,7 +52,7 @@ public final class Palace {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, SsBleach.id("falling_palace"));
     public static final ResourceLocation MEMORY = SsBleach.id("kotae"), LOOT = SsBleach.id("chests/palace");
     /** Ticks: how long a fallen Murmur is gone, an emptied chest stays empty, and quiet before the king's room is itself again. */
-    static final int RELIEF = 12000, RESTOCK = 60000, RESET = 3600, EVERY = 20;
+    static final int RELIEF = 6000, RESTOCK = 60000, RESET = 3600, EVERY = 20;
     private static final int GOLD = 0xFFD678;
     private static final AABB WHOLE = new AABB(-130, 40, -182, 130, 210, 68);
 

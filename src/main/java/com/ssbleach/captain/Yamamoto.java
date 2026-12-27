@@ -68,7 +68,7 @@ public final class Yamamoto {
                 .modifier(Attributes.ATTACK_DAMAGE, 9, Operation.ADDITION).modifier(Attributes.ARMOR, 4, Operation.ADDITION)
                 .onStart(Yamamoto::bankaiStart).onTick(Yamamoto::bankaiTick).build()));
         Captains.BANKAIS.add(BANKAI);
-        Captains.note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.TRANSCENDENT).weight(2).rare(true)
+        Captains.note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.SACRED).weight(1).rare(true)
                 .ability(0, FLAME_SLASH).ability(1, Ichigo.FLASH_STEP).ability(2, FIRE_WALL).ability(3, BURNING_AURA).ability(4, JOKAKU_ENJO).passive(new Passive()).transformation(BANKAI).build()));
         Captains.note(MemoryApi.register(MemoryDefinition.builder(RYUJIN_JAKKA).item(RYUJIN_JAKKA).rarity("epic").color(ORANGE)
                 .attribute(new ResourceLocation("generic.attack_damage"), 2, Operation.ADDITION, EquipmentSlot.MAINHAND)

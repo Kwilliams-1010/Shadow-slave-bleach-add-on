@@ -25,21 +25,21 @@
     "monster": [
       {
         "type": "ssbleach:menos_grande",
-        "weight": 26,
+        "weight": 40,
         "minCount": 1,
-        "maxCount": 1
+        "maxCount": 2
       },
       {
         "type": "ssbleach:adjuchas",
-        "weight": 26,
+        "weight": 30,
         "minCount": 1,
-        "maxCount": 1
+        "maxCount": 3
       },
       {
         "type": "ssbleach:lesser_hollow",
-        "weight": 14,
-        "minCount": 1,
-        "maxCount": 2
+        "weight": 18,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "creature": [],
@@ -53,15 +53,15 @@
   "spawn_costs": {
     "ssbleach:menos_grande": {
       "charge": 1.0,
-      "energy_budget": 0.12
+      "energy_budget": 0.28
     },
     "ssbleach:adjuchas": {
       "charge": 1.0,
-      "energy_budget": 0.12
+      "energy_budget": 0.27
     },
     "ssbleach:lesser_hollow": {
       "charge": 1.0,
-      "energy_budget": 0.08
+      "energy_budget": 0.2
     }
   },
   "carvers": {},

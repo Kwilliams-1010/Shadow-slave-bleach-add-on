@@ -6,6 +6,9 @@ import net.minecraft.world.entity.player.Player;
 
 /** How much a soul's rank strengthens the add-on's powers. */
 public final class Power {
+    /** How strong all of it is: turn this and every Aspect, release, art and race power turns with it. */
+    public static final float STRENGTH = 1.5f;
+
     private Power() {
     }
 
@@ -23,8 +26,8 @@ public final class Power {
         return Math.max(0, Math.min(6, steps));
     }
 
-    /** +25% for each rank above Dormant. */
+    /** A quarter of what it is at Dormant, again, for each rank above that. */
     static float scaleFor(int steps) {
-        return 1f + 0.25f * clampSteps(steps);
+        return STRENGTH * (1f + 0.25f * clampSteps(steps));
     }
 }

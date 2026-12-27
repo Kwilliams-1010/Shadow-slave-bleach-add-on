@@ -76,7 +76,7 @@ public final class Ichigo {
                 .modifier(Attributes.ATTACK_SPEED, 0.3, Operation.MULTIPLY_TOTAL)
                 .onStart(Ichigo::bankaiStart).onTick(Ichigo::bankaiTick).build()));
 
-        note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.TRANSCENDENT).weight(2).rare(true)
+        note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.SUPREME).weight(2).rare(true)
                 .ability(0, GETSUGA).ability(1, FLASH_STEP).ability(2, REIATSU).ability(3, HOLLOW_MASK).ability(4, FINAL_GETSUGA)
                 .passive(new IchigoPassive()).transformation(BANKAI).build()));
 

@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** A grain of Kazoe's sand. It turns the glass over: whoever carries one of the five Aspects may choose again. */
+/** A grain of Kazoe's sand. It turns the glass over: whoever carries one of the add-on's Aspects may choose again. */
 public final class GrainOfZero extends Asauchi {
     public GrainOfZero(Properties p) {
         super(p);

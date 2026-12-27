@@ -153,7 +153,7 @@ public final class Arts {
     }
 
     /** The floor at or under a point, or a little above it. The point itself if there isn't one near. */
-    static Vec3 floor(ServerLevel w, Vec3 at, int down) {
+    public static Vec3 floor(ServerLevel w, Vec3 at, int down) {
         BlockPos.MutableBlockPos p = BlockPos.containing(at.x, at.y + 2.01, at.z).mutable();
         for (int i = 0; i < down + 3; i++, p.move(0, -1, 0)) {
             var shape = w.getBlockState(p).getCollisionShape(w, p);
@@ -165,7 +165,7 @@ public final class Arts {
     }
 
     /** Where they're looking, brought down to the ground. */
-    private static Vec3 aim(ServerPlayer sp, double range) {
+    public static Vec3 aim(ServerPlayer sp, double range) {
         LivingEntity at = target(sp, range);
         if (at != null) {
             return floor(sp.serverLevel(), at.position(), 8);
@@ -176,7 +176,7 @@ public final class Arts {
     }
 
     /** The enemy nearest to the middle of their sight, if they can see it. */
-    static LivingEntity target(ServerPlayer sp, double range) {
+    public static LivingEntity target(ServerPlayer sp, double range) {
         Vec3 eye = sp.getEyePosition(), look = sp.getLookAngle();
         LivingEntity best = null;
         double most = 0.94;
@@ -192,7 +192,7 @@ public final class Arts {
     }
 
     /** Enemies in front, within so many degrees of where they look. */
-    private static List<LivingEntity> front(ServerPlayer sp, double r, double degrees) {
+    public static List<LivingEntity> front(ServerPlayer sp, double r, double degrees) {
         Vec3 look = Vec3.directionFromRotation(0, sp.getYRot());
         double least = Math.cos(Math.toRadians(degrees));
         return Foes.around(sp, sp.position(), r).stream().filter(e -> {
@@ -201,7 +201,7 @@ public final class Arts {
         }).toList();
     }
 
-    private static List<LivingEntity> nearest(ServerPlayer sp, double r, int most) {
+    public static List<LivingEntity> nearest(ServerPlayer sp, double r, int most) {
         return Foes.around(sp, sp.position(), r).stream().filter(sp::hasLineOfSight).sorted(Comparator.comparingDouble(e -> e.distanceToSqr(sp))).limit(most).toList();
     }
 
@@ -209,7 +209,7 @@ public final class Arts {
         return 1 - Mth.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
     }
 
-    private static void shove(LivingEntity e, Vec3 by) {
+    public static void shove(LivingEntity e, Vec3 by) {
         double k = give(e);
         if (k > 0) {
             e.push(by.x * k, by.y * k, by.z * k);
@@ -217,7 +217,7 @@ public final class Arts {
         }
     }
 
-    private static Vec3 flat(Vec3 v) {
+    public static Vec3 flat(Vec3 v) {
         Vec3 f = v.multiply(1, 0, 1);
         return f.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : f.normalize();
     }
@@ -236,7 +236,7 @@ public final class Arts {
     }
 
     /** Puts them somewhere beside an enemy where there's room to stand. */
-    private static boolean beside(ServerPlayer sp, LivingEntity e, Vec3 way) {
+    public static boolean beside(ServerPlayer sp, LivingEntity e, Vec3 way) {
         double d = e.getBbWidth() / 2 + 1.1;
         for (int turn : new int[] {0, 40, -40, 80, -80, 130, -130, 180}) {
             Vec3 p = floor(sp.serverLevel(), e.position().add(way.yRot((float) Math.toRadians(turn)).scale(d)), 4);

@@ -71,7 +71,7 @@ public final class Aizen {
                 .modifier(Attributes.MOVEMENT_SPEED, 0.1, Operation.MULTIPLY_TOTAL).modifier(Attributes.ARMOR, 4, Operation.ADDITION)
                 .onStart(Aizen::bankaiStart).onTick(Aizen::bankaiTick).build()));
         Captains.BANKAIS.add(BANKAI);
-        Captains.note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.TRANSCENDENT).weight(2).rare(true)
+        Captains.note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.DIVINE).weight(2).rare(true)
                 .ability(0, DECOY).ability(1, Ichigo.FLASH_STEP).ability(2, KYOKA).ability(3, BAKUDO).ability(4, KUROHITSUGI).passive(new Passive()).transformation(BANKAI).build()));
         Captains.note(MemoryApi.register(MemoryDefinition.builder(KYOKA).item(KYOKA).rarity("epic").color(LILAC)
                 .attribute(new ResourceLocation("generic.attack_damage"), 2, Operation.ADDITION, EquipmentSlot.MAINHAND)

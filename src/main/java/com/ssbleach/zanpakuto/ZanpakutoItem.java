@@ -30,6 +30,8 @@ import net.minecraft.world.level.Level;
 /** The sword itself. Everything that makes it one player's own is in its tag. */
 public final class ZanpakutoItem extends SwordItem {
     private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps", FINAL = "final", FORM = "form", OUT = "released";
+    /** What it has gained as a Memory. */
+    static final String GROWN = "grown";
     /** What it looks like for some kin: a blade, a bow for the Wakeful, or claws for Hollows. */
     public static final int BLADE_FORM = 0, BOW_FORM = 1, CLAW_FORM = 2, DRAW = 20;
     public static final float ARROW = 4;
@@ -142,7 +144,7 @@ public final class ZanpakutoItem extends SwordItem {
             com.shadowslavemod.api.soul.PlayerSoulApi.setEssence(sp, com.shadowslavemod.api.soul.PlayerSoulApi.essence(sp) - ARROW);
         }
         net.minecraft.world.phys.Vec3 look = sp.getLookAngle(), from = sp.getEyePosition().add(look.scale(0.7)).add(0, -0.15, 0);
-        float hit = (3 + 6 * pull * pull + 0.6f * (z.bonusDamage() + z.temper())) * Power.scale(sp) * (finished(s) ? com.ssbleach.palace.Voice.FINISHED : 1) * (Release.inBankai(sp) ? 1.3f : 1);
+        float hit = (3 + 6 * pull * pull + 0.6f * (z.bonusDamage() + z.temper())) * Power.scale(sp) * (finished(s) ? com.ssbleach.palace.Voice.FINISHED : 1) * Bond.power(s) * (Release.inBankai(sp) ? 1.3f : 1);
         java.util.Set<UUID> met = new java.util.HashSet<>();
         for (int k = vigil ? -1 : 0; k <= (vigil ? 1 : 0); k++) { // three at once, for somebody who isn't going to blink
         com.ssbleach.watch.Shaft.loose(sp.serverLevel(), sp, from, k == 0 ? look : look.yRot((float) Math.toRadians(5 * k)), 2 + 1.4 * pull, k == 0 ? hit : hit * 0.5f, z.color(), pull >= 1 && Release.inBankai(sp), e -> {
@@ -190,7 +192,14 @@ public final class ZanpakutoItem extends SwordItem {
 
     @Nullable
     public static Zanpakuto of(ItemStack s) {
-        return s.getItem() instanceof ZanpakutoItem && s.hasTag() && s.getTag().contains(BLADE) ? read(s.getTag().getCompound(BLADE)) : null;
+        if (!(s.getItem() instanceof ZanpakutoItem) || !s.hasTag()) {
+            return null;
+        }
+        if (!s.getTag().contains(BLADE)) {
+            CompoundTag own = Bond.mine; // only the picture in the Soul Sea has no number of its own
+            return own != null && Bond.of(s) && s.getTagElement("shadowslave_memory").getLong("nonce") == 0 ? read(own) : null;
+        }
+        return read(s.getTag().getCompound(BLADE));
     }
 
     public static boolean ownedBy(ItemStack s, Entity e) {
@@ -205,6 +214,9 @@ public final class ZanpakutoItem extends SwordItem {
 
     @Override
     public void inventoryTick(ItemStack s, Level level, Entity holder, int slot, boolean selected) {
+        if (holder instanceof ServerPlayer sp && Bond.of(s) && !s.getTag().contains(BLADE)) {
+            Bond.bless(sp, s); // it has just been made, or made again because it grew
+        }
         if (level.isClientSide || holder.tickCount % 20 != 0) {
             return;
         }
@@ -268,13 +280,21 @@ public final class ZanpakutoItem extends SwordItem {
         if (z == null) {
             return super.getAttributeModifiers(slot, s);
         }
-        // 7 damage at Dormant, plus the forging's luck, the Heavy trait and one for each rank after.
-        double damage = 6 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS) + (finished(s) ? com.ssbleach.palace.Voice.EDGE : 0) + (form(s) == BOW_FORM ? -3 : form(s) == CLAW_FORM ? -1 : 0);
+        // 10 damage at Dormant, plus the forging's luck, the Heavy trait and one for each rank after.
+        double damage = 9 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS) + Bond.EDGE * Bond.grown(s) + (finished(s) ? com.ssbleach.palace.Voice.EDGE : 0) + (form(s) == BOW_FORM ? -3 : form(s) == CLAW_FORM ? -1 : 0);
         ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
         b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Zanpakuto damage", damage, Operation.ADDITION));
         b.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Zanpakuto speed", form(s) == CLAW_FORM ? -2.0 : -2.4, Operation.ADDITION));
         if (z.trait() == Trait.SWIFT) {
             b.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_ID, "Zanpakuto swiftness", 0.1, Operation.MULTIPLY_TOTAL));
+        }
+        for (net.minecraft.nbt.Tag g : s.getTag().getList(GROWN, net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) g;
+            Attribute what = net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValue(net.minecraft.resources.ResourceLocation.tryParse(c.getString("AttributeName")));
+            AttributeModifier how = AttributeModifier.load(c);
+            if (what != null && how != null) {
+                b.put(what, how);
+            }
         }
         return b.build();
     }
@@ -320,6 +340,9 @@ public final class ZanpakutoItem extends SwordItem {
         }
         if (finished(s)) {
             out.add(Component.translatable("zanpakuto.ssbleach.final").withStyle(ChatFormatting.GOLD));
+        }
+        if (Bond.grown(s) > 0) {
+            out.add(Component.translatable("zanpakuto.ssbleach.grown", String.format(java.util.Locale.ROOT, "%.1f", Bond.EDGE * Bond.grown(s)), Math.round(100 * Bond.POWER * Bond.grown(s))).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         if (z.temper() > 0) {
             out.add(Component.translatable("zanpakuto.ssbleach.temper", z.temper()).withStyle(ChatFormatting.GOLD));

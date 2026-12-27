@@ -43,6 +43,8 @@ public final class SsBleach {
             Hitsugaya.register();
             com.ssbleach.captain.Yamamoto.register();
             com.ssbleach.captain.Aizen.register();
+            com.ssbleach.office.Offices.register();
+            com.ssbleach.zanpakuto.Bond.register();
             com.ssbleach.forest.MenosForest.register();
             com.ssbleach.court.CourtOfZero.register();
             com.ssbleach.watch.LongWatch.register();

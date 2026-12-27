@@ -246,7 +246,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.popPose();
     }
 
-    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring");
+    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page");
 
     private static void mesh(String name, PoseStack pose, MultiBufferSource buffers, int light, float alpha) {
         SkinnedMesh m = SkinnedMesh.get(name);

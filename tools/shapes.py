@@ -219,9 +219,12 @@ def growth(stage):
     f.wear("tail3", cone(P[4], 0.6, (0, 13.6, 20.6), 0.06), BONE); return f
 
 # ---- what an element does to the ground: client/ConjuredRenderer.java raises, drops and spins these
+def hoop(c, big, thin):
+    """A ring lying flat."""
+    return lambda p: np.hypot(np.hypot(p[:, 0] - c[0], p[:, 2] - c[2]) - big, p[:, 1] - c[1]) - thin
 def art(e):
     from court import Dressed
-    f = Dressed(0.3); f.tidy = False; f.bone("body", None, (0, 0, 0)); f.flesh("body", ball({"moon": (0, 3, 0), "ring": (0, 5.3, 0), "wind": (0, -2.4, 0), "shadow": (0, -2.4, 0), "storm": (0, 0.6, 0)}.get(e, (0, 0, 0)), (0.5, 0.5, 0.5))); B = "body"; turn = lambda a, r, y: (math.cos(a) * r, y, math.sin(a) * r)
+    f = Dressed(0.3); f.tidy = False; f.bone("body", None, (0, 0, 0)); f.flesh("body", ball({"moon": (0, 3, 0), "ring": (0, 5.3, 0), "wind": (0, -2.4, 0), "shadow": (0, -2.4, 0), "storm": (0, 0.6, 0), "kite": (0, 20, 0), "bell": (0, 26, 0), "scales": (0, 20, 0), "lantern": (0, 0, 0), "page": (0, 6, 0)}.get(e, (0, 0, 0)), (0.5, 0.5, 0.5))); B = "body"; turn = lambda a, r, y: (math.cos(a) * r, y, math.sin(a) * r)
     if e == "flame":
         for k in range(11):
             a = k * 2.4; r = 2.0 + 1.15 * (k % 5); h = 46 - 6.2 * (k % 5) - k * 0.8; tube(f, B, [turn(a, r, -2), turn(a + 0.35, r + 2.6, h * 0.3), turn(a + 0.9, r + 0.6, h * 0.65), turn(a + 1.5, r + 2.4, h)], (2.4, 2.9, 1.7, 0.08), n=6)
@@ -251,7 +254,47 @@ def art(e):
             for j in range(4, 18, 3): t = unit(c[j + 1] - c[j]); g = unit(np.cross(t, A(math.sin(a), 0.2, -math.cos(a)))) * (1 if j % 2 else -1); f.wear(B, cone(tuple(c[j]), 0.85, tuple(c[j] + g * 4.2 + t * 1.4), 0.05), PALE)
     elif e == "stone":
         for k, (x, z, w, h, t) in enumerate(((0, 0, 5.0, 21, 4), (8.5, 2.5, 3.6, 14, -16), (-8, 3.5, 3.8, 16, 14), (2.5, -8, 3.4, 12, -8), (-4, -7.5, 2.8, 9, 12), (5.5, 8.5, 2.7, 9.5, -14))): f.wear(B, block((x, h * 0.86 - 3, z), (w, h, w * 0.72), (t * 0.5, 31 * k, t), 0.9), PALE); f.light(B, block((x, h * 1.05 - 3, z), (w * 1.02, 0.5, w * 0.75), (t * 0.5, 31 * k, t), 0.2))
-    else:                                                                                                        # the ring blade, thrown
+    elif e == "lantern":                                                                                         # a street lamp from the town, on a crooked post
+        f.wear(B, cone((0, -2, 0), 1.9, (0.6, 9, 0), 1.3), PALE); f.wear(B, cone((0.6, 9, 0), 1.3, (-0.4, 17, 0), 1.15), PALE); f.wear(B, block((0, -0.4, 0), (4.2, 0.9, 4.2), (0, 20, 0), 0.5), PALE)
+        f.wear(B, block((-0.4, 17.6, 0), (5.0, 0.7, 5.0), (0, 0, 0), 0.4), PALE); f.wear(B, block((-0.4, 29.0, 0), (5.2, 0.7, 5.2), (0, 0, 0), 0.4), PALE)
+        f.wear(B, lambda p: np.maximum(np.maximum(np.abs(p[:, 0] + 0.4), np.abs(p[:, 2])) + (p[:, 1] - 29.4) * 1.15 - 7.6 - 0.10 * np.maximum(0, 35 - p[:, 1]) ** 1.5 * 0.3, 29.2 - p[:, 1]) * 0.6, PALE); f.wear(B, ball((-0.4, 36.4, 0), (1.5, 1.7, 1.5)), PALE)
+        for x, z in ((1, 1), (1, -1), (-1, 1), (-1, -1)): f.wear(B, cone((-0.4 + 4.3 * x, 17.6, 4.3 * z), 0.62, (-0.4 + 4.3 * x, 29.2, 4.3 * z), 0.62), PALE)
+        f.light(B, block((-0.4, 23.3, 0), (3.7, 5.2, 3.7), (0, 0, 0), 1.2))
+    elif e == "grave":                                                                                           # a leaning stone, its foot in turned earth
+        f.wear(B, both(block((0, 10.4, 0), (7.2, 14, 2.6), (-7, 0, 4), 1.1), lambda p: np.where(p[:, 1] > 16, np.hypot(p[:, 0] + 0.6, (p[:, 1] - 16) * 0.95), np.abs(p[:, 0] + 0.6)) - 9.0), PALE)
+        f.wear(B, block((0, 0.6, 0), (9.2, 2.2, 5.2), (0, 6, 0), 0.9), PALE)
+        for k in range(9): a = k * 2.4; f.wear(B, ball((math.cos(a) * 10.5, 0.1, math.sin(a) * 7.5), (2.8 + (k % 3), 1.7 + 0.5 * (k % 2), 2.4)), PALE)
+        for y, w in ((19, 3.6), (16, 4.6), (13, 2.6)): f.light(B, block((0.4, y, -3.4 + 0.12 * (y - 11)), (w, 0.42, 0.7), (-7, 0, 4), 0.2))
+    elif e == "kite":                                                                                            # flat, so that it can be thrown: a frame, four sails and a long tail
+        f.wear(B, slab((0, 2, 0), 0.6, (0, 31, 0), 0.6, (0, 0, 1), 1), PALE); f.wear(B, slab((-13, 20, 0), 0.6, (13, 20, 0), 0.6, (0, 0, 1), 1), PALE)
+        f.wear(B, lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) * 0.80 + np.where(p[:, 1] > 20, (p[:, 1] - 20) * 0.95, (20 - p[:, 1]) * 0.56) - 10.4, np.abs(p[:, 2] - 1.6 * np.cos(p[:, 0] * 0.12) + 1.0) - 0.42), -1e3) * 0.75, PALE)
+        P = [A(0, 2, 0), A(3.5, -2, 1), A(-2.5, -6.5, -1), A(3, -11, 1), A(0, -15, 0)]; tube(f, B, P, (0.55, 0.5, 0.5, 0.45, 0.3), n=6)
+        for q in P[1:]: f.wear(B, slab(tuple(q + A(-2.6, 0.9, 0)), 1.1, tuple(q), 0.3, (0, 0, 1), 0.5), PALE); f.wear(B, slab(tuple(q + A(2.6, 0.9, 0)), 1.1, tuple(q), 0.3, (0, 0, 1), 0.5), PALE)
+        f.light(B, lambda p: np.maximum(np.abs(np.hypot(p[:, 0], p[:, 1] - 20) - 4.2) - 0.55, np.abs(p[:, 2] - 0.6) - 0.62))
+    elif e == "bell":                                                                                            # a temple bell, with its beam and its rope
+        r = lambda y: 9.6 - 0.02 * np.maximum(y - 4, 0) ** 1.2 - np.clip(y - 20, 0, 9) ** 2 * 0.075 + 1.7 * np.exp(-np.maximum(0, y - 2) * 0.55)
+        f.wear(B, lambda p: np.maximum(np.maximum(np.maximum(np.hypot(p[:, 0], p[:, 2]) - r(np.maximum(p[:, 1], 2)), 2 - p[:, 1]), p[:, 1] - 28.5), -np.maximum(np.hypot(p[:, 0], p[:, 2]) - r(np.maximum(p[:, 1], 2)) + 1.7, p[:, 1] - 24)) * 0.8, PALE)
+        for y, t in ((6, 0.75), (13, 0.6), (21.5, 0.7)): f.wear(B, hoop((0, y, 0), float(r(np.array(y))) + 0.1, t), PALE)
+        for k in range(16): a = k * math.pi / 8; [f.wear(B, ball((math.cos(a) * (float(r(np.array(y))) + 0.2), y, math.sin(a) * (float(r(np.array(y))) + 0.2)), (0.85, 0.85, 0.85)), PALE) for y in (15.6, 18.4)]
+        tube(f, B, [A(-3.6, 27.5, 0), A(-3.2, 32, 0), A(0, 34, 0), A(3.2, 32, 0), A(3.6, 27.5, 0)], (1.1, 1.2, 1.3, 1.2, 1.1), n=6)
+        for k in range(4): a = k * math.pi / 2 + 0.4; f.light(B, both(lambda p, a=a: np.hypot((p[:, 0] * math.sin(a) - p[:, 2] * math.cos(a)), p[:, 1] - 9.6) - 1.5, lambda p, a=a: np.abs(p[:, 0] * math.cos(a) + p[:, 2] * math.sin(a) - 9.3) - 1.0))
+        f.wear(B, cone((0, 22, 0), 0.6, (0, 5, 0), 0.7), PALE); f.wear(B, ball((0, 3.6, 0), (2.1, 2.4, 2.1)), PALE)
+    elif e == "scales":                                                                                          # one pan down, one pan up
+        f.wear(B, cone((0, 0, 0), 2.3, (0, 33, 0), 1.2), PALE); f.wear(B, block((0, 0.4, 0), (7, 1.4, 7), (0, 0, 0), 0.7), PALE); f.wear(B, block((0, 2.6, 0), (4.6, 1.1, 4.6), (0, 45, 0), 0.6), PALE); f.wear(B, ball((0, 34.5, 0), (2.3, 2.3, 2.3)), PALE)
+        l, r2 = A(-14.5, 28.6, 0), A(14.5, 36.4, 0); f.wear(B, cone(tuple(l), 0.9, (0, 33.4, 0), 1.5), PALE); f.wear(B, cone((0, 33.4, 0), 1.5, tuple(r2), 0.9), PALE)
+        for q in (l, r2):
+            pan = q - A(0, 15.5, 0); f.wear(B, minus(both(lambda p, c=pan: np.linalg.norm(p - c - A(0, 3.4, 0), axis=1) - 7.6, lambda p, c=pan: p[:, 1] - c[1] - 0.6), lambda p, c=pan: np.linalg.norm(p - c - A(0, 4.6, 0), axis=1) - 7.4), PALE); f.wear(B, ball(tuple(q), (1.4, 1.4, 1.4)), PALE); f.wear(B, hoop(tuple(pan + A(0, 0.5, 0)), 6.9, 0.55), PALE)
+            for k in range(3): a = k * 2.094 + 0.5; f.wear(B, cone(tuple(q), 0.42, tuple(pan + A(math.cos(a) * 6.8, 0.6, math.sin(a) * 6.8)), 0.42), PALE)
+        f.light(B, ball((-14.5, 14.6, 0), (3.6, 2.6, 3.6)))
+    elif e == "page":                                                                                            # sheets going round, with nothing on them
+        for k in range(11):
+            a = k * 2.4; h = 3 + 3.5 * k; rr = 7.5 + 1.1 * (k % 4) + 0.35 * k; c0 = A(math.cos(a) * rr, h, math.sin(a) * rr); M = rotation((22 * math.sin(k * 1.7), -math.degrees(a) + 90 + 14 * math.cos(k * 2.3), 26 * math.cos(k * 1.1)))
+            def sheet(p, c0=c0, M=M, k=k):
+                q = (p - c0) @ M; bend = 0.055 * (q[:, 0] ** 2) * (1 if k % 2 else -1) + 0.6 * np.sin(q[:, 1] * 0.4 + k)
+                return np.maximum(np.maximum(np.abs(q[:, 0]) - 4.0, np.abs(q[:, 1]) - 5.4), np.abs(q[:, 2] - bend) - 0.42) * 0.7
+            f.wear(B, sheet, PALE)
+        f.light(B, both(lambda p: np.abs(np.hypot(p[:, 0], p[:, 2]) - 3.4 - 0.05 * p[:, 1]) - 0.5, lambda p: np.abs(np.mod(np.arctan2(p[:, 2], p[:, 0]) * 3.1831 + p[:, 1] * 0.55, 10) - 5) - 0.9))
+    else:  # the ring blade, thrown
         f.wear(B, lambda p: np.maximum.reduce([np.hypot(p[:, 0], p[:, 1] - 16) - 12.4 - 2.6 * np.abs(np.sin(4 * np.arctan2(p[:, 1] - 16, p[:, 0]) + 0.05 * np.hypot(p[:, 0], p[:, 1] - 16))), 9.2 - np.hypot(p[:, 0], p[:, 1] - 16), np.abs(p[:, 2]) - 1.3 * np.clip((15.4 - np.hypot(p[:, 0], p[:, 1] - 16)) / 5, 0.15, 1)]), PALE); f.light(B, lambda p: torus((0, 16, 0), 10.3, 0.55)(p) - 0.9)
     return f
 
@@ -260,7 +303,7 @@ ALL = {}
 for s in STYLES:
     ALL[f"mask_{s}_1"] = (lambda s=s: hollow_mask(s, 1), HEAD, 0.16, 6000, 768); ALL[f"mask_{s}_2"] = (lambda s=s: hollow_mask(s, 2), HEAD, 0.16, 8000, 768); ALL[f"bearer_{s}"] = (lambda s=s: bearer_mask(s), HEAD, 0.16, 9000, 768); ALL[f"piece_{s}"] = (lambda s=s: piece(s), HEAD, 0.16, 5000, 768)
 for e in ELEMENTS: ALL[f"crest_{e}"] = (lambda e=e: crest(e), CREST, 0.2, 6000, 512); ALL[f"back_{e}"] = (lambda e=e: back(e), WIDE, 0.2 if e in ("wind", "flame", "blood") else 0.24, 11000 if e == "wind" else 9000, 768)
-for e, box, tris in (("flame", ((-14, -3, -14), (14, 50, 14)), 9000), ("ice", ((-16, -3, -16), (16, 38, 16)), 7000), ("storm", ((-16, -2, -16), (16, 101, 16)), 6000), ("wind", ((-20, -3, -20), (20, 50, 20)), 10000), ("shadow", ((-17, -3, -17), (17, 38, 17)), 8000), ("moon", ((-17, -1, -4), (17, 33, 4)), 5000), ("blood", ((-24, -3, -24), (24, 25, 24)), 11000), ("stone", ((-15, -4, -15), (15, 42, 15)), 6000), ("ring", ((-17, -1, -4), (17, 33, 4)), 6000)): ALL[f"art_{e}"] = (lambda e=e: art(e), box, 0.3 if e in ("storm", "wind", "blood") else 0.25, tris, 512)
+for e, box, tris in (("flame", ((-14, -3, -14), (14, 50, 14)), 9000), ("ice", ((-16, -3, -16), (16, 38, 16)), 7000), ("storm", ((-16, -2, -16), (16, 101, 16)), 6000), ("wind", ((-20, -3, -20), (20, 50, 20)), 10000), ("shadow", ((-17, -3, -17), (17, 38, 17)), 8000), ("moon", ((-17, -1, -4), (17, 33, 4)), 5000), ("blood", ((-24, -3, -24), (24, 25, 24)), 11000), ("stone", ((-15, -4, -15), (15, 42, 15)), 6000), ("ring", ((-17, -1, -4), (17, 33, 4)), 6000), ("lantern", ((-10, -3, -10), (10, 40, 10)), 7000), ("grave", ((-16, -3, -12), (16, 27, 12)), 7000), ("kite", ((-16, -18, -5), (16, 33, 5)), 7000), ("bell", ((-14, 0, -14), (14, 37, 14)), 9000), ("scales", ((-24, -2, -10), (24, 40, 10)), 9000), ("page", ((-22, -5, -22), (22, 48, 22)), 9000)): ALL[f"art_{e}"] = (lambda e=e: art(e), box, 0.3 if e in ("storm", "wind", "blood", "page") else 0.25, tris, 512)
 for r in ("reaper", "wakeful", "keepsaker"): ALL[f"form_{r}"] = (lambda r=r: form(r), BODY, 0.18, 12000, 1024)
 ALL["form_unmasked"] = (armour, BODY, 0.18, 10000, 1024); ALL["splinters"] = (splinters, CREST, 0.2, 2500, 512); ALL["growth_2"] = (lambda: growth(2), GROW, 0.18, 8000, 1024); ALL["growth_3"] = (lambda: growth(3), GROW, 0.18, 12000, 1024)
 if __name__ == "__main__":

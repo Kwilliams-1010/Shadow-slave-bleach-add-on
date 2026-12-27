@@ -54,7 +54,7 @@ public final class Plummet {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, SsBleach.id("the_plummet"));
     public static final ResourceLocation MEMORY = SsBleach.id("deadweight"), LOOT = SsBleach.id("chests/plummet");
     /** Ticks: how long a fallen guard is gone, an emptied chest stays empty, and quiet before the gates shut again. */
-    static final int RELIEF = 12000, RESTOCK = 60000, RESET = 3600, EVERY = 20;
+    static final int RELIEF = 6000, RESTOCK = 60000, RESET = 3600, EVERY = 20;
     private static final String BURDEN = "ssbleach_burden";
     private static final int EMBER = 0xFF9A3C;
     private static final AABB WHOLE = new AABB(-70, 30, -70, 70, 230, 70);
@@ -260,7 +260,7 @@ public final class Plummet {
         hip = hip.add(run.multiply(1, 0, 1).normalize().scale(0.3));
         tie.setPos(hip);
         tie.point(ring.subtract(hip).normalize(), (float) ring.distanceTo(hip));
-        if (sp.tickCount % 180 == 90 && !sp.isCreative() && w.getDifficulty() != Difficulty.PEACEFUL && w.getEntitiesOfClass(Tethered.class, sp.getBoundingBox().inflate(24, 10, 24), Tethered::isAlive).size() < 3) {
+        if (sp.tickCount % 120 == 60 && !sp.isCreative() && w.getDifficulty() != Difficulty.PEACEFUL && w.getEntitiesOfClass(Tethered.class, sp.getBoundingBox().inflate(24, 10, 24), Tethered::isAlive).size() < 5) {
             wake(w, sp);
         }
     }

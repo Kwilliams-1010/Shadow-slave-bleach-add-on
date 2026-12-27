@@ -68,7 +68,7 @@ public final class Release {
 
     /** How hard anything the blade does hits. */
     static float power(ServerPlayer sp) {
-        return Power.scale(sp) * (inBankai(sp) ? BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f);
+        return Power.scale(sp) * (inBankai(sp) ? BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f) * Bond.power(sp.getMainHandItem());
     }
 
     static boolean shikai(ServerPlayer sp, Zanpakuto z) {

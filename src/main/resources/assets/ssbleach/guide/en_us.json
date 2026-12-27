@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, fourteen Aspects with their Bankai, two for each rank, and a zanpakutō of your own that lives in your Soul Sea. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -34,6 +34,20 @@
             "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.",
             "",
             "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."
+          ]
+        },
+        {
+          "title": "A Memory of Your Own",
+          "lines": [
+            "Once you're part of the Spell, your zanpakutō is one of your **Memories**. Open your **Soul Sea** to summon it or put it away. You don't have to carry it, you can't drop it, and nobody can take it.",
+            "",
+            "- **It levels up.** Defeat things with it in your hand, or feed it soul shards in the Soul Sea. At level 5 you can reforge it to the next tier, and there are eight.",
+            "- **Every level** gives it 0.6 more damage, and its Shikai, Bankai and arts hit 2% harder. Tiers count as five levels. It gains enchantments and small bonuses too, like any other Memory.",
+            "- Everything it could do before, it still does.",
+            "- It can't be traded or broken up.",
+            "- It takes one Memory slot. If your soul is full, it waits in your vault, and you carry the sword as before until you make room.",
+            "",
+            "**/ssbleach zanpakuto** calls it too."
           ]
         },
         {
@@ -329,13 +343,15 @@
         {
           "title": "The Asauchi",
           "lines": [
-            "A blade with no name. Right-click it, then choose one of five Aspects, and it gives you that Aspect and its Memory:",
+            "A blade with no name. Right-click it, then choose an Aspect. Five of them come with a sword of their own, as a Memory:",
             "",
             "- **Ichigo** and Zangetsu: fast, heavy slashes",
             "- **Byakuya** and Senbonzakura: a cloud of petals you steer with your eyes",
             "- **Hitsugaya** and Hyōrinmaru: ice that stops things where they stand",
             "- **Yamamoto** and Ryūjin Jakka: fire that spreads and stays",
             "- **Aizen** and Kyōka Suigetsu: copies, lies and a black box",
+            "",
+            "Nine more fight with your own zanpakutō instead: see **Aspects by Rank**. You can choose an Aspect up to two ranks above your own soul.",
             "",
             "It replaces the Aspect you have now, so think first."
           ]
@@ -755,6 +771,209 @@
       ]
     },
     {
+      "id": "ssbleach_offices",
+      "title": "Aspects by Rank",
+      "icon": "ssbleach:asauchi",
+      "entries": [
+        {
+          "title": "Fourteen Aspects",
+          "lines": [
+            "This add-on has fourteen Aspects, two for each of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.",
+            "",
+            "- **Dormant:** Lamplighter, Gravekeeper",
+            "- **Awakened:** Kite Runner, Bell Ringer",
+            "- **Ascended:** Thornwright, Wirewalker",
+            "- **Transcendent:** Byakuya, Hitsugaya",
+            "- **Supreme:** Ichigo, Tidewright",
+            "- **Sacred:** Yamamoto, Weighmaster",
+            "- **Divine:** Aizen, Wordless",
+            "",
+            "Of the nine below, the higher ones also hit a little harder. If you already have an Aspect, nothing changes."
+          ]
+        },
+        {
+          "title": "Choosing One",
+          "lines": [
+            "An **Asauchi** lets you choose, and so does a **Grain of Zero** if you already have one of the fourteen. Either can give you an Aspect up to two ranks above your own soul: at Dormant that's anything up to Ascended, and at Supreme it's all of them.",
+            "",
+            "Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen each come with a sword. The other nine fight with **your own zanpakutō**: all their abilities hit 15% harder while you hold it."
+          ]
+        },
+        {
+          "title": "Lamplighter (Dormant)",
+          "lines": [
+            "Somebody has to do the lamps. You set them down, and the fire in them does what you ask.",
+            "",
+            "1. **Set a Lamp** (Dormant): Puts down a lamp where you look. It hits as it lands, then burns enemies beside it for 7 seconds.",
+            "2. **Follow the Light** (Awakened): Takes you to one of your own lamps, up to 40 blocks away. It picks the one you look at, and gives you back a heart.",
+            "3. **Warm Circle** (Ascended): A warm ring for 7 seconds. It heals you and other players in it, and slows enemies.",
+            "4. **Spilled Oil** (Transcendent): Burning oil in front of you, as far as 9 blocks. It keeps burning whoever it touched.",
+            "5. **Every Lamp Lit** (Supreme): Lamps go up around you in four rings, and then they all burst at once.",
+            "",
+            "**Bankai, Lane of a Thousand Lamps** (Transcendent):",
+            "- A lamp lights wherever you've just been",
+            "- Your lamps throw fire at enemies near them",
+            "- 20% faster, 3 more attack damage and 6 more armor",
+            "",
+            "**Flaw, Afraid of the Dark:** Where it's really dark, you deal 25% less damage. Your own lamps don't count as light, but your Bankai lifts this."
+          ]
+        },
+        {
+          "title": "Gravekeeper (Dormant)",
+          "lines": [
+            "You dig, and you wait. You're hard to move and hard to hurt, and they all come to you in the end.",
+            "",
+            "1. **Spadeful** (Dormant): Throws earth in front of you. It hurts, blinds and slows.",
+            "2. **Dig In** (Awakened): You go under for nearly 2 seconds, where hardly anything can hurt you. Then you come back up, and that hurts everybody close by.",
+            "3. **Open Plot** (Ascended): A plot opens where you look and holds everyone in it for 3 seconds.",
+            "4. **A Row of Stones** (Transcendent): A headstone comes up under each of the 6 nearest enemies you can see.",
+            "5. **Full Yard** (Supreme): Graves open all around you. Everybody is held, and then everybody is hit. You heal for each of them.",
+            "",
+            "**Bankai, The Yard Remembers** (Transcendent):",
+            "- A stone comes up under an enemy every second and a half",
+            "- Whoever you defeat leaves a stone that hurts the others, and heals you 2 hearts",
+            "- 12 more armor, 4 more attack damage, and nothing knocks you back",
+            "",
+            "**Flaw, Never Seen One Run:** You're always 10% slower. In return you take 12% less damage."
+          ]
+        },
+        {
+          "title": "Kite Runner (Awakened)",
+          "lines": [
+            "The kite is only there to be looked at. The strings are the dangerous part.",
+            "",
+            "1. **Razor Line** (Dormant): A tight string flies out in front of you, wide and very fast.",
+            "2. **Catch the Wind** (Awakened): A kite throws you up and forward, and then lets you down gently. You deal 20% more damage while you're off the ground.",
+            "3. **Reel In** (Ascended): Hooks the enemy you look at, up to 22 blocks away, and drags it to you.",
+            "4. **Tailspin** (Transcendent): Your kite goes out spinning and comes back, and cuts the whole way.",
+            "5. **High Wind** (Supreme): The wind takes everyone within 13 blocks up, and then lets go of them.",
+            "",
+            "**Bankai, A Hundred Strings** (Transcendent):",
+            "- Strings cut enemies within 11 blocks, over and over",
+            "- You jump far higher",
+            "- 35% faster, 25% faster swings and 3 more attack damage",
+            "",
+            "**Flaw, Light Bones:** Enemies deal 15% more damage to you. Falling never hurts you at all."
+          ]
+        },
+        {
+          "title": "Bell Ringer (Awakened)",
+          "lines": [
+            "Everything you do is heard, and most of it is felt.",
+            "",
+            "1. **Toll** (Dormant): One note. It hits everyone within 6 blocks and pushes them back. Every 5th blow of your sword rings too.",
+            "2. **Echo** (Awakened): Leaves a bell where you look. It rings by itself, five times.",
+            "3. **Hush** (Ascended): Quiets everyone in front of you: they're weaker, slower, and lose track of who they were after.",
+            "4. **Answer** (Transcendent): Listen for two and a half seconds. The next blow does 80% less to you, and the answer hits everyone around.",
+            "5. **Last Bell** (Supreme): The biggest bell there is comes down where you look, and goes on ringing.",
+            "",
+            "**Bankai, One Note, Forever** (Transcendent):",
+            "- It rings every 2 seconds, and each is louder and wider than the last",
+            "- 8 more armor and 5 more attack damage",
+            "- 10% faster",
+            "",
+            "**Flaw, Everybody Hears:** Each time you use an ability, every enemy within 28 blocks that wasn't after anyone comes after you."
+          ]
+        },
+        {
+          "title": "Thornwright (Ascended)",
+          "lines": [
+            "You keep a garden, and the garden drinks.",
+            "",
+            "1. **Prick** (Dormant): A thorn comes up under the enemy you look at. It costs a little under a heart.",
+            "2. **Through the Hedge** (Awakened): Dash 11 blocks and leave thorns the whole way. It costs half a heart.",
+            "3. **Bloodroot** (Ascended): Roots hold everyone where you look, and drink from them for you. It costs a heart.",
+            "4. **Red Harvest** (Transcendent): Thorns fan out in front of you. The less health you have left, the harder they hit. It costs a heart.",
+            "5. **Garden of Debts** (Supreme): It takes a quarter of your health, then grows outward in five waves and pays you back.",
+            "",
+            "**Bankai, The House That Grew** (Transcendent):",
+            "- Thorns come up around you and hurt everyone within 6 blocks",
+            "- Your sword heals you for a quarter of what it deals",
+            "- Whoever strikes you is pricked for it",
+            "- 6 more attack damage, 5 more armor and 15% faster",
+            "",
+            "**Flaw, Nothing Is Free:** Your abilities cost health as well as essence. They never take the last of it."
+          ]
+        },
+        {
+          "title": "Wirewalker (Ascended)",
+          "lines": [
+            "You string lightning from one person to the next, the way others string lamps.",
+            "",
+            "1. **Live Wire** (Dormant): Lightning from you to an enemy, and on to 3 more, a little weaker each time.",
+            "2. **Ride the Wire** (Awakened): You're beside the enemy you look at, up to 22 blocks away, before the light has gone.",
+            "3. **Static Net** (Ascended): A net of wires where you look, for 5 seconds. Everyone in it is hurt and can hardly walk.",
+            "4. **Grounding** (Transcendent): For 4 seconds you take half the damage. Then what you soaked up goes back out.",
+            "5. **The Whole Grid** (Supreme): Lightning all around you for 4 seconds, wherever you go.",
+            "",
+            "**Bankai, City Without a Switch** (Transcendent):",
+            "- Lightning leaves you every second and jumps between enemies",
+            "- A blow of your sword jumps to 3 others",
+            "- 30% faster, 30% faster swings and 3 more attack damage",
+            "",
+            "**Flaw, Don't Get Wet:** In water or rain, you take 25% more damage."
+          ]
+        },
+        {
+          "title": "Tidewright (Supreme)",
+          "lines": [
+            "The moon does the pulling. You tell it when.",
+            "",
+            "1. **Tide** (Dormant): The tide comes in: everyone within 10 blocks is pulled to you. Use it again and it goes out, much harder.",
+            "2. **Moonstep** (Awakened): Dash 13 blocks. The moon you leave behind bursts.",
+            "3. **Two Crescents** (Ascended): Two crescents go round you for 6 seconds and cut whatever they reach.",
+            "4. **Drowned Light** (Transcendent): Moonlight falls where you look for 4 seconds. It hurts and slows enemies, and heals you if you stand in it.",
+            "5. **Moonfall** (Supreme): The moon comes down where you look, and everyone near is dragged under it first.",
+            "",
+            "**Bankai, The Second Moon** (Transcendent):",
+            "- Every 2 seconds the tide comes in, or goes out",
+            "- You jump higher and fall slowly",
+            "- Day and night stop mattering",
+            "- 25% faster, 6 more attack damage and 6 more armor",
+            "",
+            "**Flaw, Day Work:** By day, under the open sky, you deal 20% less damage. At night you deal 15% more. In worlds where the time never changes, neither happens."
+          ]
+        },
+        {
+          "title": "Weighmaster (Sacred)",
+          "lines": [
+            "Everybody weighs something, and you know how much.",
+            "",
+            "1. **Weigh** (Dormant): Hits the enemy you look at, and hits harder the more health it has left.",
+            "2. **Put It Down** (Awakened): Dash 9 blocks and land with your whole weight.",
+            "3. **Even Hands** (Ascended): Ties you to the enemy you look at for 7 seconds. You take half of what hits you, and it takes the rest.",
+            "4. **Take the Measure** (Transcendent): Weighs everyone within 11 blocks. Those with more health than you are hit much harder. The others are held.",
+            "5. **The Last Weight** (Supreme): Great scales come down on whoever has the most health left. Everyone else gets about half.",
+            "",
+            "**Bankai, Court of Even Hands** (Transcendent):",
+            "- Every second, the enemy with the most health is hit and slowed",
+            "- You take 20% less damage",
+            "- 10 more armor and 7 more attack damage, and you're hard to push",
+            "",
+            "**Flaw, Won't Lean on Anyone:** Enemies with less than a quarter of their health take 25% less damage from you. Your Bankai lifts this."
+          ]
+        },
+        {
+          "title": "Wordless (Divine)",
+          "lines": [
+            "What was there before anything had a name. You can strike things out, and you can borrow.",
+            "",
+            "1. **Strike Out** (Dormant): One black stroke that flies ahead of you. Whatever was helping the ones it hits stops helping.",
+            "2. **Between the Lines** (Awakened): Dash 16 blocks, straight through people. Each of them is cut once.",
+            "3. **The Margin** (Ascended): Blank pages go round you for 6 seconds. Arrows vanish inside, enemies are slowed and hurt, and you take less damage.",
+            "4. **Borrowed Names** (Transcendent): All eight elements, one after another, on whoever is nearest.",
+            "5. **Full Stop** (Supreme): Everyone within 15 blocks stops. Then it's over.",
+            "",
+            "**Bankai, A Page With Nothing on It** (Transcendent):",
+            "- It borrows another element every second or so, and hits somebody with it",
+            "- 30% faster, 20% faster swings, 7 more attack damage and 8 more armor",
+            "",
+            "**Flaw, Hard to Fill:** Your essence comes back 35% slower."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_blades",
       "title": "The Five Blades",
       "icon": "ssbleach:zangetsu",
@@ -911,7 +1130,7 @@
           "lines": [
             "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.",
             "",
-            "- The Bankai of all five Aspects drains half as much essence",
+            "- The Bankai of all fourteen Aspects drains half as much essence",
             "- Your own zanpakutō's Bankai lasts half again as long",
             "- It counts as the robe for the full set"
           ]

@@ -73,6 +73,7 @@ public final class ZanpakutoEvents {
         Zanpakuto z = Zanpakuto.forge(answers, seed, store::nameTaken);
         store.put(sp.getUUID(), z);
         give(sp, z, store.serial(sp.getUUID()));
+        Bond.settle(sp);
         com.ssbleach.realm.Realms.mark(sp, "named");
         com.ssbleach.kin.Kindred.hint(sp, answers);
         HuecoMundo.quizDone(sp);
@@ -122,6 +123,9 @@ public final class ZanpakutoEvents {
         if (z.isEmpty() || carries(sp)) {
             return false;
         }
+        if (Bond.kept(sp)) {
+            return Bond.call(sp);
+        }
         store.nextSerial(sp.getUUID());
         give(sp, z.get(), store.serial(sp.getUUID()));
         return true;
@@ -146,6 +150,9 @@ public final class ZanpakutoEvents {
 
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && sp.tickCount % 60 == 31 && sp.isAlive()) {
+            Bond.settle(sp);
+        }
         if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && !OPEN_IN.isEmpty()) {
             Integer left = OPEN_IN.computeIfPresent(sp.getUUID(), (k, v) -> v - 1);
             if (left != null && left <= 0) {

@@ -100,16 +100,17 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin
-L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT); L.update(kin.TEXT)
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices
+L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT); L.update(kin.TEXT); L.update(offices.TEXT)
 dump("lang/en_us.json", L)
 
 def entry(t, *lines): return {"title": t, "lines": list(lines)}
 dump("guide/en_us.json", {"chapters": [
  {"id": "ssbleach_start", "title": "Start Here", "icon": "ssbleach:zanpakuto", "entries": [
-  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.", "", "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."),
+  entry("The Shinigami Handbook", "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.", "", "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, fourteen Aspects with their Bankai, two for each rank, and a zanpakutō of your own that lives in your Soul Sea. More realms come later.", "", "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."),
   entry("Your Own Zanpakutō", "The first time you enter the **Seireitei** or **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has, and that name shapes how it looks: its colors, the grain of its steel, the engraving along the blade, its guard, its fittings and its grip. You only get one, so answer honestly."),
   entry("Using It", "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.", "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.", "", "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."),
+  offices.MEMORY,
   entry("Arts", "A blade has more to say once it's awake. **Release it first** (right-click for Shikai): it stays released for 30 seconds, and everything here works until then, or for as long as Bankai lasts.", "", "- **Every 4th hit** does something extra, depending on its element.", "- **Element art** (the **`** key, left of 1; Awakened; 30 essence, 10 seconds)", "- **Weapon art** (sneak and **`**; Ascended; 25 essence, 12 seconds)", "- **Last act** (sneak and right-click again during Bankai; Transcendent; 40 essence). It's the strongest thing your blade can do, and it uses up what's left of your Bankai.", "", "In Bankai, arts are half as big again, hit harder and come back twice as fast. You can change the key in Controls. Hold your cursor over your zanpakutō to see which ones are yours."),
   entry("Arts by Element", "Which art you get, what every 4th hit does, and your last act.", "", *[f"- **{k.capitalize()}:** **{n}**, {d}. 4th hit: {four}. Last act: **{ln}**, {ld}." for k, (n, d, four, ln, ld) in ARTS.items()]),
   entry("Arts by Weapon", "Your blade turns into one of its style's two weapons, and each has its own art. If the smith in the Seireitei cuts its design anew, it can turn into the other one.", "", *[f"- **{w}:** **{n}**, {d}." for n, w, d in WEAPONS.values()]),
@@ -122,6 +123,7 @@ dump("guide/en_us.json", {"chapters": [
  *watch.CHAPTERS,
  plummet.CHAPTER,
  palace.CHAPTER,
+ offices.CHAPTER,
  {"id": "ssbleach_blades", "title": "The Five Blades", "icon": "ssbleach:zangetsu", "entries": [
   entry("Ichigo", "A rare Aspect: fast, with heavy slashes from far away.", "", "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.", "2. **Flash Step** (Awakened): dash where you look.", "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.", "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health.", "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."),
   entry("Ichigo: The Hollow Within", "His flaw. Below a quarter of your health, the Hollow can take over for 4 seconds. You hit harder, but no ability answers.", "", "Heal early, or save Flash Step for before you get that low."),
@@ -131,7 +133,7 @@ dump("guide/en_us.json", {"chapters": [
  ]},
  {"id": "ssbleach_gear", "title": "Gear", "icon": "ssbleach:captains_haori", "entries": [
   entry("The Shihakushō", "The black robes of a Shinigami: robe, hakama and sandals, made of Menos Cloth in the **Soul Forge**.", "", "Wear all three and Flash Step is ready again a quarter sooner."),
-  entry("The Captain's Haori", "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.", "", "- The Bankai of all five Aspects drains half as much essence", "- Your own zanpakutō's Bankai lasts half again as long", "- It counts as the robe for the full set"),
+  entry("The Captain's Haori", "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.", "", "- The Bankai of all fourteen Aspects drains half as much essence", "- Your own zanpakutō's Bankai lasts half again as long", "- It counts as the robe for the full set"),
   entry("Soul Candy", "Restores 60 essence at once. Craft two from a Reishi Dust, a sugar and a paper."),
   entry("Materials", "Mask Shards, Reishi Dust, Menos Cloth and Intact Masks come from Hollows and from the chests in the White Desert's broken courts, the forest's lost camps and the Court of Zero. Menos Grande are the best source of Menos Cloth, and Adjuchas of Intact Masks. **Reishi Ore** also gives Reishi Dust."),
  ]},

@@ -78,7 +78,7 @@ public final class Captains {
     private Captains() {
     }
 
-    static void note(RegistrationResult r) {
+    public static void note(RegistrationResult r) {
         if (!r.ok()) {
             SsBleach.LOG.error("Shadow Slave refused {}: {}", r.id(), r.message());
         }
@@ -92,7 +92,7 @@ public final class Captains {
         sp.serverLevel().playSound(null, at.x, at.y, at.z, s, SoundSource.PLAYERS, volume, pitch);
     }
 
-    static void title(ServerPlayer sp, String form) {
+    public static void title(ServerPlayer sp, String form) {
         sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("transformation.ssbleach." + form)));
         sp.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("transformation.ssbleach.bankai")));
     }
@@ -107,7 +107,7 @@ public final class Captains {
         return Foes.around(sp, at, r);
     }
 
-    static boolean strong(LivingEntity e) {
+    public static boolean strong(LivingEntity e) {
         try {
             CreatureDef d = e instanceof Mob m ? Creatures.def(m) : null;
             return d != null && d.boss();
@@ -134,7 +134,7 @@ public final class Captains {
     }
 
     /** Pins someone where they stand. @return false for a boss, which only slows down */
-    static boolean bind(ServerPlayer sp, LivingEntity e, int ticks) {
+    public static boolean bind(ServerPlayer sp, LivingEntity e, int ticks) {
         if (strong(e)) {
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 2), sp);
             return false;

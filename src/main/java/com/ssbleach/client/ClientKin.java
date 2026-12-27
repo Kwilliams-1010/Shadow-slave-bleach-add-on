@@ -33,9 +33,17 @@ public final class ClientKin {
             Minecraft mc = Minecraft.getInstance();
             if (t.phase != TickEvent.Phase.END || mc.player == null) {
                 if (mc.level == null) {
+                    com.ssbleach.zanpakuto.Bond.forget();
                     SEEN.clear();
                 }
                 return;
+            }
+            if (mc.player.tickCount % 10 == 0) {
+                for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+                    if (com.ssbleach.zanpakuto.ZanpakutoItem.ownedBy(mc.player.getInventory().getItem(i), mc.player)) {
+                        com.ssbleach.zanpakuto.Bond.seen(mc.player.getInventory().getItem(i));
+                    }
+                }
             }
             while (KEY.consumeClick()) {
                 Net.usePower();

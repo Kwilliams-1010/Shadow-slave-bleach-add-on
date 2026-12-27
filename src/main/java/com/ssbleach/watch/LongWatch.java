@@ -51,7 +51,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class LongWatch {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, SsBleach.id("long_watch"));
     public static final ResourceLocation BOW = SsBleach.id("sleepless"), LOOT = SsBleach.id("chests/watch");
-    static final int RELIEF = 12000, RESTOCK = 60000, RESET = 3600, EVERY = 20;
+    static final int RELIEF = 6000, RESTOCK = 60000, RESET = 3600, EVERY = 20;
     /** How many archers answer the bell, the first time, the second and the third. */
     static final int[] WAVES = {3, 4, 5};
     /** Posts below this belong to the bell. */

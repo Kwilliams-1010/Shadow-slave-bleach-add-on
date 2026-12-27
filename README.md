@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 1.4.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 1.5.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -21,6 +21,7 @@ On a server, both the server and every player need the add-on.
     /ss aspect set @s ssbleach:hitsugaya
     /ss aspect set @s ssbleach:yamamoto
     /ss aspect set @s ssbleach:aizen
+    /ss aspect set @s ssbleach:lamplighter     (also gravekeeper, kite_runner, bell_ringer, thornwright, wirewalker, tidewright, weighmaster, wordless)
     /ss memory give @s ssbleach:zangetsu
     /ssbleach seireitei  (go to the Seireitei, or back)
     /ssbleach hueco      (go to Hueco Mundo, or back)
@@ -50,6 +51,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `gradle test`: checks the quiz and the blade maker.
 - `gradle runServer -Pselftest`: plays through the add-on on a real server, then stops. Create `run-selftest/eula.txt` with `eula=true` first.
 - `gradle runServer -Pselftest -Pbalance`: measures how much damage each Aspect does in a minute, next to some of Shadow Slave's own.
+- `gradle runClient -Pscreens -Pspawns`: counts how many monsters turn up around a player in Hueco Mundo and the Forest of Menos.
 - `gradle runClient -Pscreens`: takes pictures of the add-on's screens.
 - `python3 tools/gen_assets.py src/main/resources`: rewrites the text, guide pages, recipes and textures (needs numpy, opencv-python and cairocffi). The words are in `gen_assets.py`, Yamamoto's and Aizen's words, fire and glass in `elders.py` (run it the same way for the pictures), the inventory drawings in `art.py`, and the 3D models and worn cloth in `mesh.py`.
 
@@ -65,6 +67,8 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `watch/`: the Long Watch. `Watch.java` is its drawing, and `LongWatch.java` has the way in, the searchlight, the bell, the door and the archers' posts. Its pictures, bodies, text and quests, and the Seam's, are written by `tools/watch.py`.
 - `plummet/`: the Plummet. `ShaftShape.java` is its drawing, worked out a column at a time, and `Plummet.java` has the way in, the weights, the scales, the gates and the posts. Its pictures, bodies, text and quests are written by `tools/plummet.py`.
 - `zanpakuto/Arts.java`: what a blade can do besides Shikai: element arts, weapon arts, every fourth cut and the last act of a Bankai. Their shapes (`art_*`) are sculpted by `tools/shapes.py`.
+- `zanpakuto/Bond.java`: the zanpakutō as a Memory: how it gets into the Soul Sea, and what its levels are worth.
+- `office/`: the nine Aspects of the town's trades. `Calling.java` is what they share, `Offices.java` lists them, and each has its own file with its damage, costs and cooldowns. Their words are in `tools/offices.py`.
 - `kin/`: the five races. `Kin.java` lists them and their deeds, `Kindred.java` has what each is worth, the powers and the choosing, and `Keepsake.java` has the Keepsaker's item. What they wear is drawn by `client/KinLayer.java`. `Inside.java` is the Still Water, where a Hollow breaks its mask and a Reaper becomes a Maskbearer, and `Within.java` is who they meet there. Their art, text, quests and books are written by `tools/kin.py`. What makes each player's form their own (four masks, eight crests, eight pairs of wings) is sculpted by `tools/shapes.py`, and the weapons a blade turns into are drawn by `tools/arms.py`; `client/KinLayer.java` and `client/BladeModels.java` put them together from the blade's element, style and colours.
 - `palace/`: the Falling Palace. `Skyhold.java` is its drawing, `Palace.java` has the way up, the door, the posts and the keepers, `Trials.java` runs the five trials, and `Voice.java` has what Toi takes and what the keepers give. Its pictures, bodies, text and quests are written by `tools/palace.py`.
 - `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py`, `tools/plummet.py` and `tools/palace.py`. Health, damage and timing are at the top of each one.

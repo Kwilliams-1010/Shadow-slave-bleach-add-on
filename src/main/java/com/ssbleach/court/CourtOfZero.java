@@ -48,7 +48,7 @@ public final class CourtOfZero {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, SsBleach.id("court_of_zero"));
     public static final ResourceLocation BLADE = SsBleach.id("kazoe_blade"), LOOT = SsBleach.id("chests/court");
     /** Ticks before a fallen guard is replaced, before an emptied chest fills again, and before the lamps are lit again once nobody is left in the north hall. */
-    static final int RELIEF = 12000, RESTOCK = 60000, RELIGHT = 3600, EVERY = 20;
+    static final int RELIEF = 6000, RESTOCK = 60000, RELIGHT = 3600, EVERY = 20;
     private static final int ALL = (1 << Court.LAMPS.length) - 1;
     private static final AABB WHOLE = new AABB(-60, 40, -100, 60, 140, 135);
 

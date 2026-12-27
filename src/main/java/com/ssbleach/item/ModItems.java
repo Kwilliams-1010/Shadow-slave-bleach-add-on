@@ -27,21 +27,21 @@ public final class ModItems {
 
     /** The body of the Zangetsu Memory. */
     public static final RegistryObject<Item> ZANGETSU = ITEMS.register("zangetsu",
-            () -> new SwordItem(Tiers.NETHERITE, 4, -2.6f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+            () -> new SwordItem(Tiers.NETHERITE, 7, -2.6f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     /** The bodies of Senbonzakura and Hyorinmaru: quicker and lighter than Zangetsu. */
-    public static final RegistryObject<Item> SENBONZAKURA = ITEMS.register("senbonzakura", () -> new SwordItem(Tiers.NETHERITE, 2, -2.2f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
-    public static final RegistryObject<Item> HYORINMARU = ITEMS.register("hyorinmaru", () -> new SwordItem(Tiers.NETHERITE, 3, -2.4f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> SENBONZAKURA = ITEMS.register("senbonzakura", () -> new SwordItem(Tiers.NETHERITE, 5, -2.2f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> HYORINMARU = ITEMS.register("hyorinmaru", () -> new SwordItem(Tiers.NETHERITE, 6, -2.4f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     /** The bodies of Ryujin Jakka and Kyoka Suigetsu. */
-    public static final RegistryObject<Item> RYUJIN_JAKKA = ITEMS.register("ryujin_jakka", () -> new SwordItem(Tiers.NETHERITE, 4, -2.5f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
-    public static final RegistryObject<Item> KYOKA_SUIGETSU = ITEMS.register("kyoka_suigetsu", () -> new SwordItem(Tiers.NETHERITE, 3, -2.3f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> RYUJIN_JAKKA = ITEMS.register("ryujin_jakka", () -> new SwordItem(Tiers.NETHERITE, 7, -2.5f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> KYOKA_SUIGETSU = ITEMS.register("kyoka_suigetsu", () -> new SwordItem(Tiers.NETHERITE, 6, -2.3f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     /** The body of the forest king's Memory: light, and the quickest of them all. */
-    public static final RegistryObject<Item> SHIROTSUNO_BLADE = ITEMS.register("shirotsuno_blade", () -> new SwordItem(Tiers.NETHERITE, 3, -1.8f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> SHIROTSUNO_BLADE = ITEMS.register("shirotsuno_blade", () -> new SwordItem(Tiers.NETHERITE, 6, -1.8f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     /** The body of the Memory Kazoe leaves: long, and it reaches further than it should. */
-    public static final RegistryObject<Item> KAZOE_BLADE = ITEMS.register("kazoe_blade", () -> new SwordItem(Tiers.NETHERITE, 4, -2.3f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> KAZOE_BLADE = ITEMS.register("kazoe_blade", () -> new SwordItem(Tiers.NETHERITE, 7, -2.3f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     /** The body of Meridian's bow. */
     public static final RegistryObject<Item> SLEEPLESS = ITEMS.register("sleepless", () -> new Sleepless(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
@@ -50,7 +50,7 @@ public final class ModItems {
     public static final RegistryObject<Item> DEADWEIGHT = ITEMS.register("deadweight", () -> new Deadweight(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
 
     /** The body of what Toi leaves: the last sword there is. */
-    public static final RegistryObject<Item> KOTAE = ITEMS.register("kotae", () -> new SwordItem(Tiers.NETHERITE, 5, -2.2f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> KOTAE = ITEMS.register("kotae", () -> new SwordItem(Tiers.NETHERITE, 8, -2.2f, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     /** A player's own blade, shaped by the quiz. Never in a creative tab: a blank one belongs to nobody. */
     public static final RegistryObject<Item> ZANPAKUTO = ITEMS.register("zanpakuto",

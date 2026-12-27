@@ -112,7 +112,7 @@ public final class Conjured extends Entity {
     }
 
     /** The shapes of an ART, and how it comes: out of the ground, down from the sky, or spinning flat or upright. */
-    public static final String[] ARTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone", "ring"};
+    public static final String[] ARTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone", "ring", "lantern", "grave", "kite", "bell", "scales", "page"};
     public static final int RISE = 0, FALL = 1, FLAT = 2, SPIN = 3, STRIKE = 4;
 
     /** @param which one of {@link #ARTS} */

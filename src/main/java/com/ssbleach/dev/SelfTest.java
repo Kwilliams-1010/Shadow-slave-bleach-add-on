@@ -430,6 +430,7 @@ public final class SelfTest {
         sleepless(server);
         plummet(server);
         palace(server);
+        offices();
         races();
         desert(server);
         town(server);
@@ -632,6 +633,7 @@ public final class SelfTest {
         }
         var ours = List.of(new One(Ichigo.ASPECT, Ichigo.BANKAI, ModItems.ZANGETSU.get()), new One(com.ssbleach.captain.Byakuya.ASPECT, com.ssbleach.captain.Byakuya.BANKAI, ModItems.SENBONZAKURA.get()), new One(com.ssbleach.captain.Hitsugaya.ASPECT, com.ssbleach.captain.Hitsugaya.BANKAI, ModItems.HYORINMARU.get()), new One(com.ssbleach.captain.Yamamoto.ASPECT, com.ssbleach.captain.Yamamoto.BANKAI, ModItems.RYUJIN_JAKKA.get()), new One(com.ssbleach.captain.Aizen.ASPECT, com.ssbleach.captain.Aizen.BANKAI, ModItems.KYOKA_SUIGETSU.get()));
         List<One> all = new ArrayList<>(ours);
+        com.ssbleach.office.Offices.ALL.forEach(c -> all.add(new One(c.id, c.bankai, ModItems.ZANGETSU.get())));
         for (String n : List.of("ember_heart", "blood_weaver", "soul_reaper", "light_bringer", "shadow_slave", "snow_queen")) {
             all.add(new One(new net.minecraft.resources.ResourceLocation("shadowslave", n), null, ModItems.ZANGETSU.get()));
         }
@@ -1234,7 +1236,7 @@ public final class SelfTest {
             MOVES.clear();
             keep[1] = 0;
         });
-        for (int i = 0; i < 150; i++) {
+        for (int i = 0; i < 400; i++) {
             step(5, () -> {
                 MOVES.add(((com.ssbleach.hollow.Toi) b).state().name());
                 keep[1] += hurt(a);
@@ -1339,6 +1341,142 @@ public final class SelfTest {
         return p.server;
     }
 
+    private static com.shadowslavemod.memory.MemoryEntry bond() {
+        return com.shadowslavemod.api.ShadowSlaveApi.soul(sp).orElseThrow().ownedMemory(com.ssbleach.zanpakuto.Bond.ID);
+    }
+
+    private static int bondAt() {
+        return com.shadowslavemod.api.ShadowSlaveApi.soul(sp).orElseThrow().getMemories().indexOf(bond());
+    }
+
+    private static double edge(ItemStack s) {
+        return s.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).stream().mapToDouble(net.minecraft.world.entity.ai.attributes.AttributeModifier::getAmount).sum();
+    }
+
+    /** The town's Aspects, the ranks, and the blade as a Memory. */
+    private static void offices() {
+        step(1, () -> {
+            java.util.Map<Rank, Integer> by = new java.util.EnumMap<>(Rank.class);
+            for (Asauchi.Path p : Asauchi.PATHS) {
+                by.merge(AspectRegistryApi.rankOf(p.aspect()), 1, Integer::sum);
+                String k = "aspect.ssbleach." + p.aspect().getPath();
+                var words = net.minecraft.locale.Language.getInstance();
+                var d = AspectRegistryApi.get(p.aspect()).orElseThrow();
+                check("everything about " + p.aspect().getPath() + " is written down", words.has(k) && words.has(k + ".desc") && words.has(k + ".flaw") && words.has(k + ".flaw.desc") && words.has("flaw.ssbleach." + p.aspect().getPath()) && words.has("item.ssbleach.asauchi.path." + p.aspect().getPath()) && d.abilities().size() == 5
+                        && d.abilities().stream().allMatch(a -> words.has("ability.ssbleach." + a.getPath()) && words.has("ability.ssbleach." + a.getPath() + ".desc")) && words.has("transformation.ssbleach." + d.transformation().getPath() + ".desc"), d.abilities());
+            }
+            check("two Aspects to each of the seven ranks", by.size() == 7 && by.values().stream().allMatch(n -> n == 2), by);
+            java.util.Map<Rank, Integer> rolled = new java.util.EnumMap<>(Rank.class);
+            java.util.Set<String> ours = new java.util.HashSet<>();
+            for (int i = 0; i < 60000; i++) {
+                var got = com.shadowslavemod.aspect.Aspects.roll(sp.getRandom(), com.shadowslavemod.soul.Origin.UNDECIDED);
+                if (got.getNamespace().equals(SsBleach.ID)) {
+                    ours.add(got.getPath());
+                    rolled.merge(AspectRegistryApi.rankOf(got), 1, Integer::sum);
+                }
+            }
+            check("the Spell can give every one of them", ours.size() == 14, ours.size() + " " + rolled);
+        });
+        step(2, () -> { // who may choose what
+            fresh();
+            PlayerSoulApi.setRank(sp, Rank.SLEEPER);
+            PlayerSoulApi.setAspect(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "ember_heart"));
+            inHand(new ItemStack(ModItems.ASAUCHI.get(), 1));
+            int high = Asauchi.PATHS.size() - 1, low = 5;
+            check("a Sleeper can't take a Divine Aspect", !Asauchi.choose(sp, high) && sp.getMainHandItem().is(ModItems.ASAUCHI.get()), PlayerSoulApi.aspect(sp));
+            check("but a Dormant one is fine", Asauchi.choose(sp, low) && Asauchi.PATHS.get(low).aspect().equals(PlayerSoulApi.aspect(sp)) && sp.getMainHandItem().isEmpty(), PlayerSoulApi.aspect(sp));
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            inHand(new ItemStack(ModItems.ASAUCHI.get(), 1));
+            check("a Supreme soul can take the highest", Asauchi.choose(sp, high) && Asauchi.PATHS.get(high).aspect().equals(PlayerSoulApi.aspect(sp)), PlayerSoulApi.aspect(sp));
+        });
+        for (var c : com.ssbleach.office.Offices.ALL) {
+            step(4, () -> become(c.id, false));
+            for (int slot = 0; slot < 5; slot++) {
+                int s = slot;
+                step(1, () -> {
+                    become(c.id, false);
+                    a = golem(3, 0);
+                    b = golem(5, 2);
+                    if (s == 1 && c.id.getPath().equals("lamplighter")) {
+                        Abilities.tryUse(sp, 0);
+                        PlayerSoulApi.setEssence(sp, 400);
+                        sp.moveTo(sp.getX() - 6, sp.getY(), sp.getZ(), -90, 0);
+                    }
+                });
+                step(70, () -> {
+                    float had = PlayerSoulApi.essence(sp);
+                    Abilities.tryUse(sp, s);
+                    check(c.id.getPath() + " can use ability " + (s + 1), PlayerSoulApi.essence(sp) < had && PlayerSoulApi.slotCooldown(sp, s) > 0, had + " " + PlayerSoulApi.essence(sp));
+                });
+            }
+            step(70, () -> {
+                become(c.id, false);
+                a = golem(3, 0);
+                check(c.id.getPath() + " has a Bankai", com.shadowslavemod.api.transform.TransformationApi.start(sp, c.bankai) == ActivationResult.STARTED, TransformationApi.current(sp));
+            });
+            step(2, () -> {
+                check("and it does something", hurt(a) > 3, hurt(a));
+                TransformationApi.end(sp, "test");
+            });
+        }
+        step(2, () -> {
+            PlayerSoulApi.setAspect(sp, Ichigo.ASPECT);
+            check("a slow step goes with its Aspect", !PlayerSoulApi.hasModifier(sp, SsBleach.id("gravekeeper_step"), net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), "");
+        });
+        // ---- the Memory
+        step(130, () -> {
+            fresh();
+            sp.getInventory().clearContent();
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            inHand(DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.FLAME, com.ssbleach.zanpakuto.Style.FANG, 1));
+            sp.tickCount = 0;
+        });
+        step(1, () -> {
+            check("a carried blade becomes a Memory", bond() != null && bondAt() >= 0 && com.ssbleach.zanpakuto.Bond.ID.equals(com.shadowslavemod.memory.MemoryDef.memoryId(sp.getMainHandItem())) && ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp), sp.getMainHandItem().getHoverName().getString());
+            long n = sp.getInventory().items.stream().filter(i -> i.getItem() instanceof ZanpakutoItem).count();
+            check("and there's only one of it", n == 1, n);
+            check("its name is its own", !sp.getMainHandItem().getHoverName().getString().equals("Your Zanpakutō"), sp.getMainHandItem().getHoverName().getString());
+            check("it can't be traded or broken up", !com.shadowslavemod.memory.MemoryTrading.tradeable(com.ssbleach.zanpakuto.Bond.ID), "");
+            keep[0] = (float) edge(sp.getMainHandItem());
+            check("new, it's as sharp as it was", keep[0] >= 6 && com.ssbleach.zanpakuto.Bond.grown(sp.getMainHandItem()) == 0, keep[0]);
+            check("feeding it raises its level", com.shadowslavemod.memory.Accretion.add(sp, bond(), 120) && bond().level == 2, bond().level);
+        });
+        step(1, () -> {
+            ItemStack s = sp.getMainHandItem();
+            s.getItem().inventoryTick(s, level, sp, 0, true);
+            check("a level makes it sharper, and it's still itself", ZanpakutoItem.ownedBy(s, sp) && com.ssbleach.zanpakuto.Bond.grown(s) == 1 && edge(s) >= keep[0] + 0.59, keep[0] + " " + edge(s));
+            com.shadowslavemod.memory.Accretion.add(sp, bond(), 5000);
+            check("it stops at level 5 until it's reforged", bond().level == 5 && bond().readyToReforge(), bond().level);
+            com.shadowslavemod.memory.Memories.reforge(sp, bondAt());
+            sp.getInventory().add(new ItemStack(com.shadowslavemod.memory.Memories.reforgeItem(1), 64));
+            com.shadowslavemod.memory.Memories.reforge(sp, bondAt());
+            check("and then it has a second tier", bond().tier == 2 && bond().level == 1, bond().tier + " " + bond().level);
+        });
+        step(2, () -> {
+            ItemStack s = blade();
+            check("still the same blade, five levels on", com.ssbleach.zanpakuto.Bond.grown(s) == 5 && DevAccess.mine(sp).equals(ZanpakutoItem.of(s)) && edge(s) >= keep[0] + 2.9, edge(s));
+            int at = bondAt();
+            com.shadowslavemod.memory.Memories.dismiss(sp, at);
+            check("put away, nothing is left", blade().isEmpty(), "");
+            com.shadowslavemod.memory.Memories.summon(sp, at);
+            check("called, it's there", !blade().isEmpty() && com.ssbleach.zanpakuto.Bond.grown(blade()) == 5, blade());
+            com.shadowslavemod.memory.Memories.dismiss(sp, at);
+            check("the command calls it too", ZanpakutoEvents.recall(sp) && !ZanpakutoEvents.recall(sp) && !blade().isEmpty(), "");
+            sp.getInventory().clearContent();
+            check("and finds it if it's lost", ZanpakutoEvents.recall(sp) && !blade().isEmpty(), blade());
+        });
+        step(2, () -> { // no room for it
+            sp.getInventory().clearContent();
+            var soul = com.shadowslavemod.api.ShadowSlaveApi.soul(sp).orElseThrow();
+            var e = bond();
+            soul.getMemories().remove(e);
+            soul.getVault().add(e);
+            check("in the vault, it's a sword you carry", ZanpakutoEvents.recall(sp) && ZanpakutoEvents.carries(sp) && com.shadowslavemod.memory.MemoryDef.memoryId(blade()) == null, blade());
+            soul.getVault().remove(e);
+            soul.getMemories().add(e);
+        });
+    }
+
     private static void races() {
         step(1, () -> {
             fresh();
@@ -1432,6 +1570,8 @@ public final class SelfTest {
             Mob husk = EntityType.HUSK.create(level);
             husk.setNoAi(true);
             husk.moveTo(sp.getX() + 3, sp.getY(), sp.getZ(), 0, 0);
+            husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200); // the howl alone would finish an ordinary one
+            husk.setHealth(200);
             level.addFreshEntity(husk);
             a = husk;
             check("Howl works", com.ssbleach.kin.Kindred.power(sp) && hurt(a) > 5 && a.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), hurt(a));
@@ -2073,7 +2213,7 @@ public final class SelfTest {
             sp.getInventory().clearContent();
             check("no Asauchi in hand, no Aspect", !Asauchi.choose(sp, 0), PlayerSoulApi.aspect(sp));
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ASAUCHI.get()));
-            check("nor for a path that isn't there", !Asauchi.choose(sp, 7), "");
+            check("nor for a path that isn't there", !Asauchi.choose(sp, 99), "");
             for (int path = 4; path > 0; path--) {
                 sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ASAUCHI.get()));
                 check("the Asauchi can give " + Asauchi.PATHS.get(path).aspect(), Asauchi.choose(sp, path) && Asauchi.PATHS.get(path).aspect().equals(PlayerSoulApi.aspect(sp)), PlayerSoulApi.aspect(sp));
