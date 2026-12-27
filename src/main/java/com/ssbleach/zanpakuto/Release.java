@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import com.ssbleach.realm.Ladder;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
@@ -152,6 +153,11 @@ public final class Release {
         }
         if (!PlayerSoulApi.rank(sp).atLeast(rank)) {
             sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.rank", Component.translatable(rank.translationKey())), true);
+            return false;
+        }
+        int after = what.equals(BANKAI) ? Ladder.BANKAI : Arts.after(what);
+        if (!sp.isCreative() && Ladder.chapter(sp) < after) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.story", Ladder.deed(after)), true);
             return false;
         }
         int cd = PlayerSoulApi.cooldown(sp, what);

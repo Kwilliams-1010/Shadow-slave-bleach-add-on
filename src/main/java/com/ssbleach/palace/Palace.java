@@ -80,10 +80,7 @@ public final class Palace {
         if (d != Plummet.LEVEL) {
             return "item.ssbleach.plumb_line.no_chains";
         }
-        if (sp.isCreative()) {
-            return null;
-        }
-        return !Realms.done(sp, "omoshi") ? "item.ssbleach.plumb_line.held" : !PlayerSoulApi.rank(sp).atLeast(Rank.SACRED) ? "item.ssbleach.plumb_line.sacred" : null;
+        return com.ssbleach.realm.Ladder.shut(sp, LEVEL);
     }
 
     public static boolean climb(ServerPlayer sp) {
@@ -346,6 +343,7 @@ public final class Palace {
                         return 1;
                     }
                     Realms.rememberHome(sp);
+                    com.ssbleach.realm.Ladder.invite(sp);
                     return enter(sp) ? 1 : 0;
                 }))
                 .then(Commands.literal("toi").requires(s -> s.hasPermission(2)).executes(c -> {

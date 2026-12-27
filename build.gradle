@@ -29,6 +29,7 @@ minecraft {
                 if (project.hasProperty('arts')) { property 'ssbleach.arts', 'true' }
                 if (project.hasProperty('spawns')) { property 'ssbleach.spawns', 'true' }
                 if (project.hasProperty('offices')) { property 'ssbleach.offices', 'true' }
+                if (project.hasProperty('road')) { property 'ssbleach.road', 'true' }
                 if (project.hasProperty('within')) { property 'ssbleach.within', 'true' }
                 if (project.hasProperty('races')) { property 'ssbleach.races', 'true' }
                 if (project.hasProperty('palace')) { property 'ssbleach.palace', 'true' }

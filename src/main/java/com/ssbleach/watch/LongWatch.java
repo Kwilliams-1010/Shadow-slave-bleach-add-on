@@ -77,10 +77,7 @@ public final class LongWatch {
 
     /** @return why they can't go yet, or null */
     public static String refuses(ServerPlayer sp) {
-        if (sp.isCreative()) {
-            return null;
-        }
-        return !Realms.done(sp, "seam") ? "talk.ssbleach.gatekeeper.far.seam" : !Realms.done(sp, "zero") ? "talk.ssbleach.gatekeeper.far.zero" : !PlayerSoulApi.rank(sp).atLeast(Rank.SUPREME) ? "talk.ssbleach.gatekeeper.far.rank" : null;
+        return com.ssbleach.realm.Ladder.shut(sp, LEVEL);
     }
 
     public static boolean enter(ServerPlayer sp) {
@@ -399,6 +396,7 @@ public final class LongWatch {
                         return 1;
                     }
                     Realms.rememberHome(sp);
+                    com.ssbleach.realm.Ladder.invite(sp);
                     return enter(sp) ? 1 : 0;
                 }))
                 .then(Commands.literal("meridian").requires(s -> s.hasPermission(2)).executes(c -> {

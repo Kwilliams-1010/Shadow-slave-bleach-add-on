@@ -31,7 +31,7 @@
           "title": "Using It",
           "lines": [
             "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.",
-            "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.",
+            "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent and to have beaten Kazoe.",
             "",
             "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."
           ]
@@ -41,7 +41,7 @@
           "lines": [
             "Once you're part of the Spell, your zanpakutō is one of your **Memories**. Open your **Soul Sea** to summon it or put it away. You don't have to carry it, you can't drop it, and nobody can take it.",
             "",
-            "- **It levels up.** Defeat things with it in your hand, or feed it soul shards in the Soul Sea. At level 5 you can reforge it to the next tier, and there are eight.",
+            "- **It levels up.** Defeat things with it in your hand, or feed it soul shards in the Soul Sea. At level 5 you can reforge it to the next tier, and there are eight. Each new tier has to be opened by a chapter of the story first: see **The Road**.",
             "- **Every level** gives it 0.6 more damage, and its Shikai, Bankai and arts hit 2% harder. Tiers count as five levels. It gains enchantments and small bonuses too, like any other Memory.",
             "- Everything it could do before, it still does.",
             "- It can't be traded or broken up.",
@@ -56,9 +56,9 @@
             "A blade has more to say once it's awake. **Release it first** (right-click for Shikai): it stays released for 30 seconds, and everything here works until then, or for as long as Bankai lasts.",
             "",
             "- **Every 4th hit** does something extra, depending on its element.",
-            "- **Element art** (the **`** key, left of 1; Awakened; 30 essence, 10 seconds)",
-            "- **Weapon art** (sneak and **`**; Ascended; 25 essence, 12 seconds)",
-            "- **Last act** (sneak and right-click again during Bankai; Transcendent; 40 essence). It's the strongest thing your blade can do, and it uses up what's left of your Bankai.",
+            "- **Element art** (the **`** key, left of 1; Awakened, after Grand Fisher; 30 essence, 10 seconds)",
+            "- **Weapon art** (sneak and **`**; Ascended, after Shirotsuno; 25 essence, 12 seconds)",
+            "- **Last act** (sneak and right-click again during Bankai; Transcendent, after Meridian; 40 essence). It's the strongest thing your blade can do, and it uses up what's left of your Bankai.",
             "",
             "In Bankai, arts are half as big again, hit harder and come back twice as fast. You can change the key in Controls. Hold your cursor over your zanpakutō to see which ones are yours."
           ]
@@ -93,6 +93,60 @@
             "- **Mace:** **Ground Breaker**, you leap, land and break the ground.",
             "- **Bow:** **Arrow Rain**, arrows fall where you look.",
             "- **Claws:** **Five Cuts**, five quick cuts, and the last is the hardest."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_road",
+      "title": "The Road",
+      "icon": "ssbleach:garganta_key",
+      "entries": [
+        {
+          "title": "One Road",
+          "lines": [
+            "Every area is locked until you have the **rank** for it and have finished the **chapter before it**. There's no way round: if something else drops you into a locked area, you're sent straight home.",
+            "",
+            "Finishing a chapter opens the next area, lets your zanpakutō grow another tier, and makes all your powers hit harder.",
+            "",
+            "Type **/ssbleach story** to see how far you are and what comes next."
+          ]
+        },
+        {
+          "title": "The Doors",
+          "lines": [
+            "What each area asks for before it lets you in.",
+            "",
+            "- **The Seireitei:** Dormant",
+            "- **Hueco Mundo:** Awakened, and you've met Captain Amane",
+            "- **The Forest of Menos:** Ascended, and you've beaten Grand Fisher and told the Captain",
+            "- **The Court of Zero:** Transcendent, and you've beaten Shirotsuno",
+            "- **The Seam:** Transcendent, and you've beaten Kazoe",
+            "- **The Long Watch:** Supreme, and you've finished the Seam",
+            "- **The Plummet:** Supreme, and you've beaten Meridian",
+            "- **The Falling Palace:** Sacred, and you've beaten Omoshi",
+            "",
+            "If you've already been somewhere, its story lock stays open for you. You still need the rank."
+          ]
+        },
+        {
+          "title": "What Each Chapter Gives",
+          "lines": [
+            "Your blade starts at tier 1 with its Shikai. You need the rank for each power as well.",
+            "",
+            "1. **Defeat Grand Fisher** (Hueco Mundo): blade tier 2 and its element art",
+            "2. **Defeat Shirotsuno** (the Forest of Menos): blade tier 3 and its weapon art",
+            "3. **Defeat Kazoe** (the Court of Zero): blade tier 4 and Bankai",
+            "4. **Defeat Meridian** (the Long Watch): blade tier 5 and its last act",
+            "5. **Defeat Omoshi** (the Plummet): blade tier 6",
+            "6. **Pass the five trials and go through the great door** (the Falling Palace): blade tier 7",
+            "7. **Answer the voice behind the great door** (the Falling Palace): blade tier 8",
+            "",
+            "**Power:** everything you do with this add-on's Aspects, races and your zanpakutō starts at 120% and gains 10% with each chapter, up to 190%.",
+            "",
+            "**Bosses** get tougher and hit harder along the road as well, and every extra player nearby makes them a third tougher again. Their weak spots are worth as much as ever, so go for those.",
+            "",
+            "Tiers come from reforging at level 5 in your Soul Sea. If you try to reforge past where you are in the story, the blade goes back and so do your soul shards."
           ]
         }
       ]
@@ -496,7 +550,7 @@
         {
           "title": "The Gate That Hums",
           "lines": [
-            "The worlds are sewn together, and the **Seam** is where the stitches run. You can enter it from the gate in the north-east of the Seireitei once you're **Ascended**. Ask the **Gate Guard**.",
+            "The worlds are sewn together, and the **Seam** is where the stitches run. You can enter it from the gate in the north-east of the Seireitei once you've **beaten Kazoe** and you're **Transcendent**. Ask the **Gate Guard**.",
             "",
             "It's 240 blocks to the far end, and something comes in behind you to sew the way shut."
           ]

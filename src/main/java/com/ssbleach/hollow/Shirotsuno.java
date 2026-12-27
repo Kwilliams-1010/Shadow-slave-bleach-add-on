@@ -60,7 +60,7 @@ public final class Shirotsuno extends Fighter {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 560).add(Attributes.ATTACK_DAMAGE, 14).add(Attributes.MOVEMENT_SPEED, 0.31).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 9);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 560).add(Attributes.ATTACK_DAMAGE, 18).add(Attributes.MOVEMENT_SPEED, 0.31).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 9);
     }
 
     @Override
@@ -332,7 +332,7 @@ public final class Shirotsuno extends Fighter {
 
     @Override
     public boolean hurt(DamageSource s, float amount) {
-        boolean hurt = super.hurt(s, state() == Move.DAZED ? amount * DAZED_BONUS : state() == Move.SPLIT ? amount * 0.4f : amount);
+        boolean hurt = super.hurt(s, Might.felt(this, s, Might.SHIROTSUNO) * (state() == Move.DAZED ? amount * DAZED_BONUS : state() == Move.SPLIT ? amount * 0.4f : amount));
         if (hurt && s.getEntity() instanceof ServerPlayer p) {
             fighters.add(p.getUUID());
         }

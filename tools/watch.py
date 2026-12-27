@@ -147,7 +147,7 @@ TEXT = {
  "memory.ssbleach.sleepless": "Sleepless", "memory.ssbleach.sleepless.desc": "Meridian's bow. It makes its own arrows out of your essence, and it gets stronger as you do.",
 }
 CHAPTERS = [{"id": "ssbleach_seam", "title": "The Seam", "icon": "ssbleach:seam_stitch", "entries": [
-  entry("The Gate That Hums", "The worlds are sewn together, and the **Seam** is where the stitches run. You can enter it from the gate in the north-east of the Seireitei once you're **Ascended**. Ask the **Gate Guard**.", "", "It's 240 blocks to the far end, and something comes in behind you to sew the way shut."),
+  entry("The Gate That Hums", "The worlds are sewn together, and the **Seam** is where the stitches run. You can enter it from the gate in the north-east of the Seireitei once you've **beaten Kazoe** and you're **Transcendent**. Ask the **Gate Guard**.", "", "It's 240 blocks to the far end, and something comes in behind you to sew the way shut."),
   entry("The Run", "- You get a **5 second countdown**. Anyone who asks the guard while it runs joins your race.", "- **The Mender** starts 14 blocks behind you. It never stops, and it gets quicker towards the end.", "- **Gaps:** jump them. If you fall, the threads catch you and set you down a few blocks further back.", "- **Loose threads** hold you. Go round them.", "", "If it catches you, it takes 3 hearts and puts you back outside the gate. It can't kill you."),
   entry("Rewards and the Board", "Once a day, finishing pays **10 Reishi Dust** and **3 Soul Candy**. Under **40 seconds** you get an **Intact Mask** too.", "", "The five best times in your world are on the guard's board. Ask to see it."),
  ]}, {"id": "ssbleach_watch", "title": "The Long Watch", "icon": "ssbleach:watch_eye", "entries": [

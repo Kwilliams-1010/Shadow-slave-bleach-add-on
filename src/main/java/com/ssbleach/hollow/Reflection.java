@@ -199,7 +199,7 @@ public final class Reflection extends Fighter {
                 return false;
             }
         }
-        return super.hurt(s, amount);
+        return super.hurt(s, amount * Might.felt(this, s, Might.MIRRORED));
     }
 
     @Override

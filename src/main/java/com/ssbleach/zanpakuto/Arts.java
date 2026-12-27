@@ -3,6 +3,7 @@ package com.ssbleach.zanpakuto;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.SsBleach;
+import com.ssbleach.realm.Ladder;
 import com.ssbleach.combat.Foes;
 import com.ssbleach.combat.Ongoing;
 import com.ssbleach.combat.SlashWave;
@@ -63,6 +64,11 @@ public final class Arts {
     private static final Set<UUID> GATES = new HashSet<>();
 
     private Arts() {
+    }
+
+    /** How many chapters of the story each of them waits for. */
+    static int after(ResourceLocation what) {
+        return what.equals(ART) ? Ladder.ART : what.equals(WEAPON) ? Ladder.WEAPON_ART : what.equals(LAST) ? Ladder.LAST_ACT : 0;
     }
 
     // ---- the key
@@ -974,7 +980,8 @@ public final class Arts {
     /** Once for each thing a blade learns. */
     static void teach(ServerPlayer sp, Zanpakuto z, ItemStack s) {
         var t = PlayerSoulApi.addonData(sp, SsBleach.ID);
-        int now = PlayerSoulApi.rank(sp).atLeast(Rank.TRANSCENDENT) ? 3 : PlayerSoulApi.rank(sp).atLeast(WEAPON_RANK) ? 2 : PlayerSoulApi.rank(sp).atLeast(ART_RANK) ? 1 : 0, was = t.getInt("own_taught");
+        int ch = Ladder.chapter(sp);
+        int now = PlayerSoulApi.rank(sp).atLeast(Rank.TRANSCENDENT) && ch >= Ladder.LAST_ACT ? 3 : PlayerSoulApi.rank(sp).atLeast(WEAPON_RANK) && ch >= Ladder.WEAPON_ART ? 2 : PlayerSoulApi.rank(sp).atLeast(ART_RANK) && ch >= Ladder.ART ? 1 : 0, was = t.getInt("own_taught");
         if (now > was) {
             t.putInt("own_taught", now);
             Component key = Component.keybind("key.ssbleach.art");

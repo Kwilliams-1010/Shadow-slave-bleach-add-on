@@ -57,10 +57,7 @@ public final class MenosForest {
 
     /** @return the reason the sand won't let them through, or null */
     public static String refuses(ServerPlayer sp) {
-        if (sp.isCreative()) {
-            return null;
-        }
-        return !Realms.done(sp, "fisher") ? "item.ssbleach.garganta_key.sealed" : !PlayerSoulApi.rank(sp).atLeast(Rank.ASCENDED) ? "item.ssbleach.garganta_key.ascended" : null;
+        return com.ssbleach.realm.Ladder.shut(sp, LEVEL);
     }
 
     public static boolean descend(ServerPlayer sp) {
@@ -145,6 +142,7 @@ public final class MenosForest {
         e.getDispatcher().register(Commands.literal("ssbleach")
                 .then(Commands.literal("forest").requires(s -> s.hasPermission(2)).executes(c -> {
                     Realms.rememberHome(c.getSource().getPlayerOrException());
+                    com.ssbleach.realm.Ladder.invite(c.getSource().getPlayerOrException());
                     return descend(c.getSource().getPlayerOrException()) ? 1 : 0;
                 }))
                 .then(Commands.literal("king").requires(s -> s.hasPermission(2)).executes(c -> summon(c.getSource().getPlayerOrException(), 24) ? 1 : 0)));

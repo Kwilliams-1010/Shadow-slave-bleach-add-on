@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 1.5.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 1.6.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 ## Install
 
@@ -39,8 +39,9 @@ On a server, both the server and every player need the add-on.
     /ssbleach omoshi     (call Omoshi)
     /ssbleach fisher     (call Grand Fisher, in Hueco Mundo)
     /ssbleach quiz
+    /ssbleach story set <player> <0-7>    (count that many chapters as finished; 0 takes it back)
 
-Anyone can use `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
+Anyone can use `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
 Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <place>`, `list` and `remove` to put their own signed books into the world.
 
 ## Build
@@ -59,7 +60,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 
 - `seireitei/`: the town. `Town.java` is its drawing, `Talk.java` what people say, `Shop.java` the prices. Its land, text and quests are written by `tools/town.py`, and its people come from `tools/folk.py`.
 - `lore/`: adding books from inside the game.
-- `realm/`: what the realms share.
+- `realm/`: what the realms share. `Ladder.java` is the road through the story: what each door asks for, and what each chapter opens.
 - `hueco/`: Hueco Mundo's blocks, trees, ruins, and going there and back. The land itself is written by `tools/world.py`.
 - `forest/`: the Forest of Menos: its trunks, crystals and camps, the way down and up, and when Shirotsuno comes. The land, text and quests are written by `tools/forest.py`, which also writes `TrunkShape.java`.
 - `court/`: the Court of Zero. `Court.java` is its drawing, and `CourtOfZero.java` has the way in, the lamps, the door, the guards' posts and how long everything takes to come back. Its pictures, bodies, land, text and quests are written by `tools/court.py`.
@@ -71,6 +72,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `office/`: the nine Aspects of the town's trades. `Calling.java` is what they share, `Offices.java` lists them, and each has its own file with its damage, costs and cooldowns. Their words are in `tools/offices.py`.
 - `kin/`: the five races. `Kin.java` lists them and their deeds, `Kindred.java` has what each is worth, the powers and the choosing, and `Keepsake.java` has the Keepsaker's item. What they wear is drawn by `client/KinLayer.java`. `Inside.java` is the Still Water, where a Hollow breaks its mask and a Reaper becomes a Maskbearer, and `Within.java` is who they meet there. Their art, text, quests and books are written by `tools/kin.py`. What makes each player's form their own (four masks, eight crests, eight pairs of wings) is sculpted by `tools/shapes.py`, and the weapons a blade turns into are drawn by `tools/arms.py`; `client/KinLayer.java` and `client/BladeModels.java` put them together from the blade's element, style and colours.
 - `palace/`: the Falling Palace. `Skyhold.java` is its drawing, `Palace.java` has the way up, the door, the posts and the keepers, `Trials.java` runs the five trials, and `Voice.java` has what Toi takes and what the keepers give. Its pictures, bodies, text and quests are written by `tools/palace.py`.
+- `hollow/Might.java`: how tough each boss is, and how much each extra player adds.
 - `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py`, `tools/plummet.py` and `tools/palace.py`. Health, damage and timing are at the top of each one.
 - `item/`: Zangetsu, Meridian's bow, Omoshi's weight, the robes, the Captain's Haori, Soul Candy and the materials.
 - `captain/`: Byakuya, Hitsugaya, Yamamoto and Aizen, with their Bankai and Memories, and freezing and binding. Damage, costs and cooldowns are in each captain's own file.

@@ -40,7 +40,7 @@ public final class Kazoe extends Fighter {
 
     public static final int SLASH_ONE = 11, SLASH_TWO = 21, SLASH = 34, NEEDLES_FROM = 16, NEEDLES_EVERY = 4, RAIN = 30, STEP = 12, BEAT = 11, COUNT = 10 * BEAT, ZERO = 14, SPENT = 80, TURN = 90, DYING = 60;
     /** Worn out, everything hurts it this much more. */
-    static final float SPENT_BONUS = 1.4f, HEALS = 0.25f, BREAKS = 0.07f;
+    static final float SPENT_BONUS = 1.4f, HEALS = 0.25f, BREAKS = 0.045f;
     static final double REACH = 34;
     private static final int GOLD = 0xFFCE70, WHITE = 0xFFF6DC;
 
@@ -59,7 +59,7 @@ public final class Kazoe extends Fighter {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 820).add(Attributes.ATTACK_DAMAGE, 17).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 12);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 820).add(Attributes.ATTACK_DAMAGE, 23).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 12);
     }
 
     @Override
@@ -422,7 +422,7 @@ public final class Kazoe extends Fighter {
         for (LivingEntity e : near(position(), REACH)) {
             Vec3 mid = e.getBoundingBox().getCenter();
             if (sl.clip(new ClipContext(from, mid, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) {
-                e.hurt(cero(), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 2.4f);
+                e.hurt(cero(), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.9f);
             }
         }
     }
@@ -447,7 +447,7 @@ public final class Kazoe extends Fighter {
     @Override
     public boolean hurt(DamageSource s, float amount) {
         float was = getHealth();
-        boolean hurt = super.hurt(s, state() == Move.SPENT ? amount * SPENT_BONUS : amount);
+        boolean hurt = super.hurt(s, Might.felt(this, s, Might.KAZOE) * (state() == Move.SPENT ? amount * SPENT_BONUS : amount));
         if (hurt) {
             broke += Math.max(0, was - getHealth());
             if (s.getEntity() instanceof ServerPlayer p) {

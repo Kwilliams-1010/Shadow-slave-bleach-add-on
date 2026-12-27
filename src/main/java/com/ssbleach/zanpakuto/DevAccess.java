@@ -116,6 +116,10 @@ public final class DevAccess {
         return Release.bankai(sp, ZanpakutoItem.of(sp.getMainHandItem()));
     }
 
+    public static void restBankai(ServerPlayer sp) {
+        com.shadowslavemod.api.soul.PlayerSoulApi.setCooldown(sp, com.ssbleach.SsBleach.id("own_bankai"), 0);
+    }
+
     public static void restArts(ServerPlayer sp) {
         for (var id : new net.minecraft.resources.ResourceLocation[] {Arts.ART, Arts.WEAPON, Arts.LAST}) {
             com.shadowslavemod.api.soul.PlayerSoulApi.setCooldown(sp, id, 0);

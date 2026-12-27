@@ -68,7 +68,7 @@ public final class Seam {
 
     /** @return why the gate stays shut for them, or null */
     public static String refuses(ServerPlayer sp) {
-        return sp.isCreative() || PlayerSoulApi.rank(sp).atLeast(Rank.ASCENDED) ? null : "talk.ssbleach.gatekeeper.run.rank";
+        return com.ssbleach.realm.Ladder.shut(sp, LEVEL);
     }
 
     /** Where the Mender is this long after the start. It begins at a walk and ends at a run. */
@@ -271,7 +271,7 @@ public final class Seam {
     public static void onCommands(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("ssbleach").then(Commands.literal("seam").requires(s -> s.hasPermission(2)).executes(c -> {
             Realms.rememberHome(c.getSource().getPlayerOrException());
-            return enter(c.getSource().getPlayerOrException()) ? 1 : 0;
+            return com.ssbleach.realm.Ladder.anyway(c.getSource().getPlayerOrException(), Seam::enter) ? 1 : 0;
         })));
     }
 }

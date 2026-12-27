@@ -36,10 +36,10 @@ public final class SeamProbe {
         check.accept("no gap is wider than a running jump: " + worst, worst <= 3 && worst > 0);
         check.accept("there's always a way past what hangs there, or over it: " + blocked, blocked <= SeamShape.LANES * 14);
         sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-        PlayerSoulApi.setRank(sp, Rank.AWAKENED);
-        boolean low = Seam.refuses(sp) != null;
         PlayerSoulApi.setRank(sp, Rank.ASCENDED);
-        check.accept("the gate asks for Ascended", low && Seam.refuses(sp) == null);
+        boolean low = Seam.refuses(sp) != null;
+        PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+        check.accept("the gate asks for Transcendent", low && Seam.refuses(sp) == null);
         check.accept("a time reads well", Times.show(825).equals("41.25") || Times.show(825).contains("41"));
     }
 

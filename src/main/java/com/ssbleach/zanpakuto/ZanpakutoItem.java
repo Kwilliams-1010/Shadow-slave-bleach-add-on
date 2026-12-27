@@ -3,6 +3,7 @@ package com.ssbleach.zanpakuto;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.ssbleach.combat.Power;
+import com.ssbleach.realm.Ladder;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -32,6 +33,8 @@ public final class ZanpakutoItem extends SwordItem {
     private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps", FINAL = "final", FORM = "form", OUT = "released";
     /** What it has gained as a Memory. */
     static final String GROWN = "grown";
+    /** How far its owner is through the story. */
+    private static final String CHAPTER = "chapter";
     /** What it looks like for some kin: a blade, a bow for the Wakeful, or claws for Hollows. */
     public static final int BLADE_FORM = 0, BOW_FORM = 1, CLAW_FORM = 2, DRAW = 20;
     public static final float ARROW = 4;
@@ -49,6 +52,7 @@ public final class ZanpakutoItem extends SwordItem {
         t.putString(OWNER_NAME, owner.getGameProfile().getName());
         t.putInt(SERIAL, serial);
         t.putInt(STEPS, Power.steps(owner));
+        t.putInt(CHAPTER, Ladder.chapter(owner));
         t.putBoolean(FINAL, com.ssbleach.realm.Realms.done(owner, com.ssbleach.palace.Trials.FORGE));
         return s;
     }
@@ -230,6 +234,10 @@ public final class ZanpakutoItem extends SwordItem {
                 s.getTag().putInt(STEPS, steps);
             }
             if (p instanceof ServerPlayer sp) {
+                int chapter = Ladder.chapter(sp);
+                if (s.getTag().getInt(CHAPTER) != chapter) {
+                    s.getTag().putInt(CHAPTER, chapter);
+                }
                 show(sp, s);
                 Arts.teach(sp, of(s), s);
             }
@@ -315,6 +323,11 @@ public final class ZanpakutoItem extends SwordItem {
         return z == null ? super.getName(s) : Component.literal(z.name()).withStyle(Style.EMPTY.withColor(z.color()));
     }
 
+    /** What it's still waiting for, if anything. */
+    private static Component until(int chapter, int needs) {
+        return chapter >= needs ? Component.empty() : Component.translatable("zanpakuto.ssbleach.after", Ladder.deed(needs));
+    }
+
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
         Zanpakuto z = of(s);
@@ -329,12 +342,12 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable(z.element().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.trait().key() + ".desc").withStyle(ChatFormatting.BLUE));
         Component key = Component.keybind("key.ssbleach.art");
-        int steps = s.getTag().getInt(STEPS);
+        int steps = s.getTag().getInt(STEPS), ch = s.getTag().getInt(CHAPTER);
         out.add(Component.translatable("art.ssbleach.fourth", Component.translatable(Arts.elementKey(z) + ".fourth")).withStyle(ChatFormatting.BLUE));
-        out.add(Component.translatable("art.ssbleach.line", key, Component.translatable(Arts.elementKey(z))).withStyle(steps >= 1 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        out.add(Component.translatable("art.ssbleach.line.sneak", key, Component.translatable(Arts.weaponKey(s, z))).withStyle(steps >= 2 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        out.add(Component.translatable("zanpakuto.ssbleach.bankai").withStyle(steps >= 3 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        out.add(Component.translatable("art.ssbleach.line.last", Component.translatable(Arts.lastKey(z))).withStyle(steps >= 3 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("art.ssbleach.line", key, Component.translatable(Arts.elementKey(z))).append(until(ch, Ladder.ART)).withStyle(steps >= 1 && ch >= Ladder.ART ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("art.ssbleach.line.sneak", key, Component.translatable(Arts.weaponKey(s, z))).append(until(ch, Ladder.WEAPON_ART)).withStyle(steps >= 2 && ch >= Ladder.WEAPON_ART ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("zanpakuto.ssbleach.bankai").append(until(ch, Ladder.BANKAI)).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("art.ssbleach.line.last", Component.translatable(Arts.lastKey(z))).append(until(ch, Ladder.LAST_ACT)).withStyle(steps >= 3 && ch >= Ladder.LAST_ACT ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         if (form(s) != BLADE_FORM) {
             out.add(Component.translatable(form(s) == BOW_FORM ? "zanpakuto.ssbleach.form.bow" : "zanpakuto.ssbleach.form.claw", (int) ARROW).withStyle(ChatFormatting.BLUE));
         }
@@ -343,6 +356,9 @@ public final class ZanpakutoItem extends SwordItem {
         }
         if (Bond.grown(s) > 0) {
             out.add(Component.translatable("zanpakuto.ssbleach.grown", String.format(java.util.Locale.ROOT, "%.1f", Bond.EDGE * Bond.grown(s)), Math.round(100 * Bond.POWER * Bond.grown(s))).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        if (Bond.of(s) && Bond.tier(s) >= Ladder.tier(ch) && Bond.tier(s) < 8) {
+            out.add(Component.translatable("zanpakuto.ssbleach.tier", Ladder.deed(ch + 1)).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         if (z.temper() > 0) {
             out.add(Component.translatable("zanpakuto.ssbleach.temper", z.temper()).withStyle(ChatFormatting.GOLD));

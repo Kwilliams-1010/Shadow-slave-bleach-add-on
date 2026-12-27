@@ -133,7 +133,7 @@ public final class ZanpakutoEvents {
 
     @SubscribeEvent
     public static void onEnterRealm(PlayerEvent.PlayerChangedDimensionEvent e) {
-        if (e.getEntity() instanceof ServerPlayer sp && isRealm(e.getTo())) {
+        if (e.getEntity() instanceof ServerPlayer sp && isRealm(e.getTo()) && !com.ssbleach.realm.Ladder.leaving(sp)) {
             if (!ask(sp, 50) && ZanpakutoStore.get(sp.server).of(sp.getUUID()).isPresent()) {
                 com.ssbleach.realm.Realms.mark(sp, "named");
             }
@@ -150,8 +150,11 @@ public final class ZanpakutoEvents {
 
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent e) {
-        if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && sp.tickCount % 60 == 31 && sp.isAlive()) {
-            Bond.settle(sp);
+        if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && sp.isAlive()) {
+            Bond.hold(sp);
+            if (sp.tickCount % 60 == 31) {
+                Bond.settle(sp);
+            }
         }
         if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && !OPEN_IN.isEmpty()) {
             Integer left = OPEN_IN.computeIfPresent(sp.getUUID(), (k, v) -> v - 1);

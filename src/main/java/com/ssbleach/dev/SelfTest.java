@@ -10,6 +10,7 @@ import com.shadowslavemod.api.transform.TransformationApi;
 import com.shadowslavemod.aspect.Abilities;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.SsBleach;
+import com.ssbleach.realm.Ladder;
 import com.ssbleach.realm.Realms;
 import com.ssbleach.combat.SlashWaves;
 import com.ssbleach.hollow.GrandFisher;
@@ -37,6 +38,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -183,6 +185,7 @@ public final class SelfTest {
             return;
         }
         step(5, () -> {
+            com.ssbleach.realm.Ladder.grant(sp, 7); // the road has a test of its own
             check("Aspect registered", AspectRegistryApi.get(Ichigo.ASPECT).isPresent(), AspectRegistryApi.isAddon(Ichigo.ASPECT));
             check("Bankai and Memory registered", TransformationApi.get(Ichigo.BANKAI).isPresent() && MemoryApi.exists(Ichigo.ZANGETSU), "");
             check("rank set", PlayerSoulApi.setRank(sp, Rank.SUPREME), PlayerSoulApi.rank(sp));
@@ -431,6 +434,8 @@ public final class SelfTest {
         plummet(server);
         palace(server);
         offices();
+        ladder();
+        bosses();
         races();
         desert(server);
         town(server);
@@ -505,10 +510,14 @@ public final class SelfTest {
             become(by, false);
             sp.getAbilities().invulnerable = false;
             a = golem(2, 0);
+            a.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000); // it has to last
+            a.setHealth(1000);
+            Ladder.grant(sp, 0); // further along, what it takes from them mends you faster than this hurts
             Abilities.tryUse(sp, 0);
         });
         step(2, () -> {
             check("the flaw: too close, and the petals cut you", sp.getHealth() < sp.getMaxHealth() && sp.getHealth() >= 2, sp.getHealth());
+            Ladder.grant(sp, 7);
             become(by, false);
             Abilities.tryUse(sp, 2);
         });
@@ -517,7 +526,7 @@ public final class SelfTest {
             LivingEntity front = golem(3, 0), back = golem(-3, 0);
             check("Petal Guard stops a blow from the front", passive.onTakeDamage(sp, level.damageSources().mobAttack(front), 10) == 0, "");
             check("not from behind", passive.onTakeDamage(sp, level.damageSources().mobAttack(back), 10) == 10, "");
-            check("and it can be worn through", passive.onTakeDamage(sp, level.damageSources().mobAttack(front), 1000) > 900, "");
+            check("and it can be worn through", passive.onTakeDamage(sp, level.damageSources().mobAttack(front), 1000) > 850, "");
         });
         step(24, () -> {
             become(by, false);
@@ -971,7 +980,7 @@ public final class SelfTest {
             float was = b.getHealth();
             b.hurt(level.damageSources().magic(), 20);
             keep[0] = was - b.getHealth();
-            check("and hurts more", keep[0] > 24, keep[0]);
+            check("and hurts more", keep[0] * com.ssbleach.hollow.Might.KAZOE > 24, keep[0]);
             fresh();
             sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
             a = foe(0, 0, false);
@@ -1108,7 +1117,7 @@ public final class SelfTest {
             b.invulnerableTime = 0;
             float was = b.getHealth();
             b.hurt(level.damageSources().magic(), 100);
-            check("its skin takes half", Math.abs(was - b.getHealth() - 50) < 12, was - b.getHealth());
+            check("its skin takes half", Math.abs((was - b.getHealth()) * com.ssbleach.hollow.Might.OMOSHI - 50) < 12, was - b.getHealth());
             ((com.ssbleach.hollow.Omoshi) b).now(0);
         });
         for (int round = 0; round < 2; round++) {
@@ -1139,7 +1148,7 @@ public final class SelfTest {
             b.invulnerableTime = 0;
             float was = b.getHealth();
             b.hurt(level.damageSources().magic(), 40);
-            check("it's soft when it's down", was - b.getHealth() > 40, was - b.getHealth());
+            check("it's soft when it's down", (was - b.getHealth()) * com.ssbleach.hollow.Might.OMOSHI > 40, was - b.getHealth());
             fresh();
         });
         step(60, () -> { });
@@ -1351,6 +1360,141 @@ public final class SelfTest {
 
     private static double edge(ItemStack s) {
         return s.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).stream().mapToDouble(net.minecraft.world.entity.ai.attributes.AttributeModifier::getAmount).sum();
+    }
+
+    /** Each of them takes less than it's given, less than the one before, and the game's own kill still works. */
+    private static void bosses() {
+        step(2, () -> {
+            fresh();
+            float last = 1;
+            for (var type : List.of(com.ssbleach.hollow.ModEntities.GRAND_FISHER.get(), com.ssbleach.hollow.ModEntities.SHIROTSUNO.get(), com.ssbleach.hollow.ModEntities.KAZOE.get(), com.ssbleach.hollow.ModEntities.MERIDIAN.get(), com.ssbleach.hollow.ModEntities.OMOSHI.get(), com.ssbleach.hollow.ModEntities.TOI.get())) {
+                Mob m = (Mob) type.create(level);
+                m.moveTo(AT.getX() + 8, AT.getY(), AT.getZ(), 0, 0);
+                float tough = new float[] {2, 2.2f, 2.4f, 2.5f, 2.6f, 2.8f}[List.of("grand_fisher", "shirotsuno", "kazoe", "meridian", "omoshi", "toi").indexOf(EntityType.getKey(type).getPath())];
+                float felt = com.ssbleach.hollow.Might.felt(m, sp.damageSources().playerAttack(sp), tough);
+                check(EntityType.getKey(type).getPath() + " is harder than the last", felt < last && Math.abs(felt * tough - 1) < 0.01, felt);
+                check("and nothing saves it from /kill", com.ssbleach.hollow.Might.felt(m, level.damageSources().genericKill(), tough) == 1, "");
+                last = felt;
+                m.discard();
+            }
+        });
+    }
+
+    private static net.minecraft.nbt.CompoundTag kept;
+
+    /** Somebody who starts with nothing and does everything in order. */
+    private static void ladder() {
+        step(3, () -> {
+            fresh();
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            kept = Realms.kept(sp).getCompound("ssbleach").copy();
+            Realms.kept(sp).put("ssbleach", new net.minecraft.nbt.CompoundTag());
+            Ladder.grant(sp, 0);
+            PlayerSoulApi.setRank(sp, Rank.DIVINE);
+            String[][] before = {{}, {"met_captain"}, {"fisher", "reported"}, {"king"}, {"zero"}, {"seam"}, {"meridian"}, {"omoshi"}};
+            var words = net.minecraft.locale.Language.getInstance();
+            for (int i = 0; i < before.length; i++) {
+                Ladder.Area a = Ladder.areas().get(i);
+                String where = a.level().location().getPath();
+                for (String b : before[i]) {
+                    String no = Ladder.shut(sp, a.level());
+                    check(where + " is shut until " + b + ", even to a Divine soul", no != null && words.has(no), no);
+                    Realms.mark(sp, b);
+                }
+                for (int j = i + 1; j < before.length; j++) {
+                    check(where + " comes before " + Ladder.areas().get(j).level().location().getPath(), Ladder.shut(sp, Ladder.areas().get(j).level()) != null, "");
+                }
+                PlayerSoulApi.setRank(sp, Rank.values()[a.rank().ordinal() - 1]);
+                String no = Ladder.shut(sp, a.level());
+                boolean low = no != null && words.has(no);
+                PlayerSoulApi.setRank(sp, a.rank());
+                check(where + " asks for " + a.rank() + " and no more", low && Ladder.shut(sp, a.level()) == null, no + " " + Ladder.shut(sp, a.level()));
+                PlayerSoulApi.setRank(sp, Rank.DIVINE);
+            }
+            List<Component> road = Ladder.road(sp);
+            String all = road.stream().map(Component::getString).collect(java.util.stream.Collectors.joining("\n"));
+            check("the road can be read out", road.size() == 8 && !all.contains("ssbleach.") && all.contains("5. Defeat Omoshi. Done.") && all.contains("6. Pass the five trials"), all);
+            check("five chapters by then", Ladder.chapter(sp) == 5 && Ladder.tier(sp) == 6, Ladder.chapter(sp));
+            Realms.mark(sp, "toi");
+            check("a chapter out of turn doesn't count yet", Ladder.chapter(sp) == 5, Ladder.chapter(sp));
+            Realms.mark(sp, "vouched");
+            check("and then the road is done", Ladder.chapter(sp) == 7 && Ladder.tier(sp) == 8, Ladder.chapter(sp));
+            float end = com.ssbleach.combat.Power.scale(sp);
+            Realms.kept(sp).put("ssbleach", new net.minecraft.nbt.CompoundTag());
+            float start = com.ssbleach.combat.Power.scale(sp);
+            check("the road makes everything stronger", Math.abs(end / start - 1.9f / 1.2f) < 0.01, start + " " + end);
+            // ways in that aren't doors
+            Realms.rememberHome(sp);
+            var go = new net.minecraftforge.event.entity.EntityTravelToDimensionEvent(sp, com.ssbleach.plummet.Plummet.LEVEL);
+            MinecraftForge.EVENT_BUS.post(go);
+            check("nothing else can carry them in", go.isCanceled(), "");
+            go = new net.minecraftforge.event.entity.EntityTravelToDimensionEvent(sp, Level.NETHER);
+            MinecraftForge.EVENT_BUS.post(go);
+            check("other worlds are none of our business", !go.isCanceled(), "");
+            MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(sp, Level.OVERWORLD, HuecoMundo.LEVEL));
+            check("somebody dropped in is on the way out again", Ladder.leaving(sp) && !ZanpakutoEvents.isAsked(sp), "");
+        });
+        step(1, () -> {
+            check("and gone a moment later", !Ladder.leaving(sp) && sp.level() == level, sp.level().dimension().location());
+            check("an operator can still send them", Ladder.anyway(sp, x -> Ladder.shut(x, HuecoMundo.LEVEL) == null) && Ladder.shut(sp, HuecoMundo.LEVEL) != null, "");
+            Realms.mark(sp, "plummet");
+            check("nobody is locked out of where they've been", Ladder.shut(sp, com.ssbleach.plummet.Plummet.LEVEL) == null, "");
+            Realms.kept(sp).put("ssbleach", new net.minecraft.nbt.CompoundTag());
+        });
+        step(2, () -> { // the blade
+            fresh();
+            sp.getInventory().clearContent();
+            inHand(DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.FLAME, com.ssbleach.zanpakuto.Style.FANG, 1));
+            a = golem(2, 0);
+            Zanpakuto z = DevAccess.mine(sp);
+            DevAccess.release(sp, 1);
+            DevAccess.restArts(sp);
+            PlayerSoulApi.setEssence(sp, 1000);
+            check("before the first chapter a blade has no arts", !com.ssbleach.zanpakuto.Arts.use(sp, false) && !com.ssbleach.zanpakuto.Arts.use(sp, true), "");
+            Realms.mark(sp, "fisher");
+            check("after Grand Fisher, its element's", com.ssbleach.zanpakuto.Arts.use(sp, false) && !com.ssbleach.zanpakuto.Arts.use(sp, true), "");
+            Realms.mark(sp, "king");
+            check("after Shirotsuno, its weapon's, but no Bankai", com.ssbleach.zanpakuto.Arts.use(sp, true) && !DevAccess.bankai(sp, z), "");
+            Realms.mark(sp, "zero");
+            DevAccess.restBankai(sp);
+            check("after Kazoe, Bankai, but no last act", DevAccess.bankai(sp, z) && !DevAccess.last(sp), "");
+            Realms.mark(sp, "meridian");
+            check("after Meridian, that too", DevAccess.last(sp), "");
+        });
+        step(3, () -> { // reforging
+            com.ssbleach.combat.Ongoing.stop(sp, null);
+            DevAccess.release(sp, 0);
+            Realms.kept(sp).put("ssbleach", new net.minecraft.nbt.CompoundTag());
+            sp.getInventory().clearContent();
+            var e = bond();
+            e.tier = 1;
+            e.level = 5;
+            PlayerSoulApi.addonData(sp, SsBleach.ID).putInt("own_tier_had", 1);
+            var shard = com.shadowslavemod.memory.Memories.reforgeItem(1);
+            sp.getInventory().add(new ItemStack(shard, 64));
+            com.shadowslavemod.memory.Memories.reforge(sp, bondAt());
+            check("Shadow Slave itself would allow it", e.tier == 2 && sp.getInventory().countItem(shard) < 64, e.tier);
+        });
+        step(3, () -> {
+            var shard = com.shadowslavemod.memory.Memories.reforgeItem(1);
+            check("but it goes back, and so do the shards", bond().tier == 1 && bond().level == 5 && sp.getInventory().countItem(shard) == 64, bond().tier + " " + bond().level + " " + sp.getInventory().countItem(shard));
+            Realms.mark(sp, "fisher");
+            com.shadowslavemod.memory.Memories.reforge(sp, bondAt());
+        });
+        step(2, () -> {
+            check("after Grand Fisher the second tier holds", bond().tier == 2 && bond().level == 1, bond().tier + " " + bond().level);
+            PlayerSoulApi.addonData(sp, SsBleach.ID).putInt("own_tier_had", 5);
+            bond().tier = 5;
+        });
+        step(2, () -> {
+            check("a blade that was already further keeps what it has", bond().tier == 5, bond().tier);
+            PlayerSoulApi.addonData(sp, SsBleach.ID).putInt("own_tier_had", 1);
+            bond().tier = 1;
+            Realms.kept(sp).put("ssbleach", kept);
+            Ladder.grant(sp, 7);
+            DevAccess.restArts(sp);
+            DevAccess.restBankai(sp);
+        });
     }
 
     /** The town's Aspects, the ranks, and the blade as a Memory. */
@@ -1821,12 +1965,12 @@ public final class SelfTest {
             b.hurt(a.damageSources().mobAttack(a), 100);
             keep[0] = was - b.getHealth();
             keep[1] = hurt(a);
-            check("the mirror stops most of it and gives some back, but not too much", keep[0] < 25 && keep[1] > 3 && keep[1] <= 14.1f, keep[0] + " back " + keep[1]);
+            check("the mirror stops most of it and gives some back, but not too much", keep[0] < 25 && keep[1] > 3 && keep[1] <= 18.1f, keep[0] + " back " + keep[1]);
             b.invulnerableTime = 0;
             a.moveTo(b.getX() + 4, b.getY(), b.getZ());
             was = b.getHealth();
             b.hurt(a.damageSources().mobAttack(a), 100);
-            check("from behind it doesn't", was - b.getHealth() > 40, was - b.getHealth());
+            check("from behind it doesn't", (was - b.getHealth()) * com.ssbleach.hollow.Might.MERIDIAN > 40, was - b.getHealth());
             fresh();
             sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
             a = foe(-4, 0, false);

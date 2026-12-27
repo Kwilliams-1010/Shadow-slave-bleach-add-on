@@ -68,10 +68,7 @@ public final class CourtOfZero {
 
     /** @return the reason it won't open for them, or null */
     public static String refuses(ServerPlayer sp) {
-        if (sp.isCreative()) {
-            return null;
-        }
-        return !Realms.done(sp, "king") ? "item.ssbleach.garganta_key.king" : !PlayerSoulApi.rank(sp).atLeast(Rank.TRANSCENDENT) ? "item.ssbleach.garganta_key.transcendent" : null;
+        return com.ssbleach.realm.Ladder.shut(sp, LEVEL);
     }
 
     public static boolean enter(ServerPlayer sp) {
@@ -276,6 +273,7 @@ public final class CourtOfZero {
                         return 1;
                     }
                     Realms.rememberHome(sp);
+                    com.ssbleach.realm.Ladder.invite(sp);
                     return enter(sp) ? 1 : 0;
                 }))
                 .then(Commands.literal("kazoe").requires(s -> s.hasPermission(2)).executes(c -> {

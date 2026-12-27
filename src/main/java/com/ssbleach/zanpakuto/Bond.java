@@ -10,6 +10,7 @@ import com.shadowslavemod.memory.MemoryEntry;
 import com.shadowslavemod.soul.SoulData;
 import com.ssbleach.SsBleach;
 import com.ssbleach.captain.Captains;
+import com.ssbleach.realm.Ladder;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -27,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 public final class Bond {
     /** Shadow Slave won't let a Memory whose name begins like this be traded away or broken up for shards, and nobody should be able to do that to a zanpakutō. */
     public static final ResourceLocation ID = SsBleach.id("relic_zanpakuto");
-    private static final String TOLD = "own_memory_told";
+    private static final String TOLD = "own_memory_told", HAD = "own_tier_had";
     /** What this computer's player's own blade looks like, for the picture in the Soul Sea. Only the client writes it. */
     static CompoundTag mine;
 
@@ -58,6 +59,11 @@ public final class Bond {
         return m == null ? 0 : 5 * Math.max(0, m.getInt("tier") - 1) + Math.max(0, m.getInt("level") - 1);
     }
 
+    static int tier(ItemStack s) {
+        CompoundTag m = of(s) ? s.getTagElement("shadowslave_memory") : null;
+        return m == null ? 1 : Math.max(1, m.getInt("tier"));
+    }
+
     static float power(ItemStack s) {
         return 1 + POWER * grown(s);
     }
@@ -80,6 +86,36 @@ public final class Bond {
     public static boolean kept(ServerPlayer sp) {
         SoulData d = soul(sp);
         return d != null && index(d) >= 0;
+    }
+
+    /**
+     * A blade can't be reforged past where its owner is in the story. Shadow Slave has no way to say no to that, so this puts it back at once, and what it cost with it.
+     * One that was already past it when this began to matter stays where it is.
+     */
+    static void hold(ServerPlayer sp) {
+        SoulData d = soul(sp);
+        MemoryEntry e = d == null ? null : d.ownedMemory(ID);
+        if (e == null) {
+            return;
+        }
+        var t = com.shadowslavemod.api.soul.PlayerSoulApi.addonData(sp, SsBleach.ID);
+        if (!t.contains(HAD)) {
+            t.putInt(HAD, e.tier);
+        }
+        int most = Math.max(Ladder.tier(sp), t.getInt(HAD));
+        if (e.tier <= most || sp.isCreative()) {
+            return;
+        }
+        while (e.tier > most) {
+            e.tier--;
+            sp.getInventory().placeItemBackInInventory(new ItemStack(Memories.reforgeItem(e.tier), Memories.reforgeCost(e.tier)));
+        }
+        e.level = 5;
+        e.xp = 0;
+        Memories.refreshSummoned(sp, e);
+        bless(sp);
+        com.shadowslavemod.soul.SoulDataHelper.refresh(sp);
+        sp.sendSystemMessage(Component.translatable("zanpakuto.ssbleach.held", Ladder.deed(Ladder.chapter(sp) + 1)).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
     }
 
     /** Gives a blade its place in the soul, and swaps the one in their hands for it. */

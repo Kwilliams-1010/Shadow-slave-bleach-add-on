@@ -6,8 +6,8 @@ import net.minecraft.world.entity.player.Player;
 
 /** How much a soul's rank strengthens the add-on's powers. */
 public final class Power {
-    /** How strong all of it is: turn this and every Aspect, release, art and race power turns with it. */
-    public static final float STRENGTH = 1.5f;
+    /** How strong all of it is at the start of the story, and how much each chapter adds. Every Aspect, release, art and race power turns with these. */
+    public static final float START = 1.2f, CHAPTER = 0.1f;
 
     private Power() {
     }
@@ -19,7 +19,7 @@ public final class Power {
     }
 
     public static float scale(Player p) {
-        return scaleFor(steps(p));
+        return scaleFor(steps(p)) * (START + CHAPTER * com.ssbleach.realm.Ladder.chapter(p));
     }
 
     static int clampSteps(int steps) {
@@ -28,6 +28,6 @@ public final class Power {
 
     /** A quarter of what it is at Dormant, again, for each rank above that. */
     static float scaleFor(int steps) {
-        return STRENGTH * (1f + 0.25f * clampSteps(steps));
+        return 1f + 0.25f * clampSteps(steps);
     }
 }

@@ -86,10 +86,7 @@ public final class HuecoMundo {
         if (d != LEVEL && d != Level.OVERWORLD && d != Seireitei.LEVEL) {
             return "item.ssbleach.garganta_key.not_here"; // no slipping out of a Nightmare
         }
-        if (d != LEVEL && !sp.isCreative() && !PlayerSoulApi.rank(sp).atLeast(Rank.AWAKENED)) {
-            return "item.ssbleach.garganta_key.rank";
-        }
-        return null;
+        return d == LEVEL ? null : com.ssbleach.realm.Ladder.shut(sp, LEVEL);
     }
 
     /** Steps through the tear, whichever side they're on. */
@@ -202,7 +199,7 @@ public final class HuecoMundo {
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("ssbleach")
-                .then(Commands.literal("hueco").requires(s -> s.hasPermission(2)).executes(c -> cross(c.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("hueco").requires(s -> s.hasPermission(2)).executes(c -> com.ssbleach.realm.Ladder.anyway(c.getSource().getPlayerOrException(), HuecoMundo::cross) ? 1 : 0))
                 .then(Commands.literal("fisher").requires(s -> s.hasPermission(2)).executes(c -> light(c.getSource().getPlayerOrException(), 26) ? 1 : 0)));
     }
 }

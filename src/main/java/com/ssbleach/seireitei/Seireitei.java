@@ -39,7 +39,7 @@ public final class Seireitei {
 
     public static String refuses(ServerPlayer sp) {
         ResourceKey<Level> d = sp.level().dimension();
-        return d == LEVEL || d == Level.OVERWORLD || d == HuecoMundo.LEVEL || d == com.ssbleach.watch.LongWatch.LEVEL || d == com.ssbleach.plummet.Plummet.LEVEL || d == com.ssbleach.palace.Palace.LEVEL ? null : "item.ssbleach.hell_butterfly.not_here";
+        return d == LEVEL || d == Level.OVERWORLD || d == HuecoMundo.LEVEL || d == com.ssbleach.watch.LongWatch.LEVEL || d == com.ssbleach.plummet.Plummet.LEVEL || d == com.ssbleach.palace.Palace.LEVEL ? d == LEVEL ? null : com.ssbleach.realm.Ladder.shut(sp, LEVEL) : "item.ssbleach.hell_butterfly.not_here";
     }
 
     /** Follows the butterfly to the town, or home from it. */
@@ -185,6 +185,6 @@ public final class Seireitei {
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
-        e.getDispatcher().register(Commands.literal("ssbleach").then(Commands.literal("seireitei").requires(s -> s.hasPermission(2)).executes(c -> cross(c.getSource().getPlayerOrException()) ? 1 : 0)));
+        e.getDispatcher().register(Commands.literal("ssbleach").then(Commands.literal("seireitei").requires(s -> s.hasPermission(2)).executes(c -> com.ssbleach.realm.Ladder.anyway(c.getSource().getPlayerOrException(), Seireitei::cross) ? 1 : 0)));
     }
 }

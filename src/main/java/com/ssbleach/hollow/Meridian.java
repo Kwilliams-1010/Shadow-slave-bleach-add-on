@@ -42,7 +42,7 @@ public final class Meridian extends Fighter {
 
     public static final int VOLLEY_FROM = 14, VOLLEY = 40, DRAW = 34, LOCKED = 7, LOOSE = 16, MIRROR = 80, SWEEP_FROM = 20, SWEEP = 120, BASH_HIT = 9, BASH = 24, DAZZLED = 90, CLOSED = 110, DYING = 60;
     /** While she's dazzled everything hurts her this much more. The mirror lets this share through, and gives this share back, up to a limit. */
-    static final float DAZZLED_BONUS = 1.4f, THROUGH = 0.2f, BACK = 0.5f, BACK_MOST = 14;
+    static final float DAZZLED_BONUS = 1.4f, THROUGH = 0.2f, BACK = 0.5f, BACK_MOST = 18;
     private static final int ROSE = 0xFFB0C4, WHITE = 0xFFF4F6;
 
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.ssbleach.meridian"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.NOTCHED_10);
@@ -61,7 +61,7 @@ public final class Meridian extends Fighter {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 980).add(Attributes.ATTACK_DAMAGE, 19).add(Attributes.MOVEMENT_SPEED, 0.33).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 13);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 980).add(Attributes.ATTACK_DAMAGE, 26).add(Attributes.MOVEMENT_SPEED, 0.33).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 13);
     }
 
     @Override
@@ -384,7 +384,7 @@ public final class Meridian extends Fighter {
                 amount *= THROUGH;
             }
         }
-        boolean hurt = super.hurt(s, state() == Move.DAZZLED ? amount * DAZZLED_BONUS : amount);
+        boolean hurt = super.hurt(s, Might.felt(this, s, Might.MERIDIAN) * (state() == Move.DAZZLED ? amount * DAZZLED_BONUS : amount));
         if (hurt && s.getEntity() instanceof ServerPlayer p) {
             fighters.add(p.getUUID());
         }
