@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_kotae",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_dawn"
+        "texture": "metal_dawn",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_kotae"
+        "texture": "guard_kotae",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_dawn"
+        "texture": "metal_dawn",
+        "mode": "metal"
       },
       {
         "part": "grip",
@@ -36,7 +40,7 @@
       {
         "part": "temper",
         "texture": "temper_line",
-        "mode": "clear",
+        "mode": "gilt",
         "tint": 2
       },
       {

@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_kyoka_suigetsu",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_mirror"
+        "texture": "metal_mirror",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_kyoka_suigetsu"
+        "texture": "guard_kyoka_suigetsu",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_mirror"
+        "texture": "metal_mirror",
+        "mode": "metal"
       },
       {
         "part": "grip",
@@ -36,7 +40,7 @@
       {
         "part": "temper",
         "texture": "temper_moon",
-        "mode": "clear",
+        "mode": "gilt",
         "tint": 2
       },
       {

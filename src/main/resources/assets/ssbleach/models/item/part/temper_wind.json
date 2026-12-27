@@ -6,7 +6,7 @@
     {
       "part": "temper",
       "texture": "temper_wind",
-      "mode": "clear",
+      "mode": "gilt",
       "tint": 2
     }
   ],

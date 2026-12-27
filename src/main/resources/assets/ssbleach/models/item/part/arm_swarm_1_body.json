@@ -5,7 +5,8 @@
   "layers": [
     {
       "part": "skin",
-      "texture": "arm_swarm_1_body"
+      "texture": "arm_swarm_1_body",
+      "mode": "metal"
     }
   ],
   "textures": {

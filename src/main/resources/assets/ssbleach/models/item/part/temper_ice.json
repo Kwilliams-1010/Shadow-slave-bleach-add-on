@@ -6,7 +6,7 @@
     {
       "part": "temper",
       "texture": "temper_ice",
-      "mode": "clear",
+      "mode": "gilt",
       "tint": 2
     }
   ],

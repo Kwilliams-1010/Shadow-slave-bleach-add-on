@@ -6,6 +6,7 @@
     {
       "part": "steel",
       "texture": "grain_5",
+      "mode": "metal",
       "tint": 1
     }
   ],

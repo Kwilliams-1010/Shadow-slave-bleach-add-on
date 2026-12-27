@@ -5,7 +5,7 @@ import numpy as np, cv2
 from art import Draw
 W, G1, G2, D = (255, 255, 255), (232, 236, 244), (146, 152, 170), (104, 108, 124)
 ARMS = ("fang_0", "fang_1", "bloom_0", "bloom_1", "step_0", "step_1", "ward_0", "ward_1", "lash_0", "lash_1", "swarm_0", "swarm_1", "echo_0", "echo_1", "fall_0", "fall_1"); ELEMENTS = ("flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone")
-H = math.sqrt(0.5)
+H = math.sqrt(0.5); BIG = 1024
 class Pen(Draw):
     """Draws along the weapon: u towards the tip, v towards the edge. The fist closes at u = 0."""
     def __init__(self, x, y): super().__init__(512, 512, 16); self.o = (x, y)
@@ -125,21 +125,59 @@ def build(item, meshes, part):
     def write(n, p, kind="metal"):
         im = p.rgba(); u = im if im.dtype == np.uint8 else (np.clip(im, 0, 1) * 255).astype(np.uint8); u = u[..., [2, 1, 0, 3]]; q = os.path.join(item, "mesh", f"icon_{n}.png"); big = q[:-4] + "_big.png"; cv2.imwrite(big, u)
         a = u[..., 3:].astype(np.float32) / 255; s = cv2.resize(np.dstack([u[..., :3] * a, a * 255]).astype(np.float32), (256, 256), interpolation=cv2.INTER_AREA); cv2.imwrite(q, np.dstack([s[..., :3] / np.maximum(s[..., 3:] / 255, 1e-3), s[..., 3]]).clip(0, 255).astype(np.uint8))
-        out = os.path.join(item, "mesh", n + ".png"); mesh.solid_tex(big, out, kind, light=0.22); return big, out
-    def forge(out, src):
-        """A worked blade: a bright honed edge, a line cut along inside it, and folds in the steel."""
-        c = cv2.imread(out, -1).astype(np.float32); d = cv2.resize(mesh.outline(src), (512, 512)); y, x = np.mgrid[0:512, 0:512] / 16.0; u, v = (x - y), (x + y); g = np.sin(v * 5 + 1.6 * np.sin(u * 0.55) + mesh.noise(u * 0.5, v * 0.5, 7) * 2.2); f = lambda w, k: np.exp(-((d - w) / k) ** 2)
-        m = (1 + 0.055 * g * mesh.smooth(0.9, 1.6, d)) * (1 - 0.34 * f(1.18, 0.07) + 0.16 * f(1.34, 0.08)) + 0.22 * (1 - mesh.smooth(0.25, 0.75, d)); c[..., :3] = np.clip(c[..., :3] * m[..., None], 0, 255); cv2.imwrite(out, c.astype(np.uint8))
+        out = os.path.join(item, "mesh", n + ".png"); mesh.solid_tex(big, out, kind, S=BIG, light=0.22); return big, out
+    BRUSH = {}
+    def ground(seed=0):
+        """Hairlines along the weapon, as a stone leaves them, and a few scratches from use."""
+        if seed not in BRUSH:
+            r = np.random.default_rng(90 + seed); n = cv2.GaussianBlur(r.standard_normal((1500, 1500)).astype(np.float32), (0, 0), sigmaX=34, sigmaY=0.75); n /= n.std(); s = np.zeros_like(n)
+            for _ in range(46): x, y = r.integers(100, 1400, 2); l, a = r.uniform(12, 70), r.normal(0, 0.5); cv2.line(s, (int(x), int(y)), (int(x + l * math.cos(a)), int(y + l * math.sin(a))), float(r.uniform(0.4, 1)), 1, cv2.LINE_AA)
+            M = cv2.getRotationMatrix2D((750, 750), 45, 1); BRUSH[seed] = [cv2.warpAffine(k, M, (1500, 1500))[238:238 + BIG, 238:238 + BIG] for k in (n, s)]
+        return BRUSH[seed]
+    def field():
+        y, x = np.mgrid[0:BIG, 0:BIG].astype(np.float32) * 32 / BIG; return x, y, H * ((x - 8.2) - (y - 23.8)), H * ((x - 8.2) + (y - 23.8))
+    def cells(x, y, size, seed):
+        """How far from the middle of the nearest hammer blow, and from the next one."""
+        r = np.random.default_rng(seed); n = int(32 / size) + 3; g = np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1) - 1 + r.uniform(0.1, 0.9, (n, n, 2)); i, j = np.floor(y / size).astype(int) + 1, np.floor(x / size).astype(int) + 1; a = np.full(x.shape, 9.0); b = a.copy()
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1): p = g[np.clip(i + di, 0, n - 1), np.clip(j + dj, 0, n - 1)]; q = np.hypot(p[..., 0] - x / size, p[..., 1] - y / size); b = np.where(q < a, a, np.minimum(b, q)); a = np.minimum(a, q)
+        return a, b
+    def finish(k, u, v, x, y):
+        """The pattern in the steel, about -1 to 1. Every weapon has another."""
+        w = mesh.noise(u * 0.55, v * 0.8, 200 + k); w2 = mesh.noise(u * 1.5, v * 1.9, 230 + k); kind = k % 8
+        if kind == 0: return np.sin(v * 9 + w * 3.4 + 0.8 * w2)                                         # long folds
+        if kind == 1: a, b = cells(x, y, 1.15, k); return 1.5 * np.clip(b - a, 0, 0.6) / 0.6 - 0.8 - 0.5 * a      # hammer blows
+        if kind == 2: return np.sin(w * 11 + w2 * 1.6)                                                  # eddies
+        if kind == 3: return np.sin(u * 5.2 + np.sin(v * 1.9) * 2.2 + w)                                # ripples across
+        if kind == 4: c = (u % 3.6) - 1.8; return np.sin(np.hypot(c * 1.6, v) * 7.5 + 1.3 * w)          # eyes, one after another
+        if kind == 5: return np.sin(v * 12 + 2.2 * np.sin(u * 1.4) + w2)                                # combed
+        if kind == 6: r_ = np.floor(v * 1.05); c = (u * 0.85 + 0.5 * (r_ % 2)) % 1 - 0.5; return 1 - 2.8 * np.abs(np.hypot(c * 1.3, (v * 1.05) % 1 - 0.05) - 0.58)      # scales
+        return np.sin((u + v) * 3.4 + w) * np.sin((u - v) * 3.4 - w)                                    # diamonds
+    line = lambda d, w, k: np.exp(-((d - w) / k) ** 2)
+    def forge(out, src, k):
+        """A worked blade: a honed edge, a step where it was ground, a cut line with a row of small marks beside it, and a pattern in the steel inside that."""
+        c = cv2.imread(out, -1).astype(np.float32); d = cv2.resize(mesh.outline(src), (BIG, BIG)); x, y, u, v = field(); hair, worn = ground(k % 4); s = mesh.smooth
+        wide = float(np.percentile(d[d > 0], 98)); q = min(1.0, wide / 2.3); inner = s(1.16 * q, 1.34 * q, d); g = np.clip(finish(k, u, v, x, y), -1, 1)
+        row = np.clip(np.sin((u * (5.2 if k % 2 else 6.4)) + (v * 2.6 if k % 3 == 0 else 0)) * 3, 0, 1) * np.exp(-((d - 0.86 * q) / (0.12 * q)) ** 4) * (wide > 1.1)                           # small marks between two lines
+        m = 1 + 0.13 * g * inner + 0.022 * hair - 0.32 * row + 0.05 * (1 - inner) - 0.10 * s(1.2 * q, 2.4 * q, d)
+        m = m * (1 - 0.46 * line(d, 1.16 * q, 0.055) - 0.36 * line(d, 0.56 * q, 0.045)) + 0.24 * line(d, 1.27 * q, 0.06) + 0.16 * line(d, 0.47 * q, 0.05)
+        m = m + 0.30 * (1 - s(0.14, 0.42 * q, d)) - 0.12 * worn; c[..., :3] = np.clip(c[..., :3] * 0.86 * m[..., None], 0, 255); cv2.imwrite(out, c.astype(np.uint8))
+    def chase(out, src, k):
+        """Fittings: a beaded rim, scrollwork cut into the ground, and age in the cuts."""
+        c = cv2.imread(out, -1).astype(np.float32); d = cv2.resize(mesh.outline(src), (BIG, BIG)); x, y, u, v = field(); hair, worn = ground(k % 4); s = mesh.smooth; inner = s(0.62, 0.76, d)
+        w = mesh.noise(x * 1.15, y * 1.15, 300 + k % 5) + 0.2 * mesh.noise(x * 2.4, y * 2.4, 320 + k % 5); vine = np.abs(np.sin(w * 4.4)); cut = np.exp(-(vine / 0.20) ** 2) * inner; lip = np.exp(-((vine - 0.42) / 0.16) ** 2) * inner
+        bead = np.clip(np.sin(u * 8.5) * np.sin(v * 8.5) * 2 + 0.3, 0, 1) * line(d, 0.44, 0.15); knurl = np.maximum(np.sin((u + v) * 8), np.sin((u - v) * 8)) * (np.abs(v) < 1.0) * (u < 3.0)
+        m = 1 + 0.018 * hair - 0.34 * cut * (np.abs(v) > 1.0) + 0.14 * lip * (np.abs(v) > 1.0) + 0.16 * bead - 0.36 * line(d, 0.68, 0.05) - 0.05 * knurl - 0.08 * worn + 0.10 * (1 - s(0.1, 0.3, d)); c[..., :3] = np.clip(c[..., :3] * 0.92 * m[..., None], 0, 255); cv2.imwrite(out, c.astype(np.uint8))
     def grown(out, src, e):
         """Each element's own stuff: veins of fire, facets, feather barbs, petals, stone."""
-        c = cv2.imread(out, -1).astype(np.float32); d = cv2.resize(mesh.outline(src), (512, 512)); y, x = np.mgrid[0:512, 0:512] / 16.0; k = ELEMENTS.index(e); w = mesh.noise(x * 0.8, y * 0.8, 60 + k); r = np.hypot(x - 16, y - 16); a = np.arctan2(y - 16, x - 16); vein = lambda q, s: np.exp(-(q / s) ** 2)
+        c = cv2.imread(out, -1).astype(np.float32); d = cv2.resize(mesh.outline(src), (BIG, BIG)); y, x = np.mgrid[0:BIG, 0:BIG] * 32 / BIG; hair, worn = ground(1); k = ELEMENTS.index(e); w = mesh.noise(x * 0.8, y * 0.8, 60 + k); r = np.hypot(x - 16, y - 16); a = np.arctan2(y - 16, x - 16); vein = lambda q, s: np.exp(-(q / s) ** 2)
         m = {"flame": 1 + 0.30 * vein(np.sin(r * 0.9 + w * 2.6), 0.22), "ice": 1 + 0.16 * np.sign(np.sin(a * 11 + r * 0.7)) + 0.2 * vein(np.sin(a * 11 + r * 0.7), 0.12), "storm": 1 + 0.26 * vein(np.sin(r * 1.4 + 2 * w), 0.2), "wind": 1 + 0.15 * np.sin(r * 4.2 + a * 5 + w), "shadow": 1 + 0.20 * np.sin(r * 5 + a * 9 + w), "moon": 1 + 0.12 * w, "blood": 1 - 0.26 * vein(np.sin(a * 6 + w * 1.5), 0.2), "stone": 1 - 0.30 * vein(np.sin(w * 4 + r * 0.6), 0.1) + 0.1 * w}[e]
-        c[..., :3] = np.clip(c[..., :3] * (m + 0.2 * np.exp(-(d / 0.3) ** 2))[..., None], 0, 255); cv2.imwrite(out, c.astype(np.uint8))
+        c[..., :3] = np.clip(c[..., :3] * (m + 0.012 * hair + 0.04 * mesh.noise(x * 4.2, y * 4.2, 70 + k) + 0.2 * np.exp(-(d / 0.3) ** 2) - 0.22 * line(d, 0.42, 0.05))[..., None], 0, 255); cv2.imwrite(out, c.astype(np.uint8))
     trash = []
     for a in ARMS:
-        q = {k: write(f"arm_{a}_{k}", p) for k, p in weapon(a).items()}; forge(q["body"][1], q["body"][0]); s = {k: v[0] for k, v in q.items()}; trash += s.values()
-        for k, h, N in (("body", 0.95, 104), ("trim", 1.3, 104), ("light", 0.4, 112)): mesh.puffed(meshes, f"arm_{a}_{k}", s[k], h, 2.0, N, [(s["body"], 0.95), (s["trim"], 1.3)] if k == "light" else (), lens=True); part(f"arm_{a}_{k}", f"arm_{a}_{k}", f"arm_{a}_{k}", "skin")
-    for e in ELEMENTS: big, out = write(f"orn_{e}", ornament(e)); grown(out, big, e); trash.append(big); mesh.puffed(meshes, f"orn_{e}", big, 1.15, 1.7, 108, lens=True); part(f"orn_{e}", f"orn_{e}", f"orn_{e}", "skin")
+        q = {k: write(f"arm_{a}_{k}", p) for k, p in weapon(a).items()}; forge(q["body"][1], q["body"][0], ARMS.index(a)); chase(q["trim"][1], q["trim"][0], ARMS.index(a)); s = {k: v[0] for k, v in q.items()}; trash += s.values()
+        for k, h, N in (("body", 0.95, 104), ("trim", 1.3, 104), ("light", 0.4, 112)): mesh.puffed(meshes, f"arm_{a}_{k}", s[k], h, 2.0, N, [(s["body"], 0.95), (s["trim"], 1.3)] if k == "light" else (), lens=True); part(f"arm_{a}_{k}", f"arm_{a}_{k}", f"arm_{a}_{k}", "skin", shine=() if k == "light" else {"skin"})
+    for e in ELEMENTS: big, out = write(f"orn_{e}", ornament(e)); grown(out, big, e); trash.append(big); mesh.puffed(meshes, f"orn_{e}", big, 1.15, 1.7, 108, lens=True); part(f"orn_{e}", f"orn_{e}", f"orn_{e}", "skin", shine={"skin"} if e in ("ice", "storm", "moon", "blood") else ())
     for q in trash: os.remove(q)
 if __name__ == "__main__":
     def show(p): im = p.rgba(); im = im if im.dtype == np.uint8 else (np.clip(im, 0, 1) * 255).astype(np.uint8); return im

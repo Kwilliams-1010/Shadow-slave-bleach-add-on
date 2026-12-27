@@ -5,7 +5,8 @@
   "layers": [
     {
       "part": "skin",
-      "texture": "orn_ice"
+      "texture": "orn_ice",
+      "mode": "metal"
     }
   ],
   "textures": {

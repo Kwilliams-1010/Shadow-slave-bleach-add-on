@@ -178,10 +178,11 @@ SHEER={"temper","carving","wrap"}; TINT={"steel":1,"wrap":2,"temper":2}
 def fine(m, display, layers, bit):
     """Drawn by client/FineModel.java from its own pictures, so they can be as large as they like: the sheet every mod shares never sees them."""
     return {"loader":"ssbleach:fine","mesh":m,"gui_light":"front","layers":layers,"textures":{"particle":"ssbleach:item/bit/"+bit},"display":display}
-def obj(m, display, **tex):
+SHINY={"steel","metal","guard","collar"}                    # what mirrors its surroundings
+def obj(m, display, shine=SHINY, **tex):
     """tex: which picture goes on which part of the mesh. What is laid over something comes after it, and engravings hold a little light."""
     order=sorted(tex, key=lambda k: ["temper","carving"].index(k)+2 if k in ("temper","carving") else k in SHEER)
-    ls=[{"part":k,"texture":tex[k].replace("mesh/",""),**({"mode":"clear"} if k in SHEER else {}), **({"tint":TINT[k]} if k in TINT else {})} for k in order]
+    ls=[{"part":k,"texture":tex[k].replace("mesh/",""),**({"mode":"gilt" if k=="temper" else "clear"} if k in SHEER else {"mode":"metal"} if k in shine else {}), **({"tint":TINT[k]} if k in TINT else {})} for k in order]
     if "carving" in tex: ls.append({"part":"carving","texture":tex["carving"].replace("mesh/",""),"mode":"glow","strength":0.55})
     return fine(m, display, ls, "steel")
 def model(name, solid, *layers, **extra):
@@ -213,10 +214,10 @@ def hand(bow, size=1.0):
 def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0, carving=None, size=1.0):
     return obj(m, hand(bow, size), steel="mesh/"+steel, metal="mesh/"+metal, guard="mesh/guard_"+guard, collar="mesh/"+collar, wrap="mesh/"+wrap, grip="mesh/grip", **({"temper":"mesh/temper_"+temper} if temper else {}), **({"carving":"mesh/carving_"+carving} if carving else {}))
 # The players' own blades: one little model for each part, which BladeModels.java puts together.
-def part(name, m, tex, *mats): dump(f"models/item/part/{name}.json", obj(m, {}, **{k: "mesh/"+tex for k in mats}))
+def part(name, m, tex, *mats, shine=SHINY): dump(f"models/item/part/{name}.json", obj(m, {}, shine, **{k: "mesh/"+tex for k in mats}))
 os.makedirs(os.path.join(root,"models/item/part"),exist_ok=True)
 kin.forms(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"))
-for k in ("bow_body","bow_trim","bow_light","claw_body","claw_trim","claw_light"): part("form_"+k,"form_"+k,"form_"+k,"skin")
+for k in ("bow_body","bow_trim","bow_light","claw_body","claw_trim","claw_light"): part("form_"+k,"form_"+k,"form_"+k,"skin",shine=() if k.endswith("light") else {"skin"})
 import arms; arms.build(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"), part)
 for k in range(mesh.GRAINS): part(f"steel_{k}","part_steel",f"grain_{k}","steel")
 for e in ELEMENTS:
@@ -241,9 +242,10 @@ KEY={**PLAIN,**{f"firstperson_{s}hand":{"rotation":[0,-90*k,15*k],"translation":
 BOW={"thirdperson_righthand":{"rotation":[-80,260,-40],"translation":[-1,-2,2.5],"scale":[1.25]*3},"thirdperson_lefthand":{"rotation":[-80,-280,40],"translation":[-1,-2,2.5],"scale":[1.25]*3},
  "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.76]*3},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.76]*3},"ground":{"translation":[0,2,0],"scale":[0.7]*3},"fixed":{"rotation":[0,180,0]}}
 MAUL={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,5.5,1.2],"scale":[1.25]*3},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":[0,5.5,1.2],"scale":[1.25]*3},"firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.8]*3},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[0.8]*3},"ground":{"translation":[0,2,0],"scale":[0.7]*3},"fixed":{"rotation":[0,180,0]}}
+METALS={"hourglass_steel","watch_silver","fetter_iron","deadweight","sleepless","sleepless_drawn_0","sleepless_drawn_1","plumb_line"}
 for n in mesh.ITEMS:
     more={"overrides":[{"predicate":{"ssbleach:pull":0.01},"model":"ssbleach:item/sleepless_drawn_0"},{"predicate":{"ssbleach:pull":0.95},"model":"ssbleach:item/sleepless_drawn_1"}]} if n=="sleepless" else {}
-    model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone", "plumb_line", "remembering_glass") else PLAIN, skin="mesh/"+n), n, **more)
+    model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone", "plumb_line", "remembering_glass") else PLAIN, {"skin"} if n in METALS else (), skin="mesh/"+n), n, **more)
 
 # Every picture the items use, moved out of the shared sheet. Colour runs on under the see-through parts, so smoothing never pulls a dark line in.
 def settle(a, b):

@@ -2,6 +2,14 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 1.8.2 (2026-12-27): Real metal
+
+- **Metal that reflects.** Blades, guards, fittings and released weapons mirror the sky, the horizon and the ground, and the shine moves as you or the weapon turns. Engravings stand out and catch the light.
+- **Much finer surfaces** on all 16 released weapons, with pictures four times as large: honed edges, a row of marks along the rim, scrollwork on the fittings, light wear, and eight patterns in the steel (folds, hammer blows, ripples, scales and more).
+- The ice, storm, moon and blood growths on a weapon shine too.
+- The bow, the claws, Deadweight, Sleepless and the metal ingots have the same look.
+- With a shader pack running, weapons go back to the plain look.
+
 ## 1.8.1 (2026-12-27): Every weapon its own size
 
 - Each of the 16 released weapons has its own size. The scythe, glaive, great hammer and great cleaver are much bigger; the fans and short blades are smaller.

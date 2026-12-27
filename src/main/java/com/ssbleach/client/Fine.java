@@ -11,12 +11,17 @@ import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 
 /** Large, smoothly filtered pictures that belong to one thing each, and the ways to draw with them. They're read when first needed, off the main thread. */
 final class Fine extends RenderType {
@@ -25,6 +30,8 @@ final class Fine extends RenderType {
         SOLID,
         /** Laid over something. */
         CLEAR,
+        /** Steel, gold, silver: it mirrors what's around it. And the same, laid over something. */
+        METAL, GILT,
         /** Adds its own light, whatever the time of day. */
         GLOW,
         /** The same, from both sides, and it doesn't flicker against what it lies on. */
@@ -38,6 +45,40 @@ final class Fine extends RenderType {
 
     private static final Map<Key, RenderType> TYPES = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, Boolean> KNOWN = new ConcurrentHashMap<>();
+
+    private static ShaderInstance metal;
+    private static final BooleanSupplier PACK = pack();
+
+    static void shaders(RegisterShadersEvent e) {
+        metal = null;
+        try {
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), SsBleach.id("metal"), DefaultVertexFormat.NEW_ENTITY), s -> metal = s);
+        } catch (IOException | RuntimeException x) {
+            SsBleach.LOG.error("Metal will look plain", x);
+        }
+    }
+
+    /** Shader packs draw everything their own way, and ours would only be in it. */
+    private static BooleanSupplier pack() {
+        try {
+            Class<?> c = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object api = c.getMethod("getInstance").invoke(null);
+            var used = c.getMethod("isShaderPackInUse");
+            return () -> {
+                try {
+                    return (boolean) used.invoke(api);
+                } catch (ReflectiveOperationException x) {
+                    return true;
+                }
+            };
+        } catch (ReflectiveOperationException | LinkageError x) {
+            return () -> false;
+        }
+    }
+
+    private static ShaderStateShard metal(Supplier<ShaderInstance> plain) {
+        return new ShaderStateShard(() -> metal == null || PACK.getAsBoolean() ? plain.get() : metal);
+    }
 
     private Fine(String n, VertexFormat f, VertexFormat.Mode m, int size, boolean crumbles, boolean sorts, Runnable on, Runnable off) {
         super(n, f, m, size, crumbles, sorts, on, off);
@@ -62,7 +103,7 @@ final class Fine extends RenderType {
 
     static RenderType of(ResourceLocation at, Mode mode) {
         if (KNOWN.putIfAbsent(at, true) == null) {
-            Minecraft.getInstance().getTextureManager().register(at, new Picture(at));
+            Minecraft.getInstance().getTextureManager().register(at, new Picture(at, mode == Mode.METAL));
         }
         return TYPES.computeIfAbsent(new Key(at, mode), k -> make(at, mode));
     }
@@ -73,21 +114,25 @@ final class Fine extends RenderType {
         switch (mode) {
             case SOLID -> s.setShaderState(RENDERTYPE_ENTITY_CUTOUT_SHADER).setTransparencyState(NO_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
             case CLEAR -> s.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
+            case METAL -> s.setShaderState(metal(GameRenderer::getRendertypeEntityCutoutShader)).setTransparencyState(NO_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
+            case GILT -> s.setShaderState(metal(GameRenderer::getRendertypeEntityTranslucentCullShader)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
             case SKIN -> s.setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER).setTransparencyState(NO_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
             case SHEER -> s.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
             case LIT -> s.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).setOverlayState(OVERLAY);
             case LIGHT -> s.setShaderState(RENDERTYPE_EYES_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE);
             default -> s.setShaderState(RENDERTYPE_EYES_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).setLayeringState(POLYGON_OFFSET_LAYERING);
         }
-        return create("ssbleach_fine_" + mode.name().toLowerCase(java.util.Locale.ROOT), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, mode == Mode.CLEAR || mode == Mode.SHEER || mode == Mode.LIT, s.createCompositeState(mode != Mode.GLOW && mode != Mode.LIGHT && mode != Mode.LIT));
+        return create("ssbleach_fine_" + mode.name().toLowerCase(java.util.Locale.ROOT), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, mode == Mode.CLEAR || mode == Mode.GILT || mode == Mode.SHEER || mode == Mode.LIT, s.createCompositeState(mode != Mode.GLOW && mode != Mode.LIGHT && mode != Mode.LIT));
     }
 
     /** A picture with every smaller size made ready, so it stays smooth from any distance. */
     private static final class Picture extends AbstractTexture {
         private final ResourceLocation at;
+        private final boolean bare;
 
-        Picture(ResourceLocation at) {
+        Picture(ResourceLocation at, boolean bare) {
             this.at = at;
+            this.bare = bare;
         }
 
         @Override
@@ -95,7 +140,9 @@ final class Fine extends RenderType {
             var file = all.getResourceOrThrow(at);
             RenderSystem.assertOnRenderThreadOrInit();
             TextureUtil.prepareImage(getId(), 1, 1); // nothing to see until it's here, which is a frame or two
-            new NativeImage(1, 1, true).upload(0, 0, 0, 0, 0, 1, 1, false, false, false, true);
+            NativeImage dot = new NativeImage(1, 1, true);
+            dot.setPixelRGBA(0, 0, bare ? 0xFFC4C0BC : 0); // a weapon is plain metal until then, so it's never missing
+            dot.upload(0, 0, 0, 0, 0, 1, 1, false, false, false, true);
             CompletableFuture.supplyAsync(() -> {
                 try (InputStream in = file.open()) {
                     return smaller(NativeImage.read(in));

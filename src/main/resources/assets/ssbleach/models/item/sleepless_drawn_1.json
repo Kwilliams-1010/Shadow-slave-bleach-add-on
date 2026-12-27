@@ -8,7 +8,8 @@
     "layers": [
       {
         "part": "skin",
-        "texture": "sleepless_drawn_1"
+        "texture": "sleepless_drawn_1",
+        "mode": "metal"
       }
     ],
     "textures": {

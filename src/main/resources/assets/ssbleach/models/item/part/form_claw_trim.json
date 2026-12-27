@@ -5,7 +5,8 @@
   "layers": [
     {
       "part": "skin",
-      "texture": "form_claw_trim"
+      "texture": "form_claw_trim",
+      "mode": "metal"
     }
   ],
   "textures": {

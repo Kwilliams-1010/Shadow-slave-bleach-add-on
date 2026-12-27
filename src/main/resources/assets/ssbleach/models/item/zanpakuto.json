@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_blank",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_dark"
+        "texture": "metal_dark",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_blank"
+        "texture": "guard_blank",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_dark"
+        "texture": "metal_dark",
+        "mode": "metal"
       },
       {
         "part": "grip",

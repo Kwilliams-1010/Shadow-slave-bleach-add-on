@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_hyorinmaru",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_frost"
+        "texture": "metal_frost",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_hyorinmaru"
+        "texture": "guard_hyorinmaru",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_frost"
+        "texture": "metal_frost",
+        "mode": "metal"
       },
       {
         "part": "grip",
@@ -36,7 +40,7 @@
       {
         "part": "temper",
         "texture": "temper_ice",
-        "mode": "clear",
+        "mode": "gilt",
         "tint": 2
       },
       {

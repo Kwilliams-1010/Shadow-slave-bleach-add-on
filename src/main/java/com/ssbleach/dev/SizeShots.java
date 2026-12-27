@@ -79,6 +79,25 @@ final class SizeShots {
                 ROW.add(p);
             }
         }
+        int last = 70 + (PAGES.size() + 6) * 24;
+        if (t >= last && t < last + 4 * 34) { // and very close
+            int n = (t - last) / 34, q = (t - last) % 34;
+            if (q == 0) {
+                mc.options.hideGui = true;
+                mc.options.fov().set(38);
+                SceneShots.server(mc, sp -> sp.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+                RemotePlayer p = ROW.get(0);
+                p.setPos(899.9, mc.player.getY(), 903.6);
+                p.xo = p.xOld = 899.9;
+                p.yo = p.yOld = p.getY();
+                p.zo = p.zOld = 903.6;
+                p.setItemInHand(InteractionHand.MAIN_HAND, like(new int[] {5, 14, 1, 15}[n], 1));
+            }
+            if (q == 30) {
+                ScreenShots.shot(mc, "z_near_" + n);
+            }
+            return;
+        }
         int k = (t - 70) / 24, r = (t - 70) % 24;
         if (t >= 70 && k < PAGES.size()) {
             if (r == 0) {

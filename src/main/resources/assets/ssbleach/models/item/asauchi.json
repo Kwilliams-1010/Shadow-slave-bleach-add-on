@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_asauchi",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "fitting"
+        "texture": "fitting",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_asauchi"
+        "texture": "guard_asauchi",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "fitting"
+        "texture": "fitting",
+        "mode": "metal"
       },
       {
         "part": "grip",

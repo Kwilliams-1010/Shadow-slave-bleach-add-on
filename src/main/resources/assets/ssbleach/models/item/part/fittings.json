@@ -5,11 +5,13 @@
   "layers": [
     {
       "part": "metal",
-      "texture": "fitting"
+      "texture": "fitting",
+      "mode": "metal"
     },
     {
       "part": "collar",
-      "texture": "fitting"
+      "texture": "fitting",
+      "mode": "metal"
     }
   ],
   "textures": {

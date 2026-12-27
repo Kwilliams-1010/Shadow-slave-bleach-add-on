@@ -5,7 +5,8 @@
   "layers": [
     {
       "part": "guard",
-      "texture": "cut_7"
+      "texture": "cut_7",
+      "mode": "metal"
     }
   ],
   "textures": {

@@ -5,7 +5,8 @@
   "layers": [
     {
       "part": "skin",
-      "texture": "arm_fall_1_body"
+      "texture": "arm_fall_1_body",
+      "mode": "metal"
     }
   ],
   "textures": {

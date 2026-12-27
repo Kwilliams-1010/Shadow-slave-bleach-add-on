@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_zangetsu",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_dark"
+        "texture": "metal_dark",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_zangetsu"
+        "texture": "guard_zangetsu",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_dark"
+        "texture": "metal_dark",
+        "mode": "metal"
       },
       {
         "part": "grip",
@@ -36,7 +40,7 @@
       {
         "part": "temper",
         "texture": "temper_line",
-        "mode": "clear",
+        "mode": "gilt",
         "tint": 2
       },
       {

@@ -8,7 +8,8 @@
     "layers": [
       {
         "part": "skin",
-        "texture": "hourglass_steel"
+        "texture": "hourglass_steel",
+        "mode": "metal"
       }
     ],
     "textures": {

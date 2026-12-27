@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_shirotsuno_blade",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_bone"
+        "texture": "metal_bone",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_shirotsuno_blade"
+        "texture": "guard_shirotsuno_blade",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_bone"
+        "texture": "metal_bone",
+        "mode": "metal"
       },
       {
         "part": "grip",
@@ -36,7 +40,7 @@
       {
         "part": "temper",
         "texture": "temper_flame",
-        "mode": "clear",
+        "mode": "gilt",
         "tint": 2
       },
       {

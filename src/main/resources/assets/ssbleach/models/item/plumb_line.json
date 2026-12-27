@@ -8,7 +8,8 @@
     "layers": [
       {
         "part": "skin",
-        "texture": "plumb_line"
+        "texture": "plumb_line",
+        "mode": "metal"
       }
     ],
     "textures": {

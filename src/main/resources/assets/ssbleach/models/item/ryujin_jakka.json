@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_ryujin_jakka",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_ember"
+        "texture": "metal_ember",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_ryujin_jakka"
+        "texture": "guard_ryujin_jakka",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_ember"
+        "texture": "metal_ember",
+        "mode": "metal"
       },
       {
         "part": "grip",
@@ -36,7 +40,7 @@
       {
         "part": "temper",
         "texture": "temper_flame",
-        "mode": "clear",
+        "mode": "gilt",
         "tint": 2
       },
       {

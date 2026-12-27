@@ -9,19 +9,23 @@
       {
         "part": "steel",
         "texture": "steel_kazoe_blade",
+        "mode": "metal",
         "tint": 1
       },
       {
         "part": "metal",
-        "texture": "metal_brass"
+        "texture": "metal_brass",
+        "mode": "metal"
       },
       {
         "part": "guard",
-        "texture": "guard_kazoe_blade"
+        "texture": "guard_kazoe_blade",
+        "mode": "metal"
       },
       {
         "part": "collar",
-        "texture": "metal_brass"
+        "texture": "metal_brass",
+        "mode": "metal"
       },
       {
         "part": "grip",
@@ -36,7 +40,7 @@
       {
         "part": "temper",
         "texture": "temper_stone",
-        "mode": "clear",
+        "mode": "gilt",
         "tint": 2
       },
       {
