@@ -111,6 +111,25 @@ public final class DevAccess {
         return ZanpakutoItem.shoot(sp, s, ZanpakutoItem.of(s), drawn);
     }
 
+    public static boolean last(ServerPlayer sp) {
+        com.shadowslavemod.api.soul.PlayerSoulApi.addonData(sp, com.ssbleach.SsBleach.ID).putLong("own_bankai_from", 0);
+        return Release.bankai(sp, ZanpakutoItem.of(sp.getMainHandItem()));
+    }
+
+    public static void restArts(ServerPlayer sp) {
+        for (var id : new net.minecraft.resources.ResourceLocation[] {Arts.ART, Arts.WEAPON, Arts.LAST}) {
+            com.shadowslavemod.api.soul.PlayerSoulApi.setCooldown(sp, id, 0);
+        }
+    }
+
+    public static void fourth(ServerPlayer sp, net.minecraft.world.entity.LivingEntity e) {
+        Arts.fourth(sp, e, ZanpakutoItem.of(sp.getMainHandItem()), Release.power(sp));
+    }
+
+    public static boolean gated(ServerPlayer sp) {
+        return Arts.gated(sp);
+    }
+
     public static int form(net.minecraft.world.item.ItemStack s) {
         return ZanpakutoItem.form(s);
     }

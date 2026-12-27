@@ -154,6 +154,7 @@ public final class ZanpakutoItem extends SwordItem {
         }, e -> {
             if (met.add(e.getUUID())) {
                 Release.touch(sp, e, z);
+                Arts.cut(sp, e, z);
                 com.ssbleach.kin.Kindred.struck(sp);
             }
         });
@@ -218,6 +219,7 @@ public final class ZanpakutoItem extends SwordItem {
             }
             if (p instanceof ServerPlayer sp) {
                 show(sp, s);
+                Arts.teach(sp, of(s), s);
             }
             int form = formFor(p);
             if (form(s) != form) {
@@ -306,7 +308,13 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable("zanpakuto.ssbleach.shikai", Component.translatable(z.style().key() + ".desc")).withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.element().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.trait().key() + ".desc").withStyle(ChatFormatting.BLUE));
-        out.add(Component.translatable("zanpakuto.ssbleach.bankai").withStyle(ChatFormatting.DARK_GRAY));
+        Component key = Component.keybind("key.ssbleach.art");
+        int steps = s.getTag().getInt(STEPS);
+        out.add(Component.translatable("art.ssbleach.fourth", Component.translatable(Arts.elementKey(z) + ".fourth")).withStyle(ChatFormatting.BLUE));
+        out.add(Component.translatable("art.ssbleach.line", key, Component.translatable(Arts.elementKey(z))).withStyle(steps >= 1 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("art.ssbleach.line.sneak", key, Component.translatable(Arts.weaponKey(s, z))).withStyle(steps >= 2 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("zanpakuto.ssbleach.bankai").withStyle(steps >= 3 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("art.ssbleach.line.last", Component.translatable(Arts.lastKey(z))).withStyle(steps >= 3 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         if (form(s) != BLADE_FORM) {
             out.add(Component.translatable(form(s) == BOW_FORM ? "zanpakuto.ssbleach.form.bow" : "zanpakuto.ssbleach.form.claw", (int) ARROW).withStyle(ChatFormatting.BLUE));
         }

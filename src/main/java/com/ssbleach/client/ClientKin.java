@@ -16,6 +16,7 @@ import org.lwjgl.glfw.GLFW;
 /** What this player's game knows about everybody's kin, and the key for the power. */
 public final class ClientKin {
     static final KeyMapping KEY = new KeyMapping("key.ssbleach.kin_power", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.ssbleach");
+    static final KeyMapping ART = new KeyMapping("key.ssbleach.art", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.ssbleach");
     static final KeyMapping SHEET = new KeyMapping("key.ssbleach.kin_sheet", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.ssbleach");
     /** Kin, how they look now, and what their blade makes of them: element, style and three colours. */
     private static final Map<UUID, int[]> SEEN = new HashMap<>();
@@ -27,6 +28,7 @@ public final class ClientKin {
     static void keys(RegisterKeyMappingsEvent e) {
         e.register(KEY);
         e.register(SHEET);
+        e.register(ART);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent t) -> {
             Minecraft mc = Minecraft.getInstance();
             if (t.phase != TickEvent.Phase.END || mc.player == null) {
@@ -37,6 +39,9 @@ public final class ClientKin {
             }
             while (KEY.consumeClick()) {
                 Net.usePower();
+            }
+            while (ART.consumeClick()) {
+                Net.useArt(mc.player.isShiftKeyDown());
             }
             while (SHEET.consumeClick()) {
                 mc.player.connection.sendCommand("ssbleach race");

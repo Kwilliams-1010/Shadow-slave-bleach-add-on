@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -65,6 +65,9 @@ public final class Net {
     }
 
     private record GoWithin() {
+    }
+
+    private record UseArt(boolean weapon) {
     }
 
     private record ShowKin(java.util.UUID who, int is, int look, int[] paint) {
@@ -162,6 +165,15 @@ public final class Net {
     }
 
     private static void registerWithin() {
+        CHANNEL.registerMessage(10, UseArt.class, (m, b) -> b.writeBoolean(m.weapon), b -> new UseArt(b.readBoolean()), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null && from.isAlive()) {
+                    com.ssbleach.zanpakuto.Arts.use(from, m.weapon);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(9, GoWithin.class, (m, b) -> { }, b -> new GoWithin(), (m, ctx) -> {
             ServerPlayer from = ctx.get().getSender();
             ctx.get().enqueueWork(() -> {
@@ -174,6 +186,10 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void useArt(boolean weapon) {
+        CHANNEL.sendToServer(new UseArt(weapon));
     }
 
     public static void goWithin() {

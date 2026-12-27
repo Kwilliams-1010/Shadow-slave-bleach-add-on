@@ -154,6 +154,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                     draw(m, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SINKER_GLOW)), LightTexture.FULL_BRIGHT, 1);
                 }
             }
+            case ART -> art(e, age, partial, pose, buffers, lit);
             case CHAIN -> links(e, partial, pose, buffers, light);
             case TREMOR -> { // a ring going out along the floor, with fire standing on it
                 float r = Mth.lerp(partial, e.tallO, e.tall()), k = Mth.clamp((38 - r) / 8, 0, 1);
@@ -200,6 +201,52 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             what.draw(who);
         }
     }
+
+    /** What a zanpakutō brings up, down or round, in its owner's colour. */
+    private static void art(Conjured e, float age, float partial, PoseStack pose, MultiBufferSource buffers, int lit) {
+        String name = "art_" + Conjured.ARTS[Math.floorMod((int) e.turn(), Conjured.ARTS.length)];
+        SkinnedMesh m = SkinnedMesh.get(name);
+        if (m == null) {
+            return;
+        }
+        int how = (int) e.tilt(), rgb = e.edge(), core = e.core();
+        float s = e.size(), k = presence(e, age, how == Conjured.STRIKE ? 1.5f : 6), alpha = 1;
+        pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, e.yRotO, e.getYRot())));
+        switch (how) {
+            case Conjured.FALL -> { // it hangs there for a moment first
+                float t = Mth.clamp(age / Math.max(1, e.life() - 10f), 0, 1), up = 1 - t * t * t;
+                pose.translate(0, up * s * 9, 0);
+                s *= Mth.clamp(age / 5, 0, 1) * Mth.clamp((e.life() - age) / 6, 0, 1);
+            }
+            case Conjured.FLAT -> {
+                s *= k;
+                pose.mulPose(Axis.YP.rotationDegrees(age * 38));
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.translate(0, -s, 0);
+            }
+            case Conjured.SPIN -> {
+                pose.mulPose(Axis.YP.rotationDegrees(age * 24));
+                pose.scale(k, k, k);
+            }
+            case Conjured.STRIKE -> alpha = k;
+            default -> pose.translate(0, -2.6f * s * (1 - k), 0);
+        }
+        pose.scale(s, s, s);
+        m.rest();
+        m.bend();
+        pose.pushPose();
+        pose.scale(-1, -1, 1);
+        pose.translate(0, -1.5f, 0);
+        boolean bright = name.equals("art_storm") || name.equals("art_flame") || name.equals("art_moon") || name.equals("art_wind");
+        RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") ? RenderType.entityTranslucent(SsBleach.id("textures/entity/" + name + ".png")) : RenderType.entityCutoutNoCull(SsBleach.id("textures/entity/" + name + ".png"));
+        m.draw(pose, buffers.getBuffer(skin), bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") ? 0.72f : alpha);
+        if (LIT_ARTS.contains(name)) {
+            m.draw(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + name + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (core >> 16 & 255) / 255f, (core >> 8 & 255) / 255f, (core & 255) / 255f, 1);
+        }
+        pose.popPose();
+    }
+
+    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring");
 
     private static void mesh(String name, PoseStack pose, MultiBufferSource buffers, int light, float alpha) {
         SkinnedMesh m = SkinnedMesh.get(name);

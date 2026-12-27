@@ -39,9 +39,13 @@ public final class SlashWave {
     private double travelled;
 
     public SlashWave(ServerPlayer owner, Shape shape, float damage, int edgeColor, int coreColor, Consumer<LivingEntity> onHit) {
+        this(owner, owner.getLookAngle(), shape, damage, edgeColor, coreColor, onHit);
+    }
+
+    public SlashWave(ServerPlayer owner, Vec3 way, Shape shape, float damage, int edgeColor, int coreColor, Consumer<LivingEntity> onHit) {
         this.owner = owner;
         this.level = owner.serverLevel();
-        this.dir = owner.getLookAngle().normalize();
+        this.dir = way.normalize();
         Vec3 s = this.dir.cross(new Vec3(0, 1, 0));
         // Looking straight up or down has no sideways of its own: use the body's.
         this.side = s.lengthSqr() < 1.0e-4 ? Vec3.directionFromRotation(0, owner.getYRot() + 90) : s.normalize();

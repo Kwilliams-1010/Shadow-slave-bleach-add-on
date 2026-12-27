@@ -1343,6 +1343,43 @@ public final class SelfTest {
         step(1, () -> {
             fresh();
             sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            inHand(DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.FLAME, com.ssbleach.zanpakuto.Style.FANG, 1));
+            a = golem(2, 0);
+            Rank before = PlayerSoulApi.rank(sp);
+            DevAccess.release(sp, 1);
+            PlayerSoulApi.setRank(sp, Rank.SLEEPER);
+            PlayerSoulApi.setEssence(sp, 500);
+            check("a Sleeper's blade has no arts yet", !com.ssbleach.zanpakuto.Arts.use(sp, false) && !com.ssbleach.zanpakuto.Arts.use(sp, true), "");
+            PlayerSoulApi.setRank(sp, Rank.AWAKENED);
+            PlayerSoulApi.setEssence(sp, 10);
+            check("an art needs the essence for it", !com.ssbleach.zanpakuto.Arts.use(sp, false), PlayerSoulApi.essence(sp));
+            PlayerSoulApi.setEssence(sp, 90);
+            float full = PlayerSoulApi.essence(sp);
+            check("Awakened, the element's art but not the weapon's", !com.ssbleach.zanpakuto.Arts.use(sp, true) && com.ssbleach.zanpakuto.Arts.use(sp, false), full);
+            check("and it's paid for once", full - PlayerSoulApi.essence(sp) > 20 && full - PlayerSoulApi.essence(sp) < 31, full + " " + PlayerSoulApi.essence(sp));
+            check("and has to rest", !com.ssbleach.zanpakuto.Arts.use(sp, false), "");
+            PlayerSoulApi.setRank(sp, Rank.ASCENDED);
+            PlayerSoulApi.setEssence(sp, 90);
+            check("Ascended, the weapon's too", com.ssbleach.zanpakuto.Arts.use(sp, true), "");
+            DevAccess.restArts(sp);
+            DevAccess.release(sp, 0);
+            check("asleep, none", !com.ssbleach.zanpakuto.Arts.use(sp, false), "");
+            DevAccess.release(sp, 1);
+            ItemStack held = sp.getMainHandItem();
+            inHand(new ItemStack(net.minecraft.world.item.Items.STICK));
+            check("nor with a stick", !com.ssbleach.zanpakuto.Arts.use(sp, false), "");
+            inHand(held);
+            DevAccess.release(sp, 0);
+            DevAccess.restArts(sp);
+            PlayerSoulApi.setRank(sp, before);
+            for (com.ssbleach.zanpakuto.Element e : com.ssbleach.zanpakuto.Element.values()) {
+                String k = "art.ssbleach." + e.name().toLowerCase(java.util.Locale.ROOT);
+                check("names for the arts of " + e, net.minecraft.locale.Language.getInstance().has(k) && net.minecraft.locale.Language.getInstance().has(k + ".last") && net.minecraft.locale.Language.getInstance().has(k + ".fourth"), k);
+            }
+        });
+        step(60, () -> {
+            fresh();
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             for (String q : List.of("what_you_are", "what_you_do", "what_you_become")) {
                 check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
             }

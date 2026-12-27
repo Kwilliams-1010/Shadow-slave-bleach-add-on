@@ -32,7 +32,8 @@ public final class Release {
     static final double BANKAI_SIZE = 1.75;
     static final float BANKAI_DAMAGE = 1.5f;
     private static final ResourceLocation SHIKAI = SsBleach.id("own_shikai"), BANKAI = SsBleach.id("own_bankai");
-    private static final String BANKAI_UNTIL = "own_bankai_until", SHIKAI_UNTIL = "own_shikai_until";
+    static final String BANKAI_UNTIL = "own_bankai_until", BANKAI_FROM = "own_bankai_from";
+    private static final String SHIKAI_UNTIL = "own_shikai_until";
     /** How long the blade keeps its Shikai shape after each use. */
     public static final int SHIKAI_SHOWN = 600;
 
@@ -65,13 +66,18 @@ public final class Release {
         return SHIKAI_COST * (z.trait() == Trait.CALM ? 0.75f : 1f);
     }
 
+    /** How hard anything the blade does hits. */
+    static float power(ServerPlayer sp) {
+        return Power.scale(sp) * (inBankai(sp) ? BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f);
+    }
+
     static boolean shikai(ServerPlayer sp, Zanpakuto z) {
         if (!ready(sp, SHIKAI, Rank.SLEEPER, shikaiCost(z))) {
             return false;
         }
         boolean bankai = inBankai(sp);
         double size = bankai ? BANKAI_SIZE : 1;
-        float power = Power.scale(sp) * (bankai ? BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f);
+        float power = power(sp);
         ParticleOptions dust = SlashWave.dust(z.color(), 1.5f);
         ServerLevel level = sp.serverLevel();
         switch (z.style()) {
@@ -122,11 +128,15 @@ public final class Release {
     }
 
     static boolean bankai(ServerPlayer sp, Zanpakuto z) {
-        if (inBankai(sp) || !ready(sp, BANKAI, Rank.TRANSCENDENT, BANKAI_COST)) {
+        if (inBankai(sp)) { // asked for again, it gives everything it has left
+            return Arts.last(sp, z);
+        }
+        if (!ready(sp, BANKAI, Rank.TRANSCENDENT, BANKAI_COST)) {
             return false;
         }
         PlayerSoulApi.spend(sp, BANKAI_COST, BANKAI);
         PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, sp.server.overworld().getGameTime() + Math.round(BANKAI_TICKS * (Shihakusho.wearsHaori(sp) ? Shihakusho.HAORI_BANKAI : 1f)));
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_FROM, sp.server.overworld().getGameTime());
         PlayerSoulApi.setCooldown(sp, BANKAI, BANKAI_COOLDOWN);
         turn(sp, z);
         com.ssbleach.kin.Kindred.changed(sp);
@@ -136,7 +146,7 @@ public final class Release {
         return true;
     }
 
-    private static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {
+    static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {
         if (com.ssbleach.palace.Voice.blocks(sp, what)) {
             return false;
         }
@@ -156,7 +166,7 @@ public final class Release {
         return true;
     }
 
-    private static void hit(ServerPlayer sp, Zanpakuto z, List<LivingEntity> targets, float damage) {
+    static void hit(ServerPlayer sp, Zanpakuto z, List<LivingEntity> targets, float damage) {
         for (LivingEntity e : targets) {
             e.invulnerableTime = 0;
             if (e.hurt(sp.damageSources().playerAttack(sp), damage)) {

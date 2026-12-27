@@ -218,11 +218,49 @@ def growth(stage):
         for t in (0.25, 0.75): c = A(*P[i]) * (1 - t) + A(*P[i + 1]) * t; f.wear(b, ball(tuple(c), (1.45 - 0.24 * i, 1.35 - 0.24 * i, 0.62)), BONE)
     f.wear("tail3", cone(P[4], 0.6, (0, 13.6, 20.6), 0.06), BONE); return f
 
+# ---- what an element does to the ground: client/ConjuredRenderer.java raises, drops and spins these
+def art(e):
+    from court import Dressed
+    f = Dressed(0.3); f.tidy = False; f.bone("body", None, (0, 0, 0)); f.flesh("body", ball({"moon": (0, 3, 0), "ring": (0, 5.3, 0), "wind": (0, -2.4, 0), "shadow": (0, -2.4, 0), "storm": (0, 0.6, 0)}.get(e, (0, 0, 0)), (0.5, 0.5, 0.5))); B = "body"; turn = lambda a, r, y: (math.cos(a) * r, y, math.sin(a) * r)
+    if e == "flame":
+        for k in range(11):
+            a = k * 2.4; r = 2.0 + 1.15 * (k % 5); h = 46 - 6.2 * (k % 5) - k * 0.8; tube(f, B, [turn(a, r, -2), turn(a + 0.35, r + 2.6, h * 0.3), turn(a + 0.9, r + 0.6, h * 0.65), turn(a + 1.5, r + 2.4, h)], (2.4, 2.9, 1.7, 0.08), n=6)
+        f.light(B, ball((0, 9, 0), (3.4, 11, 3.4)))
+    elif e == "ice":
+        for k in range(12):
+            a = k * 2.4; t = 0.10 + 0.085 * k; L = 36 - 2.1 * k; d = A(math.cos(a) * math.sin(t), math.cos(t), math.sin(a) * math.sin(t)); o = A(math.cos(a) * 0.3 * k, -2, math.sin(a) * 0.3 * k); q = o + d * L * 0.66; w = 3.1 - 0.13 * k; n = unit(np.cross(d, A(0.3, 0.1, 1)))
+            f.wear(B, slab(tuple(o), w * 0.7, tuple(q), w, n, 0.72), PALE); f.wear(B, slab(tuple(q), w, tuple(o + d * L), 0.05, n, 0.72), PALE)
+    elif e == "storm":
+        r = np.random.default_rng(5); p = A(0, 0, 0); P = [p]
+        for k in range(9): p = A(*(r.uniform(-5.5, 5.5, 2) * (1 if k % 2 else -1)), 0)[[0, 2, 1]] * 1.0; p[1] = 11.0 * (k + 1); P.append(p)
+        for i in range(9): f.wear(B, cone(tuple(P[i]), 1.0 + 0.14 * i, tuple(P[i + 1]), 1.14 + 0.14 * i), PALE)
+        for i in (2, 4, 6): a = r.uniform(0, 6.28); m = P[i] + A(math.cos(a) * 6, -4, math.sin(a) * 6); e2 = m + A(math.cos(a + 0.7) * 7, -7, math.sin(a + 0.7) * 7); f.wear(B, cone(tuple(P[i]), 0.95, tuple(m), 0.7), PALE); f.wear(B, cone(tuple(m), 0.7, tuple(e2), 0.05), PALE)
+        for k in range(6): a = k * 1.047; f.wear(B, cone((0, 0.6, 0), 0.9, (math.cos(a) * 9, 0.3 + (k % 2) * 2, math.sin(a) * 9), 0.05), PALE)
+    elif e == "wind":
+        for k in range(3):
+            P = [turn(k * 2.094 + 0.95 * i, 2.2 + 1.75 * i, -1 + 6.6 * i) for i in range(8)]; tube(f, B, P, (0.5, 1.5, 2.1, 2.3, 2.4, 2.2, 1.5, 0.08), n=5, flatten=(0.05, 1, 0.05), k=0.42)
+            P = [turn(k * 2.094 + 1.2 + 0.95 * i, 1.4 + 1.5 * i, 3 + 6.0 * i) for i in range(6)]; tube(f, B, P, (0.1, 0.8, 1.0, 0.9, 0.6, 0.05), n=5)
+    elif e == "shadow":
+        for k in range(8):
+            a = k * math.pi / 4; big = 1 if k % 2 else 0.72; tube(f, B, [turn(a, 9.5, -2), turn(a + 0.12, 13 * big + 1, 13 * big), turn(a + 0.25, 9.5, 27 * big), turn(a + 0.3, 3.4, 33 * big), turn(a + 0.2, 1.2, 28 * big)], (2.3, 2.2, 1.6, 1.0, 0.06), n=5)
+    elif e == "moon":
+        f.wear(B, lambda p: np.maximum.reduce([np.hypot(p[:, 0], p[:, 1] - 16) - 15.0, 12.6 - np.hypot(p[:, 0], p[:, 1] - 22.6), np.abs(p[:, 2]) - 1.5 * np.clip((15.6 - np.hypot(p[:, 0], p[:, 1] - 16)) / 5, 0.2, 1)]), PALE); f.light(B, both(lambda p: np.abs(np.hypot(p[:, 0], p[:, 1] - 16) - 13.0) - 0.4, lambda p: np.maximum(np.abs(p[:, 2]) - 1.25, p[:, 1] - 20)))
+    elif e == "blood":
+        for k in range(9):
+            a = k * 2.4; L = 1 - 0.05 * k; q = [turn(a, 1.0, -2), turn(a + 0.2, 4.5, 11 * L), turn(a + 0.5, 10.5, 20 * L), turn(a + 0.9, 17 * L, 19 * L), turn(a + 1.15, 20 * L, 11 * L)]; tube(f, B, q, (1.9, 1.7, 1.25, 0.8, 0.05), n=5); c = curve(q, 5)
+            for j in range(4, 18, 3): t = unit(c[j + 1] - c[j]); g = unit(np.cross(t, A(math.sin(a), 0.2, -math.cos(a)))) * (1 if j % 2 else -1); f.wear(B, cone(tuple(c[j]), 0.85, tuple(c[j] + g * 4.2 + t * 1.4), 0.05), PALE)
+    elif e == "stone":
+        for k, (x, z, w, h, t) in enumerate(((0, 0, 5.0, 21, 4), (8.5, 2.5, 3.6, 14, -16), (-8, 3.5, 3.8, 16, 14), (2.5, -8, 3.4, 12, -8), (-4, -7.5, 2.8, 9, 12), (5.5, 8.5, 2.7, 9.5, -14))): f.wear(B, block((x, h * 0.86 - 3, z), (w, h, w * 0.72), (t * 0.5, 31 * k, t), 0.9), PALE); f.light(B, block((x, h * 1.05 - 3, z), (w * 1.02, 0.5, w * 0.75), (t * 0.5, 31 * k, t), 0.2))
+    else:                                                                                                        # the ring blade, thrown
+        f.wear(B, lambda p: np.maximum.reduce([np.hypot(p[:, 0], p[:, 1] - 16) - 12.4 - 2.6 * np.abs(np.sin(4 * np.arctan2(p[:, 1] - 16, p[:, 0]) + 0.05 * np.hypot(p[:, 0], p[:, 1] - 16))), 9.2 - np.hypot(p[:, 0], p[:, 1] - 16), np.abs(p[:, 2]) - 1.3 * np.clip((15.4 - np.hypot(p[:, 0], p[:, 1] - 16)) / 5, 0.15, 1)]), PALE); f.light(B, lambda p: torus((0, 16, 0), 10.3, 0.55)(p) - 0.9)
+    return f
+
 HEAD = ((-9, 21.5, -8.5), (9, 38, 4)); CREST = ((-13.5, 20, -8), (13.5, 45.5, 16)); WIDE = ((-25, 0, -7), (25, 42, 14)); BODY = ((-13, 0.5, -9), (13, 42, 9)); GROW = ((-12.5, 5, -7), (12.5, 29, 21.5))
 ALL = {}
 for s in STYLES:
     ALL[f"mask_{s}_1"] = (lambda s=s: hollow_mask(s, 1), HEAD, 0.16, 6000, 768); ALL[f"mask_{s}_2"] = (lambda s=s: hollow_mask(s, 2), HEAD, 0.16, 8000, 768); ALL[f"bearer_{s}"] = (lambda s=s: bearer_mask(s), HEAD, 0.16, 9000, 768); ALL[f"piece_{s}"] = (lambda s=s: piece(s), HEAD, 0.16, 5000, 768)
 for e in ELEMENTS: ALL[f"crest_{e}"] = (lambda e=e: crest(e), CREST, 0.2, 6000, 512); ALL[f"back_{e}"] = (lambda e=e: back(e), WIDE, 0.2 if e in ("wind", "flame", "blood") else 0.24, 11000 if e == "wind" else 9000, 768)
+for e, box, tris in (("flame", ((-14, -3, -14), (14, 50, 14)), 9000), ("ice", ((-16, -3, -16), (16, 38, 16)), 7000), ("storm", ((-16, -2, -16), (16, 101, 16)), 6000), ("wind", ((-20, -3, -20), (20, 50, 20)), 10000), ("shadow", ((-17, -3, -17), (17, 38, 17)), 8000), ("moon", ((-17, -1, -4), (17, 33, 4)), 5000), ("blood", ((-24, -3, -24), (24, 25, 24)), 11000), ("stone", ((-15, -4, -15), (15, 42, 15)), 6000), ("ring", ((-17, -1, -4), (17, 33, 4)), 6000)): ALL[f"art_{e}"] = (lambda e=e: art(e), box, 0.3 if e in ("storm", "wind", "blood") else 0.25, tris, 512)
 for r in ("reaper", "wakeful", "keepsaker"): ALL[f"form_{r}"] = (lambda r=r: form(r), BODY, 0.18, 12000, 1024)
 ALL["form_unmasked"] = (armour, BODY, 0.18, 10000, 1024); ALL["splinters"] = (splinters, CREST, 0.2, 2500, 512); ALL["growth_2"] = (lambda: growth(2), GROW, 0.18, 8000, 1024); ALL["growth_3"] = (lambda: growth(3), GROW, 0.18, 12000, 1024)
 if __name__ == "__main__":

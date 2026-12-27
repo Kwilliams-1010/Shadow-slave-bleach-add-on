@@ -31,7 +31,7 @@ public final class ScreenShots {
         }
         switch (++ticks) {
             case 40 -> {
-                if (Boolean.getBoolean("ssbleach.forms") || Boolean.getBoolean("ssbleach.within") || Boolean.getBoolean("ssbleach.races") || Boolean.getBoolean("ssbleach.palace") || Boolean.getBoolean("ssbleach.plummet") || Boolean.getBoolean("ssbleach.watch") || Boolean.getBoolean("ssbleach.court") || Boolean.getBoolean("ssbleach.elders") || Boolean.getBoolean("ssbleach.forest") || Boolean.getBoolean("ssbleach.powers") || Boolean.getBoolean("ssbleach.desert") || Boolean.getBoolean("ssbleach.town")) {
+                if (Boolean.getBoolean("ssbleach.arts") || Boolean.getBoolean("ssbleach.forms") || Boolean.getBoolean("ssbleach.within") || Boolean.getBoolean("ssbleach.races") || Boolean.getBoolean("ssbleach.palace") || Boolean.getBoolean("ssbleach.plummet") || Boolean.getBoolean("ssbleach.watch") || Boolean.getBoolean("ssbleach.court") || Boolean.getBoolean("ssbleach.elders") || Boolean.getBoolean("ssbleach.forest") || Boolean.getBoolean("ssbleach.powers") || Boolean.getBoolean("ssbleach.desert") || Boolean.getBoolean("ssbleach.town")) {
                     ticks = 140;
                 } else {
                     mc.setScreen(new QuizScreen());
@@ -71,6 +71,10 @@ public final class ScreenShots {
         mc.options.pauseOnLostFocus = false;
         mc.gui.getChat().clearMessages(true);
         mc.getToasts().clear();
+        if (Boolean.getBoolean("ssbleach.arts")) {
+            ArtShots.tick(mc, ++world);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.forms")) {
             FormShots.tick(mc, ++world);
             return;
