@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -67,7 +67,7 @@ public final class Net {
     private record GoWithin() {
     }
 
-    private record ShowKin(java.util.UUID who, int is, int look) {
+    private record ShowKin(java.util.UUID who, int is, int look, int[] paint) {
     }
 
     private Net() {
@@ -154,8 +154,9 @@ public final class Net {
             b.writeUUID(m.who);
             b.writeVarInt(m.is);
             b.writeVarInt(m.look);
-        }, b -> new ShowKin(b.readUUID(), b.readVarInt(), b.readVarInt()), (m, ctx) -> {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClientKin.show(m.who, m.is, m.look)));
+            b.writeVarIntArray(m.paint);
+        }, b -> new ShowKin(b.readUUID(), b.readVarInt(), b.readVarInt(), b.readVarIntArray(5)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClientKin.show(m.who, m.is, m.look, m.paint)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
@@ -184,12 +185,12 @@ public final class Net {
     }
 
     /** To everyone who can see them, and to themselves. */
-    public static void showKin(ServerPlayer who, int is, int look) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> who), new ShowKin(who.getUUID(), is, look));
+    public static void showKin(ServerPlayer who, int is, int look, int[] paint) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> who), new ShowKin(who.getUUID(), is, look, paint));
     }
 
-    public static void showKinTo(ServerPlayer to, ServerPlayer who, int is, int look) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> to), new ShowKin(who.getUUID(), is, look));
+    public static void showKinTo(ServerPlayer to, ServerPlayer who, int is, int look, int[] paint) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> to), new ShowKin(who.getUUID(), is, look, paint));
     }
 
     public static void chooseKin(int which) {

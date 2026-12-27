@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "ssbleach:models/item/mesh/orn_blood.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "render_type": "minecraft:translucent",
+  "gui_light": "front",
+  "textures": {
+    "skin": "ssbleach:item/mesh/orn_blood",
+    "particle": "ssbleach:item/mesh/orn_blood"
+  },
+  "display": {}
+}

@@ -43,6 +43,10 @@ public final class KinProbe {
         Kindred.tag(sp).remove("inside_rest");
     }
 
+    public static void formRested(ServerPlayer sp) {
+        Kindred.tag(sp).remove("form_rest");
+    }
+
     public static void maskRested(ServerPlayer sp) {
         Kindred.tag(sp).remove("mask_rest");
     }

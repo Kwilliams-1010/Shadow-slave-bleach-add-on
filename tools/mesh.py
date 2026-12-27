@@ -160,6 +160,7 @@ def solid_tex(icon, path):
     img = cv2.imread(icon, -1); solid = (img[..., 3] > 90).astype(np.uint8); S = len(img)
     core = cv2.erode(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (S // 14 | 1,) * 2)); keep = core if core.sum() > 0.25 * solid.sum() else cv2.erode(solid, np.ones((7, 7)))
     keep = np.maximum(keep, (solid & (cv2.distanceTransform(solid, cv2.DIST_L2, 5) > S / 32)).astype(np.uint8))
+    keep = keep if keep.any() else solid                                                  # a line too thin to have an inside
     d, lab = cv2.distanceTransformWithLabels(1 - keep, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(keep); at = np.zeros((lab.max() + 1, 2), int); at[lab[ys, xs]] = np.stack([ys, xs], 1)
     out = img.copy(); out[..., :3] = cv2.GaussianBlur(img[at[lab][..., 0], at[lab][..., 1], :3], (0, 0), 1.5) * (d > 0)[..., None] + img[..., :3] * (d == 0)[..., None]
     cv2.imwrite(path, out)

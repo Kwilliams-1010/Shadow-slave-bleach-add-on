@@ -1,0 +1,230 @@
+"""What makes each player's form their own. The blade's style shapes the mask, its element grows the crest and whatever's on their back, and both are painted
+pale so that the game can lay the blade's own colour over them. client/KinLayer.java puts them together. All original designs."""
+import math, os, sys
+import numpy as np
+from sculpt import A, ball, cone, noise3, smooth, mix, unit, build as sculpt, preview, rotation
+from folk import both, minus, above, below, flat
+from court import torus
+from kin import fig, shell, arm, R, BONE, DARK, GOLD, SILVER
+PALE, LINE = 6, 7
+STYLES = ("fang", "bloom", "step", "ward"); ELEMENTS = ("flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone")
+
+def paint(seed, glow=(255, 255, 255)):
+    def paints(f):
+        def go(p, n, kind, edge):
+            s = f.stuff(p)
+            if getattr(f, 'hem', None): s = np.where(p[:, 1] < f.hem[0], f.hem[1], s)                              # the edge of a coat
+            up = 0.5 + 0.42 * n[:, 1] + 0.14 * noise3(p, 1.5, seed); gr = noise3(p * A(1, 0.35, 1), 1.1, seed + 1, 3); crack = 1 - smooth(0.0, 0.035, np.abs(noise3(p, 2.6, seed + 2, 2)))
+            T = {BONE: R((176, 160, 138), (255, 249, 234), 0.46 + 0.45 * up + 0.10 * gr), DARK: R((22, 26, 34), (84, 98, 112), 0.22 + 0.5 * up + 0.14 * gr), GOLD: R((120, 74, 26), (255, 226, 150), up), SILVER: R((96, 104, 130), (246, 250, 255), up), PALE: R((186, 188, 200), (255, 255, 255), 0.30 + 0.62 * up + 0.16 * gr), LINE: R((196, 196, 206), (255, 255, 255), up)}
+            c = np.zeros_like(p); g = np.zeros_like(p)
+            for k, q in T.items(): m = (kind == 1) & (s == k); c[m] = q[m]
+            b = (kind == 1) & (s == BONE); c[b] = mix(c, (92, 84, 78), 0.5 * crack)[b]; m = kind == 2; c[m] = 255; g[m] = glow; return c, g
+        return go
+    return paints
+def slab(a, ra, b, rb, n, k):
+    """A cone squeezed flat along n: a blade, a feather, a splinter."""
+    a, b, n = A(*a), A(*b), unit(A(*n)); ab = b - a; L2 = ab @ ab; n = unit(n - (n @ ab) / L2 * ab)      # always straight across
+    def f(p):
+        t = np.clip(((p - a) @ ab) / L2, 0, 1); d = p - a - t[:, None] * ab; h = d @ n; w = np.linalg.norm(d - h[:, None] * n, axis=1); r = ra + (rb - ra) * t
+        q = np.sqrt(w * w + (h / k) ** 2); return (q - r) * np.clip(np.sqrt(w * w + h * h) / np.maximum(q, 1e-6), k, 1)
+    return f
+def curve(pts, n=5):
+    """Smooth points through the ones given."""
+    P = [A(*q) for q in pts]; P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]; out = []
+    for i in range(1, len(P) - 2):
+        for t in np.linspace(0, 1, n, endpoint=False): a, b, c, d = P[i - 1:i + 3]; out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out + [P[-2]]
+def tube(f, bone, pts, r, what=PALE, n=4, flatten=None, k=0.5):
+    q = curve(pts, n); w = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(r)), r); seg = [(slab(tuple(q[i]), w[i], tuple(q[i + 1]), w[i + 1], flatten, k) if flatten is not None else cone(tuple(q[i]), w[i], tuple(q[i + 1]), w[i + 1])) for i in range(len(q) - 1)]
+    f.wear(bone, lambda p: np.min([s(p) for s in seg], axis=0), what)
+def block(c, half, turn=(0, 0, 0), r=0.18):
+    c, h, M = A(*c), A(*half) - r, rotation(turn)
+    def f(p): q = np.abs((p - c) @ M) - h; return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - r
+    return f
+zig = lambda f, bone, pts, r, what=PALE: [f.wear(bone, slab(pts[i], r[i], pts[i + 1], r[i + 1], (0.1, 0.1, 1), 0.6), what) for i in range(len(pts) - 1)]
+
+# ---- masks: which face, by style
+def visage(f, style, low, back=1.0, bone="head", gap=True):
+    """One of four faces, from the brow down to {low}."""
+    plate = both(minus(shell(1.05), shell(0.18)), lambda p: np.maximum(p[:, 2] + back, low + 0.32 * np.sin(2.3 * p[:, 0] + 0.6) + 0.15 * np.sin(5.1 * p[:, 0]) - p[:, 1])); f.wear(bone, plate, BONE); full = low < 26
+    for m in (1, -1):
+        if style == "fang":                                                                                       # slanted, all teeth
+            f.cut(ball((2.05 * m, 28.6, -5.2), (1.35, 0.55, 1.6), (0, 0, 18 * m)), "horn"); f.light(bone, ball((2.05 * m, 28.6, -4.55), (1.0, 0.36, 0.42), (0, 0, 18 * m))); f.wear(bone, ball((2.2 * m, 29.9, -5.0), (2.0, 0.42, 0.9), (0, 0, 20 * m)), LINE)
+            for k in range(3): f.cut(cone(((2.7 + 0.5 * k) * m, 27.3 - 0.3 * k, -5.3), 0.13, ((1.6 + 0.7 * k) * m, 25.1 - 0.3 * k, -5.3), 0.05), "horn")
+        elif style == "bloom":                                                                                    # round eyes, and petals opening round the rim
+            f.cut(ball((2.0 * m, 28.4, -5.2), (1.05, 1.05, 1.6)), "horn"); f.light(bone, ball((2.0 * m, 28.4, -4.6), (0.62, 0.62, 0.42))); f.wear(bone, lambda p, m=m: torus((2.0 * m, 28.4, -5.0), 1.35, 0.26)(p), LINE)
+            for k in range(4): a = math.radians(12 + 27 * k); f.wear(bone, slab((3.6 * m * math.cos(a) + 0.4 * m, 28.6 + 3.0 * math.sin(a), -4.3), 1.05, (7.2 * m * math.cos(a) + 0.4 * m, 28.6 + 6.6 * math.sin(a), -6.0), 0.3, (0, 0.2, 1), 0.28), BONE if k % 2 else LINE)
+        elif style == "step":                                                                                     # one long slit, laid back
+            f.wear(bone, slab((4.7 * m, 29.0, -2.6), 1.1, (7.0 * m, 30.6, 4.4), 0.08, (1 * m, 0, -0.3), 0.4), LINE)
+            f.cut(cone((0.9 * m, 28.1, -5.4), 0.72, (4.0 * m, 28.9, -5.3), 0.4), "horn"); f.light(bone, cone((1.0 * m, 28.12, -4.75), 0.46, (3.7 * m, 28.85, -4.7), 0.26)); f.cut(cone((2.6 * m, 26.9, -5.3), 0.12, (4.4 * m, 27.4, -5.3), 0.05), "horn")
+        else:                                                                                                     # barred, like a gate
+            f.wear(bone, block((2.2 * m, 30.2, -5.05), (2.3, 0.62, 0.62), (0, 0, -4 * m)), LINE); f.cut(block((2.1 * m, 28.4, -5.2), (1.45, 0.85, 1.3)), "horn"); f.light(bone, block((2.1 * m, 28.4, -4.5), (1.3, 0.62, 0.3)))
+            for k in range(3): f.wear(bone, cone(((1.1 + 1.0 * k) * m, 29.8, -5.2), 0.24, ((1.1 + 1.0 * k) * m, max(low + 0.6, 24.4), -5.25), 0.24), LINE)
+    if style in ("fang", "step"): f.wear(bone, both(ball((0, 29.6, -5.1), (0.5, 2.7 if style == "fang" else 3.2, 0.95)), below(32.7)), LINE)
+    if style == "step" and full: f.wear(bone, slab((0, 27.6, -4.9), 1.25, (0, 24.6, -7.4), 0.12, (1, 0, 0), 0.75), BONE)
+    if style == "ward": f.wear(bone, block((0, 30.9, -4.95), (0.7, 1.3, 0.7)), LINE)
+    if style == "bloom": f.wear(bone, ball((0, 31.2, -4.9), (0.8, 0.8, 0.55)), LINE)
+def hollow_mask(style, stage):
+    f = fig(); low = {1: 27.0 if style != "ward" else 26.6, 2: 24.0}[stage]; visage(f, style, low, 2.2 if stage == 1 else 1.0)
+    if stage == 2 and style != "step":
+        f.wear("head", both(both(ball((0, 25.0, -3.9), (3.5, 1.8, 1.9)), below(25.6)), above(23.0)), BONE)
+        n = {"fang": 7, "bloom": 5, "ward": 0}[style]
+        for i in range(n): x = -2.7 + 5.4 * i / max(1, n - 1); f.wear("head", cone((x, 26.1, -5.15), 0.30, (x * 0.96, (24.2 if i % 2 and style == "fang" else 24.9), -5.4), 0.07), LINE)
+    return f
+def bearer_mask(style):
+    """The same four faces, whole again: a dark lower half, and gold where it broke."""
+    f = fig(); visage(f, style, 25.2, 0.7); jaw = lambda p: 0.6 * shell(0.95)(p) + 0.4 * ball((0, 26.6, -2.0), (4.5, 5.0, 4.75))(p)
+    f.wear("head", both(both(minus(jaw, shell(0.2)), lambda p: p[:, 2] + 0.8), below(25.3)), DARK); skin = shell(1.05); way = {"fang": 1, "bloom": -1, "step": 0.6, "ward": -0.6}[style]
+    seam = lambda y: way * (1.5 * np.sin(0.55 * (y - 22)) + (y - 28) * 0.18); on = lambda p: np.abs(np.minimum(skin(p), jaw(p) + 0.05) - 0.10) - 0.24; front = lambda p: p[:, 2] + 2.6
+    f.wear("head", both(both(lambda p: np.maximum(np.abs(p[:, 0] - seam(p[:, 1])) - 0.26, on(p)), front), above(22.4)), GOLD)
+    for y, x1, dy in ((30.9, 3.1 * way, 0.7), (26.6, -3.2 * way, -0.7)):
+        x0 = float(seam(np.array(y))); lo, hi = min(x0, x1), max(x0, x1); f.wear("head", both(lambda p, y=y, x0=x0, x1=x1, dy=dy, lo=lo, hi=hi: np.maximum.reduce([np.abs(p[:, 1] - y - dy * (p[:, 0] - x0) / (x1 - x0)) - 0.2, lo - p[:, 0], p[:, 0] - hi, on(p)]), front), GOLD)
+    return f
+def piece(style):
+    """What an Unmasked kept: a different part of the face for each."""
+    f = fig(); f2 = fig(); visage(f, {"fang": "fang", "bloom": "bloom", "step": "step", "ward": "ward"}[style], 24.0 if style in ("bloom",) else 26.6, -2.0 if style != "bloom" else 0.4)
+    if style == "bloom": f.wear("head", both(both(ball((0, 25.0, -3.9), (3.5, 1.8, 1.9)), below(25.6)), above(23.0)), BONE); [f.wear("head", cone((x, 26.0, -5.15), 0.3, (x, 24.9, -5.4), 0.07), LINE) for x in (0.6, 1.9)]
+    wave = lambda v, a: a * np.sin(1.8 * v) + 0.5 * a * np.sin(4.7 * v + 1)
+    keep = {"fang": lambda p: 0.7 + wave(p[:, 1], 0.5) - p[:, 0],                                                # the left half
+            "bloom": lambda p: np.maximum(p[:, 1] - 27.0 - wave(p[:, 0], 0.4) - 0.55 * p[:, 0], -2.4 + wave(p[:, 1], 0.3) - p[:, 0]),      # the jaw and one cheek
+            "step": lambda p: 29.2 + wave(p[:, 0], 0.3) - 0.42 * p[:, 0] - p[:, 1] - 0.9,                          # a strip across the brow and one eye
+            "ward": lambda p: p[:, 0] + 0.6 + wave(p[:, 1], 0.45)}[style]                                         # the right half
+    f.hard = [(b, both(g, keep)) for b, g in f.hard]; f.of = [(both(g, keep), w) for g, w in f.of]; f.glow = [(b, both(g, keep)) for b, g in f.glow if min(both(g, keep)(np.random.default_rng(1).uniform((-6, 22, -7), (6, 34, 3), (60000, 3)))) < 0]
+    return f
+
+# ---- crests: what the element grows from the head
+def crest(e):
+    f = fig(); H = "head"
+    for m in (1, -1):
+        if e == "flame":
+            for k, (z, h) in enumerate(((-1.4, 8.6), (0.8, 7.0), (2.8, 5.2))): tube(f, H, [(3.7 * m, 30.6, z), (6.4 * m, 31.8, z + 0.5), (5.9 * m, 31.2 + h * 0.55, z + 1.6), (7.9 * m, 30.6 + h, z + 2.6)], (1.05, 1.0, 0.75, 0.06), flatten=(0.2 * m, 0, 1), k=0.6)
+        elif e == "ice":
+            for z, a, L in ((-1.8, 68, 7.5), (-0.4, 46, 10.5), (1.0, 24, 8.5), (2.4, 58, 6.5), (0.4, 4, 5.5)):
+                d = A(m * math.cos(math.radians(a)), math.sin(math.radians(a)), 0.22); o = A(3.4 * m, 30.2, z); q = o + d * L * 0.62; f.wear(H, slab(tuple(o), 0.55, tuple(q), 0.95, (0, 0.2, 1), 0.7), PALE); f.wear(H, slab(tuple(q), 0.95, tuple(o + d * L), 0.04, (0, 0.2, 1), 0.7), PALE)
+        elif e == "storm":
+            zig(f, H, [(3.8 * m, 30.4, -1.6), (7.0 * m, 31.6, -0.9), (5.8 * m, 33.6, -0.4), (9.4 * m, 35.8, 0.4), (8.0 * m, 37.4, 0.8), (11.4 * m, 42.0, 1.8)], (0.85, 0.9, 0.8, 0.8, 0.62, 0.05)); zig(f, H, [(4.2 * m, 28.6, 0.6), (7.0 * m, 28.4, 1.6), (6.4 * m, 29.9, 2.0), (10.4 * m, 31.2, 3.4)], (0.7, 0.72, 0.6, 0.05))
+        elif e == "wind":
+            for k in range(4): tube(f, H, [(4.1 * m, 31.4 - 1.35 * k, -1.2 + 0.7 * k), (6.6 * m, 33.2 - 1.3 * k, 3.2), ((8.0 - 0.6 * k) * m, 35.0 - 1.9 * k, 8.2 - 0.5 * k), ((7.6 - 0.9 * k) * m, 37.4 - 2.4 * k, 13.4 - 1.6 * k)], (0.7, 1.05, 0.95, 0.05), flatten=(1 * m, -0.5, 0.2), k=0.34)
+        elif e == "shadow":
+            for z, L, r in ((-0.8, 1.0, 1.05), (2.0, 0.74, 0.85)): tube(f, H, [(3.8 * m, 31.2, z), (7.2 * m, 33.6, z + 0.8), (10.0 * m, 31.6, z + 1.6), (10.2 * m, 31.6 - 5.4 * L, z + 1.4), (8.0 * m, 31.6 - 9.6 * L, z + 0.2)], (r, r * 0.92, r * 0.75, r * 0.5, 0.05))
+        elif e == "moon":
+            tube(f, H, [(3.9 * m, 29.0, 0.4), (4.9 * m, 30.0, 2.2)], (0.6, 0.45))
+        elif e == "blood":
+            q = [(3.7 * m, 30.8, -1.6), (7.4 * m, 32.8, -2.4), (8.4 * m, 36.6, -3.6), (5.8 * m, 40.0, -4.8), (2.0 * m, 40.6, -5.6)]; tube(f, H, q, (1.15, 1.05, 0.85, 0.55, 0.05)); c = curve(q, 4)
+            for k in (4, 7, 10): d = unit(c[k] - A(3.5 * m, 35.5, c[k][2])); f.wear(H, cone(tuple(c[k]), 0.45, tuple(c[k] + d * 2.3 + A(0, 0.5, 0)), 0.04), PALE)
+        else:
+            for k, (a, h) in enumerate(((16, 5.4), (48, 4.2), (80, 3.2), (112, 2.6))): t = math.radians(a); f.wear(H, block((4.6 * m * math.sin(t), 31.0 + h / 2, 0.6 - 4.6 * math.cos(t)), (0.95, h / 2 + 0.6, 0.8), (-9 * math.cos(t), 0, -11 * m * math.sin(t)), 0.22), PALE)
+    if e == "flame": tube(f, H, [(0, 31.6, -1.6), (0.5, 35.4, -1.2), (-0.6, 38.6, 0.4), (0.4, 43.0, 1.8)], (1.15, 1.05, 0.7, 0.05), flatten=(1, 0, 0), k=0.7); tube(f, H, [(0, 31.8, 1.8), (-0.4, 34.6, 2.6), (0.4, 38.4, 4.6)], (1.0, 0.85, 0.05), flatten=(1, 0, 0), k=0.7)
+    if e == "moon": f.wear(H, lambda p: np.maximum.reduce([np.hypot(p[:, 0], p[:, 1] - 33.6) - 9.4, 8.3 - np.hypot(p[:, 0], p[:, 1] - 36.6), np.abs(p[:, 2] - 3.0) - 0.5]), PALE); f.light(H, ball((0, 38.4, 3.0), (1.25, 1.25, 1.25)))
+    if e == "stone": f.wear(H, block((0, 34.4, -4.0), (1.15, 3.4, 0.9), (-9, 0, 0), 0.22), PALE)
+    return f
+
+# ---- what it grows from the back, once they let it out
+def back(e):
+    f = fig(); B = "body"; far = lambda a, r: A(math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r, 0)
+    for m in (1, -1):
+        M = A(m, 1, 1)
+        if e == "flame":
+            for k, (a, L) in enumerate(((78, 15), (56, 18.5), (34, 17), (12, 13.5), (-12, 9.5))):
+                o = A(1.6, 21.0 - 0.7 * k, 3.0); d = far(a, 1); s = far(a + 90, 1); P = [o, o + d * L * 0.36 - s * 1.0 + A(0, 0, 2.2), o + d * L * 0.7 + s * 1.3 + A(0, 0, 3.6), o + d * L + s * 3.4 + A(0, 0, 4.6)]; tube(f, B, [tuple(q * M) for q in P], (0.9, 1.9, 1.35, 0.05), n=5, flatten=(0.1 * m, 0, 1), k=0.4)
+        elif e == "ice":
+            for k, (a, L) in enumerate(((82, 13), (62, 17), (42, 18.5), (22, 15), (2, 11), (-18, 7.5))):
+                d = far(a, 1); o = A(3.0, 21.0 - 0.5 * k, 3.6 + 0.35 * k) + d * 2.2; q = o + d * L * 0.6
+                f.wear(B, slab(tuple(o * M), 0.35, tuple(q * M), 1.45, (0.15 * m, 0, 1), 0.36), PALE); f.wear(B, slab(tuple(q * M), 1.45, tuple((o + d * L) * M), 0.05, (0.15 * m, 0, 1), 0.36), PALE)
+        elif e == "storm":
+            for k in range(4):
+                a = 68 - 40 * k; d = far(a, 1); s = far(a + 90, 1); o = A(0, 21.5, 6.4) + d * 11.2; zig(f, B, [tuple((o + d * u + s * v) * M) for u, v in ((0, 0), (2.6, 1.3), (2.3, -0.9), (5.2, 0.6), (4.8, -0.8), (8.6, 0.7))], (0.75, 0.8, 0.7, 0.7, 0.5, 0.05))
+        elif e == "wind":
+            for row, (L, a0) in enumerate(((17, 66), (10.5, 20))):
+                for k in range(6 - row): a = a0 - 15 * k; o = A(1.8 + 1.0 * k * (1 - row), 21.4 - 0.2 * k - 3.0 * row, 3.0 + 0.3 * k); d = far(a, 1); l = L * (1 - 0.09 * k); P = [o, o + d * l * 0.5 + A(0, 0.4, 1.4), o + d * l + A(0.6, -1.4, 3.0)]; tube(f, B, [tuple(q * M) for q in P], (0.5, 1.35, 0.1), n=4, flatten=(0.12 * m, 0.15, 1), k=0.26)
+        elif e == "shadow":
+            for k in range(4): x = 1.0 + 1.7 * k; tube(f, B, [(x * m, 22.0 - 0.3 * k, 2.8), ((x + 2.6 + k) * m, 25.0 - k, 6.4), ((x + 4.2 + 1.2 * k) * m, 16.5 - 0.6 * k, 8.8), ((x + 2.6 + 1.2 * k) * m, 7.0 + 1.3 * k, 7.6), ((x + 0.4 + 1.0 * k) * m, 3.0 + 2.2 * k, 5.6)], (0.95, 1.1, 0.95, 0.65, 0.05), n=4)
+        elif e == "moon":
+            for k in range(3): a = 74 - 34 * k; f.wear(B, both(ball(tuple((A(0, 21.5, 6.2) + far(a, 15.6)) * M), (1.55 - 0.25 * k,) * 3), lambda p, c=(A(0, 21.5, 6.2) + far(a, 15.6)) * M, r=1.35 - 0.25 * k: r - np.linalg.norm(p - c - A(0.9 * m, 0.7, -0.9), axis=1)), PALE)
+        elif e == "blood":
+            for k, (a, L) in enumerate(((72, 17), (30, 16), (-14, 11.5))):
+                o = A(1.6, 21.2 - 1.2 * k, 3.0); d = far(a, 1); s = far(a + 90, 1); P = [tuple(q * M) for q in (o, o + d * L * 0.4 + s * 1.8 + A(0, 0, 2.4), o + d * L * 0.8 + s * 0.4 + A(0, 0, 3.6), o + d * L - s * 3.6 + A(0, 0, 3.0))]; tube(f, B, P, (1.0, 0.8, 0.6, 0.05), n=5); c = curve(P, 5)
+                for j in range(3, 14, 3): t = unit(c[j + 1] - c[j]); g = unit(np.cross(t, A(0, 0, 1))) * (1 if j % 2 else -1); f.wear(B, cone(tuple(c[j]), 0.5, tuple(c[j] + g * 2.5 + t * 0.9), 0.04), PALE)
+        else:
+            for k, (a, r, h) in enumerate(((70, 10.5, 2.6), (40, 11.5, 3.0), (10, 11.0, 2.7), (-20, 9.5, 2.2))): c = A(0.5, 20.5, 5.0 + 0.5 * k) + far(a, r); f.wear(B, block(tuple(c * M), (h * 0.8, h * 1.15, 1.0), (4, 0, m * (a - 90) * 0.8), 0.4), PALE); f.light(B, block(tuple(c * M + A(0, 0, -0.95)), (h * 0.12, h * 0.6, 0.16), (4, 0, m * (a - 90) * 0.8), 0.1))
+    if e == "storm": f.wear(B, lambda p: torus((0, 21.5, 6.4), 10.6, 0.42)(p), PALE); f.wear(B, cone((0, 21.5, 2.4), 0.5, (0, 21.5, 6.4), 0.7), PALE); [f.wear(B, cone((0, 21.5, 6.4), 0.34, tuple(A(0, 21.5, 6.4) + far(a, 10.6)), 0.26), PALE) for a in (45, 135, 225, 315)]
+    if e == "moon": f.wear(B, lambda p: np.maximum.reduce([np.hypot(p[:, 0], p[:, 1] - 21.5) - 13.2, 11.6 - np.hypot(p[:, 0], p[:, 1] - 25.4), np.abs(p[:, 2] - 6.2) - 0.5]), PALE); f.light(B, ball((0, 36.6, 6.2), (1.7, 1.7, 1.7)))
+    if e == "stone": [f.wear(B, block((0, 22.0 - 2.6 * k, 3.5 + 0.2 * k), (1.1, 1.1, 1.1), (12, 0, 45), 0.25), PALE) for k in range(4)]
+    return f
+
+# ---- what each race wears when it lets go
+def tails(f, count, top, bottom, spread, what, trim, gapf=30):
+    """The skirts of a long coat, split at the front."""
+    f.hem = (bottom - 4.5 * (2 * math.pi - 2 * math.radians(gapf)) / count + 1.9, trim)
+    for k in range(count):
+        a = math.radians(gapf + (360 - 2 * gapf) * (k + 0.5) / count) ; d = A(math.sin(a), 0, -math.cos(a)); s = A(math.cos(a), 0, math.sin(a)); w = (2 * math.pi - 2 * math.radians(gapf)) / count
+        o = A(d[0] * 4.7, top, d[2] * 2.9); q = A(d[0] * (4.7 + spread), bottom + (1.2 if k % 2 else 0), d[2] * (2.9 + spread)); g = slab(tuple(o), 3.9 * w, tuple(q), 4.5 * w, tuple(d), 0.16)
+        n = "coat_l" if d[0] > 0.3 else "coat_r" if d[0] < -0.3 else "coat_b"; f.wear(n, g, what)
+def pauldron(f, m, what, trim, layers=3, r=3.6):
+    n = "right_arm" if m < 0 else "left_arm"
+    for k in range(layers): f.wear(n, both(minus(ball(((6.3 + 0.45 * k) * m, 23.9 - 1.6 * k, 0), (r - 0.2 * k, 2.3, r - 0.15 * k), (0, 0, 20 * -m)), ball((5.8 * m, 22.5 - 1.6 * k, 0), (r - 0.75, 2.3, r - 0.75))), above(22.5 - 1.7 * k)), what if k % 2 == 0 else trim)
+def bracer(f, m, what, trim):
+    n = "right_arm" if m < 0 else "left_arm"; f.wear(n, minus(arm(m, 0.72, 12.8, 18.0), arm(m, 0.28, 12, 19)), what); f.wear(n, minus(arm(m, 0.9, 17.2, 18.1), arm(m, 0.4, 12, 19)), trim); f.wear(n, minus(arm(m, 0.9, 12.7, 13.6), arm(m, 0.4, 12, 19)), trim)
+def cuirass(f, what, y0=16.4): f.wear("body", both(both(minus(flat(cone((0, 23.8, 0), 5.0, (0, 15.6, 0), 5.7), 0.68), flat(cone((0, 24.8, 0), 4.5, (0, 14.6, 0), 5.2), 0.64)), below(23.7)), above(y0)), what)
+def coat(f):
+    for n, x, z in (("coat_l", 2.4, 0), ("coat_r", -2.4, 0), ("coat_b", 0, 2)): f.bone(n, "body", (x, 14, z))
+def form(race):
+    f = fig(); coat(f)
+    if race == "reaper":                                                                                          # a coat for the end of the world: high collar, long tails, plates down one arm
+        cuirass(f, DARK, 12.6); tails(f, 9, 13.0, 3.2, 2.2, DARK, SILVER); f.wear("body", both(both(minus(flat(cone((0, 21, 0), 5.2, (0, 28.2, 1.0), 6.6), 0.8), flat(cone((0, 20.6, 0), 4.7, (0, 28.6, 1.0), 6.2), 0.78)), above(22.6)), lambda p: np.maximum(p[:, 1] - 27.4 + 0.45 * np.maximum(0, -p[:, 2]), -p[:, 2] - 3.6 + 0.4 * np.abs(p[:, 0]))), DARK)
+        for m in (1, -1): f.wear("body", cone((0.9 * m, 13.0, -4.25), 0.32, (3.6 * m, 23.0, -3.7), 0.36), SILVER); bracer(f, m, DARK, SILVER)
+        pauldron(f, -1, SILVER, DARK, 4, 3.8); pauldron(f, 1, DARK, SILVER, 2, 3.4); f.wear("body", block((0, 13.2, 0), (5.1, 0.6, 3.5), r=0.4), SILVER); f.light("body", ball((0, 19.6, -4.0), (0.6, 1.3, 0.4)))
+    elif race == "wakeful":                                                                                       # thin silver, everywhere, and nothing that could make a noise
+        cuirass(f, SILVER, 17.0); f.light("body", ball((0, 20.8, -3.95), (1.2, 0.7, 0.4))); f.wear("body", lambda p: torus((0, 20.8, -3.9), 1.65, 0.26, (1.25, 0.8))(p), LINE); tails(f, 6, 15.4, 7.4, 1.3, SILVER, LINE, 70)
+        for m in (1, -1):
+            pauldron(f, m, SILVER, LINE, 2, 3.3); bracer(f, m, SILVER, LINE); n = "right_arm" if m < 0 else "left_arm"; f.light(n, ball((8.9 * m, 24.6, -0.2), (0.5, 0.85, 0.85)))
+            for k in range(3): f.wear(n, slab((8.6 * m, 17.4 - 1.5 * k, 0.6), 0.6, ((11.4 - 0.4 * k) * m, 20.6 - 1.7 * k, 3.4), 0.05, (0.3 * m, -0.6, 0.4), 0.4), LINE)
+        f.wear("head", lambda p: torus((0, 33.0, 6.0), 6.0, 0.24)(p), LINE)
+        for k in range(8): a = math.radians(45 * k + 22.5); f.wear("head", cone((6.0 * math.cos(a), 33.0 + 6.0 * math.sin(a), 6.0), 0.36, ((7.4 + (k % 2)) * math.cos(a), 33.0 + (7.4 + (k % 2)) * math.sin(a), 6.0), 0.05), LINE)
+    else:                                                                                                         # a keepsake that decided to look after them
+        cuirass(f, GOLD, 15.4); f.light("body", ball((0, 20.0, -4.0), (0.9, 0.9, 0.45))); f.wear("body", lambda p: torus((0, 20.0, -3.95), 1.35, 0.3)(p), LINE); tails(f, 8, 14.6, 8.6, 1.3, GOLD, LINE, 46)
+        for m in (1, -1):
+            pauldron(f, m, GOLD, LINE, 3, 3.6); bracer(f, m, GOLD, LINE)
+            for k in range(3): f.wear("right_arm" if m < 0 else "left_arm", ball(((9.4 + 0.12 * k) * m, 14.4 + 2.6 * k, -0.3), (0.45, 1.2, 1.7), (0, 0, 10 * m)), GOLD)
+            for k in range(3): t = math.radians(20 + 34 * k); f.wear("head", slab((4.6 * m * math.sin(t), 31.6, -4.6 * math.cos(t) + 0.2), 0.7, (5.6 * m * math.sin(t), 35.4 - 0.8 * k, -5.6 * math.cos(t) + 0.4), 0.06, (math.sin(t) * m, 0, -math.cos(t)), 0.45), GOLD)
+        f.wear("head", minus(both(both(shell(0.85), above(30.4)), below(31.6)), shell(0.3)), GOLD)
+    return f
+def splinters():
+    f = fig()
+    for k in range(5): a = math.radians(20 + 35 * k); c = A(8.6 * math.cos(a), 28.6 + 8.2 * math.sin(a), 6.2); d = unit(A(math.cos(a), math.sin(a), 0.15)); L = (1.5, 2.1, 2.6, 2.1, 1.5)[k]; f.wear("head", slab(tuple(c - d * L * 0.7), 0.8, tuple(c + d * L), 0.07, (0, 0, 1), 0.5), BONE); f.light("head", ball(tuple(c - d * L * 0.3 + A(0, 0, -0.45)), (0.28, 0.28, 0.2)))
+    return f
+def armour():
+    """Unfolded: what an Unmasked used to be. The blade's colour goes over the plates."""
+    f = fig(); coat(f); cuirass(f, PALE); f.light("body", ball((0, 20.6, -3.8), (0.75, 1.05, 0.45)))
+    for m in (1, -1): f.wear("body", cone((0.4 * m, 17.2, -3.9), 0.46, (3.8 * m, 22.8, -3.5), 0.55), LINE); pauldron(f, m, PALE, LINE); bracer(f, m, PALE, LINE)
+    tails(f, 8, 15.4, 7.6, 1.5, PALE, LINE, 44); return f
+def growth(stage):
+    """What a Hollow grows below the neck."""
+    f = fig(); big = stage == 3
+    for m in (1, -1):
+        n = "right_arm" if m < 0 else "left_arm"; f.wear(n, both(minus(ball((6.6 * m, 23.4, 0), (3.6, 2.6, 3.4), (0, 0, 18 * -m)), ball((6.0 * m, 22.2, 0), (2.6, 2.4, 2.6))), above(21.9)), BONE)
+        for z, h in ((-1.6, 1.4), (0.2, 2.4), (2.0, 1.4)): f.wear(n, cone((8.2 * m, 24.6, z), 0.62, (10.2 * m, 24.4 + h, z * 1.5), 0.07), BONE)
+        f.wear(n, minus(arm(m, 0.72, 12.8, 17.6), arm(m, 0.28, 12, 18)), DARK)
+        for z in (-1.4, 0, 1.4): f.wear(n, cone((8.5 * m, 14.2, z), 0.5, ((8.6 + 0.2 * stage) * m, 10.4 - 0.7 * big, z * 1.2 - 0.6), 0.06), BONE)
+    if not big: return f
+    for k in range(4):
+        y = 21.6 - 1.75 * k
+        for m in (1, -1): f.wear("body", cone((0.5 * m, y - 0.2, -3.75), 0.38, (3.7 * m, y + 0.3, -3.6), 0.46), BONE); f.wear("body", cone((3.7 * m, y + 0.3, -3.6), 0.46, (5.5 * m, y + 0.8, -0.6), 0.38), BONE)
+    f.wear("body", cone((0, 22.6, -3.8), 0.6, (0, 15.2, -3.9), 0.24), BONE); f.light("body", ball((0, 19.6, -4.35), (0.34, 1.1, 0.3)))
+    prev = "body"; P = [(0, 14.0, 3.4), (0, 10.6, 5.2), (0, 8.4, 9.2), (0, 8.6, 13.4), (0, 10.4, 17.4)]
+    for i in range(3): f.bone(f"tail{i+1}", prev, P[i]); prev = f"tail{i+1}"
+    for i in range(4):
+        b = f"tail{min(3, i + 1)}"; f.wear(b, cone(P[i], 1.25 - 0.24 * i, P[i + 1], 1.0 - 0.24 * i), DARK)
+        for t in (0.25, 0.75): c = A(*P[i]) * (1 - t) + A(*P[i + 1]) * t; f.wear(b, ball(tuple(c), (1.45 - 0.24 * i, 1.35 - 0.24 * i, 0.62)), BONE)
+    f.wear("tail3", cone(P[4], 0.6, (0, 13.6, 20.6), 0.06), BONE); return f
+
+HEAD = ((-9, 21.5, -8.5), (9, 38, 4)); CREST = ((-13.5, 20, -8), (13.5, 45.5, 16)); WIDE = ((-25, 0, -7), (25, 42, 14)); BODY = ((-13, 0.5, -9), (13, 42, 9)); GROW = ((-12.5, 5, -7), (12.5, 29, 21.5))
+ALL = {}
+for s in STYLES:
+    ALL[f"mask_{s}_1"] = (lambda s=s: hollow_mask(s, 1), HEAD, 0.16, 6000, 768); ALL[f"mask_{s}_2"] = (lambda s=s: hollow_mask(s, 2), HEAD, 0.16, 8000, 768); ALL[f"bearer_{s}"] = (lambda s=s: bearer_mask(s), HEAD, 0.16, 9000, 768); ALL[f"piece_{s}"] = (lambda s=s: piece(s), HEAD, 0.16, 5000, 768)
+for e in ELEMENTS: ALL[f"crest_{e}"] = (lambda e=e: crest(e), CREST, 0.2, 6000, 512); ALL[f"back_{e}"] = (lambda e=e: back(e), WIDE, 0.2 if e in ("wind", "flame", "blood") else 0.24, 11000 if e == "wind" else 9000, 768)
+for r in ("reaper", "wakeful", "keepsaker"): ALL[f"form_{r}"] = (lambda r=r: form(r), BODY, 0.18, 12000, 1024)
+ALL["form_unmasked"] = (armour, BODY, 0.18, 10000, 1024); ALL["splinters"] = (splinters, CREST, 0.2, 2500, 512); ALL["growth_2"] = (lambda: growth(2), GROW, 0.18, 8000, 1024); ALL["growth_3"] = (lambda: growth(3), GROW, 0.18, 12000, 1024)
+if __name__ == "__main__":
+    for n in sys.argv[2:] or ALL:
+        make, (lo, hi), step, tris, size = ALL[n]; f = make(); d = sculpt(f, paint(1700 + sum(map(ord, n)))(f), lo, hi, step, tris, size, sys.argv[1] + "/assets/ssbleach/", n); [preview(d, f"/tmp/{n}_{y}.png", y, 420) for y in (24, 150)]

@@ -25,6 +25,7 @@ minecraft {
                 workingDirectory project.file('run-screens')
                 property 'ssbleach.screens', 'true'
                 if (project.hasProperty('forest')) { property 'ssbleach.forest', 'true' }
+                if (project.hasProperty('forms')) { property 'ssbleach.forms', 'true'; if (project.findProperty('forms') == 'quick') { property 'ssbleach.quick', 'true' } }
                 if (project.hasProperty('within')) { property 'ssbleach.within', 'true' }
                 if (project.hasProperty('races')) { property 'ssbleach.races', 'true' }
                 if (project.hasProperty('palace')) { property 'ssbleach.palace', 'true' }

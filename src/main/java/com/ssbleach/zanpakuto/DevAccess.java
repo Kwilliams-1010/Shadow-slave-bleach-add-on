@@ -65,6 +65,37 @@ public final class DevAccess {
         return ZanpakutoItem.create(oneOfEach().get(1), sp, store.serial(sp.getUUID()));
     }
 
+    /** A blade of a certain kind, that the store knows. */
+    public static net.minecraft.world.item.ItemStack bladeOf(ServerPlayer sp, Element e, Style style, int arm) {
+        java.util.Random r = new java.util.Random(e.ordinal() * 31L + style.ordinal());
+        Zanpakuto z;
+        do {
+            byte[] a = new byte[Quiz.QUESTIONS];
+            for (int k = 0; k < a.length; k++) {
+                a[k] = (byte) r.nextInt(Quiz.ANSWERS);
+            }
+            z = Zanpakuto.forge(a, r.nextLong(), n -> false);
+        } while (z.element() != e || z.style() != style || Design.of(z).arm() != arm);
+        ZanpakutoStore store = ZanpakutoStore.get(sp.server);
+        store.put(sp.getUUID(), z);
+        return ZanpakutoItem.create(z, sp, store.serial(sp.getUUID()));
+    }
+
+    /** As if it had just been released, or for as long as a test wants. */
+    public static void release(ServerPlayer sp, int out) {
+        long now = sp.server.overworld().getGameTime();
+        var t = com.shadowslavemod.api.soul.PlayerSoulApi.addonData(sp, com.ssbleach.SsBleach.ID);
+        t.putLong("own_shikai_until", out == 1 ? now + 2000 : 0);
+        t.putLong("own_bankai_until", out == 2 ? now + 2000 : 0);
+        if (ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp)) {
+            ZanpakutoItem.show(sp, sp.getMainHandItem());
+        }
+    }
+
+    public static int released(net.minecraft.world.item.ItemStack s) {
+        return ZanpakutoItem.released(s);
+    }
+
     public static boolean shikai(ServerPlayer sp, Zanpakuto z) {
         return Release.shikai(sp, z);
     }

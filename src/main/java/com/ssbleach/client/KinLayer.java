@@ -4,6 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.ssbleach.SsBleach;
 import com.ssbleach.client.SkinnedMesh.Bone;
 import com.ssbleach.kin.Kin;
+import com.ssbleach.kin.Kindred;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -15,6 +20,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
@@ -32,15 +38,85 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         }
     }
 
-    private static String mesh(int[] k) {
-        return switch (Kin.at(k[0])) {
-            case HOLLOW -> "kin_hollow_" + Mth.clamp(k[1], 1, 3);
-            case UNMASKED -> new String[] {"kin_unmasked", "kin_unmasked_open", "kin_broken", "kin_broken_open"}[k[1] & 3];
-            case BEARER -> k[1] == 1 ? "kin_bearer" : "kin_bearer_hip";
-            case WAKEFUL -> "kin_wakeful";
-            case KEEPSAKER -> k[1] == 1 ? "kin_keepsaker" : null;
-            default -> null;
-        };
+    private static final String[] ELEMENTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone"}, STYLES = {"fang", "bloom", "step", "ward"};
+    private static final int WHITE = 0xFFFFFF;
+
+    /** One thing they wear: its colour, the colour of its light, and for a crest how big it has grown. */
+    record Piece(String mesh, int tint, int glow, float size) {
+        static final float HIP = -1;
+    }
+
+    private static int soft(int color, float k) {
+        return FastColor.ARGB32.lerp(k, 0xFFFFFFFF, 0xFF000000 | color);
+    }
+
+    /** As bright as that colour goes. */
+    private static int bright(int c) {
+        int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255, m = Math.max(1, Math.max(r, Math.max(g, b)));
+        return soft((r * 255 / m) << 16 | (g * 255 / m) << 8 | b * 255 / m, 0.8f);
+    }
+
+    /** Everything somebody of this kin has on, all of it following from their own blade. */
+    static List<Piece> pieces(int[] k) {
+        List<Piece> out = new ArrayList<>();
+        boolean bankai = (k[1] & Kindred.BANKAI) != 0;
+        int look = k[1] & 15, eyes = bright(k[4]), own = soft(k[4], 0.82f);
+        String style = STYLES[Math.floorMod(k[3], 4)], element = ELEMENTS[Math.floorMod(k[2], 8)];
+        float crest = 0;
+        boolean back = bankai;
+        switch (Kin.at(k[0])) {
+            case HOLLOW -> {
+                out.add(new Piece("mask_" + style + (look <= 1 ? "_1" : "_2"), WHITE, eyes, 1));
+                if (look >= 2) {
+                    out.add(new Piece("growth_" + Math.min(3, look), WHITE, eyes, 1));
+                }
+                crest = look <= 1 ? 0.56f : look == 2 ? 0.8f : 1;
+            }
+            case UNMASKED -> {
+                out.add(new Piece("piece_" + style, WHITE, eyes, 1));
+                crest = 0.5f;
+                if ((look & 1) != 0) {
+                    out.add(new Piece("form_unmasked", own, eyes, 1));
+                    crest = 0.85f;
+                    back = true;
+                }
+                if ((look & 2) != 0) {
+                    out.add(new Piece("splinters", WHITE, eyes, 1));
+                }
+            }
+            case BEARER -> {
+                out.add(new Piece("bearer_" + style, WHITE, eyes, look == 1 ? 1 : Piece.HIP));
+                crest = look == 1 ? 1 : 0;
+            }
+            case REAPER -> {
+                if (bankai) {
+                    out.add(new Piece("form_reaper", WHITE, eyes, 1));
+                }
+            }
+            case WAKEFUL -> {
+                out.add(new Piece("kin_wakeful", WHITE, WHITE, 1));
+                if (look == 1) {
+                    out.add(new Piece("form_wakeful", soft(k[4], 0.25f), eyes, 1));
+                    back = true;
+                }
+            }
+            case KEEPSAKER -> {
+                if (look == 1) {
+                    out.add(new Piece("kin_keepsaker", WHITE, WHITE, 1));
+                } else if (look == 2) {
+                    out.add(new Piece("form_keepsaker", WHITE, eyes, 1));
+                    back = true;
+                }
+            }
+            default -> back = false;
+        }
+        if (crest > 0) {
+            out.add(new Piece("crest_" + element, own, eyes, crest));
+        }
+        if (back) {
+            out.add(new Piece("back_" + element, own, eyes, 1));
+        }
+        return out;
     }
 
     /** Our bone goes wherever the player's own part has gone. */
@@ -57,32 +133,64 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
 
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer who, float walk, float speed, float partial, float age, float yaw, float pitch) {
-        String name = who.isInvisible() ? null : mesh(ClientKin.of(who.getUUID()));
-        if (name != null) {
-            draw(name, getParentModel(), pose, buffers, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(who, 0), walk, speed, age, 1);
+        if (!who.isInvisible()) {
+            draw(ClientKin.of(who.getUUID()), getParentModel(), pose, buffers, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(who, 0), walk, speed, age, 1);
         }
     }
 
-    /** One of these on any body shaped like a player. */
-    static void draw(String name, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade) {
-        SkinnedMesh m = SkinnedMesh.get(name);
+    /** All of it, on any body shaped like a player. */
+    static void draw(int[] kin, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade) {
+        for (Piece p : pieces(kin)) {
+            draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, shade);
+        }
+    }
+
+    private static void draw(Piece p, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade) {
+        SkinnedMesh m = SkinnedMesh.get(p.mesh);
         if (m == null) {
             return;
         }
         m.rest();
-        follow(m, "head", body.head);
-        follow(m, "body", body.body);
-        follow(m, "right_arm", body.rightArm);
-        follow(m, "left_arm", body.leftArm);
+        pose.pushPose();
+        if (p.size == Piece.HIP) { // hung at the belt, looking outwards
+            body.body.translateAndRotate(pose);
+            Bone h = m.bone("head");
+            h.scale = 0.6f;
+            h.yRot = -1.25f;
+            h.x = 6.9f - 1.7f;
+            h.y = 11.6f + 2.4f;
+            h.z = -1.4f + 0.6f;
+        } else {
+            follow(m, "head", body.head);
+            follow(m, "body", body.body);
+            follow(m, "right_arm", body.rightArm);
+            follow(m, "left_arm", body.leftArm);
+            if (p.size < 1) { // smaller, but still sitting on the head
+                Bone h = m.bone("head");
+                h.scale = p.size;
+                h.y -= 6 * (1 - p.size);
+            }
+        }
         for (int i = 1; i <= 3; i++) { // a tail, if it has one
             Bone t = m.bone("tail" + i);
-            t.xRot = 0.10f * i * 0.5f + 0.25f * Math.min(1, speed) + Mth.sin(age * 0.06f - i * 0.7f) * 0.05f;
-            t.yRot = Mth.sin(age * 0.05f - i * 0.8f) * 0.16f + Mth.sin(walk * 0.6f - i) * 0.14f * Math.min(1, speed);
+            t.xRot = 0.10f * i * 0.5f + 0.25f * speed + Mth.sin(age * 0.06f - i * 0.7f) * 0.05f;
+            t.yRot = Mth.sin(age * 0.05f - i * 0.8f) * 0.16f + Mth.sin(walk * 0.6f - i) * 0.14f * speed;
+        }
+        float flow = Mth.sin(age * 0.07f) * 0.03f;
+        m.bone("coat_l").xRot = body.leftLeg.xRot * 0.55f + 0.12f * speed + flow;
+        m.bone("coat_r").xRot = body.rightLeg.xRot * 0.55f + 0.12f * speed + flow;
+        m.bone("coat_b").xRot = Math.max(0, Math.max(body.leftLeg.xRot, body.rightLeg.xRot)) * 0.6f + 0.15f * speed + flow;
+        if (p.mesh.startsWith("back_")) { // it breathes
+            m.bone("body").xRot += Mth.sin(age * 0.05f) * 0.02f;
+            m.bone("body").y += Mth.sin(age * 0.06f) * 0.35f;
         }
         m.bend();
-        m.draw(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SsBleach.id("textures/entity/" + name + ".png"))), light, over, shade, shade, shade, 1);
-        if (Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + name + "_glow.png")).isPresent()) {
-            m.draw(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + name + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        m.draw(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SsBleach.id("textures/entity/" + p.mesh + ".png"))), light, over, shade * (p.tint >> 16 & 255) / 255f, shade * (p.tint >> 8 & 255) / 255f, shade * (p.tint & 255) / 255f, 1);
+        if (GLOWS.computeIfAbsent(p.mesh, n -> Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + n + "_glow.png")).isPresent())) {
+            m.draw(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + p.mesh + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (p.glow >> 16 & 255) / 255f, (p.glow >> 8 & 255) / 255f, (p.glow & 255) / 255f, 1);
         }
+        pose.popPose();
     }
+
+    private static final Map<String, Boolean> GLOWS = new HashMap<>();
 }

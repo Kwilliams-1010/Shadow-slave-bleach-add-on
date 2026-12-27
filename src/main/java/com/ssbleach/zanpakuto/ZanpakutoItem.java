@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 
 /** The sword itself. Everything that makes it one player's own is in its tag. */
 public final class ZanpakutoItem extends SwordItem {
-    private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps", FINAL = "final", FORM = "form";
+    private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps", FINAL = "final", FORM = "form", OUT = "released";
     /** What it looks like for some kin: a blade, a bow for the Wakeful, or claws for Hollows. */
     public static final int BLADE_FORM = 0, BOW_FORM = 1, CLAW_FORM = 2, DRAW = 20;
     public static final float ARROW = 4;
@@ -78,6 +78,19 @@ public final class ZanpakutoItem extends SwordItem {
         return s.hasTag() ? s.getTag().getInt(FORM) : BLADE_FORM;
     }
 
+    /** 0 while it's asleep, 1 in Shikai, 2 in Bankai. */
+    public static int released(ItemStack s) {
+        return s.hasTag() ? s.getTag().getInt(OUT) : 0;
+    }
+
+    /** Lets the blade show what it is right now. */
+    static void show(ServerPlayer sp, ItemStack s) {
+        int out = Release.inBankai(sp) ? 2 : Release.inShikai(sp) ? 1 : 0;
+        if (released(s) != out) {
+            s.getTag().putInt(OUT, out);
+        }
+    }
+
     static int formFor(Player p) {
         return switch (com.ssbleach.kin.Kindred.of(p)) {
             case WAKEFUL -> BOW_FORM;
@@ -120,7 +133,8 @@ public final class ZanpakutoItem extends SwordItem {
     /** @return true if an arrow went */
     static boolean shoot(ServerPlayer sp, ItemStack s, Zanpakuto z, int drawn) {
         float pull = Math.min(1, drawn / (float) DRAW);
-        if (!sp.isCreative()) {
+        boolean vigil = com.ssbleach.kin.Kindred.formed(sp);
+        if (!sp.isCreative() && !vigil) {
             if (com.shadowslavemod.api.soul.PlayerSoulApi.essence(sp) < ARROW) {
                 sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.essence", (int) ARROW), true);
                 return false;
@@ -130,7 +144,8 @@ public final class ZanpakutoItem extends SwordItem {
         net.minecraft.world.phys.Vec3 look = sp.getLookAngle(), from = sp.getEyePosition().add(look.scale(0.7)).add(0, -0.15, 0);
         float hit = (3 + 6 * pull * pull + 0.6f * (z.bonusDamage() + z.temper())) * Power.scale(sp) * (finished(s) ? com.ssbleach.palace.Voice.FINISHED : 1) * (Release.inBankai(sp) ? 1.3f : 1);
         java.util.Set<UUID> met = new java.util.HashSet<>();
-        com.ssbleach.watch.Shaft.loose(sp.serverLevel(), sp, from, look, 2 + 1.4 * pull, hit, z.color(), pull >= 1 && Release.inBankai(sp), e -> {
+        for (int k = vigil ? -1 : 0; k <= (vigil ? 1 : 0); k++) { // three at once, for somebody who isn't going to blink
+        com.ssbleach.watch.Shaft.loose(sp.serverLevel(), sp, from, k == 0 ? look : look.yRot((float) Math.toRadians(5 * k)), 2 + 1.4 * pull, k == 0 ? hit : hit * 0.5f, z.color(), pull >= 1 && Release.inBankai(sp), e -> {
             if (!com.ssbleach.combat.Foes.is(sp, e)) {
                 return false;
             }
@@ -142,6 +157,7 @@ public final class ZanpakutoItem extends SwordItem {
                 com.ssbleach.kin.Kindred.struck(sp);
             }
         });
+        }
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), net.minecraft.sounds.SoundEvents.ARROW_SHOOT, net.minecraft.sounds.SoundSource.PLAYERS, 1, 1.1f + 0.5f * pull);
         return true;
     }
@@ -199,6 +215,9 @@ public final class ZanpakutoItem extends SwordItem {
             int steps = Power.steps(p);
             if (s.getTag().getInt(STEPS) != steps) {
                 s.getTag().putInt(STEPS, steps);
+            }
+            if (p instanceof ServerPlayer sp) {
+                show(sp, s);
             }
             int form = formFor(p);
             if (form(s) != form) {

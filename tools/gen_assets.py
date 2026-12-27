@@ -158,6 +158,7 @@ def part(name, m, tex, *mats): dump(f"models/item/part/{name}.json", obj(m, {}, 
 os.makedirs(os.path.join(root,"models/item/part"),exist_ok=True)
 kin.forms(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"))
 for k in ("bow_body","bow_trim","bow_light","claw_body","claw_trim","claw_light"): part("form_"+k,"form_"+k,"form_"+k,"skin")
+import arms; arms.build(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"), part)
 for k in range(mesh.GRAINS): part(f"steel_{k}","part_steel",f"grain_{k}","steel")
 for e in ELEMENTS:
     part(f"temper_{e}","part_temper",f"temper_{e}","temper")

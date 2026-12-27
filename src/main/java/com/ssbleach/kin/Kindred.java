@@ -60,6 +60,9 @@ public final class Kindred {
     static final float MASK_COST = 35, MASK_HITS = 1.3f, MASK_TAKES = 0.85f, MASK_HEALS = 0.06f;
     /** Broke their own mask, and faced themselves. Both are for good. */
     static final String BROKE = "broke", FACED = "faced";
+    /** A Wakeful's Vigil and a Keepsaker's Whole Heart: ticks, rest and cost. */
+    public static final int FORM = 400, FORM_REST = 1500;
+    static final float FORM_COST = 40, WHOLE = 1.25f;
     private static final String KIN = "ssbleach_kin";
     private static final int COMING_IN = 60;
 
@@ -101,6 +104,25 @@ public final class Kindred {
 
     public static boolean masked(ServerPlayer sp) {
         return of(sp) == Kin.BEARER && tag(sp).getLong("mask") > now(sp);
+    }
+
+    /** Watching without blinking, or wearing their whole heart. */
+    public static boolean formed(ServerPlayer sp) {
+        Kin k = of(sp);
+        return (k == Kin.WAKEFUL || k == Kin.KEEPSAKER) && tag(sp).getLong("form") > now(sp);
+    }
+
+    /** What their own blade makes of them: element, style, its colour, its engraving's and its metal's. */
+    public static int[] paint(ServerPlayer sp) {
+        return ZanpakutoStore.get(sp.server).of(sp.getUUID()).map(z -> {
+            com.ssbleach.zanpakuto.Design d = com.ssbleach.zanpakuto.Design.of(z);
+            return new int[] {z.element().ordinal(), z.style().ordinal(), z.color(), d.inlay(), d.fittings()};
+        }).orElse(new int[] {0, 0, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF});
+    }
+
+    public static void changed(ServerPlayer sp) {
+        refresh(sp);
+        sync(sp);
     }
 
     private static boolean reaper(Kin k) {
@@ -176,6 +198,7 @@ public final class Kindred {
         t.remove("released");
         t.remove("still");
         t.remove("mask");
+        t.remove("form");
         refresh(sp);
         if (k == Kin.HOLLOW && stage(sp) >= 2) {
             grew(sp);
@@ -257,6 +280,9 @@ public final class Kindred {
         if (k == Kin.BEARER && sp.isShiftKeyDown()) {
             return mask(sp);
         }
+        if (sp.isShiftKeyDown() && (k == Kin.WAKEFUL || k == Kin.KEEPSAKER && Keepsake.held(sp))) {
+            return form(sp, k);
+        }
         long left = tag(sp).getLong("rest") - now(sp);
         if (left > 0) {
             sp.displayClientMessage(Component.translatable("kin.ssbleach.resting", (left + 19) / 20), true);
@@ -284,7 +310,42 @@ public final class Kindred {
         if (!sp.isCreative()) {
             PlayerSoulApi.setEssence(sp, PlayerSoulApi.essence(sp) - cost);
         }
-        tag(sp).putLong("rest", now(sp) + Math.round(REST[k.ordinal()] * (master(sp) ? MASTERY : 1)));
+        tag(sp).putLong("rest", now(sp) + Math.round(REST[k.ordinal()] * (master(sp) ? MASTERY : 1) * (k == Kin.KEEPSAKER && formed(sp) ? 0.5f : 1)));
+        if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
+            Voice.used(sp, POWER);
+        }
+        return true;
+    }
+
+    /** The other two who can let go. */
+    private static boolean form(ServerPlayer sp, Kin k) {
+        CompoundTag t = tag(sp);
+        if (Power.steps(sp) < 1) {
+            sp.displayClientMessage(Component.translatable("kin.ssbleach.form.rank"), true);
+            return false;
+        }
+        long left = t.getLong("form_rest") - now(sp);
+        if (left > 0) {
+            sp.displayClientMessage(Component.translatable("kin.ssbleach.form.resting", (left + 19) / 20), true);
+            return false;
+        }
+        if (!sp.isCreative()) {
+            if (PlayerSoulApi.essence(sp) < FORM_COST) {
+                sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.essence", (int) FORM_COST), true);
+                return false;
+            }
+            PlayerSoulApi.setEssence(sp, PlayerSoulApi.essence(sp) - FORM_COST);
+        }
+        t.putLong("form", now(sp) + FORM);
+        t.putLong("form_rest", now(sp) + Math.round(FORM_REST * (master(sp) ? MASTERY : 1)));
+        if (k == Kin.WAKEFUL) {
+            sp.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FORM, 0, false, false, true));
+        }
+        ServerLevel w = sp.serverLevel();
+        w.sendParticles(Spark.glow(k.color, 3), sp.getX(), sp.getY() + 1, sp.getZ(), 60, 0.6, 1, 0.6, 0.12);
+        w.playSound(null, sp.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1, k == Kin.WAKEFUL ? 1.8f : 1.2f);
+        w.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 0.8f);
+        changed(sp);
         if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
             Voice.used(sp, POWER);
         }
@@ -406,12 +467,12 @@ public final class Kindred {
     static void refresh(ServerPlayer sp) {
         Kin k = of(sp);
         int st = stage(sp);
-        boolean hollow = k == Kin.HOLLOW, hard = k == Kin.UNMASKED, loose = released(sp), mask = masked(sp);
+        boolean hollow = k == Kin.HOLLOW, hard = k == Kin.UNMASKED, loose = released(sp), mask = masked(sp), whole = k == Kin.KEEPSAKER && formed(sp), coat = k == Kin.REAPER && com.ssbleach.zanpakuto.Release.inBankai(sp);
         set(sp, Attributes.MAX_HEALTH, hollow ? st == 1 ? -4 : st == 2 ? 2 : 6 : 0, Operation.ADDITION);
         set(sp, Attributes.ATTACK_DAMAGE, hollow ? st : 0, Operation.ADDITION);
-        set(sp, Attributes.MOVEMENT_SPEED, hollow ? 0.04 * st : loose || mask ? 0.12 : 0, Operation.MULTIPLY_BASE);
-        set(sp, Attributes.ARMOR, hard ? loose ? 9 : 4 : 0, Operation.ADDITION);
-        set(sp, Attributes.ARMOR_TOUGHNESS, hard ? loose ? 5 : 2 : 0, Operation.ADDITION);
+        set(sp, Attributes.MOVEMENT_SPEED, hollow ? 0.04 * st : loose || mask ? 0.12 : coat || k == Kin.WAKEFUL && formed(sp) ? 0.1 : 0, Operation.MULTIPLY_BASE);
+        set(sp, Attributes.ARMOR, hard ? loose ? 9 : 4 : whole ? 5 : coat ? 4 : 0, Operation.ADDITION);
+        set(sp, Attributes.ARMOR_TOUGHNESS, hard ? loose ? 5 : 2 : whole || coat ? 2 : 0, Operation.ADDITION);
         set(sp, Attributes.KNOCKBACK_RESISTANCE, loose ? 0.4 : 0, Operation.ADDITION);
         if (sp.getHealth() > sp.getMaxHealth()) {
             sp.setHealth(sp.getMaxHealth());
@@ -420,16 +481,24 @@ public final class Kindred {
 
     /** Tells everyone who can see them what they look like. */
     static void sync(ServerPlayer sp) {
-        Net.showKin(sp, of(sp).ordinal(), look(sp));
+        Net.showKin(sp, of(sp).ordinal(), look(sp), paint(sp));
     }
 
     /** What to draw: a Hollow's stage, or 1 for an open mask or a keepsake that's awake. */
     static int look(ServerPlayer sp) {
+        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0);
+    }
+
+    /** Added to a look while their own Bankai lasts. */
+    public static final int BANKAI = 16;
+
+    private static int shape(ServerPlayer sp) {
         return switch (of(sp)) {
             case HOLLOW -> stage(sp);
             case UNMASKED -> (released(sp) ? 1 : 0) + (own(sp) ? 2 : 0);
             case BEARER -> masked(sp) ? 1 : 0;
-            case KEEPSAKER -> Keepsake.held(sp) ? 1 : 0;
+            case KEEPSAKER -> formed(sp) ? 2 : Keepsake.held(sp) ? 1 : 0;
+            case WAKEFUL -> formed(sp) ? 1 : 0;
             default -> 0;
         };
     }
@@ -442,7 +511,7 @@ public final class Kindred {
             return;
         }
         if (sp.tickCount % 5 == 0) {
-            int seen = of(sp).ordinal() * 10 + look(sp);
+            int seen = of(sp).ordinal() * 100 + look(sp);
             if (seen != tag(sp).getInt("seen")) { // grew up, sealed itself again, or put the keepsake away
                 tag(sp).putInt("seen", seen);
                 refresh(sp);
@@ -499,6 +568,9 @@ public final class Kindred {
                 PlayerSoulApi.setEssence(sp, Math.min(most, PlayerSoulApi.essence(sp) + more));
             }
         }
+        if (formed(sp)) {
+            sp.serverLevel().sendParticles(Spark.glow(k.color, 1.5f), sp.getX(), sp.getY() + 1, sp.getZ(), 5, 0.5, 0.8, 0.5, 0.03);
+        }
         if (released(sp)) {
             sp.serverLevel().sendParticles(Spark.glow(Kin.UNMASKED.color, 1.5f), sp.getX(), sp.getY() + 1, sp.getZ(), 5, 0.4, 0.7, 0.4, 0.03);
         }
@@ -521,6 +593,8 @@ public final class Kindred {
                 e.setAmount(e.getAmount() * by);
             } else if (released(sp)) {
                 e.setAmount(e.getAmount() * LOOSED);
+            } else if (k == Kin.KEEPSAKER && formed(sp)) {
+                e.setAmount(e.getAmount() * WHOLE);
             }
             if (masked(sp)) {
                 e.setAmount(e.getAmount() * MASK_HITS);
@@ -607,6 +681,7 @@ public final class Kindred {
             if (!e.isEndConquered()) {
                 tag(sp).remove("released");
                 tag(sp).remove("mask");
+                tag(sp).remove("form");
             }
             refresh(sp);
             sync(sp);
@@ -629,7 +704,7 @@ public final class Kindred {
     @SubscribeEvent
     public static void onSeen(PlayerEvent.StartTracking e) {
         if (e.getTarget() instanceof ServerPlayer seen && e.getEntity() instanceof ServerPlayer by) {
-            Net.showKinTo(by, seen, of(seen).ordinal(), look(seen));
+            Net.showKinTo(by, seen, of(seen).ordinal(), look(seen), paint(seen));
         }
     }
 

@@ -32,13 +32,33 @@ public final class Release {
     static final double BANKAI_SIZE = 1.75;
     static final float BANKAI_DAMAGE = 1.5f;
     private static final ResourceLocation SHIKAI = SsBleach.id("own_shikai"), BANKAI = SsBleach.id("own_bankai");
-    private static final String BANKAI_UNTIL = "own_bankai_until";
+    private static final String BANKAI_UNTIL = "own_bankai_until", SHIKAI_UNTIL = "own_shikai_until";
+    /** How long the blade keeps its Shikai shape after each use. */
+    public static final int SHIKAI_SHOWN = 600;
 
     private Release() {
     }
 
     public static boolean inBankai(ServerPlayer sp) {
         return PlayerSoulApi.addonData(sp, SsBleach.ID).getLong(BANKAI_UNTIL) > sp.server.overworld().getGameTime();
+    }
+
+    public static boolean inShikai(ServerPlayer sp) {
+        return PlayerSoulApi.addonData(sp, SsBleach.ID).getLong(SHIKAI_UNTIL) > sp.server.overworld().getGameTime();
+    }
+
+    /** Its shape changes at once, not with the next second. */
+    private static void turn(ServerPlayer sp, Zanpakuto z) {
+        net.minecraft.world.item.ItemStack s = sp.getMainHandItem();
+        if (ZanpakutoItem.ownedBy(s, sp)) {
+            int was = ZanpakutoItem.released(s);
+            ZanpakutoItem.show(sp, s);
+            if (was != ZanpakutoItem.released(s)) {
+                Vec3 at = sp.getEyePosition().add(sp.getLookAngle().scale(0.8)).add(0, -0.4, 0);
+                sp.serverLevel().sendParticles(com.ssbleach.fx.Spark.glow(z.color(), 2), at.x, at.y, at.z, 26, 0.35, 0.35, 0.35, 0.06);
+                sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 1.3f);
+            }
+        }
     }
 
     public static float shikaiCost(Zanpakuto z) {
@@ -88,6 +108,8 @@ public final class Release {
             }
         }
         PlayerSoulApi.spend(sp, shikaiCost(z), SHIKAI);
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(SHIKAI_UNTIL, sp.server.overworld().getGameTime() + SHIKAI_SHOWN);
+        turn(sp, z);
         if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
             com.ssbleach.palace.Voice.used(sp, SHIKAI);
         }
@@ -106,6 +128,8 @@ public final class Release {
         PlayerSoulApi.spend(sp, BANKAI_COST, BANKAI);
         PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, sp.server.overworld().getGameTime() + Math.round(BANKAI_TICKS * (Shihakusho.wearsHaori(sp) ? Shihakusho.HAORI_BANKAI : 1f)));
         PlayerSoulApi.setCooldown(sp, BANKAI, BANKAI_COOLDOWN);
+        turn(sp, z);
+        com.ssbleach.kin.Kindred.changed(sp);
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);
         sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name()).withStyle(s -> s.withColor(z.color())), true);

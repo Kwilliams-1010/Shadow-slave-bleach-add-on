@@ -31,8 +31,10 @@ final class WithinRenderer extends LivingEntityRenderer<Within, PlayerModel<With
         addLayer(new RenderLayer<>(this) {
             @Override
             public void render(PoseStack pose, MultiBufferSource buffers, int light, Within e, float walk, float speed, float partial, float age, float yaw, float pitch) {
-                String name = e.shape() > 0 ? "kin_hollow_" + Mth.clamp(e.shape(), 1, 3) : e.masked() ? "kin_bearer" : "kin_bearer_hip";
-                KinLayer.draw(name, getParentModel(), pose, buffers, light, getOverlayCoords(e, 0), walk, speed, age, e.shape() > 0 ? 1 - 0.18f * e.cracks() : 0.8f);
+                int[] k = ClientKin.of(e.owner()).clone(); // whatever they are, seen from the other side
+                k[0] = (e.shape() > 0 ? com.ssbleach.kin.Kin.HOLLOW : com.ssbleach.kin.Kin.BEARER).ordinal();
+                k[1] = e.shape() > 0 ? e.shape() : e.masked() ? 1 : 0;
+                KinLayer.draw(k, getParentModel(), pose, buffers, light, getOverlayCoords(e, 0), walk, speed, age, e.shape() > 0 ? 1 - 0.18f * e.cracks() : 0.8f);
             }
         });
     }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ssbleach:item/mesh/icon_arm_fang_1_body"
+  }
+}

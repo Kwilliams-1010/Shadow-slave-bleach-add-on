@@ -1489,6 +1489,56 @@ public final class SelfTest {
             sp.getInventory().add(new ItemStack(ModItems.UNWRITTEN_NAME.get()));
             com.ssbleach.kin.Kindred.again(sp);
             check("coming back to Reaper brings it along", com.ssbleach.kin.Kindred.choose(sp, R.ordinal()) && com.ssbleach.kin.Kindred.of(sp) == B, com.ssbleach.kin.Kindred.of(sp));
+            // forms
+            var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.KEEPSAKER);
+            com.ssbleach.kin.KinProbe.refresh(sp);
+            java.util.Set<String> looks = new java.util.HashSet<>();
+            for (var el : com.ssbleach.zanpakuto.Element.values()) {
+                for (var st : com.ssbleach.zanpakuto.Style.values()) {
+                    DevAccess.bladeOf(sp, el, st, st.ordinal() % 2);
+                    looks.add(java.util.Arrays.toString(com.ssbleach.kin.Kindred.paint(sp)));
+                }
+            }
+            check("32 blades make 32 looks", looks.size() == 32, looks.size());
+            inHand(DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.STONE, com.ssbleach.zanpakuto.Style.BLOOM, 0));
+            fresh();
+            com.ssbleach.kin.KinProbe.become(sp, B);
+            DevAccess.release(sp, 0);
+            PlayerSoulApi.setCooldown(sp, SsBleach.id("own_shikai"), 0);
+            PlayerSoulApi.setCooldown(sp, SsBleach.id("own_bankai"), 0);
+            PlayerSoulApi.setEssence(sp, 300);
+            check("Shikai changes its shape", DevAccess.released(sp.getMainHandItem()) == 0 && DevAccess.shikai(sp, com.ssbleach.zanpakuto.ZanpakutoItem.of(sp.getMainHandItem())) && DevAccess.released(sp.getMainHandItem()) == 1, DevAccess.released(sp.getMainHandItem()));
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.WAKEFUL);
+            com.ssbleach.kin.KinProbe.formRested(sp);
+            com.ssbleach.kin.KinProbe.become(sp, R);
+            com.ssbleach.kin.KinProbe.earn(sp, com.ssbleach.kin.Kin.HOLLOW);
+            com.ssbleach.kin.KinProbe.become(sp, R);
+            double plainArmor = sp.getAttributeValue(armor);
+            check("and Bankai does again, with a coat for a Reaper", DevAccess.bankai(sp, com.ssbleach.zanpakuto.ZanpakutoItem.of(sp.getMainHandItem())) && DevAccess.released(sp.getMainHandItem()) == 2 && sp.getAttributeValue(armor) == plainArmor + 4, sp.getAttributeValue(armor));
+            DevAccess.release(sp, 0);
+            com.ssbleach.kin.Kindred.changed(sp);
+            check("and it's over when it's over", DevAccess.released(sp.getMainHandItem()) == 0 && sp.getAttributeValue(armor) == plainArmor, sp.getAttributeValue(armor));
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.WAKEFUL);
+            com.ssbleach.kin.KinProbe.rested(sp);
+            sp.setShiftKeyDown(true);
+            check("Vigil starts, once", com.ssbleach.kin.Kindred.power(sp) && com.ssbleach.kin.Kindred.formed(sp) && !com.ssbleach.kin.Kindred.power(sp), "");
+            sp.setShiftKeyDown(false);
+            float had = PlayerSoulApi.essence(sp);
+            check("and its arrows are free", DevAccess.shoot(sp, sp.getMainHandItem(), 20) && PlayerSoulApi.essence(sp) == had, PlayerSoulApi.essence(sp));
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.KEEPSAKER);
+            check("changing race ends it", !com.ssbleach.kin.Kindred.formed(sp), "");
+            com.ssbleach.kin.KinProbe.formRested(sp);
+            sp.getInventory().clearContent();
+            inHand(new ItemStack(net.minecraft.world.item.Items.CLOCK));
+            com.ssbleach.kin.KinProbe.rested(sp);
+            com.ssbleach.kin.Kindred.power(sp);
+            double soft = sp.getAttributeValue(armor);
+            sp.setShiftKeyDown(true);
+            check("Whole Heart starts, with armor", com.ssbleach.kin.Kindred.power(sp) && sp.getAttributeValue(armor) == soft + 5, sp.getMainHandItem() + " " + sp.getAttributeValue(armor));
+            sp.setShiftKeyDown(false);
+            inHand(DevAccess.realBlade(sp));
             com.ssbleach.kin.KinProbe.earn(sp, com.ssbleach.kin.Kin.HOLLOW);
             check("breaking your own mask is remembered", com.ssbleach.kin.Kindred.own(sp), "");
             com.ssbleach.palace.Voice.take(sp, com.ssbleach.kin.Kindred.POWER, 200);

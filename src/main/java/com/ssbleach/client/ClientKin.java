@@ -17,9 +17,9 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientKin {
     static final KeyMapping KEY = new KeyMapping("key.ssbleach.kin_power", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.ssbleach");
     static final KeyMapping SHEET = new KeyMapping("key.ssbleach.kin_sheet", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.ssbleach");
-    /** Kin and how they look now. */
+    /** Kin, how they look now, and what their blade makes of them: element, style and three colours. */
     private static final Map<UUID, int[]> SEEN = new HashMap<>();
-    private static final int[] NOBODY = {0, 0};
+    private static final int[] NOBODY = {0, 0, 0, 0, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF};
 
     private ClientKin() {
     }
@@ -44,8 +44,10 @@ public final class ClientKin {
         });
     }
 
-    public static void show(UUID who, int kin, int look) {
-        SEEN.put(who, new int[] {kin, look});
+    public static void show(UUID who, int kin, int look, int[] p) {
+        if (p.length == 5) {
+            SEEN.put(who, new int[] {kin, look, p[0], p[1], p[2], p[3], p[4]});
+        }
     }
 
     public static int[] of(UUID who) {

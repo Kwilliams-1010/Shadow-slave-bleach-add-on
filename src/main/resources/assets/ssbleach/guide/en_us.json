@@ -61,7 +61,8 @@
             "The sword is yours, so use it.",
             "",
             "- **Always:** 10% more damage with your own zanpakutō.",
-            "- **Stillness** (15 essence, 25 seconds): less damage for 4 seconds, and your next zanpakutō blow within 10 seconds hits half again as hard. That works for Shikai as well."
+            "- **Stillness** (15 essence, 25 seconds): less damage for 4 seconds, and your next zanpakutō blow within 10 seconds hits half again as hard. That works for Shikai as well.",
+            "- **Your form is your Bankai.** While your own zanpakutō's Bankai lasts you wear a long coat, with 4 more armor, 2 toughness and 10% more speed."
           ]
         },
         {
@@ -91,7 +92,8 @@
             "- **Always:** your zanpakutō is a **bow**. Hold right-click to draw it, for 4 essence a shot. Its element works on arrows. **Tap** right-click for Shikai, and **sneak** for Bankai.",
             "- Your essence slowly comes back by itself.",
             "- **Hollows do 15% more damage to you.** Keep your distance.",
-            "- **Gather** (30 seconds): a quarter of your essence back over 5 seconds, and you run faster."
+            "- **Gather** (30 seconds): a quarter of your essence back over 5 seconds, and you run faster.",
+            "- **Vigil**, your form (sneak and press, 40 essence, 75 seconds): for 20 seconds every shot is **three arrows and costs nothing**. You fall slowly and run faster. From Awakened."
           ]
         },
         {
@@ -102,7 +104,29 @@
             "- Hold something ordinary and press the key to make it your **keepsake**. It can't be a weapon, a tool, armor or food. A clock, a book or a flower is fine.",
             "- In your hand it's a **weapon** that grows with your rank. You keep it when you die.",
             "- **Bright Step** (10 essence, 4.5 seconds): 8 blocks where you're looking, in the air as well, through anyone in the way.",
+            "- **Whole Heart**, your form (sneak and press while you hold your keepsake, 40 essence, 75 seconds): for 20 seconds you do 25% more damage with 5 more armor, and Bright Step rests half as long. From Awakened.",
             "- To choose another, sneak and press the key with the new one in your hand."
+          ]
+        },
+        {
+          "title": "Your Own Form",
+          "lines": [
+            "**Nobody else looks quite like you.** Everything your race grows follows from your zanpakutō.",
+            "",
+            "- Its **style** shapes your mask: fanged, flowered, slit or barred. For an Unmasked, it's which piece is left.",
+            "- Its **element** grows your crest, and your wings once you let go: flame, ice, lightning, feathers, hooks, a moon, thorns or stone.",
+            "- Its **colour** colours all of it, down to your eyes.",
+            "- The smith in the Seireitei can cut your blade's design anew."
+          ]
+        },
+        {
+          "title": "Shikai and Bankai",
+          "lines": [
+            "Your zanpakutō changes shape when you release it.",
+            "",
+            "- **Shikai:** it becomes another weapon for 30 seconds after each use. Every style has two: a split blade or a glaive, a war fan or a ring blade, a winged blade or a sickle, a shield blade or a mace. Which one is yours depends on the blade.",
+            "- **Bankai:** the same weapon, much bigger, with more of its element growing on it. Your wings come out too.",
+            "- Bows and claws stay bows and claws, but they grow the same things."
           ]
         },
         {
