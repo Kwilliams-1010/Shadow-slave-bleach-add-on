@@ -94,7 +94,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                     pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
                     pose.scale(e.size(), e.size(), e.size());
                     pose.translate(0, -2.8f * (1 - k * down), 0);
-                    draw(m, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(ANTLER)), lit, 1);
+                    draw(m, pose, buffers.getBuffer(Fine.skin(ANTLER)), lit, 1);
                 }
             }
             case WEAK -> { }
@@ -119,6 +119,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 float t = Mth.clamp(age / e.life(), 0, 1), r = e.size() * (1 - (1 - t) * (1 - t));
                 flat(pose, buffers, RING, r, 0.06f, age * 0.02f, e.edge(), 1 - t * t);
                 flat(pose, buffers, RING, r * 0.62f, 0.05f, -age * 0.03f, e.edge(), 0.7f * (1 - t));
+                Flourish.ground(pose, buffers, "fx/shock", Fine.Mode.LIGHT, r * 1.05f, 0.08f, 0, e.edge(), 0.9f * (1 - t));
             }
             case NEEDLE -> {
                 SkinnedMesh m = SkinnedMesh.get("needle");
@@ -129,7 +130,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                     pose.mulPose(Axis.YP.rotation(Mth.rotLerp(partial, e.turnO * Mth.RAD_TO_DEG, e.turn() * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD + Mth.PI));
                     pose.mulPose(Axis.XP.rotation(Mth.lerp(partial, e.tiltO, e.tilt())));
                     pose.scale(k, k, k);
-                    draw(m, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(NEEDLE)), LightTexture.FULL_BRIGHT, 1);
+                    draw(m, pose, buffers.getBuffer(Fine.skin(NEEDLE)), LightTexture.FULL_BRIGHT, 1);
                     blob(pose, buffers, Vec3.ZERO, 0.34f, 0xFFCE70, 0.4f);
                 }
             }
@@ -137,6 +138,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 float t = Mth.clamp(age / e.life(), 0, 1);
                 flat(pose, buffers, RING, e.size(), 0.05f, age * 0.03f, e.edge(), 0.85f);
                 flat(pose, buffers, RING, e.size() * (2.1f - 1.1f * t), 0.07f, -age * 0.02f, e.edge(), 0.25f + 0.75f * t);
+                Flourish.ground(pose, buffers, "fx/shock", Fine.Mode.LIGHT, e.size() * (2.1f - 1.1f * t), 0.08f, 0, e.edge(), 0.6f * t);
             }
             case SPOT -> { // the lamp's light on the ground
                 flat(pose, buffers, GLOW, e.size() * 1.5f, 0.06f, 0, e.edge(), 0.85f);
@@ -150,10 +152,12 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                     m.bend();
                     pose.mulPose(Axis.YP.rotation(e.getId() * 1.7f));
                     pose.scale(k, k, k);
-                    draw(m, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SINKER)), light, 1);
-                    draw(m, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SINKER_GLOW)), LightTexture.FULL_BRIGHT, 1);
+                    draw(m, pose, buffers.getBuffer(Fine.skin(SINKER)), light, 1);
+                    draw(m, pose, buffers.getBuffer(Fine.lit(SINKER_GLOW)), LightTexture.FULL_BRIGHT, 1);
                 }
             }
+            case SEAL -> Flourish.circle(e, age, pose, buffers);
+            case STREAK -> Flourish.streak(e, age, pose, buffers);
             case ART -> art(e, age, partial, pose, buffers, lit);
             case CHAIN -> links(e, partial, pose, buffers, light);
             case TREMOR -> { // a ring going out along the floor, with fire standing on it
@@ -212,6 +216,9 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         int how = (int) e.tilt(), rgb = e.edge(), core = e.core();
         float s = e.size(), k = presence(e, age, how == Conjured.STRIKE ? 1.5f : 6), alpha = 1;
         pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, e.yRotO, e.getYRot())));
+        if (e.edge() != 0xFFFFFFFF) {
+            Flourish.round(e, age, pose, buffers);
+        }
         switch (how) {
             case Conjured.FALL -> { // it hangs there for a moment first
                 float t = Mth.clamp(age / Math.max(1, e.life() - 10f), 0, 1), up = 1 - t * t * t;
@@ -238,10 +245,10 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.5f, 0);
         boolean bright = name.equals("art_storm") || name.equals("art_flame") || name.equals("art_moon") || name.equals("art_wind");
-        RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") ? RenderType.entityTranslucent(SsBleach.id("textures/entity/" + name + ".png")) : RenderType.entityCutoutNoCull(SsBleach.id("textures/entity/" + name + ".png"));
+        RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") ? Fine.sheer(SsBleach.id("textures/entity/" + name + ".png")) : Fine.skin(SsBleach.id("textures/entity/" + name + ".png"));
         m.draw(pose, buffers.getBuffer(skin), bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") ? 0.72f : alpha);
         if (LIT_ARTS.contains(name)) {
-            m.draw(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + name + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (core >> 16 & 255) / 255f, (core >> 8 & 255) / 255f, (core & 255) / 255f, 1);
+            m.draw(pose, buffers.getBuffer(Fine.lit(SsBleach.id("textures/entity/" + name + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (core >> 16 & 255) / 255f, (core >> 8 & 255) / 255f, (core & 255) / 255f, 1);
         }
         pose.popPose();
     }
@@ -253,7 +260,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         if (m != null) {
             m.rest();
             m.bend();
-            draw(m, pose, buffers.getBuffer(RenderType.entityTranslucent(ICE)), light, alpha);
+            draw(m, pose, buffers.getBuffer(Fine.sheer(ICE)), light, alpha);
         }
     }
 
@@ -296,7 +303,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             pose.translate(0, 1.35f * (1 - s / 0.9375f), 0);
             pose.scale(s, s, s);
             // They grow clearer as they run out.
-            draw(m, pose, buffers.getBuffer(RenderType.entityTranslucent(ICE)), light, 0.45f + 0.5f * Mth.sqrt(left));
+            draw(m, pose, buffers.getBuffer(Fine.sheer(ICE)), light, 0.45f + 0.5f * Mth.sqrt(left));
         });
     }
 
@@ -318,7 +325,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             }
             pose.popPose();
         }
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(SLASH));
+        VertexConsumer out = buffers.getBuffer(Fine.lit(SLASH));
         float deep = 0.7f + w * 0.55f, tall = e.tall() * 0.55f;
         for (int sheet = -1; sheet <= 1; sheet++) {
             sheet(out, pose, w, deep, sheet * tall, e.edge(), 0.9f * fade);
@@ -330,6 +337,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         for (int sheet = -1; sheet <= 1; sheet += 2) {
             sheet(out, pose, w * 0.9f, deep * 0.5f, sheet * tall * 0.3f, e.core(), fade);
         }
+        Flourish.wave(pose, buffers, w * 1.02f, deep, tall, e.edge(), e.core(), 0.85f * fade, age);
     }
 
     private static void sheet(VertexConsumer out, PoseStack pose, float w, float deep, float high, int rgb, float alpha) {
@@ -344,7 +352,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
 
     /** One sheet of fire standing between two points on the ground. The picture has sixteen frames and runs on into its neighbours. */
     private static void flame(PoseStack pose, MultiBufferSource buffers, float x1, float z1, float x2, float z2, float h, float time, float alpha, boolean mirrored) {
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(FIRE));
+        VertexConsumer out = buffers.getBuffer(Fine.lit(FIRE));
         float t = Math.max(0, time) * 0.62f, mix = t - Mth.floor(t);
         for (int k = 0; k < 2; k++) { // two frames, one fading into the next
             int f = (Mth.floor(t) + k) & 15;
@@ -362,7 +370,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.translate(0, y, 0);
         pose.mulPose(Axis.YP.rotation(turn));
         pose.mulPose(Axis.XP.rotationDegrees(90));
-        square(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(tex)), r, rgb, alpha);
+        square(pose, buffers.getBuffer(Fine.lit(tex)), r, rgb, alpha);
         pose.popPose();
     }
 
@@ -375,7 +383,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
 
     /** A bar of light from one point to another, turned to face you. */
     private void strip(PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to, Vec3 eye, float w, int edge, int core, float alpha) {
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM));
+        VertexConsumer out = buffers.getBuffer(Fine.lit(BEAM));
         Vec3 dir = to.subtract(from).normalize();
         float[][] layers = {{2.4f, 0.55f}, {1.2f, 1}, {0.6f, 1}};
         for (int l = 0; l < 3; l++) {
@@ -413,7 +421,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         float r = e.size() * (1 - in * in * 0.86f), h = e.tall() * up * (1 - 0.25f * in);
         pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
         for (int pass = 0; pass < 2; pass++) {
-            VertexConsumer out = buffers.getBuffer(pass == 0 ? RenderType.entityTranslucent(COFFIN) : RenderType.entityTranslucentEmissive(COFFIN_GLOW));
+            VertexConsumer out = buffers.getBuffer(pass == 0 ? Fine.sheer(COFFIN) : Fine.lit(COFFIN_GLOW));
             float s = r + pass * 0.02f, a = (pass == 0 ? 1 : 0.8f + 0.2f * Mth.sin(age * 0.5f)) * gone;
             float[][] c = {{-s, -s}, {s, -s}, {s, s}, {-s, s}};
             for (int i = 0; i < 4; i++) {
@@ -445,7 +453,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             pose.pushPose();
             pose.translate(0, 1.35 - down, 0.42 + i * 0.06);
             pose.mulPose(Axis.ZP.rotation(age * (i % 2 == 0 ? 0.02f : -0.026f) / (1 + i * 0.3f)));
-            square(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(RING)), k * (0.52f + i * 0.30f), e.edge(), 0.9f * k);
+            square(pose, buffers.getBuffer(Fine.lit(RING)), k * (0.52f + i * 0.30f), e.edge(), 0.9f * k);
             pose.popPose();
         }
         pose.translate(0, 1.22 - down, -0.24);
@@ -460,7 +468,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW));
+        VertexConsumer out = buffers.getBuffer(Fine.lit(GLOW));
         for (int c = 0; c < 4; c++) {
             float x = c == 1 || c == 2 ? 1 : -1, y = c >= 2 ? 1 : -1;
             out.vertex(pose.last().pose(), x * r, y * r, 0).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (alpha * 255)).uv(x / 2 + 0.5f, 0.5f - y / 2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
@@ -473,7 +481,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
     private void links(Conjured e, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         float turn = e.turnO + Mth.wrapDegrees((e.turn() - e.turnO) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * partial, tilt = Mth.lerp(partial, e.tiltO, e.tilt()), far = Mth.lerp(partial, e.tallO, e.tall()), w = e.size();
         Vec3 dir = new Vec3(Mth.sin(turn) * Mth.cos(tilt), Mth.sin(tilt), Mth.cos(turn) * Mth.cos(tilt)), one = Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : dir.cross(new Vec3(0, 1, 0)).normalize(), two = dir.cross(one);
-        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(CHAIN));
+        VertexConsumer out = buffers.getBuffer(Fine.skin(CHAIN));
         int lit = Math.max(LightTexture.block(light), 9) << 4 | light & 0xF00000;
         float whole = w * 8; // one picture is two links
         for (float at = 0; at < far; at += whole) {
@@ -498,7 +506,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         Vec3 dir = new Vec3(Mth.sin(turn) * Mth.cos(tilt), Mth.sin(tilt), Mth.cos(turn) * Mth.cos(tilt)), to = dir.scale(far);
         Vec3 eye = entityRenderDispatcher.camera.getPosition().subtract(Mth.lerp(partial, e.xOld, e.getX()), Mth.lerp(partial, e.yOld, e.getY()), Mth.lerp(partial, e.zOld, e.getZ()));
         float k = Mth.clamp(age / 3, 0, 1) * Mth.clamp((e.life() - age) / 6f, 0, 1), throb = 1 + 0.07f * Mth.sin(age * 1.9f), w = e.size() * k * throb;
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM));
+        VertexConsumer out = buffers.getBuffer(Fine.lit(BEAM));
         int parts = Math.max(1, (int) (far / 4));
         float[][] layers = {{2.5f, 0.6f}, {1.45f, 0.95f}, {0.8f, 1}};
         for (int l = 0; l < 3; l++) {
@@ -535,8 +543,8 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partial, e.xRotO, e.getXRot())));
         pose.scale(s, s, s);
         pose.translate(0, -1, 1.4f);
-        draw(m, pose, buffers.getBuffer(RenderType.entityTranslucent(DRAGON)), LightTexture.FULL_BRIGHT, 0.95f);
-        draw(m, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(DRAGON_GLOW)), LightTexture.FULL_BRIGHT, 1);
+        draw(m, pose, buffers.getBuffer(Fine.sheer(DRAGON)), LightTexture.FULL_BRIGHT, 0.95f);
+        draw(m, pose, buffers.getBuffer(Fine.lit(DRAGON_GLOW)), LightTexture.FULL_BRIGHT, 1);
     }
 
     /** Lies on whatever ground is there, block by block. */
@@ -546,7 +554,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         if (r < 0.1f) {
             return;
         }
-        VertexConsumer out = buffers.getBuffer(hot ? RenderType.entityTranslucentEmissive(tex) : RenderType.entityTranslucent(tex));
+        VertexConsumer out = buffers.getBuffer(hot ? Fine.lit(tex) : Fine.sheer(tex));
         Matrix4f m = pose.last().pose();
         double ex = Mth.lerp(partial, e.xOld, e.getX()), ey = Mth.lerp(partial, e.yOld, e.getY()), ez = Mth.lerp(partial, e.zOld, e.getZ());
         if (hot) {

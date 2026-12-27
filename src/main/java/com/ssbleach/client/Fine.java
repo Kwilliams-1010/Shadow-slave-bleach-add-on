@@ -26,7 +26,11 @@ final class Fine extends RenderType {
         /** Laid over something. */
         CLEAR,
         /** Adds its own light, whatever the time of day. */
-        GLOW
+        GLOW,
+        /** The same, from both sides, and it doesn't flicker against what it lies on. */
+        LIGHT,
+        /** A creature's skin, and a sheer one, and light on it. */
+        SKIN, SHEER, LIT
     }
 
     private record Key(ResourceLocation at, Mode mode) {
@@ -43,6 +47,19 @@ final class Fine extends RenderType {
         return SsBleach.id("textures/fine/" + picture + ".png");
     }
 
+    /** For skins that are wrapped round a body: smooth up close, as they were from afar. */
+    static RenderType skin(ResourceLocation at) {
+        return of(at, Mode.SKIN);
+    }
+
+    static RenderType sheer(ResourceLocation at) {
+        return of(at, Mode.SHEER);
+    }
+
+    static RenderType lit(ResourceLocation at) {
+        return of(at, Mode.LIT);
+    }
+
     static RenderType of(ResourceLocation at, Mode mode) {
         if (KNOWN.putIfAbsent(at, true) == null) {
             Minecraft.getInstance().getTextureManager().register(at, new Picture(at));
@@ -56,9 +73,13 @@ final class Fine extends RenderType {
         switch (mode) {
             case SOLID -> s.setShaderState(RENDERTYPE_ENTITY_CUTOUT_SHADER).setTransparencyState(NO_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
             case CLEAR -> s.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
+            case SKIN -> s.setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER).setTransparencyState(NO_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
+            case SHEER -> s.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY);
+            case LIT -> s.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).setOverlayState(OVERLAY);
+            case LIGHT -> s.setShaderState(RENDERTYPE_EYES_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE);
             default -> s.setShaderState(RENDERTYPE_EYES_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).setLayeringState(POLYGON_OFFSET_LAYERING);
         }
-        return create("ssbleach_fine_" + mode.name().toLowerCase(java.util.Locale.ROOT), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, mode == Mode.CLEAR, s.createCompositeState(mode != Mode.GLOW));
+        return create("ssbleach_fine_" + mode.name().toLowerCase(java.util.Locale.ROOT), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, mode == Mode.CLEAR || mode == Mode.SHEER || mode == Mode.LIT, s.createCompositeState(mode != Mode.GLOW && mode != Mode.LIGHT && mode != Mode.LIT));
     }
 
     /** A picture with every smaller size made ready, so it stays smooth from any distance. */
@@ -95,8 +116,8 @@ final class Fine extends RenderType {
             }
         }
 
-        private static NativeImage[] smaller(NativeImage full) {
-            int n = Math.min(7, 31 - Integer.numberOfLeadingZeros(Math.min(full.getWidth(), full.getHeight())));
+        private NativeImage[] smaller(NativeImage full) {
+            int n = Math.min(at.getPath().startsWith("textures/fine/") ? 7 : 2, 31 - Integer.numberOfLeadingZeros(Math.min(full.getWidth(), full.getHeight())));
             NativeImage[] out = new NativeImage[n + 1];
             out[0] = full;
             for (int i = 1; i <= n; i++) {

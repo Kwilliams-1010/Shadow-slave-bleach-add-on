@@ -30,7 +30,7 @@ final class HollowRenderers {
         private final String name;
 
         Body(String name) {
-            super(RenderType::entityCutoutNoCull);
+            super(Fine::skin);
             this.name = name;
         }
 
@@ -65,7 +65,7 @@ final class HollowRenderers {
 
         Glow(RenderLayerParent<T, Body<T>> parent, String name) {
             super(parent);
-            type = RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + name + "_glow.png"));
+            type = Fine.lit(SsBleach.id("textures/entity/" + name + "_glow.png"));
         }
 
         @Override

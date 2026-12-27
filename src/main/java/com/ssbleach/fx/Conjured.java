@@ -25,7 +25,7 @@ import net.minecraftforge.network.NetworkHooks;
 /** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
 public final class Conjured extends Entity {
     public enum Kind {
-        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART;
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK;
 
         /** Follows whoever it is on. */
         boolean follows() {
@@ -49,6 +49,8 @@ public final class Conjured extends Entity {
 
     /** For drawing a beam between two ticks. */
     public float turnO, tiltO, tallO;
+    /** Only where it's drawn: whether its landing has been felt, and its sparks have flown. */
+    public boolean felt, sparked;
 
     private Predicate<Conjured> each;
     private float strength = 24;
@@ -88,7 +90,7 @@ public final class Conjured extends Entity {
 
     public boolean waits() {
         return edge() == UNPAINTED && switch (kind()) {
-            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART -> true;
+            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK -> true;
             default -> false;
         };
     }
@@ -120,6 +122,22 @@ public final class Conjured extends Entity {
         entityData.set(TURN, (float) which);
         entityData.set(TILT, (float) how);
         return painted(color, light, 0);
+    }
+
+    /** A ring on the ground, r across from the middle, with an element's sign in it (or none, past the last). */
+    public static Conjured seal(ServerLevel level, Vec3 at, double r, int element, int color, int light, float tall, int life) {
+        Conjured c = make(level, Kind.SEAL, at, 0, null, life, (float) r, null);
+        c.entityData.set(TURN, (float) element);
+        return c.painted(color, light, tall);
+    }
+
+    /** A line of light along a dash. */
+    public static void streak(ServerLevel level, Vec3 from, Vec3 to, int color, int light) {
+        Vec3 d = to.subtract(from);
+        if (d.lengthSqr() > 0.5) {
+            Conjured c = make(level, Kind.STREAK, from.add(0, 1, 0), 0, null, 11, 1, null).painted(color, light, 0);
+            c.point(d.normalize(), (float) d.length());
+        }
     }
 
     /** For beams: which way, and how far. Angles in radians, exact, since a degree is a block at this length. */
@@ -266,7 +284,7 @@ public final class Conjured extends Entity {
             case FROST, SWORD_RING, GREAT_SWORD, WAVE -> size() + 6;
             case DRAGON -> 9;
             case ART -> size() * 7 + 2;
-            case BEAM, SHAFT, SPOT, CHAIN, TREMOR -> tall() + size() + 2;
+            case BEAM, SHAFT, SPOT, CHAIN, TREMOR, STREAK, SEAL -> tall() + size() + 2;
             case FLAMES, EMBERS, EMBERS_STILL, RIPPLE, COFFIN -> size() + tall() + 2;
             default -> 4;
         });

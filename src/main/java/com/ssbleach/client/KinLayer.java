@@ -185,9 +185,9 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             m.bone("body").y += Mth.sin(age * 0.06f) * 0.35f;
         }
         m.bend();
-        m.draw(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SsBleach.id("textures/entity/" + p.mesh + ".png"))), light, over, shade * (p.tint >> 16 & 255) / 255f, shade * (p.tint >> 8 & 255) / 255f, shade * (p.tint & 255) / 255f, 1);
+        m.draw(pose, buffers.getBuffer(Fine.skin(SsBleach.id("textures/entity/" + p.mesh + ".png"))), light, over, shade * (p.tint >> 16 & 255) / 255f, shade * (p.tint >> 8 & 255) / 255f, shade * (p.tint & 255) / 255f, 1);
         if (GLOWS.computeIfAbsent(p.mesh, n -> Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + n + "_glow.png")).isPresent())) {
-            m.draw(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/" + p.mesh + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (p.glow >> 16 & 255) / 255f, (p.glow >> 8 & 255) / 255f, (p.glow & 255) / 255f, 1);
+            m.draw(pose, buffers.getBuffer(Fine.lit(SsBleach.id("textures/entity/" + p.mesh + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (p.glow >> 16 & 255) / 255f, (p.glow >> 8 & 255) / 255f, (p.glow & 255) / 255f, 1);
         }
         pose.popPose();
     }

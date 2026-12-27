@@ -87,6 +87,7 @@ public final class Release {
                 double r = 5 * size;
                 hit(sp, z, Foes.around(sp, sp.position(), r), 7 * power);
                 ring(level, dust, sp.position(), r);
+                com.ssbleach.fx.Conjured.seal(level, sp.position(), r, z.element().ordinal(), z.color(), 0xFFFFFF, 1.4f, 24);
             }
             case STEP -> {
                 Vec3 from = sp.position();
@@ -112,6 +113,7 @@ public final class Release {
                 hit(sp, z, near, 4 * power);
                 near.forEach(e -> e.knockback(1.2, sp.getX() - e.getX(), sp.getZ() - e.getZ()));
                 ring(level, dust, sp.position(), r);
+                com.ssbleach.fx.Conjured.seal(level, sp.position(), r, z.element().ordinal(), z.color(), 0xFFFFFF, 2.6f, 40);
             }
         }
         PlayerSoulApi.spend(sp, shikaiCost(z), SHIKAI);
@@ -141,6 +143,7 @@ public final class Release {
         PlayerSoulApi.setCooldown(sp, BANKAI, BANKAI_COOLDOWN);
         turn(sp, z);
         com.ssbleach.kin.Kindred.changed(sp);
+        com.ssbleach.fx.Conjured.seal(sp.serverLevel(), sp.position(), 6, z.element().ordinal(), z.color(), 0xFFFFFF, 6, 50);
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);
         sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name()).withStyle(s -> s.withColor(z.color())), true);

@@ -235,6 +235,7 @@ tx=os.path.join(root,"textures"); fd=os.path.join(tx,"fine"); shutil.rmtree(fd,i
 for f in sorted(os.listdir(tx+"/item/mesh")): settle(f"{tx}/item/mesh/{f}", f"{fd}/{f}")
 for f in sorted(os.listdir(tx+"/item")):
     if f.endswith(".png"): settle(f"{tx}/item/{f}", f"{fd}/flat/{f}"); cv2.imwrite(f"{bd}/{f}", cv2.resize(cv2.imread(f"{tx}/item/{f}",-1),(32,32),interpolation=cv2.INTER_AREA)); os.remove(f"{tx}/item/{f}")
+import fx; fx.build(root)
 cv2.imwrite(bd+"/steel.png", np.full((16,16,4),(214,206,200,255),np.uint8)); shutil.rmtree(tx+"/item/mesh")
 
 # Recipes

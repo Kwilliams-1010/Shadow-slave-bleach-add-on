@@ -29,6 +29,8 @@ public final class ClientSetup {
         bus.addListener(KinLayer::add);
         bus.addListener(ClientKin::keys);
         bus.addListener(BladeModels::ask);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::look);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::swings);
         bus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders e) -> e.register("fine", new FineModel.Loader()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("menos_forest"), new ForestSky()));

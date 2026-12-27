@@ -75,6 +75,11 @@ public final class ScreenShots {
             SpawnShots.tick(mc, ++world);
             return;
         }
+        if (mc.player != null && mc.player.isDeadOrDying()) { // left over from an earlier tour
+            mc.player.respawn();
+            mc.setScreen(null);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.gallery")) {
             Gallery.tick(mc, ++world);
             return;

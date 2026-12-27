@@ -35,6 +35,8 @@ public final class FlashStep {
         level.playSound(null, from.x, from.y, from.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.8f);
         sp.teleportTo(to.x, to.y, to.z);
         sp.resetFallDistance();
+        var own = com.ssbleach.zanpakuto.ZanpakutoItem.of(sp.getMainHandItem());
+        com.ssbleach.fx.Conjured.streak(level, from, to, own == null ? 0xBFD6FF : own.color(), 0xFFFFFF);
         level.sendParticles(Spark.glow(0xF2F4FA, 1.8f), to.x, to.y + 1, to.z, 8, 0.2, 0.5, 0.2, 0.02);
         return true;
     }

@@ -1,0 +1,330 @@
+package com.ssbleach.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.ssbleach.fx.Conjured;
+import com.ssbleach.fx.Spark;
+import com.ssbleach.zanpakuto.Zanpakuto;
+import com.ssbleach.zanpakuto.ZanpakutoItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import org.joml.Quaternionf;
+
+/** The light round a move: seals, shock rings, bursts, trails, broken ground, and the jolt you feel standing near it. Pictures by tools/fx.py. */
+final class Flourish {
+    private Flourish() {
+    }
+
+    private static final String[] SIGNS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone"};
+
+    static String seal(int element) {
+        return "fx/seal_" + (element >= 0 && element < SIGNS.length ? SIGNS[element] : "plain");
+    }
+
+    private static float out(float t) {
+        t = Mth.clamp(t, 0, 1);
+        return 1 - (1 - t) * (1 - t) * (1 - t);
+    }
+
+    // ---- shapes
+
+    private static VertexConsumer pen(MultiBufferSource b, String picture, Fine.Mode mode) {
+        return b.getBuffer(Fine.of(Fine.at(picture), mode));
+    }
+
+    private static void corner(PoseStack pose, VertexConsumer out, float x, float y, float z, float u, float v, int rgb, float a) {
+        out.vertex(pose.last().pose(), x, y, z).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (Mth.clamp(a, 0, 1) * 255)).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(), 0, 1, 0).endVertex();
+    }
+
+    /** Lying on the ground, r blocks from the middle to the rim. */
+    static void ground(PoseStack pose, MultiBufferSource b, String picture, Fine.Mode mode, float r, float y, float turn, int rgb, float a) {
+        if (a <= 0.01f || r <= 0) {
+            return;
+        }
+        VertexConsumer out = pen(b, picture, mode);
+        float c = Mth.cos(turn) * r, s = Mth.sin(turn) * r;
+        corner(pose, out, -c - s, y, -c + s, 0, 0, rgb, a);
+        corner(pose, out, -c + s, y, c + s, 0, 1, rgb, a);
+        corner(pose, out, c + s, y, c - s, 1, 1, rgb, a);
+        corner(pose, out, c - s, y, -c - s, 1, 0, rgb, a);
+    }
+
+    /** Always turned to face you. */
+    static void facing(PoseStack pose, MultiBufferSource b, String picture, float x, float y, float z, float r, float roll, int rgb, float a) {
+        if (a <= 0.01f || r <= 0) {
+            return;
+        }
+        pose.pushPose();
+        pose.translate(x, y, z);
+        undo(pose);
+        pose.mulPose(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+        pose.mulPose(Axis.ZP.rotation(roll));
+        VertexConsumer out = pen(b, picture, Fine.Mode.LIGHT);
+        corner(pose, out, -r, -r, 0, 0, 1, rgb, a);
+        corner(pose, out, r, -r, 0, 1, 1, rgb, a);
+        corner(pose, out, r, r, 0, 1, 0, rgb, a);
+        corner(pose, out, -r, r, 0, 0, 0, rgb, a);
+        pose.popPose();
+    }
+
+    /** Takes back every turn made so far, but not where it is or how big. */
+    private static void undo(PoseStack pose) {
+        pose.mulPose(pose.last().pose().getUnnormalizedRotation(new Quaternionf()).conjugate());
+    }
+
+    /** A pillar of light, w to each side and h tall, turned about its own length to face you. */
+    static void shaft(PoseStack pose, MultiBufferSource b, String picture, float w, float h, int rgb, float a) {
+        if (a <= 0.01f) {
+            return;
+        }
+        pose.pushPose();
+        undo(pose);
+        pose.mulPose(Axis.YP.rotationDegrees(-Minecraft.getInstance().gameRenderer.getMainCamera().getYRot()));
+        VertexConsumer out = pen(b, picture, Fine.Mode.LIGHT);
+        corner(pose, out, -w, 0, 0, 0, 1, rgb, a);
+        corner(pose, out, w, 0, 0, 1, 1, rgb, a);
+        corner(pose, out, w, h, 0, 1, 0, rgb, a);
+        corner(pose, out, -w, h, 0, 0, 0, rgb, a);
+        pose.popPose();
+    }
+
+    /** The moment something lands or breaks out: t from 0 to 1 over about half a second. */
+    static void impact(PoseStack pose, MultiBufferSource b, float t, float s, int rgb, int core, float a) {
+        if (t < 0 || t >= 1) {
+            return;
+        }
+        float k = out(t), fade = (1 - t) * (1 - t);
+        a *= Math.min(1, 2.2f / s); // something huge needn't blind anyone
+        s = calm(s);
+        ground(pose, b, "fx/shock", Fine.Mode.LIGHT, s * (0.5f + 3.1f * k), 0.09f, 0.4f, rgb, a * (1 - t) * 0.95f);
+        ground(pose, b, "fx/shock", Fine.Mode.LIGHT, s * (0.3f + 1.9f * k), 0.11f, 2.1f, core, a * fade * 0.7f);
+        facing(pose, b, "fx/burst", 0, s * 0.55f, 0, s * (1.2f + 1.3f * k), t * 0.5f, core, a * fade * fade);
+        facing(pose, b, "fx/soft", 0, s * 0.5f, 0, s * (2.0f + 1.4f * k), 0, rgb, a * fade * 0.7f);
+        shaft(pose, b, "fx/shaft", s * (0.9f - 0.4f * t), s * (2.4f + 2.6f * k), rgb, a * (1 - t) * 0.75f);
+    }
+
+    /** Past a certain size the light round a thing stops growing with it. */
+    private static float calm(float s) {
+        return s <= 1.8f ? s : 1.8f + (s - 1.8f) * 0.4f;
+    }
+
+    /** What it leaves: singed ground, and light in the cracks until it cools. */
+    static void broken(PoseStack pose, MultiBufferSource b, float since, float left, float s, int rgb, float turn) {
+        float fade = Mth.clamp(left / 8, 0, 1);
+        ground(pose, b, "fx/scorch", Fine.Mode.CLEAR, s * 2.1f, 0.035f, turn, 0x0A090C, 0.62f * fade);
+        ground(pose, b, "fx/cracks", Fine.Mode.LIGHT, s * 2.1f, 0.05f, turn, rgb, Mth.clamp(1.1f - since / 26, 0, 1) * fade);
+    }
+
+    // ---- what goes round the pieces that zanpakutō and offices conjure
+
+    /** Under and around, before the piece itself. The pose stands on the ground where the piece does. */
+    static void round(Conjured e, float age, PoseStack pose, MultiBufferSource b) {
+        int which = Math.floorMod((int) e.turn(), Conjured.ARTS.length), how = (int) e.tilt(), rgb = e.edge(), core = e.core();
+        float s = e.size(), left = e.life() - age, fade = Mth.clamp(left / 8, 0, 1), turn = Math.floorMod(e.getId() * 37, 63) / 10f, heft = Mth.clamp(s * 1.25f, 0.35f, 1);
+        switch (how) {
+            case Conjured.RISE -> {
+                jolt(e, age, 0, s * 0.5f);
+                broken(pose, b, age, left, s * 0.8f, rgb, turn);
+                ground(pose, b, seal(which), Fine.Mode.LIGHT, calm(s) * 2.1f * (0.35f + 0.65f * out(age / 7)), 0.07f, turn + age * 0.02f, rgb, 0.8f * fade * heft * Math.min(1, 2.6f / s));
+                impact(pose, b, age / 12, s * 0.9f, rgb, core, heft);
+            }
+            case Conjured.FALL -> {
+                float land = Math.max(1, e.life() - 10f), t = age / land;
+                if (t < 1) { // where it's going to come down, closing as it nears
+                    ground(pose, b, seal(which), Fine.Mode.LIGHT, s * 2.1f, 0.07f, turn - age * 0.03f, rgb, 0.9f * t * heft);
+                    ground(pose, b, "fx/shock", Fine.Mode.LIGHT, s * (4.6f - 2.5f * t * t), 0.09f, turn, rgb, 0.7f * t);
+                    float up = (1 - t * t * t) * s * 9;
+                    pose.pushPose();
+                    pose.translate(0, up + s * 0.8f, 0);
+                    shaft(pose, b, "fx/shaft", s * 0.8f, s * 7 * t, rgb, 0.8f * t);
+                    pose.popPose();
+                } else {
+                    jolt(e, age, land, s);
+                    broken(pose, b, age - land, left, s, rgb, turn);
+                    impact(pose, b, (age - land) / 11, s * 1.2f, rgb, core, 1);
+                }
+            }
+            case Conjured.STRIKE -> {
+                jolt(e, age, 0, s * 0.8f);
+                broken(pose, b, age * 1.6f, left, s * 0.8f, rgb, turn);
+                impact(pose, b, age / 9, s, rgb, core, 1);
+                shaft(pose, b, "fx/shaft", s * 1.6f, s * 7, rgb, 0.8f * fade * (1 - Mth.clamp(age / 10, 0, 1)));
+            }
+            default -> { // it spins: a blur of light round the edge, and a glow inside
+                boolean lies = how == Conjured.FLAT;
+                float k = Mth.clamp(age / 5, 0, 1) * fade, r = s * (lies ? 1.25f : 1.45f), y = lies ? 0 : s * 0.8f, spin = -age * (lies ? 38 : 24) * Mth.DEG_TO_RAD;
+                pose.pushPose();
+                pose.scale(-1, 1, 1);
+                ground(pose, b, "fx/arc", Fine.Mode.LIGHT, r * k, y, spin, rgb, 0.85f * k);
+                ground(pose, b, "fx/arc", Fine.Mode.LIGHT, r * 0.94f * k, y + 0.02f, spin + Mth.PI, core, 0.6f * k);
+                pose.popPose();
+                facing(pose, b, "fx/soft", 0, y, 0, r * 1.5f * k, 0, rgb, 0.34f * k);
+            }
+        }
+        if (age < 1.5f && !e.sparked) {
+            e.sparked = true;
+            sparks(e.level(), e.position(), s, which, rgb, how == Conjured.FALL || how == Conjured.FLAT ? 5 : 12 + (int) (s * 8));
+        }
+    }
+
+    /** A ring drawn on the ground when a blade is let loose, with its owner's own sign in it. */
+    static void circle(Conjured e, float age, PoseStack pose, MultiBufferSource b) {
+        float s = e.size(), left = e.life() - age, fade = Mth.clamp(left / 10, 0, 1), grow = out(age / 9), turn = Math.floorMod(e.getId() * 37, 63) / 10f;
+        jolt(e, age, 0, Math.min(1.4f, s * 0.14f));
+        ground(pose, b, seal((int) e.turn()), Fine.Mode.LIGHT, s * grow, 0.07f, turn + age * 0.012f, e.edge(), 0.95f * fade);
+        ground(pose, b, "fx/shock", Fine.Mode.LIGHT, s * 1.3f * out(age / 10), 0.09f, turn, e.core(), 1 - Mth.clamp(age / 11, 0, 1));
+        ground(pose, b, "fx/soft", Fine.Mode.LIGHT, s * 1.5f, 0.05f, 0, e.edge(), 0.5f * fade * (1 - Mth.clamp(age / 16, 0, 1) * 0.7f));
+        int n = 10;
+        for (int i = 0; i < n; i++) { // a fence of light where the ring runs, quickly gone
+            float a = Mth.TWO_PI * i / n + turn;
+            pose.pushPose();
+            pose.translate(Mth.cos(a) * s * 0.93f * grow, 0, Mth.sin(a) * s * 0.93f * grow);
+            shaft(pose, b, "fx/shaft", 0.16f + s * 0.06f, (0.8f + e.tall()) * (0.7f + 0.3f * Mth.sin(i * 2.4f)), e.edge(), 0.7f * (1 - Mth.clamp((age - 3) / 13, 0, 1)));
+            pose.popPose();
+        }
+        if (age < 1.5f && !e.sparked) {
+            e.sparked = true;
+            sparks(e.level(), e.position(), s * 0.6f, (int) e.turn(), e.edge(), 26);
+        }
+    }
+
+    /** Where somebody went too fast to see: a line of light from there to here. */
+    static void streak(Conjured e, float age, PoseStack pose, MultiBufferSource b) {
+        float t = Mth.clamp(age / e.life(), 0, 1), a = (1 - t) * (1 - t), far = e.tall();
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotation(e.turn()));
+        pose.mulPose(Axis.XP.rotation(-e.tilt()));
+        VertexConsumer out = pen(b, "fx/trail", Fine.Mode.LIGHT);
+        for (int i = 0; i < 5; i++) {
+            float y = (i - 2) * 0.36f, x = (i % 2 == 0 ? 0.12f : -0.16f), w = (i == 2 ? 0.34f : 0.14f) * (1 - t * 0.6f), from = far * (0.06f * i + t * 0.35f);
+            int rgb = i == 2 ? e.core() : e.edge();
+            for (int side = 0; side < 2; side++) { // standing and lying, so it shows from anywhere
+                float dx = side == 0 ? 0 : w, dy = side == 0 ? w : 0;
+                corner(pose, out, x - dx, y - dy, far, 0, 0, rgb, a);
+                corner(pose, out, x + dx, y + dy, far, 0, 1, rgb, a);
+                corner(pose, out, x + dx, y + dy, from, 1, 1, rgb, a);
+                corner(pose, out, x - dx, y - dy, from, 1, 0, rgb, a);
+            }
+        }
+        pose.popPose();
+    }
+
+    /** The light in a flying cut: torn along the back, and a hard line in front. The pose looks where it's going. */
+    static void wave(PoseStack pose, MultiBufferSource b, float w, float deep, float tall, int edge, int core, float a, float age) {
+        VertexConsumer out = pen(b, "fx/wave", Fine.Mode.LIGHT);
+        int n = 24;
+        for (int l = 0; l < 4; l++) {
+            float y = l == 3 ? 0 : (l - 1) * tall * 0.8f, d = l == 3 ? deep * 0.55f : deep * (l == 1 ? 1.5f : 1.15f), k = a * (l == 3 ? 0.9f : 0.6f);
+            int rgb = l == 3 ? core : edge;
+            float slip = 0.012f * Mth.sin(age * 1.7f + l * 2);
+            for (int i = 0; i < n; i++) {
+                for (int c = 0; c < 4; c++) {
+                    float u = (i + (c == 1 || c == 2 ? 1 : 0)) / (float) n, x = u * 2 - 1, v = c >= 2 ? 1 : 0, body = Mth.sqrt(Math.max(0, 1 - x * x));
+                    corner(pose, out, x * w, y * body * v, -x * x * w * 0.7f - v * d * body + 0.05f, Mth.clamp(u + slip, 0, 1), v, rgb, k);
+                }
+            }
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            facing(pose, b, "fx/star", s * w * 0.72f, 0, -w * 0.36f, 0.5f + 0.12f * w, age * 0.2f * s, core, a * 0.8f);
+        }
+        facing(pose, b, "fx/soft", 0, 0, -deep * 0.4f, w * 0.9f, 0, edge, a * 0.32f);
+    }
+
+    private static void sparks(Level level, Vec3 at, float s, int element, int rgb, int n) {
+        var r = level.random;
+        for (int i = 0; i < n; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = s * (0.3 + 0.9 * r.nextDouble()), v = 0.05 + 0.16 * r.nextDouble();
+            Spark k = switch (element) {
+                case 0 -> i % 2 == 0 ? Spark.flame(1.4f) : Spark.glow(rgb, 0.8f);
+                case 1 -> Spark.flake(rgb, 1.3f);
+                case 6 -> Spark.petal(rgb, 1.4f);
+                case 7 -> Spark.shard(rgb, 1.5f);
+                default -> Spark.glow(rgb, 0.5f + r.nextFloat() * 0.7f);
+            };
+            level.addParticle(k, at.x + Math.cos(a) * d, at.y + 0.15 + r.nextDouble() * 0.4, at.z + Math.sin(a) * d, Math.cos(a) * v, 0.08 + 0.26 * r.nextDouble(), Math.sin(a) * v);
+        }
+    }
+
+    // ---- the jolt
+
+    private static float jolt;
+    private static long joltAt;
+
+    /** Felt once, the first time it's drawn after {@code when}. */
+    private static void jolt(Conjured e, float age, float when, float power) {
+        if (age >= when && !e.felt) {
+            e.felt = true;
+            if (age < when + 4) {
+                double d = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(e.position());
+                shake((float) (power * Mth.clamp(1 - d / 26, 0, 1)));
+            }
+        }
+    }
+
+    static void shake(float power) {
+        jolt = Math.min(1.6f, Math.max(power, left()));
+        joltAt = net.minecraft.Util.getMillis();
+    }
+
+    private static float left() {
+        float t = (net.minecraft.Util.getMillis() - joltAt) / 420f;
+        return t >= 1 ? 0 : jolt * (1 - t) * (1 - t);
+    }
+
+    /** Follows the game's own slider for how much the picture may move ("Distortion Effects"). */
+    static void look(ViewportEvent.ComputeCameraAngles e) {
+        float k = left() * Minecraft.getInstance().options.screenEffectScale().get().floatValue();
+        if (k > 0.001f && !Minecraft.getInstance().isPaused()) {
+            float t = net.minecraft.Util.getMillis() % 100000 / 1000f;
+            e.setPitch(e.getPitch() + k * 0.95f * Mth.sin(t * 61));
+            e.setYaw(e.getYaw() + k * 0.7f * Mth.sin(t * 47 + 1));
+            e.setRoll(e.getRoll() + k * 0.8f * Mth.sin(t * 39 + 2));
+        }
+    }
+
+    // ---- the light a zanpakutō leaves behind when it's swung
+
+    static void swings(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 eye = e.getCamera().getPosition();
+        PoseStack pose = e.getPoseStack();
+        var buffers = mc.renderBuffers().bufferSource();
+        for (Player p : mc.level.players()) {
+            float t = p.getAttackAnim(e.getPartialTick());
+            if (t <= 0 || t >= 1 || p.isInvisible() || p.distanceToSqr(eye) > 64 * 64) {
+                continue;
+            }
+            Zanpakuto z = ZanpakutoItem.of(p.getMainHandItem());
+            if (z == null) {
+                continue;
+            }
+            int loose = ZanpakutoItem.released(p.getMainHandItem());
+            boolean mine = p == mc.player && mc.options.getCameraType().isFirstPerson();
+            float a = Mth.sin(t * Mth.PI) * (loose == 0 ? 0.42f : loose == 1 ? 0.8f : 1) * (mine ? 0.6f : 1), r = (loose == 2 ? 2.7f : loose == 1 ? 2.2f : 1.8f);
+            int way = (p.tickCount - (int) (t * 6)) / 7 % 2 == 0 ? 1 : -1;
+            pose.pushPose();
+            pose.translate(Mth.lerp(e.getPartialTick(), p.xOld, p.getX()) - eye.x, Mth.lerp(e.getPartialTick(), p.yOld, p.getY()) - eye.y + p.getBbHeight() * (mine ? 0.62f : 0.66f), Mth.lerp(e.getPartialTick(), p.zOld, p.getZ()) - eye.z);
+            pose.mulPose(Axis.YP.rotationDegrees(-p.getViewYRot(e.getPartialTick())));
+            pose.mulPose(Axis.XP.rotationDegrees(p.getViewXRot(e.getPartialTick()) * 0.8f));
+            pose.mulPose(Axis.ZP.rotationDegrees(way * 24));
+            pose.scale(way, 1, 1);
+            float turn = Mth.lerp(out(t), 3.4f, 0.1f);
+            ground(pose, buffers, "fx/arc", Fine.Mode.LIGHT, r, 0, turn, z.color(), a);
+            ground(pose, buffers, "fx/arc", Fine.Mode.LIGHT, r * 0.985f, 0.015f, turn + 0.05f, 0xFFFFFF, a * 0.6f);
+            pose.popPose();
+        }
+        buffers.endBatch(Fine.of(Fine.at("fx/arc"), Fine.Mode.LIGHT));
+    }
+}

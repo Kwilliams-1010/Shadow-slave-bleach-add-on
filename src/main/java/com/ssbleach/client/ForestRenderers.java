@@ -325,7 +325,7 @@ final class ForestRenderers {
             }, 2.1f);
             // Cracks full of fire, once its hide has split.
             addLayer(new RenderLayer<>(this) {
-                private final RenderType fire = RenderType.entityTranslucentEmissive(SsBleach.id("textures/entity/shirotsuno_wrath.png"));
+                private final RenderType fire = Fine.lit(SsBleach.id("textures/entity/shirotsuno_wrath.png"));
 
                 @Override
                 public void render(PoseStack pose, MultiBufferSource buffers, int light, Shirotsuno e, float a, float b, float c, float age, float f, float g) {

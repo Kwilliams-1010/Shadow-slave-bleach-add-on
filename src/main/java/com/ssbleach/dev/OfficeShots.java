@@ -118,6 +118,7 @@ final class OfficeShots {
             sp.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, sp.server);
             sp.getInventory().clearContent();
             PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            com.ssbleach.realm.Ladder.grant(sp, 7);
             KinProbe.become(sp, Kin.REAPER);
         });
         server(100, sp -> sp.setGameMode(GameType.SURVIVAL));

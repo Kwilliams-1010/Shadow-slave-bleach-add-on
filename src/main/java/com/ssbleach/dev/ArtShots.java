@@ -114,6 +114,8 @@ final class ArtShots {
             sp.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, sp.server);
             sp.getInventory().clearContent();
             PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            com.ssbleach.realm.Ladder.grant(sp, 7);
+            sp.serverLevel().setDayTime(13400);
             KinProbe.become(sp, Kin.REAPER);
         });
         server(100, sp -> sp.setGameMode(GameType.SURVIVAL));
