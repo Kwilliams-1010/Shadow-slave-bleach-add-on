@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CB"
+  ],
+  "key": {
+    "C": {
+      "item": "ssbleach:cloudstone"
+    },
+    "B": {
+      "item": "minecraft:black_dye"
+    }
+  },
+  "result": {
+    "item": "ssbleach:hush_stone",
+    "count": 1
+  }
+}

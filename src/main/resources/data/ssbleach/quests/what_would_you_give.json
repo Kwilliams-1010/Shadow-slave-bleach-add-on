@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9530,
+  "requires": [
+    "ssbleach:the_eleventh_name"
+  ],
+  "min_rank": "sacred",
+  "icon": "ssbleach:kotae",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "toi",
+      "text": "Answer the voice"
+    }
+  ],
+  "rewards": {
+    "coins": 1500,
+    "items": [
+      {
+        "item": "ssbleach:dawn_thread",
+        "count": 12
+      }
+    ]
+  }
+}

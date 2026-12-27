@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "ssbleach:block/dawn_turf",
+    "bottom": "ssbleach:block/cloudstone",
+    "side": "ssbleach:block/dawn_turf"
+  }
+}

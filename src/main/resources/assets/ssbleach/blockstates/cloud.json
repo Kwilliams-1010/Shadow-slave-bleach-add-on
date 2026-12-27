@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/cloud"
+      },
+      {
+        "model": "ssbleach:block/cloud",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/cloud",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/cloud",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WRW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:stripped_oak_log"
+    },
+    "R": {
+      "item": "minecraft:red_dye"
+    }
+  },
+  "result": {
+    "item": "ssbleach:red_beam",
+    "count": 2
+  }
+}

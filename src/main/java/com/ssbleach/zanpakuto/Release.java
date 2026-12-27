@@ -51,7 +51,7 @@ public final class Release {
         }
         boolean bankai = inBankai(sp);
         double size = bankai ? BANKAI_SIZE : 1;
-        float power = Power.scale(sp) * (bankai ? BANKAI_DAMAGE : 1f);
+        float power = Power.scale(sp) * (bankai ? BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f);
         ParticleOptions dust = SlashWave.dust(z.color(), 1.5f);
         ServerLevel level = sp.serverLevel();
         switch (z.style()) {
@@ -88,6 +88,9 @@ public final class Release {
             }
         }
         PlayerSoulApi.spend(sp, shikaiCost(z), SHIKAI);
+        if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
+            com.ssbleach.palace.Voice.used(sp, SHIKAI);
+        }
         int rest = bankai ? SHIKAI_COOLDOWN / 2 : SHIKAI_COOLDOWN;
         PlayerSoulApi.setCooldown(sp, SHIKAI, rest);
         sp.getCooldowns().addCooldown(sp.getMainHandItem().getItem(), rest);
@@ -110,6 +113,9 @@ public final class Release {
     }
 
     private static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {
+        if (com.ssbleach.palace.Voice.blocks(sp, what)) {
+            return false;
+        }
         if (!PlayerSoulApi.rank(sp).atLeast(rank)) {
             sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.rank", Component.translatable(rank.translationKey())), true);
             return false;

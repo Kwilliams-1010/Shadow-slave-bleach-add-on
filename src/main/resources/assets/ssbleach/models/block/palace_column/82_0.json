@@ -1,0 +1,7 @@
+{
+  "parent": "ssbleach:block/trunk/82_0",
+  "textures": {
+    "skin": "ssbleach:block/palace_column",
+    "particle": "ssbleach:block/palace_bricks"
+  }
+}

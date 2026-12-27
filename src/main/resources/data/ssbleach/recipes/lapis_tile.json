@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LPL"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:palace_bricks"
+    },
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    }
+  },
+  "result": {
+    "item": "ssbleach:lapis_tile",
+    "count": 4
+  }
+}

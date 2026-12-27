@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "ssbleach:models/block/palace/fruit.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "ssbleach:block/feast_fruit",
+    "particle": "ssbleach:block/feast_basket"
+  }
+}

@@ -42,7 +42,7 @@ public final class Townsfolk extends PathfinderMob {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 40).add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.KNOCKBACK_RESISTANCE, 1);
     }
 
-    void settle(Town.Post p) {
+    public void settle(Town.Post p) {
         post = p.id();
         place = p.at();
         faces = p.yaw();

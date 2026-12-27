@@ -141,6 +141,12 @@ final class SkinnedMesh {
         }
     }
 
+    /** Moves the pose to a place on a bone, given from its joint, in the model's own small units. Call after bend(). */
+    void follow(String name, PoseStack pose, float x, float y, float z) {
+        Bone b = bone(name);
+        pose.mulPoseMatrix(new Matrix4f().scale(1 / 16f).mul(b.at).translate(b.px + x, b.py + y, b.pz + z).scale(16));
+    }
+
     void draw(PoseStack pose, VertexConsumer out, int light, int overlay, float r, float g, float b, float a) {
         Matrix4f m = pose.last().pose();
         Matrix3f nm = pose.last().normal();

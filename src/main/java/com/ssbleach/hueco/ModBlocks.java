@@ -102,6 +102,33 @@ public final class ModBlocks {
     public static final RegistryObject<Block> WATCH_BELL = BLOCKS.register("watch_bell", () -> new com.ssbleach.watch.WatchBell(Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).noOcclusion()));
     public static final RegistryObject<Block> GREAT_LENS = BLOCKS.register("great_lens", () -> new Lantern(Block.box(0, 0, 0, 16, 24, 16), Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1, 3600000).noLootTable().sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 15)));
 
+    // The Falling Palace
+    public static final RegistryObject<Block> CLOUDSTONE = add("cloudstone", () -> new Block(stone().mapColor(MapColor.SAND)));
+    public static final RegistryObject<Block> PALACE_BRICKS = add("palace_bricks", () -> new Block(stone().mapColor(MapColor.QUARTZ)));
+    public static final RegistryObject<Block> PALACE_SLAB = add("palace_brick_slab", () -> new SlabBlock(stone().mapColor(MapColor.QUARTZ)));
+    public static final RegistryObject<Block> PALACE_FLOOR = add("palace_floor", () -> new Block(stone().mapColor(MapColor.QUARTZ)));
+    public static final RegistryObject<Block> LAPIS_TILE = add("lapis_tile", () -> new Block(stone().mapColor(MapColor.LAPIS).sound(SoundType.DEEPSLATE_TILES)));
+    public static final RegistryObject<Block> GILDED_TRIM = add("gilded_trim", () -> new Block(stone().mapColor(MapColor.GOLD).sound(SoundType.METAL)));
+    public static final RegistryObject<Block> DAWN_GLASS = add("dawn_glass", () -> new net.minecraft.world.level.block.GlassBlock(Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6f).sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
+    public static final RegistryObject<Block> DAWN_LAMP = add("dawn_lamp", () -> new Block(stone().mapColor(MapColor.GOLD).sound(SoundType.GLASS).lightLevel(s -> 15)));
+    public static final RegistryObject<Block> DAWN_TURF = add("dawn_turf", () -> new Block(Properties.of().mapColor(MapColor.GOLD).strength(0.6f).sound(SoundType.GRASS)));
+    public static final RegistryObject<Block> RED_BEAM = add("red_beam", () -> new Block(wood().mapColor(MapColor.COLOR_RED)));
+    public static final RegistryObject<Block> CLOUD = add("cloud", () -> new com.ssbleach.palace.CloudBlock(Properties.of().mapColor(MapColor.SNOW).strength(0.3f).sound(SoundType.WOOL)));
+    public static final RegistryObject<Block> PAPER_WALL = add("paper_wall", () -> new Block(cloth().mapColor(MapColor.SNOW)));
+    public static final RegistryObject<Block> PAPER_FLOOR = add("paper_floor", () -> new Block(stone().mapColor(MapColor.SNOW)));
+    public static final RegistryObject<Block> HUSH_STONE = add("hush_stone", () -> new Block(stone().mapColor(MapColor.COLOR_BLACK)));
+    public static final RegistryObject<Block> CLOTH_RED = add("royal_cloth_red", () -> new Block(cloth().mapColor(MapColor.COLOR_RED)));
+    public static final RegistryObject<Block> CLOTH_BLUE = add("royal_cloth_blue", () -> new Block(cloth().mapColor(MapColor.COLOR_BLUE)));
+    public static final RegistryObject<Block> CLOTH_GOLD = add("royal_cloth_gold", () -> new Block(cloth().mapColor(MapColor.GOLD)));
+    public static final RegistryObject<Block> CLOTH_WHITE = add("royal_cloth_white", () -> new Block(cloth().mapColor(MapColor.SNOW)));
+    public static final RegistryObject<Block> CLOTH_BLACK = add("royal_cloth_black", () -> new Block(cloth().mapColor(MapColor.COLOR_BLACK)));
+    public static final RegistryObject<Block> WARM_SPRING = BLOCKS.register("warm_spring", () -> new com.ssbleach.palace.Spring(true, Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(-1, 3600000).noLootTable().sound(SoundType.SLIME_BLOCK).noCollission().noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).lightLevel(s -> 8)));
+    public static final RegistryObject<Block> COLD_SPRING = BLOCKS.register("cold_spring", () -> new com.ssbleach.palace.Spring(false, Properties.of().mapColor(MapColor.ICE).strength(-1, 3600000).noLootTable().sound(SoundType.SLIME_BLOCK).noCollission().noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).lightLevel(s -> 6)));
+    public static final RegistryObject<Block> LOOM_CLOTH = BLOCKS.register("loom_cloth", () -> new com.ssbleach.palace.Cloth(Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.WOOL).noOcclusion().lightLevel(s -> 6)));
+    public static final RegistryObject<Block> FEAST_BASKET = BLOCKS.register("feast_basket", () -> new com.ssbleach.palace.Basket(Properties.of().mapColor(MapColor.WOOD).strength(-1, 3600000).noLootTable().sound(SoundType.BAMBOO).noOcclusion().lightLevel(s -> 9)));
+    public static final RegistryObject<Block> PALACE_SEAL = BLOCKS.register("palace_seal", () -> new com.ssbleach.palace.Seal(Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).lightLevel(s -> 9)));
+    public static final RegistryObject<Block> PALACE_COLUMN = BLOCKS.register("palace_column", () -> new com.ssbleach.forest.MenosTrunk(stone().mapColor(MapColor.QUARTZ).noOcclusion()));
+
     // The Plummet
     public static final RegistryObject<Block> CINDER_ROCK = add("cinder_rock", () -> new Block(stone().mapColor(MapColor.TERRACOTTA_BLACK)));
     public static final RegistryObject<Block> BONE_ROCK = add("bone_rock", () -> new Block(stone().mapColor(MapColor.TERRACOTTA_BLACK)));

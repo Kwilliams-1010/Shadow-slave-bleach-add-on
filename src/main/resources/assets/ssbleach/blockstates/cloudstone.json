@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/cloudstone"
+      },
+      {
+        "model": "ssbleach:block/cloudstone",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/cloudstone",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/cloudstone",
+        "y": 270
+      }
+    ]
+  }
+}

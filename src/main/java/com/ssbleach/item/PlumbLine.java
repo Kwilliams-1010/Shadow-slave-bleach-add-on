@@ -33,6 +33,11 @@ public final class PlumbLine extends Item {
         super(p);
     }
 
+    /** Sneak with it in the Plummet and it swings the other way: up the chains. From up there it leads home. */
+    private static boolean goesUp(ServerPlayer sp) {
+        return sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL || sp.level().dimension() == Plummet.LEVEL && sp.isShiftKeyDown();
+    }
+
     @Override
     public int getUseDuration(ItemStack s) {
         return DROP;
@@ -47,7 +52,9 @@ public final class PlumbLine extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack s = p.getItemInHand(hand);
         if (p instanceof ServerPlayer sp) {
-            String no = Plummet.refuses(sp);
+            boolean up = goesUp(sp);
+            String no = up ? com.ssbleach.palace.Palace.refuses(sp) : Plummet.refuses(sp);
+            s.getOrCreateTag().putBoolean("up", up && sp.level().dimension() == Plummet.LEVEL);
             if (no != null) {
                 sp.displayClientMessage(Component.translatable(no), true);
                 return InteractionResultHolder.fail(s);
@@ -76,7 +83,11 @@ public final class PlumbLine extends Item {
     public ItemStack finishUsingItem(ItemStack s, Level level, LivingEntity who) {
         if (who instanceof ServerPlayer sp) {
             sp.getCooldowns().addCooldown(this, REST);
-            Plummet.cross(sp);
+            if (s.hasTag() && s.getTag().getBoolean("up") || goesUp(sp)) {
+                com.ssbleach.palace.Palace.climb(sp);
+            } else {
+                Plummet.cross(sp);
+            }
         }
         return s;
     }

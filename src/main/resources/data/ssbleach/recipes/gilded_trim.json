@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GPG"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:palace_bricks"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "item": "ssbleach:gilded_trim",
+    "count": 3
+  }
+}

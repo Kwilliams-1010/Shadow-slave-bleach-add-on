@@ -10,7 +10,7 @@
           "lines": [
             "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
             "",
-            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
+            "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, all five Aspects with their Bankai and Memories (Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen), and a zanpakutō of your own. More realms come later.",
             "",
             "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
           ]
@@ -77,7 +77,7 @@
             "",
             "The steel comes from the Court of Zero, and the silver from the Long Watch.",
             "",
-            "**Rivets:** once you've been to the Plummet he can also rivet the robes you're wearing. Each piece takes two rounds, and each round adds 1 armor and 1 toughness. First 4 Fetter Iron, then 8 Fetter Iron and 3 Watch Silver.",
+            "**Rivets:** once you've been to the Plummet he can also rivet the robes you're wearing. Each piece takes three rounds, and each round adds 1 armor and 1 toughness. First 4 Fetter Iron, then 8 Fetter Iron and 3 Watch Silver.",
             "",
             "For 8 Reishi Dust he'll cut it a new guard, wrap and engraving. The name and color stay."
           ]
@@ -455,7 +455,120 @@
           "title": "What It Leaves",
           "lines": [
             "- **Deadweight:** throw it with right-click for 12 essence. It drags people to you, and drags you to walls and to anything too big to move.",
-            "- **Fetter Iron:** Old Tetsu can **rivet** the robes you're wearing, two rounds for each piece. Each round adds 1 armor and 1 toughness. First 4 iron, then 8 iron and 3 Watch Silver."
+            "- **Fetter Iron:** Old Tetsu can **rivet** the robes you're wearing, up to three rounds for each piece. Each round adds 1 armor and 1 toughness. First 4 iron, then 8 iron and 3 Watch Silver, then 6 Dawn Thread (from the Falling Palace) and 6 iron."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_palace",
+      "title": "The Falling Palace",
+      "icon": "ssbleach:kotae",
+      "entries": [
+        {
+          "title": "Up the Chains",
+          "lines": [
+            "The chains Omoshi was holding go **up**, to a castle in the sky. This is the last place in the story.",
+            "",
+            "You need to have **beaten Omoshi** and be **Sacred**. Go to the Plummet, **sneak**, and hold right-click with the **Plumb Line**. Use it again up there to go home.",
+            "",
+            "If you fall off, the wind puts you back. It hurts a little."
+          ]
+        },
+        {
+          "title": "Five Keepers",
+          "lines": [
+            "Five bridges lead to five islands. Each has a keeper with a trial, and you can do them **in any order**. The great door lets you through when all five have vouched for you. Everybody on the island when it starts takes part, and everybody still there at the end passes.",
+            "",
+            "What each one gives you is **for good**, and you can do them again for fun."
+          ]
+        },
+        {
+          "title": "Yuna's Springs",
+          "lines": [
+            "Three waves of Murmurs, in the steam.",
+            "",
+            "- **Burning?** Get in a **cold** pool (blue).",
+            "- **Freezing?** Get in a **hot** pool (orange).",
+            "- You have eight seconds before it starts to hurt. Sitting for a second cures it.",
+            "",
+            "**Reward:** staying transformed costs a quarter less essence."
+          ]
+        },
+        {
+          "title": "Dama's Kitchen",
+          "lines": [
+            "Six baskets, 85 seconds. At least four are up on the roofs. Look for gold smoke.",
+            "",
+            "Take the steps to the lowest roof, then follow the planks. Bring them all back to the red table.",
+            "",
+            "**Reward:** 6 more health."
+          ]
+        },
+        {
+          "title": "Kanagu's Forge",
+          "lines": [
+            "Hold your weapon and ask. You'll fight a **Reflection** holding the same thing. The stronger your weapon, the stronger it is.",
+            "",
+            "- **Three cuts:** the third is the hard one.",
+            "- **Lunge:** step sideways.",
+            "- **Guard:** gold sparks. Don't hit it from the front, or it hits back. Go round, or wait.",
+            "",
+            "**Reward:** your zanpakutō reaches its **last shape**: +4 damage, and its Shikai hits a quarter harder."
+          ]
+        },
+        {
+          "title": "Orie's Loom",
+          "lines": [
+            "Climb the cloth to the top in three minutes. There are three sets of sheets, and one set is always wound in. A sheet turns **thin** just before it goes.",
+            "",
+            "Falling doesn't hurt, but you start again from the bottom.",
+            "",
+            "**Reward:** the **Cloak of Five Threads**. You fall slowly, and it does everything the captain's haori does."
+          ]
+        },
+        {
+          "title": "The Quiet Room",
+          "lines": [
+            "Three waves of Murmurs with **no abilities, no transformations and no Shikai**. Bring a good weapon and something to eat.",
+            "",
+            "**Reward:** 15% more damage while you're transformed."
+          ]
+        },
+        {
+          "title": "Murmurs",
+          "lines": [
+            "What's left of people who said yes to the voice (Cursed). **The mouth is the weak spot.**",
+            "",
+            "- **One very hard hit splits it into two smaller ones.** Several lighter hits don't.",
+            "- **Claw:** quick. Step back.",
+            "- **Wail:** a ring on the floor, then a scream that slows and weakens you. Leave the ring.",
+            "- **Rush:** it leans back first. Step aside.",
+            "",
+            "They drop **Dawn Thread**."
+          ]
+        },
+        {
+          "title": "Toi, Who Asks",
+          "lines": [
+            "It's in the king's room, past the library. The light in its chest is the weak spot, and its robe softens everything else.",
+            "",
+            "- **It takes the ability you use most.** You can't use it for 45 seconds. **Break the light it's holding** and you get it back, and it falls open for six seconds. Hit it then.",
+            "- So **don't lean on one ability**.",
+            "- **Hands:** rings under your feet, one after another. Keep moving.",
+            "- **The line:** low across the room. Jump it, or get behind a column.",
+            "- **Small lights:** they turn slowly. Step aside late.",
+            "- **Below half health:** three rings from its crown. **Jump each one.** Then everything goes quiet: **get into one of the three lit circles**.",
+            "",
+            "It can't be killed by hitting it. When it kneels it will ask you something. **Click an answer in the chat.** None of them is wrong."
+          ]
+        },
+        {
+          "title": "What It Leaves",
+          "lines": [
+            "- **Kotae:** the king's sword, a Memory. You're faster and a little tougher with it in your hand.",
+            "- **Remembering Glass:** fight anybody you've beaten again. Sneak and right-click to choose, right-click to begin. It costs 40 essence and needs open ground.",
+            "- **Dawn Thread:** Old Tetsu can work it into your robes as a third round of rivets."
           ]
         }
       ]

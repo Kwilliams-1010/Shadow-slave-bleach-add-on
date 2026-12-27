@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "ssbleach:block/palace/basket"
+      }
+    },
+    {
+      "apply": {
+        "model": "ssbleach:block/palace/fruit"
+      }
+    }
+  ]
+}

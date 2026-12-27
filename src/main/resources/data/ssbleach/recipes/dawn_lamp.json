@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GNG",
+    "NLN",
+    "GNG"
+  ],
+  "key": {
+    "G": {
+      "item": "ssbleach:dawn_glass"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "L": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "item": "ssbleach:dawn_lamp",
+    "count": 2
+  }
+}

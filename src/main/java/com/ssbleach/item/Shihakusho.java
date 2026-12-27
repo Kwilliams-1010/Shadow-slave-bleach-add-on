@@ -86,7 +86,7 @@ public final class Shihakusho extends ArmorItem {
     }
 
     /** How many times Tetsu can rivet one piece, and what each time adds to its armor and toughness. */
-    public static final int MOST_RIVETS = 2;
+    public static final int MOST_RIVETS = 3;
     private static final String RIVETS = "ssbleach_rivets";
 
     private final boolean haori;
@@ -101,7 +101,23 @@ public final class Shihakusho extends ArmorItem {
     }
 
     public static boolean wearsHaori(LivingEntity e) {
-        return e.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.CAPTAINS_HAORI.get());
+        return e.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.CAPTAINS_HAORI.get()) || wearsCloak(e);
+    }
+
+    public static boolean wearsCloak(LivingEntity e) {
+        return e.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.CLOAK_OF_THREADS.get());
+    }
+
+    /** The cloak lets you down gently. Hold sneak to drop. */
+    @SubscribeEvent
+    public static void onTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
+        LivingEntity w = e.getEntity();
+        if (w instanceof net.minecraft.world.entity.player.Player p && wearsCloak(p) && !p.onGround() && !p.isShiftKeyDown() && !p.getAbilities().flying && !p.isFallFlying() && !p.isInWater() && p.getDeltaMovement().y < 0) {
+            if (p.getDeltaMovement().y < -0.16) {
+                p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1).add(0, Math.max(-0.16, p.getDeltaMovement().y * 0.8), 0));
+            }
+            p.resetFallDistance();
+        }
     }
 
     public static int rivets(ItemStack s) {
@@ -138,7 +154,7 @@ public final class Shihakusho extends ArmorItem {
 
     @Override
     public String getArmorTexture(ItemStack s, Entity e, EquipmentSlot slot, @Nullable String type) {
-        return "ssbleach:textures/models/armor/" + (haori ? "haori" : slot == EquipmentSlot.LEGS ? "hakama" : "robe") + ".png";
+        return "ssbleach:textures/models/armor/" + (s.is(ModItems.CLOAK_OF_THREADS.get()) ? "cloak" : haori ? "haori" : slot == EquipmentSlot.LEGS ? "hakama" : "robe") + ".png";
     }
 
     @Override
@@ -149,7 +165,7 @@ public final class Shihakusho extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
         if (haori) {
-            out.add(Component.translatable("item.ssbleach.captains_haori.desc").withStyle(ChatFormatting.BLUE));
+            out.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.BLUE));
         }
         if (rivets(s) > 0) {
             out.add(Component.translatable("item.ssbleach.shihakusho.rivets", rivets(s), MOST_RIVETS).withStyle(ChatFormatting.GOLD));

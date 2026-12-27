@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/warm_spring"
+      },
+      {
+        "model": "ssbleach:block/warm_spring",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/warm_spring",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/warm_spring",
+        "y": 270
+      }
+    ]
+  }
+}

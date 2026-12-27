@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "ssbleach:palace_bricks"
+    }
+  },
+  "result": {
+    "item": "ssbleach:palace_brick_slab",
+    "count": 6
+  }
+}

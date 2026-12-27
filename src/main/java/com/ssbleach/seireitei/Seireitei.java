@@ -39,7 +39,7 @@ public final class Seireitei {
 
     public static String refuses(ServerPlayer sp) {
         ResourceKey<Level> d = sp.level().dimension();
-        return d == LEVEL || d == Level.OVERWORLD || d == HuecoMundo.LEVEL || d == com.ssbleach.watch.LongWatch.LEVEL || d == com.ssbleach.plummet.Plummet.LEVEL ? null : "item.ssbleach.hell_butterfly.not_here";
+        return d == LEVEL || d == Level.OVERWORLD || d == HuecoMundo.LEVEL || d == com.ssbleach.watch.LongWatch.LEVEL || d == com.ssbleach.plummet.Plummet.LEVEL || d == com.ssbleach.palace.Palace.LEVEL ? null : "item.ssbleach.hell_butterfly.not_here";
     }
 
     /** Follows the butterfly to the town, or home from it. */
@@ -65,7 +65,7 @@ public final class Seireitei {
 
     /** The town's walls and everything in them, up to the sky, and the Court of Zero. */
     public static boolean guarded(Level level, BlockPos at) {
-        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4) || com.ssbleach.court.CourtOfZero.guarded(level, at) || com.ssbleach.watch.LongWatch.guarded(level, at) || level.dimension() == com.ssbleach.seam.Seam.LEVEL || com.ssbleach.plummet.Plummet.guarded(level, at);
+        return level.dimension() == LEVEL && Town.inside(at.getX(), at.getZ(), 4) || com.ssbleach.court.CourtOfZero.guarded(level, at) || com.ssbleach.watch.LongWatch.guarded(level, at) || level.dimension() == com.ssbleach.seam.Seam.LEVEL || com.ssbleach.plummet.Plummet.guarded(level, at) || com.ssbleach.palace.Palace.guarded(level, at);
     }
 
     private static boolean mayBuild(Entity e) {

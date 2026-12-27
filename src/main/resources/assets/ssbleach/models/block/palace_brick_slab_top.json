@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "ssbleach:block/palace_bricks",
+    "top": "ssbleach:block/palace_bricks",
+    "side": "ssbleach:block/palace_bricks"
+  }
+}

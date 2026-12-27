@@ -53,7 +53,7 @@ final class FolkRenderers {
             mesh.bone("head").xRot = pitch * 0.8f + breath * 0.012f;
             mesh.bone("chest").xRot = breath * 0.012f;
             mesh.bone("chest").yRot = yaw * 0.12f;
-            boolean kimono = e.role() == Role.ARCHIVIST || e.role() == Role.TOWNSWOMAN;
+            boolean kimono = e.role() == Role.ARCHIVIST || e.role() == Role.TOWNSWOMAN || e.role() == Role.SPRINGS || e.role() == Role.LOOM || e.role() == Role.QUIET;
             float step = kimono ? 0.22f : 0.6f;
             for (int s = 0; s < 2; s++) {
                 String side = s == 0 ? "right" : "left";
@@ -69,11 +69,11 @@ final class FolkRenderers {
                     mesh.bone("left_fore").xRot = -0.55f;
                     mesh.bone("left_arm").xRot = 0.16f;
                 }
-                case ARCHIVIST -> {
+                case ARCHIVIST, ELEVENTH -> {
                     mesh.bone("left_arm").xRot = -0.28f;
                     mesh.bone("left_fore").xRot = -0.75f;
                 }
-                case SMITH -> {
+                case SMITH, FORGE -> {
                     // Raises the hammer now and then, and brings it down when he works for you.
                     float hit = attackTime > 0 ? Mth.sin(Mth.sqrt(attackTime) * Mth.PI) : 0;
                     mesh.bone("right_arm").xRot = -0.35f - 1.5f * hit;

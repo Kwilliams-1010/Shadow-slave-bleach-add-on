@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ssbleach:block/dawn_turf"
+      },
+      {
+        "model": "ssbleach:block/dawn_turf",
+        "y": 90
+      },
+      {
+        "model": "ssbleach:block/dawn_turf",
+        "y": 180
+      },
+      {
+        "model": "ssbleach:block/dawn_turf",
+        "y": 270
+      }
+    ]
+  }
+}

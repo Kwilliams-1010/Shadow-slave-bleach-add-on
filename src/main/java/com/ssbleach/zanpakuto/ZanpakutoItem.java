@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 
 /** The sword itself. Everything that makes it one player's own is in its tag. */
 public final class ZanpakutoItem extends SwordItem {
-    private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps";
+    private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps", FINAL = "final";
     private static final UUID SPEED_ID = UUID.fromString("0c6c4c54-52a5-4dbb-9d4b-6f5f1d5a7c11");
 
     public ZanpakutoItem(Properties p) {
@@ -44,12 +44,31 @@ public final class ZanpakutoItem extends SwordItem {
         t.putString(OWNER_NAME, owner.getGameProfile().getName());
         t.putInt(SERIAL, serial);
         t.putInt(STEPS, Power.steps(owner));
+        t.putBoolean(FINAL, com.ssbleach.realm.Realms.done(owner, com.ssbleach.palace.Trials.FORGE));
         return s;
     }
 
     /** The same sword after a smith has worked on it. */
     static void rewrite(ItemStack s, Zanpakuto z) {
         s.getOrCreateTag().put(BLADE, write(z));
+    }
+
+    /** Kanagu's trial brings a blade to its last shape. */
+    public static boolean finished(ItemStack s) {
+        return s.getItem() instanceof ZanpakutoItem && s.hasTag() && s.getTag().getBoolean(FINAL);
+    }
+
+    public static void finishAll(ServerPlayer p) {
+        for (ItemStack s : p.getInventory().items) {
+            if (ownedBy(s, p)) {
+                s.getTag().putBoolean(FINAL, true);
+            }
+        }
+    }
+
+    @Override
+    public boolean isFoil(ItemStack s) {
+        return finished(s) || super.isFoil(s);
     }
 
     static CompoundTag write(Zanpakuto z) {
@@ -106,6 +125,9 @@ public final class ZanpakutoItem extends SwordItem {
             if (s.getTag().getInt(STEPS) != steps) {
                 s.getTag().putInt(STEPS, steps);
             }
+            if (!finished(s) && holder instanceof ServerPlayer sp && com.ssbleach.realm.Realms.done(sp, com.ssbleach.palace.Trials.FORGE)) {
+                s.getTag().putBoolean(FINAL, true);
+            }
         }
     }
 
@@ -143,7 +165,7 @@ public final class ZanpakutoItem extends SwordItem {
             return super.getAttributeModifiers(slot, s);
         }
         // 7 damage at Dormant, plus the forging's luck, the Heavy trait and one for each rank after.
-        double damage = 6 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS);
+        double damage = 6 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS) + (finished(s) ? com.ssbleach.palace.Voice.EDGE : 0);
         ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
         b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Zanpakuto damage", damage, Operation.ADDITION));
         b.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Zanpakuto speed", -2.4, Operation.ADDITION));
@@ -183,6 +205,9 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable(z.element().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.trait().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable("zanpakuto.ssbleach.bankai").withStyle(ChatFormatting.DARK_GRAY));
+        if (finished(s)) {
+            out.add(Component.translatable("zanpakuto.ssbleach.final").withStyle(ChatFormatting.GOLD));
+        }
         if (z.temper() > 0) {
             out.add(Component.translatable("zanpakuto.ssbleach.temper", z.temper()).withStyle(ChatFormatting.GOLD));
         }

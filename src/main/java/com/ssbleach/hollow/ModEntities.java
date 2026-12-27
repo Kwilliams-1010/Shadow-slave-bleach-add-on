@@ -39,6 +39,11 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Wakeful>> WAKEFUL = TYPES.register("wakeful", () -> EntityType.Builder.<Wakeful>of(Wakeful::new, MobCategory.MONSTER).sized(0.7f, 2.2f).clientTrackingRange(10).updateInterval(2).build("wakeful"));
     public static final RegistryObject<EntityType<Meridian>> MERIDIAN = TYPES.register("meridian", () -> EntityType.Builder.<Meridian>of(Meridian::new, MobCategory.MONSTER).sized(1, 3.5f).clientTrackingRange(12).updateInterval(1).fireImmune().build("meridian"));
 
+    // The Falling Palace
+    public static final RegistryObject<EntityType<Murmur>> MURMUR = TYPES.register("murmur", () -> EntityType.Builder.<Murmur>of(Murmur::new, MobCategory.MONSTER).sized(0.85f, 2.1f).clientTrackingRange(10).updateInterval(2).fireImmune().build("murmur"));
+    public static final RegistryObject<EntityType<Reflection>> REFLECTION = TYPES.register("reflection", () -> EntityType.Builder.<Reflection>of(Reflection::new, MobCategory.MONSTER).sized(0.7f, 1.95f).clientTrackingRange(10).updateInterval(1).fireImmune().build("reflection"));
+    public static final RegistryObject<EntityType<Toi>> TOI = TYPES.register("toi", () -> EntityType.Builder.<Toi>of(Toi::new, MobCategory.MONSTER).sized(2.7f, 7.2f).clientTrackingRange(14).updateInterval(1).fireImmune().build("toi"));
+
     // The Plummet
     public static final RegistryObject<EntityType<Tethered>> TETHERED = TYPES.register("tethered", () -> EntityType.Builder.<Tethered>of(Tethered::new, MobCategory.MONSTER).sized(0.9f, 2.45f).clientTrackingRange(10).updateInterval(2).fireImmune().build("tethered"));
     public static final RegistryObject<EntityType<Omoshi>> OMOSHI = TYPES.register("omoshi", () -> EntityType.Builder.<Omoshi>of(Omoshi::new, MobCategory.MONSTER).sized(6.5f, 11).clientTrackingRange(14).updateInterval(1).fireImmune().build("omoshi"));
@@ -66,6 +71,9 @@ public final class ModEntities {
             e.put(MERIDIAN.get(), Meridian.attributes().build());
             e.put(TETHERED.get(), Tethered.attributes().build());
             e.put(OMOSHI.get(), Omoshi.attributes().build());
+            e.put(MURMUR.get(), Murmur.attributes().build());
+            e.put(REFLECTION.get(), Reflection.attributes().build());
+            e.put(TOI.get(), Toi.attributes().build());
             e.put(DECOY.get(), com.ssbleach.captain.Decoy.attributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());
             e.put(STRAW_DUMMY.get(), StrawDummy.attributes().build());

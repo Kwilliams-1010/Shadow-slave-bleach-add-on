@@ -25,7 +25,7 @@ public final class RobeClient implements IClientItemExtensions {
 
     @Override
     public HumanoidModel<?> getHumanoidArmorModel(LivingEntity who, ItemStack s, EquipmentSlot slot, HumanoidModel<?> original) {
-        RobeModel m = s.is(ModItems.CAPTAINS_HAORI.get()) ? haori : slot == EquipmentSlot.LEGS ? hakama : robe;
+        RobeModel m = s.is(ModItems.CAPTAINS_HAORI.get()) || s.is(ModItems.CLOAK_OF_THREADS.get()) ? haori : slot == EquipmentSlot.LEGS ? hakama : robe;
         return m == null ? original : m;
     }
 }

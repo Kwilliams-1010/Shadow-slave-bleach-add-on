@@ -40,6 +40,7 @@ public final class ModFeatures {
     public static final RegistryObject<Feature<?>> SEAM = FEATURES.register("the_seam", com.ssbleach.seam.SeamFeature::new);
     public static final RegistryObject<Feature<?>> WATCH = FEATURES.register("long_watch", com.ssbleach.watch.WatchFeature::new);
 
+    public static final RegistryObject<Feature<?>> PALACE = FEATURES.register("falling_palace", com.ssbleach.palace.SkyFeature::new);
     public static final RegistryObject<Feature<?>> PLUMMET = FEATURES.register("the_plummet", com.ssbleach.plummet.ShaftFeature::new);
 
     private ModFeatures() {

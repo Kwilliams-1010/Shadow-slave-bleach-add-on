@@ -1,0 +1,20 @@
+{
+  "type": "story",
+  "order": 9520,
+  "requires": [
+    "ssbleach:five_keepers"
+  ],
+  "min_rank": "sacred",
+  "icon": "minecraft:lantern",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "met_eleventh",
+      "text": "Find the eleventh name"
+    }
+  ],
+  "rewards": {
+    "coins": 300
+  }
+}

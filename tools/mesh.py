@@ -207,6 +207,8 @@ def glyph(d, element, r):
         P("M 0 -0.85 L 0.5 0 L 0 0.85 L -0.5 0 Z", 0.1); P("M 0.28 -0.85 L 0.78 0 L 0.28 0.85", 0.07); P("M -0.28 -0.85 L -0.78 0 L -0.28 0.85", 0.07); P("M -0.2 0.05 L 0.18 -0.36", 0.07)
     elif element == "antler":
         P("M -0.95 0.1 C -0.4 0.3 0.3 0.2 1 -0.35", 0.13); P("M -0.45 0.2 L -0.15 -0.5", 0.1); P("M 0.05 0.2 L 0.4 0.75", 0.1); P("M 0.35 0.05 L 0.55 -0.65", 0.08)
+    elif element == "answer":                                                                           # an open ring with something resting in it
+        P("M 0.62 -0.62 C 0.2 -1.02 -0.55 -0.9 -0.82 -0.3 C -1.05 0.35 -0.6 0.95 0.05 0.95 C 0.55 0.93 0.92 0.55 0.93 0.05", 0.12); P("M -0.35 0.12 C -0.2 0.42 0.25 0.42 0.42 0.1", 0.11); d.circle(0.05, -0.14, 0.17).fill((255,255,255), (255,255,255)); P("M 0.78 -0.34 L 1.02 -0.56", 0.09)
     elif element == "tally":
         for x in (-0.66, -0.26, 0.14, 0.54): P(f"M {x} -0.72 L {x+0.05} 0.72", 0.12)
         P("M -0.98 0.5 L 0.92 -0.5", 0.13)
@@ -290,7 +292,7 @@ def icons(out):
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
     for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
     for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
-ITEMS = {"garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "watch_silver": 2.2, "fetter_iron": 1.7, "plumb_line": 1.3, "deadweight": 1.7, "sleepless": 0.9, "sleepless_drawn_0": 0.9, "sleepless_drawn_1": 0.9, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+ITEMS = {"dawn_thread": 2.2, "remembering_glass": 1.3, "cloak_of_threads": 1.4, "garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "watch_silver": 2.2, "fetter_iron": 1.7, "plumb_line": 1.3, "deadweight": 1.7, "sleepless": 0.9, "sleepless_drawn_0": 0.9, "sleepless_drawn_1": 0.9, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
     for i, g in enumerate(art.STYLES):
@@ -322,6 +324,8 @@ def build(root):
     sword(f, "shirotsuno_blade", "bloom", None, 1.1, 4.0, 0.36, carved=True); steel_tex(t + "steel_shirotsuno_blade.png", (150,140,132), (255,250,240), (224,216,202), (255,255,255)); rgb, al = carve(carving_mask("antler", 2, wide=1.1)); write(t + "carving_shirotsuno_blade.png", rgb * col(200,44,40), al)
     guard_tex(t + "guard_shirotsuno_blade.png", "snow", (236,228,208), (150,134,108)); metal_tex(t + "metal_bone.png", (240,232,214), (142,126,104)); wrap_tex(t + "wrap_shirotsuno_blade.png", (150,40,46))
     sword(f, "kazoe_blade", "step", None, 1.16, 2.9, 0.36, carved=True); steel_tex(t + "steel_kazoe_blade.png", (30,74,82), (206,232,230), (86,138,142), (255,240,204)); rgb, al = carve(carving_mask("tally", 0, wide=1.16)); write(t + "carving_kazoe_blade.png", rgb * col(255,206,112), al)
+    sword(f, "kotae", "bloom", None, 1.2, 3.1, 0.36, carved=True); steel_tex(t + "steel_kotae.png", (206,168,96), (255,254,248), (246,238,222), (255,255,255)); rgb, al = carve(carving_mask("answer", 1, wide=1.2)); write(t + "carving_kotae.png", rgb * col(70,104,206), al)
+    guard_tex(t + "guard_kotae.png", "bloom", (255,232,164), (178,122,46)); metal_tex(t + "metal_dawn.png", (255,232,164), (178,122,46)); wrap_tex(t + "wrap_kotae.png", (58,84,170))
     guard_tex(t + "guard_kazoe_blade.png", "hours", (246,210,134), (120,78,34)); metal_tex(t + "metal_brass.png", (246,210,134), (120,78,34)); wrap_tex(t + "wrap_kazoe_blade.png", (28,72,80))
     skin_tex(t + "grip.png", (236,230,214))
     for n, h in ITEMS.items():
@@ -392,3 +396,17 @@ def robes(root):
         d.c.save(); d.c.translate(256, 92); d.c.scale(1, 1); d.circle(0, 0, 6).fill((255,255,255), (214,220,234), a=(0,0), r=7); d.c.restore()
         for x, m in ((0, 1), (512, -1)): d.path(f"M {x+m*8} 0 L {x+m*8} 384").pen((255,255,255), 16); d.path(f"M {x+m*17} 0 L {x+m*17} 384").pen((140,150,176), 2)
     region(img, 0, 640, 512, 384, fabric(512, 384, *W, 32, 0.1), coat); region(img, 640, 512, 64, 64, flat(64, 64, (150,158,180), (150,158,180))); finish(img, "haori.png")
+    # the Cloak of Five Threads: ivory, a lapis edge, and five colours woven round the hem
+    img = np.zeros((1024, 1024, 4), np.float32); robe_parts(img); FIVE = ((222,84,82), (92,130,226), (246,206,116), (150,206,150), (58,54,78)); LAP = ((92,124,214), (34,52,128)); IV = ((252,246,234), (255,253,246), (222,208,192))
+    def bands(y0, y1, w):
+        def draw(d):
+            h = (y1 - y0) / 5.6
+            for i, c in enumerate(FIVE):
+                y = y0 + i * h; n = 6; s = w / n; wav = lambda yy: "".join(f" C {(k+0.25)*s} {yy-h*0.5} {(k+0.75)*s} {yy+h*0.5} {(k+1)*s} {yy}" for k in range(n)); back = "".join(f" C {(n-k-0.25)*s} {y+h*0.62+h*0.5} {(n-k-0.75)*s} {y+h*0.62-h*0.5} {(n-k-1)*s} {y+h*0.62}" for k in range(n)); d.path(f"M 0 {y}{wav(y)} L {w} {y+h*0.62}{back} Z").fill(c, tuple(int(q * 0.72) for q in c), a=(0, y), b=(0, y + h), line=(196,150,72), lw=2)
+        return draw
+    region(img, 512, 0, 512, 512, fabric(512, 512, *IV, 41, 0.09), bands(440, 512, 512))
+    def cloak(d):
+        bands(312, 384, 512)(d)
+        for i, c in enumerate(FIVE): a = -math.pi / 2 + i * 2 * math.pi / 5; d.circle(256 + math.cos(a) * 26, 92 + math.sin(a) * 26, 9).fill(tuple(min(255, q + 30) for q in c), c, a=(250,88), r=40, line=(196,150,72), lw=2); d.path(f"M 256 92 L {256+math.cos(a)*16} {92+math.sin(a)*16}").pen((206,160,80), 3)
+        for x, m in ((0, 1), (512, -1)): d.path(f"M {x+m*9} 0 L {x+m*9} 384").pen(LAP[0], 18); d.path(f"M {x+m*19} 0 L {x+m*19} 384").pen((226,180,96), 3)
+    region(img, 0, 640, 512, 384, fabric(512, 384, *IV, 42, 0.1), cloak); region(img, 640, 512, 64, 64, flat(64, 64, *LAP)); finish(img, "cloak.png")

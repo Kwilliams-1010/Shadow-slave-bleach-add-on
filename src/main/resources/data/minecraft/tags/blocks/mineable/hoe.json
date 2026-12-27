@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "ssbleach:blossom_leaves",
+    "ssbleach:cloud",
+    "ssbleach:royal_cloth_black",
+    "ssbleach:royal_cloth_blue",
+    "ssbleach:royal_cloth_gold",
+    "ssbleach:royal_cloth_red",
+    "ssbleach:royal_cloth_white",
     "ssbleach:seam_cloth",
     "ssbleach:seam_path",
     "ssbleach:seam_stitch",

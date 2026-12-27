@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "thin=false": {
+      "model": "ssbleach:block/loom_cloth"
+    },
+    "thin=true": {
+      "model": "ssbleach:block/loom_cloth_thin"
+    }
+  }
+}

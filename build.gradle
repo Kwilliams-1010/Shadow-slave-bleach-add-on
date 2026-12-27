@@ -25,6 +25,7 @@ minecraft {
                 workingDirectory project.file('run-screens')
                 property 'ssbleach.screens', 'true'
                 if (project.hasProperty('forest')) { property 'ssbleach.forest', 'true' }
+                if (project.hasProperty('palace')) { property 'ssbleach.palace', 'true' }
                 if (project.hasProperty('plummet')) { property 'ssbleach.plummet', 'true' }
                 if (project.hasProperty('watch')) { property 'ssbleach.watch', 'true' }
                 if (project.hasProperty('court')) { property 'ssbleach.court', 'true' }
@@ -73,7 +74,7 @@ tasks.named('processResources') {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
-    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*'
+    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*', 'com/ssbleach/palace/PalaceProbe*'
     manifest { attributes('Implementation-Title': 'ssbleach', 'Implementation-Version': version) }
     finalizedBy 'reobfJar'
 }

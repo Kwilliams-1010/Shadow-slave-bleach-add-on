@@ -10,6 +10,7 @@ import com.shadowslavemod.api.transform.TransformationApi;
 import com.shadowslavemod.aspect.Abilities;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.SsBleach;
+import com.ssbleach.realm.Realms;
 import com.ssbleach.combat.SlashWaves;
 import com.ssbleach.hollow.GrandFisher;
 import com.ssbleach.hollow.Hollow;
@@ -428,6 +429,7 @@ public final class SelfTest {
         court(server);
         sleepless(server);
         plummet(server);
+        palace(server);
         desert(server);
         town(server);
     }
@@ -1142,6 +1144,190 @@ public final class SelfTest {
             check("no weights or chains are left behind", conjured(com.ssbleach.fx.Conjured.Kind.SINKER) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.CHAIN) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.WEAK) == 0, conjured(com.ssbleach.fx.Conjured.Kind.SINKER));
             com.ssbleach.plummet.PlummetProbe.run((what, ok) -> check(what, ok, ""), server.getLevel(com.ssbleach.plummet.Plummet.LEVEL));
         });
+    }
+
+    private static void palace(MinecraftServer server) {
+        var U = com.ssbleach.hollow.ModEntities.MURMUR.get();
+        var R = com.ssbleach.hollow.ModEntities.REFLECTION.get();
+        var T = com.ssbleach.hollow.ModEntities.TOI.get();
+        var GET = Ichigo.GETSUGA;
+        step(1, () -> {
+            check("the Falling Palace exists", server.getLevel(com.ssbleach.palace.Palace.LEVEL) != null, "");
+            for (String q : List.of("up_the_chains", "five_keepers", "the_eleventh_name", "what_would_you_give")) {
+                check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
+            }
+            for (String l : List.of("falling_palace/house_rules", "falling_palace/petitions", "falling_palace/one_word", "falling_palace/how_it_fell", "falling_palace/hotarus_shelf", "toi/the_answer")) {
+                check("lore " + l, com.shadowslavemod.lore.LoreBooks.get(SsBleach.id(l)) != null, "");
+            }
+            check("Kotae is a Memory", MemoryApi.exists(com.ssbleach.palace.Palace.MEMORY), "");
+            check("loot for the palace's chests", !server.getLootData().getLootTable(com.ssbleach.palace.Palace.LOOT).equals(net.minecraft.world.level.storage.loot.LootTable.EMPTY), "");
+            fresh();
+            var cd = com.shadowslavemod.creature.Creatures.def(against(T, 30, null));
+            check("Toi has a rank and is a boss", cd != null && cd.boss(), cd);
+            fresh();
+            com.ssbleach.palace.PalaceProbe.run((what, ok) -> check(what, ok, ""), server.getLevel(com.ssbleach.palace.Palace.LEVEL), sp);
+            // splitting
+            fresh();
+            sp.setPos(AT.getX() + 200, AT.getY(), AT.getZ());
+            b = against(U, 6, null);
+            ((com.ssbleach.hollow.Murmur) b).size(3);
+            float full = b.getMaxHealth();
+            for (int i = 0; i < 4; i++) {
+                b.invulnerableTime = 0;
+                b.hurt(level.damageSources().magic(), full * 0.2f);
+            }
+            check("four lighter blows don't split it", !b.isRemoved() && level.getEntitiesOfClass(com.ssbleach.hollow.Murmur.class, b.getBoundingBox().inflate(8)).size() == 1, b.getHealth());
+            ((com.ssbleach.hollow.Murmur) b).size(3);
+            b.invulnerableTime = 0;
+            b.hurt(level.damageSources().magic(), full * 0.5f);
+            var l = level.getEntitiesOfClass(com.ssbleach.hollow.Murmur.class, b.getBoundingBox().inflate(8), Mob::isAlive);
+            check("one hard one does", b.isRemoved() && l.size() == 2 && l.stream().allMatch(m -> m.size() == 2), l.size());
+            fresh();
+            b = against(U, 6, null);
+            ((com.ssbleach.hollow.Murmur) b).size(1);
+            b.invulnerableTime = 0;
+            b.hurt(level.damageSources().magic(), 1000);
+            check("the smallest just dies", b.isDeadOrDying() && level.getEntitiesOfClass(com.ssbleach.hollow.Murmur.class, b.getBoundingBox().inflate(8), Mob::isAlive).isEmpty(), "");
+            fresh();
+            a = foe(-4, 0, false);
+            b = against(U, 7, a);
+            keep[1] = 0;
+            MOVES.clear();
+        });
+        for (int i = 0; i < 110; i++) {
+            int n = i;
+            step(4, () -> {
+                MOVES.add(((com.ssbleach.hollow.Murmur) b).state().name());
+                keep[1] += hurt(a);
+                a.setHealth(a.getMaxHealth());
+                if (n % 22 == 10) {
+                    a.moveTo(b.getX() + (b.getX() > AT.getX() ? -7 : 7), a.getY(), b.getZ());
+                }
+            });
+        }
+        step(1, () -> {
+            check("a Murmur claws, wails and rushes, and it hurts", MOVES.containsAll(List.of("CLAW", "WAIL", "RUSH")) && keep[1] > 40, MOVES + " " + keep[1]);
+            fresh();
+            a = foe(-4, 0, false);
+            b = against(R, 7, a);
+            b.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(ModItems.KOTAE.get()));
+            keep[1] = 0;
+            MOVES.clear();
+        });
+        for (int i = 0; i < 110; i++) {
+            int n = i;
+            step(4, () -> {
+                MOVES.add(((com.ssbleach.hollow.Reflection) b).state().name());
+                keep[1] += hurt(a);
+                a.setHealth(a.getMaxHealth());
+                if (n % 22 == 10) {
+                    a.moveTo(b.getX() + (b.getX() > AT.getX() ? -7 : 7), a.getY(), b.getZ());
+                }
+            });
+        }
+        step(1, () -> {
+            check("a Reflection cuts, thrusts and guards, and it hurts", MOVES.containsAll(List.of("CUTS", "THRUST", "GUARD")) && keep[1] > 40, MOVES + " " + keep[1]);
+            fresh();
+            a = foe(-4, 0, false);
+            b = against(T, 8, a);
+            MOVES.clear();
+            keep[1] = 0;
+        });
+        for (int i = 0; i < 150; i++) {
+            step(5, () -> {
+                MOVES.add(((com.ssbleach.hollow.Toi) b).state().name());
+                keep[1] += hurt(a);
+                a.setHealth(a.getMaxHealth());
+            });
+        }
+        step(1, () -> {
+            check("Toi uses its hands, its line and its lights", MOVES.containsAll(List.of("HANDS", "LINE", "VOLLEY")), MOVES);
+            check("and they hurt", keep[1] > 100, keep[1]);
+            b.setHealth(b.getMaxHealth() * 0.45f);
+            MOVES.clear();
+        });
+        watch(110, 5, () -> {
+            a.setHealth(a.getMaxHealth());
+            return ((com.ssbleach.hollow.Toi) b).state().name();
+        });
+        step(1, () -> {
+            check("below half come the silence and the rings", MOVES.containsAll(List.of("SILENCE", "RINGS")), MOVES);
+            fresh();
+            // what it takes, and how you get it back
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.setPos(AT.getX() - 4, AT.getY(), AT.getZ() + 0.5);
+            com.ssbleach.palace.Voice.forget(sp);
+            com.ssbleach.palace.Voice.used(sp, GET);
+            com.ssbleach.palace.Voice.used(sp, GET);
+            com.ssbleach.palace.Voice.used(sp, Ichigo.FLASH_STEP);
+            check("it knows what you do most", GET.equals(com.ssbleach.palace.Voice.favourite(sp)), com.ssbleach.palace.Voice.favourite(sp));
+            b = against(T, 6, sp);
+            var t = (com.ssbleach.hollow.Toi) b;
+            t.setTarget(sp);
+            t.robs(sp);
+        });
+        step(36, () -> { });
+        step(1, () -> {
+            check("and takes it", GET.equals(com.ssbleach.palace.Voice.missing(sp)), com.ssbleach.palace.Voice.missing(sp));
+            var pre = new com.shadowslavemod.api.event.AbilityActivateEvent.Pre(sp, GET, 0);
+            var other = new com.shadowslavemod.api.event.AbilityActivateEvent.Pre(sp, Ichigo.FLASH_STEP, 1);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(pre);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(other);
+            check("so you can't use it, but you can use the others", pre.isCanceled() && !other.isCanceled(), pre.isCanceled() + " " + other.isCanceled());
+            float was = b.getHealth();
+            b.invulnerableTime = 0;
+            b.hurt(sp.damageSources().playerAttack(sp), 60);
+            check("its robe stops nearly everything while it holds it", was - b.getHealth() < 9, was - b.getHealth());
+            var orbs = level.getEntitiesOfClass(com.ssbleach.fx.Conjured.class, b.getBoundingBox().inflate(9), k -> k.kind() == com.ssbleach.fx.Conjured.Kind.WEAK);
+            check("the light can be hit", orbs.size() == 1, orbs.size());
+            b.invulnerableTime = 0;
+            if (!orbs.isEmpty()) {
+                orbs.get(0).hurt(sp.damageSources().playerAttack(sp), 90);
+            }
+        });
+        step(3, () -> { });
+        step(1, () -> {
+            check("break it and it's yours again", com.ssbleach.palace.Voice.missing(sp) == null && ((com.ssbleach.hollow.Toi) b).state() == com.ssbleach.hollow.Toi.Move.DOWN, ((com.ssbleach.hollow.Toi) b).state());
+            Realms.kept(sp).getCompound("ssbleach").remove("toi");
+            b.invulnerableTime = 0;
+            b.hurt(sp.damageSources().playerAttack(sp), 100000);
+            check("it can't be killed by hitting it: it kneels", b.isAlive() && ((com.ssbleach.hollow.Toi) b).state() == com.ssbleach.hollow.Toi.Move.KNEEL, b.getHealth());
+            check("no answer before the question", !com.ssbleach.hollow.Toi.answer(sp, 2), "");
+        });
+        step(45, () -> { });
+        step(1, () -> {
+            b.invulnerableTime = 0;
+            b.hurt(sp.damageSources().playerAttack(sp), 1000);
+            check("and stays kneeling", b.isAlive() && b.getHealth() == 1, b.getHealth());
+            server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(0), "ssbleach answer 2");
+            check("anyone who fought can answer", Realms.done(sp, "toi"), Realms.kept(sp).getInt("ssbleach_answer"));
+            check("and gets the glass", sp.getInventory().items.stream().anyMatch(s -> s.is(ModItems.REMEMBERING_GLASS.get())), "");
+            check("only once", !com.ssbleach.hollow.Toi.answer(sp, 1), "");
+        });
+        step(150, () -> { });
+        step(1, () -> {
+            check("then it's gone, and nothing is left behind", b.isRemoved() && conjured(com.ssbleach.fx.Conjured.Kind.ORB) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.WEAK) == 0 && conjured(com.ssbleach.fx.Conjured.Kind.TREMOR) == 0, b.isRemoved());
+            fresh();
+            for (String[] who : com.ssbleach.item.RememberingGlass.ALL) {
+                Realms.mark(sp, who[0]);
+            }
+            for (int k = 0; k < com.ssbleach.item.RememberingGlass.ALL.size(); k++) {
+                sp.setYRot(-90);
+                boolean ok = com.ssbleach.item.RememberingGlass.recall(sp, k), twice = com.ssbleach.item.RememberingGlass.recall(sp, k);
+                String id = "ssbleach:" + com.ssbleach.item.RememberingGlass.ALL.get(k)[1];
+                var found = level.getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(60), m -> EntityType.getKey(m.getType()).toString().equals(id));
+                check("the glass brings back " + id, ok && !twice && found.size() == 1, ok + " " + twice + " " + found.size());
+                found.forEach(Mob::discard);
+            }
+            // what the keepers gave
+            Realms.mark(sp, "springs");
+            var spend = new com.shadowslavemod.api.event.EssenceSpendEvent(sp, com.shadowslavemod.api.event.EssenceSpendEvent.Source.TRANSFORMATION_UPKEEP, Ichigo.BANKAI, 4);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(spend);
+            check("the springs make a form cheaper", Math.abs(spend.getAmount() - 3) < 0.01, spend.getAmount());
+            Realms.kept(sp).getCompound("ssbleach").remove("springs");
+            fresh();
+        });
+        step(30, () -> { });
     }
 
     private static void sleepless(MinecraftServer server) {

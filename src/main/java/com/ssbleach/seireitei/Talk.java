@@ -62,6 +62,13 @@ public final class Talk {
             }
             return page(sp, r, first ? line(r, "first", sp.getGameProfile().getName()) : line(r, "hello." + sp.getRandom().nextInt(GREETINGS)));
         }
+        if (r.isle() != null || r == Role.ELEVENTH) {
+            String met = "met_" + r.body;
+            boolean first = !Realms.done(sp, met);
+            Realms.mark(sp, met);
+            boolean after = r == Role.ELEVENTH ? Realms.done(sp, "toi") : Realms.done(sp, com.ssbleach.palace.Trials.flag(r.isle()));
+            return page(sp, r, line(r, first ? "first" : after ? "after" : "hello"));
+        }
         if (r == Role.SMITH || r == Role.TRADER || r == Role.ARCHIVIST) {
             String met = "met_" + r.body;
             boolean first = !Realms.done(sp, met);
@@ -125,6 +132,17 @@ public final class Talk {
                 out.add(ask(r, "times"));
                 out.add(ask(r, "what"));
             }
+            case SPRINGS, FEAST, FORGE, LOOM, QUIET -> {
+                out.add(ask(r, Realms.done(sp, com.ssbleach.palace.Trials.flag(r.isle())) ? "again" : "start"));
+                out.add(ask(r, "how"));
+                out.add(ask(r, "who"));
+            }
+            case ELEVENTH -> {
+                out.add(ask(r, "name"));
+                out.add(ask(r, "king"));
+                out.add(ask(r, "voice"));
+                out.add(ask(r, "amane"));
+            }
             default -> {
             }
         }
@@ -158,6 +176,10 @@ public final class Talk {
             case "trade" -> {
                 Shop.open(sp, who);
                 yield null;
+            }
+            case "start", "again" -> {
+                Component no = com.ssbleach.palace.Trials.begin(sp, r.isle());
+                yield no == null ? null : page(sp, r, no);
             }
             case "patrol" -> page(sp, r, Patrol.ask(sp));
             case "next" -> page(sp, r, line(r, "next." + step(sp)));
@@ -201,7 +223,7 @@ public final class Talk {
         if (Realms.done(sp, "reported")) {
             if (Realms.done(sp, "king")) {
                 if (Realms.done(sp, "zero")) {
-                    return Realms.done(sp, "omoshi") ? "up" : Realms.done(sp, "plummet") ? "deep" : Realms.done(sp, "meridian") ? "dawn" : Realms.done(sp, "watch") ? "watch" : Realms.done(sp, "seam") ? "far" : "after";
+                    return Realms.done(sp, "toi") ? "end" : Realms.done(sp, "met_eleventh") ? "found" : Realms.done(sp, "palace") ? "palace" : Realms.done(sp, "omoshi") ? "up" : Realms.done(sp, "plummet") ? "deep" : Realms.done(sp, "meridian") ? "dawn" : Realms.done(sp, "watch") ? "watch" : Realms.done(sp, "seam") ? "far" : "after";
                 }
                 return Realms.done(sp, "court") ? "kazoe" : "rest";
             }

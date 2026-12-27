@@ -1,0 +1,11 @@
+{
+  "type": "ssbleach:falling_palace",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ssbleach:falling_palace",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ssbleach:falling_palace"
+    }
+  }
+}

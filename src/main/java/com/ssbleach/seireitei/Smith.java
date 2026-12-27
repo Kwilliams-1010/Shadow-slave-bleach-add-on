@@ -84,7 +84,7 @@ final class Smith {
     }
 
     private static Price[] rivetPrice(ItemStack s) {
-        return Shihakusho.rivets(s) == 0 ? new Price[]{new Price(ModItems.FETTER_IRON.get(), 4)} : new Price[]{new Price(ModItems.FETTER_IRON.get(), 8), new Price(ModItems.WATCH_SILVER.get(), 3)};
+        return Shihakusho.rivets(s) == 0 ? new Price[]{new Price(ModItems.FETTER_IRON.get(), 4)} : Shihakusho.rivets(s) == 2 ? new Price[]{new Price(ModItems.DAWN_THREAD.get(), 6), new Price(ModItems.FETTER_IRON.get(), 6)} : new Price[]{new Price(ModItems.FETTER_IRON.get(), 8), new Price(ModItems.WATCH_SILVER.get(), 3)};
     }
 
     static Component rivetLabel(ServerPlayer sp) {
