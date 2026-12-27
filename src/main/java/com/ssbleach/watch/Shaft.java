@@ -24,6 +24,11 @@ public final class Shaft {
      * @param foe    who it can hit
      */
     public static Conjured loose(ServerLevel sl, LivingEntity owner, Vec3 from, Vec3 dir, double speed, float damage, int color, boolean through, Predicate<LivingEntity> foe) {
+        return loose(sl, owner, from, dir, speed, damage, color, through, foe, e -> { });
+    }
+
+    /** @param then what happens to whoever it hits, after it hits them */
+    public static Conjured loose(ServerLevel sl, LivingEntity owner, Vec3 from, Vec3 dir, double speed, float damage, int color, boolean through, Predicate<LivingEntity> foe, java.util.function.Consumer<LivingEntity> then) {
         Set<UUID> hit = new HashSet<>();
         Conjured c = Conjured.make(sl, Conjured.Kind.SHAFT, from, 0, null, (int) (56 / speed) + 6, through ? 0.16f : 0.1f, k -> {
             Vec3 at = k.position(), to = at.add(dir.scale(speed));
@@ -34,6 +39,7 @@ public final class Shaft {
                 if (box.contains(at) || box.clip(at, end).isPresent()) {
                     hit.add(e.getUUID());
                     e.hurt(owner instanceof net.minecraft.world.entity.player.Player p ? sl.damageSources().playerAttack(p) : sl.damageSources().mobProjectile(k, owner), damage);
+                    then.accept(e);
                     Vec3 p = e.getBoundingBox().getCenter();
                     sl.sendParticles(Spark.glow(color, 1.8f), p.x, p.y, p.z, 8, 0.2, 0.3, 0.2, 0.06);
                     if (!through) {

@@ -254,7 +254,7 @@ public final class Toi extends Fighter {
         } else if (second && silenceRest <= 0) {
             silenceRest = 520;
             begin(Move.SILENCE);
-        } else if (second && ringRest <= 0 && random.nextInt(2) == 0) {
+        } else if (second && ringRest <= 0) {
             ringRest = 300;
             begin(Move.RINGS);
         } else {

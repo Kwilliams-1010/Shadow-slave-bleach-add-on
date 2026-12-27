@@ -26,6 +26,8 @@ public final class ClientSetup {
         bus.addListener(ClientSetup::setup);
         bus.addListener(ClientSetup::colors);
         bus.addListener(RobeClient::bake);
+        bus.addListener(KinLayer::add);
+        bus.addListener(ClientKin::keys);
         bus.addListener(BladeModels::ask);
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("hueco_mundo"), new HuecoSky()));
         bus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(SsBleach.id("menos_forest"), new ForestSky()));
@@ -100,6 +102,7 @@ public final class ClientSetup {
                 default -> 0xFFFFFF;
             };
         }, ModItems.ZANPAKUTO.get());
+        e.register((s, layer) -> layer == 2 ? 0x4668CE : 0xFFFFFF, ModItems.KOTAE.get());
         // Only its 3D model has this layer: the flat picture is already coloured.
         e.register((s, layer) -> layer == 2 ? 0x5CC4FF : 0xFFFFFF, ModItems.ZANGETSU.get());
         e.register((s, layer) -> layer == 2 ? 0xFF9EC4 : 0xFFFFFF, ModItems.SENBONZAKURA.get());

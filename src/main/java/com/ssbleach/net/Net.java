@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -55,11 +55,24 @@ public final class Net {
     private record Reply(int who, String id) {
     }
 
+    private record OpenKin(int is, int hint, boolean may, int[] deeds) {
+    }
+
+    private record ChooseKin(int which) {
+    }
+
+    private record UsePower() {
+    }
+
+    private record ShowKin(java.util.UUID who, int is, int look) {
+    }
+
     private Net() {
     }
 
     public static void register() {
         registerTalk();
+        registerKin();
         CHANNEL.registerMessage(0, OpenQuiz.class, (m, b) -> { }, b -> new OpenQuiz(), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientQuiz::open));
             ctx.get().setPacketHandled(true);
@@ -101,6 +114,65 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static void registerKin() {
+        CHANNEL.registerMessage(5, OpenKin.class, (m, b) -> {
+            b.writeVarInt(m.is);
+            b.writeVarInt(m.hint);
+            b.writeBoolean(m.may);
+            b.writeVarIntArray(m.deeds);
+        }, b -> new OpenKin(b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarIntArray(3)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClientKin.open(m.is, m.hint, m.may, m.deeds)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(6, ChooseKin.class, (m, b) -> b.writeVarInt(m.which), b -> new ChooseKin(b.readVarInt()), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null) {
+                    com.ssbleach.kin.Kindred.choose(from, m.which);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(7, UsePower.class, (m, b) -> { }, b -> new UsePower(), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null) {
+                    com.ssbleach.kin.Kindred.power(from);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(8, ShowKin.class, (m, b) -> {
+            b.writeUUID(m.who);
+            b.writeVarInt(m.is);
+            b.writeVarInt(m.look);
+        }, b -> new ShowKin(b.readUUID(), b.readVarInt(), b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClientKin.show(m.who, m.is, m.look)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void openKin(ServerPlayer sp, int is, int hint, boolean may, int[] deeds) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new OpenKin(is, hint, may, deeds));
+    }
+
+    /** To everyone who can see them, and to themselves. */
+    public static void showKin(ServerPlayer who, int is, int look) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> who), new ShowKin(who.getUUID(), is, look));
+    }
+
+    public static void showKinTo(ServerPlayer to, ServerPlayer who, int is, int look) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> to), new ShowKin(who.getUUID(), is, look));
+    }
+
+    public static void chooseKin(int which) {
+        CHANNEL.sendToServer(new ChooseKin(which));
+    }
+
+    public static void usePower() {
+        CHANNEL.sendToServer(new UsePower());
     }
 
     public static void openTalk(ServerPlayer sp, int who, Talk.Page page) {

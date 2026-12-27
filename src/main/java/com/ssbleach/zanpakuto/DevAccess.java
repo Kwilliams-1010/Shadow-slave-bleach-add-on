@@ -75,4 +75,12 @@ public final class DevAccess {
 
     private DevAccess() {
     }
+
+    public static boolean shoot(ServerPlayer sp, net.minecraft.world.item.ItemStack s, int drawn) {
+        return ZanpakutoItem.shoot(sp, s, ZanpakutoItem.of(s), drawn);
+    }
+
+    public static int form(net.minecraft.world.item.ItemStack s) {
+        return ZanpakutoItem.form(s);
+    }
 }

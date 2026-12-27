@@ -48,10 +48,27 @@ public final class Talk {
         return new Option(id, Component.translatable(r.key() + ".ask." + id, with));
     }
 
+    /** The first time somebody in town notices what you are. */
+    private static Page noticed(ServerPlayer sp, Role r) {
+        var kin = com.ssbleach.kin.Kindred.of(sp);
+        String who = r == Role.GUARD ? "gatekeeper" : r.body.equals("guard") ? "gatekeeper" : r.body, flag = "kin_" + who + "_" + kin.id();
+        if (kin == com.ssbleach.kin.Kin.NONE || r != Role.CAPTAIN && r != Role.TRADER && r != Role.SMITH && r != Role.ARCHIVIST && r != Role.GATEKEEPER && r != Role.GUARD || Realms.done(sp, flag)) {
+            return null;
+        }
+        Realms.mark(sp, flag);
+        return page(sp, r, Component.translatable(kin.key() + "." + who));
+    }
+
     static Page greet(ServerPlayer sp, Townsfolk who) {
         Role r = who.role();
         if (r == Role.GATEKEEPER) {
             Seireitei.openGate(sp.serverLevel());
+        }
+        if (r == Role.GATEKEEPER || r == Role.GUARD || Realms.done(sp, "met_" + r.body)) {
+            Page p = noticed(sp, r);
+            if (p != null) {
+                return p;
+            }
         }
         if (r == Role.CAPTAIN) {
             boolean first = !Realms.done(sp, "met_captain");

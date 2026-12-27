@@ -430,6 +430,7 @@ public final class SelfTest {
         sleepless(server);
         plummet(server);
         palace(server);
+        races();
         desert(server);
         town(server);
     }
@@ -1328,6 +1329,132 @@ public final class SelfTest {
             fresh();
         });
         step(30, () -> { });
+    }
+
+    private static void inHand(ItemStack s) {
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, s);
+    }
+
+    private static void races() {
+        step(1, () -> {
+            fresh();
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            for (String q : List.of("what_you_are", "what_you_do", "what_you_become")) {
+                check("quest " + q, com.shadowslavemod.quest.QuestLoader.get(SsBleach.id(q)) != null, "");
+            }
+            java.util.Set<com.ssbleach.kin.Kin> hints = new java.util.HashSet<>();
+            for (int i = 0; i < 4096; i++) {
+                hints.add(com.ssbleach.kin.Kin.suggest(new byte[] {(byte) (i & 3), (byte) (i >> 2 & 3), (byte) (i >> 4 & 3), (byte) (i >> 6 & 3), (byte) (i >> 8 & 3), (byte) (i >> 10 & 3)}));
+            }
+            check("the quiz can suggest every race", hints.size() == 5 && !hints.contains(com.ssbleach.kin.Kin.NONE), hints);
+            for (com.ssbleach.kin.Kin k : hints) {
+                check("lore for " + k, com.shadowslavemod.lore.LoreBooks.get(SsBleach.id("kin/" + k.id())) != null, "");
+            }
+            PlayerSoulApi.setRank(sp, Rank.SLEEPER);
+            com.ssbleach.kin.KinProbe.forget(sp);
+            float plain = sp.getMaxHealth();
+            check("a made-up race is refused", !com.ssbleach.kin.Kindred.choose(sp, 9) && !com.ssbleach.kin.Kindred.choose(sp, 0) && !com.ssbleach.kin.Kindred.choose(sp, -3), "");
+            check("nobody has a power without a race", !com.ssbleach.kin.Kindred.power(sp), "");
+            check("somebody with a blade can choose", com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.HOLLOW.ordinal()) && com.ssbleach.kin.Kindred.of(sp) == com.ssbleach.kin.Kin.HOLLOW, com.ssbleach.kin.Kindred.of(sp));
+            check("but only once", !com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.REAPER.ordinal()), "");
+            check("a new Hollow is weaker", sp.getMaxHealth() == plain - 4, sp.getMaxHealth());
+            sp.getInventory().add(new ItemStack(ModItems.UNWRITTEN_NAME.get()));
+            com.ssbleach.kin.Kindred.again(sp);
+            check("choosing the same again costs nothing", !com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.HOLLOW.ordinal()) && sp.getInventory().contains(new ItemStack(ModItems.UNWRITTEN_NAME.get())), "");
+            com.ssbleach.kin.Kindred.again(sp);
+            check("an unwritten name lets you change, and is used up", com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.REAPER.ordinal()) && !sp.getInventory().contains(new ItemStack(ModItems.UNWRITTEN_NAME.get())), "");
+            com.ssbleach.kin.Kindred.again(sp);
+            check("without one you can't", !com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.HOLLOW.ordinal()) && com.ssbleach.kin.Kindred.of(sp) == com.ssbleach.kin.Kin.REAPER, "");
+            check("and the health is back to normal", sp.getMaxHealth() == plain, sp.getMaxHealth());
+            // Reaper
+            inHand(DevAccess.realBlade(sp));
+            a = golem(2, 0);
+            a.hurt(sp.damageSources().playerAttack(sp), 20);
+            float once = hurt(a);
+            PlayerSoulApi.setEssence(sp, 40);
+            check("Stillness works", com.ssbleach.kin.Kindred.power(sp) && !com.ssbleach.kin.Kindred.power(sp) && Math.abs(PlayerSoulApi.essence(sp) - 25) < 1, PlayerSoulApi.essence(sp));
+            a.setHealth(a.getMaxHealth());
+            a.invulnerableTime = 0;
+            a.hurt(sp.damageSources().playerAttack(sp), 20);
+            float twice = hurt(a);
+            a.setHealth(a.getMaxHealth());
+            a.invulnerableTime = 0;
+            a.hurt(sp.damageSources().playerAttack(sp), 20);
+            check("and makes one blow harder", twice > once * 1.4f && Math.abs(hurt(a) - once) < 0.5f, once + " " + twice + " " + hurt(a));
+            // Hollow
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.HOLLOW);
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            com.ssbleach.kin.KinProbe.refresh(sp);
+            check("a grown Hollow is stronger", com.ssbleach.kin.Kindred.stage(sp) == 3 && sp.getMaxHealth() >= plain + 6, com.ssbleach.kin.Kindred.stage(sp) + " " + sp.getMaxHealth());
+            fresh();
+            com.ssbleach.kin.KinProbe.rested(sp);
+            Mob husk = EntityType.HUSK.create(level);
+            husk.setNoAi(true);
+            husk.moveTo(sp.getX() + 3, sp.getY(), sp.getZ(), 0, 0);
+            level.addFreshEntity(husk);
+            a = husk;
+            check("Howl works", com.ssbleach.kin.Kindred.power(sp) && hurt(a) > 5 && a.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), hurt(a));
+            sp.setHealth(5);
+            a.invulnerableTime = 0;
+            a.hurt(sp.damageSources().playerAttack(sp), 100000);
+            check("and defeating things heals", sp.getHealth() > 6, sp.getHealth());
+            // Unmasked
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.UNMASKED);
+            com.ssbleach.kin.KinProbe.rested(sp);
+            double was = sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            fresh();
+            check("Unfold works", com.ssbleach.kin.Kindred.power(sp) && com.ssbleach.kin.Kindred.released(sp) && sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == was + 5, sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR));
+            // Wakeful
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.WAKEFUL);
+            check("changing ends it", !com.ssbleach.kin.Kindred.released(sp), "");
+            com.ssbleach.kin.KinProbe.rested(sp);
+            fresh();
+            ItemStack bow = blade();
+            sp.tickCount = 40;
+            bow.getItem().inventoryTick(bow, level, sp, 0, true);
+            check("a Wakeful's blade is a bow", DevAccess.form(bow) == 1 && bow.getUseDuration() == 72000, DevAccess.form(bow));
+            inHand(bow);
+            a = golem(9, 0);
+            PlayerSoulApi.setEssence(sp, 50);
+            check("it shoots", DevAccess.shoot(sp, bow, 20) && Math.abs(PlayerSoulApi.essence(sp) - 46) < 0.5, PlayerSoulApi.essence(sp));
+        });
+        step(12, () -> { });
+        step(1, () -> {
+            check("and hits, and it counts", hurt(a) > 8 && com.ssbleach.kin.Kindred.deed(sp, 0) == 1, hurt(a) + " " + com.ssbleach.kin.Kindred.deed(sp, 0));
+            check("Gather works", com.ssbleach.kin.Kindred.power(sp), "");
+            // Keepsaker
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.KEEPSAKER);
+            com.ssbleach.kin.KinProbe.rested(sp);
+            ItemStack bow = blade();
+            sp.tickCount = 60;
+            bow.getItem().inventoryTick(bow, level, sp, 0, true);
+            check("and a blade is a blade again", DevAccess.form(bow) == 0, DevAccess.form(bow));
+            check("a sword or a loaf isn't ordinary, a clock is", !com.ssbleach.kin.KinProbe.ordinary(new ItemStack(net.minecraft.world.item.Items.IRON_SWORD)) && !com.ssbleach.kin.KinProbe.ordinary(new ItemStack(net.minecraft.world.item.Items.BREAD)) && com.ssbleach.kin.KinProbe.ordinary(new ItemStack(net.minecraft.world.item.Items.CLOCK)), "");
+            inHand(new ItemStack(net.minecraft.world.item.Items.CLOCK, 3));
+            com.ssbleach.kin.Kindred.power(sp);
+            ItemStack k = sp.getMainHandItem();
+            check("one of them becomes the keepsake", k.getCount() == 1 && com.ssbleach.kin.KinProbe.mine(k, sp) && com.ssbleach.kin.Kindred.deed(sp, 0) == 1, k);
+            check("and it's a weapon", !k.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).isEmpty(), "");
+            fresh();
+            a = foe(4, 0, false);
+            double x = sp.getX();
+            check("Bright Step goes through them", com.ssbleach.kin.Kindred.power(sp) && sp.getX() > x + 5 && hurt(a) > 3, sp.getX() - x + " " + hurt(a));
+            // all three deeds
+            com.ssbleach.kin.KinProbe.did(sp, com.ssbleach.kin.Kin.KEEPSAKER, 1, 500);
+            com.ssbleach.kin.KinProbe.did(sp, com.ssbleach.kin.Kin.KEEPSAKER, 2, 5000);
+            check("three deeds make a master, with an unwritten name", com.ssbleach.kin.Kindred.master(sp) && sp.getInventory().contains(new ItemStack(ModItems.UNWRITTEN_NAME.get())), "");
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.REAPER);
+            check("another race starts from its own deeds", !com.ssbleach.kin.Kindred.master(sp), "");
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.KEEPSAKER);
+            check("and these are remembered", com.ssbleach.kin.Kindred.master(sp), "");
+            com.ssbleach.palace.Voice.take(sp, com.ssbleach.kin.Kindred.POWER, 200);
+            com.ssbleach.kin.KinProbe.rested(sp);
+            check("Toi can take a race's power too", !com.ssbleach.kin.Kindred.power(sp), "");
+            com.ssbleach.palace.Voice.forget(sp);
+            com.ssbleach.kin.KinProbe.forget(sp);
+            check("no race, no extras", sp.getMaxHealth() == 20 || sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getModifiers().stream().noneMatch(m -> m.getName().equals("Kin")), sp.getMaxHealth());
+            fresh();
+        });
     }
 
     private static void sleepless(MinecraftServer server) {

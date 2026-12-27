@@ -141,11 +141,16 @@ def guard_tex(path, style, light, dark, S=512):
 def skin_tex(path, light, S=128):
     r = np.random.default_rng(5); n = cv2.GaussianBlur(r.normal(0, 1, (S, S)).astype(np.float32), (0, 0), 1.6); n /= n.std(); write(path, col(*light) * (0.92 + 0.07 * n)[..., None])
 
-def puffed(folder, name, icon, half=1.5, reach=3.2, N=72):
-    """Turns an icon into a rounded solid: thick in the middle, meeting at its outline."""
+def puffed(folder, name, icon, half=1.5, reach=3.2, N=72, over=(), lens=False):
+    """Turns an icon into a rounded solid: thick in the middle, meeting at its outline. {over}: other icons, with their own half, that this one has to lie on top of."""
     img = cv2.imread(icon, -1); S = img.shape[0]; solid = (img[..., 3] > 90).astype(np.uint8)
     dist = cv2.distanceTransform(solid, cv2.DIST_L2, 5) * 32 / S; dist = cv2.GaussianBlur(dist, (0, 0), S / 80) * solid
     k = np.linspace(0, 32, N + 1); i = np.clip((k / 32 * S).astype(int), 0, S - 1); d = np.clip(dist[np.ix_(i, i)] / reach, 0, 1); z = half * np.sqrt(1 - (1 - d) ** 2)
+    for other, h in over:
+        so = (cv2.imread(other, -1)[..., 3] > 90).astype(np.uint8); do = cv2.distanceTransform(so, cv2.DIST_L2, 5) * 32 / S; do = cv2.GaussianBlur(do, (0, 0), S / 80) * so; z = np.maximum(z, h * np.sqrt(1 - (1 - np.clip(do[np.ix_(i, i)] / reach, 0, 1)) ** 2) + 0.10)
+    if lens: z = half * d * (2 - d) * np.clip(0.55 + 0.45 * d, 0, 1)                      # a gentler edge, for things you see from the side
+    for other, h in over if lens else ():
+        so = (cv2.imread(other, -1)[..., 3] > 90).astype(np.uint8); do = cv2.distanceTransform(so, cv2.DIST_L2, 5) * 32 / S; do = np.clip((cv2.GaussianBlur(do, (0, 0), S / 80) * so)[np.ix_(i, i)] / reach, 0, 1); z = np.maximum(z, h * do * (2 - do) * (0.55 + 0.45 * do) + 0.07)
     x, y = np.meshgrid(k, k); uv = np.stack([x / 32, y / 32], -1); step = S // N + 1
     keep = np.array([[img[i[r]:i[r] + step, i[c]:i[c] + step, 3].max() > 40 for c in range(N)] for r in range(N)])
     m = Mesh(); m.grid("skin", np.stack([x, y, z + 0.03], -1), uv, flip=False, keep=keep); m.grid("skin", np.stack([x, y, -z - 0.03], -1), uv, flip=True, keep=keep); m.save(folder, name, {"skin": None})
@@ -292,7 +297,7 @@ def icons(out):
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
     for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
     for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
-ITEMS = {"dawn_thread": 2.2, "remembering_glass": 1.3, "cloak_of_threads": 1.4, "garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "watch_silver": 2.2, "fetter_iron": 1.7, "plumb_line": 1.3, "deadweight": 1.7, "sleepless": 0.9, "sleepless_drawn_0": 0.9, "sleepless_drawn_1": 0.9, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+ITEMS = {"unwritten_name": 1.2, "dawn_thread": 2.2, "remembering_glass": 1.3, "cloak_of_threads": 1.4, "garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "watch_silver": 2.2, "fetter_iron": 1.7, "plumb_line": 1.3, "deadweight": 1.7, "sleepless": 0.9, "sleepless_drawn_0": 0.9, "sleepless_drawn_1": 0.9, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
     for i, g in enumerate(art.STYLES):

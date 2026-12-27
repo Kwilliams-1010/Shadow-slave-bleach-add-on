@@ -29,7 +29,10 @@ import net.minecraft.world.level.Level;
 
 /** The sword itself. Everything that makes it one player's own is in its tag. */
 public final class ZanpakutoItem extends SwordItem {
-    private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps", FINAL = "final";
+    private static final String BLADE = "zanpakuto", OWNER = "owner", OWNER_NAME = "owner_name", SERIAL = "serial", STEPS = "steps", FINAL = "final", FORM = "form";
+    /** What it looks like for some kin: a blade, a bow for the Wakeful, or claws for Hollows. */
+    public static final int BLADE_FORM = 0, BOW_FORM = 1, CLAW_FORM = 2, DRAW = 20;
+    public static final float ARROW = 4;
     private static final UUID SPEED_ID = UUID.fromString("0c6c4c54-52a5-4dbb-9d4b-6f5f1d5a7c11");
 
     public ZanpakutoItem(Properties p) {
@@ -69,6 +72,78 @@ public final class ZanpakutoItem extends SwordItem {
     @Override
     public boolean isFoil(ItemStack s) {
         return finished(s) || super.isFoil(s);
+    }
+
+    public static int form(ItemStack s) {
+        return s.hasTag() ? s.getTag().getInt(FORM) : BLADE_FORM;
+    }
+
+    static int formFor(Player p) {
+        return switch (com.ssbleach.kin.Kindred.of(p)) {
+            case WAKEFUL -> BOW_FORM;
+            case HOLLOW -> CLAW_FORM;
+            default -> BLADE_FORM;
+        };
+    }
+
+    @Override
+    public int getUseDuration(ItemStack s) {
+        return form(s) == BOW_FORM ? 72000 : super.getUseDuration(s);
+    }
+
+    @Override
+    public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack s) {
+        return form(s) == BOW_FORM ? net.minecraft.world.item.UseAnim.BOW : super.getUseAnimation(s);
+    }
+
+    @Override
+    public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity who, ItemStack s, int left) {
+        if (level instanceof net.minecraft.server.level.ServerLevel sl && 72000 - left == DRAW) {
+            sl.playSound(null, who.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1, 1.6f);
+        }
+    }
+
+    /** A quick tap releases it like any other blade. Held, it's a bow. */
+    @Override
+    public void releaseUsing(ItemStack s, Level level, net.minecraft.world.entity.LivingEntity who, int left) {
+        Zanpakuto z = of(s);
+        if (who instanceof ServerPlayer sp && z != null && form(s) == BOW_FORM && ownedBy(s, sp)) {
+            int drawn = 72000 - left;
+            if (drawn < 5) {
+                Release.shikai(sp, z);
+            } else {
+                shoot(sp, s, z, drawn);
+            }
+        }
+    }
+
+    /** @return true if an arrow went */
+    static boolean shoot(ServerPlayer sp, ItemStack s, Zanpakuto z, int drawn) {
+        float pull = Math.min(1, drawn / (float) DRAW);
+        if (!sp.isCreative()) {
+            if (com.shadowslavemod.api.soul.PlayerSoulApi.essence(sp) < ARROW) {
+                sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.essence", (int) ARROW), true);
+                return false;
+            }
+            com.shadowslavemod.api.soul.PlayerSoulApi.setEssence(sp, com.shadowslavemod.api.soul.PlayerSoulApi.essence(sp) - ARROW);
+        }
+        net.minecraft.world.phys.Vec3 look = sp.getLookAngle(), from = sp.getEyePosition().add(look.scale(0.7)).add(0, -0.15, 0);
+        float hit = (3 + 6 * pull * pull + 0.6f * (z.bonusDamage() + z.temper())) * Power.scale(sp) * (finished(s) ? com.ssbleach.palace.Voice.FINISHED : 1) * (Release.inBankai(sp) ? 1.3f : 1);
+        java.util.Set<UUID> met = new java.util.HashSet<>();
+        com.ssbleach.watch.Shaft.loose(sp.serverLevel(), sp, from, look, 2 + 1.4 * pull, hit, z.color(), pull >= 1 && Release.inBankai(sp), e -> {
+            if (!com.ssbleach.combat.Foes.is(sp, e)) {
+                return false;
+            }
+            e.invulnerableTime = 0;
+            return true;
+        }, e -> {
+            if (met.add(e.getUUID())) {
+                Release.touch(sp, e, z);
+                com.ssbleach.kin.Kindred.struck(sp);
+            }
+        });
+        sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), net.minecraft.sounds.SoundEvents.ARROW_SHOOT, net.minecraft.sounds.SoundSource.PLAYERS, 1, 1.1f + 0.5f * pull);
+        return true;
     }
 
     static CompoundTag write(Zanpakuto z) {
@@ -125,6 +200,10 @@ public final class ZanpakutoItem extends SwordItem {
             if (s.getTag().getInt(STEPS) != steps) {
                 s.getTag().putInt(STEPS, steps);
             }
+            int form = formFor(p);
+            if (form(s) != form) {
+                s.getTag().putInt(FORM, form);
+            }
             if (!finished(s) && holder instanceof ServerPlayer sp && com.ssbleach.realm.Realms.done(sp, com.ssbleach.palace.Trials.FORGE)) {
                 s.getTag().putBoolean(FINAL, true);
             }
@@ -147,6 +226,10 @@ public final class ZanpakutoItem extends SwordItem {
         if (z == null || hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.pass(s);
         }
+        if (form(s) == BOW_FORM && !player.isShiftKeyDown() && ownedBy(s, player)) {
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(s);
+        }
         if (player instanceof ServerPlayer sp) {
             if (!ownedBy(s, sp)) {
                 sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.not_yours"), true);
@@ -165,10 +248,10 @@ public final class ZanpakutoItem extends SwordItem {
             return super.getAttributeModifiers(slot, s);
         }
         // 7 damage at Dormant, plus the forging's luck, the Heavy trait and one for each rank after.
-        double damage = 6 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS) + (finished(s) ? com.ssbleach.palace.Voice.EDGE : 0);
+        double damage = 6 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS) + (finished(s) ? com.ssbleach.palace.Voice.EDGE : 0) + (form(s) == BOW_FORM ? -3 : form(s) == CLAW_FORM ? -1 : 0);
         ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
         b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Zanpakuto damage", damage, Operation.ADDITION));
-        b.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Zanpakuto speed", -2.4, Operation.ADDITION));
+        b.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Zanpakuto speed", form(s) == CLAW_FORM ? -2.0 : -2.4, Operation.ADDITION));
         if (z.trait() == Trait.SWIFT) {
             b.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_ID, "Zanpakuto swiftness", 0.1, Operation.MULTIPLY_TOTAL));
         }
@@ -205,6 +288,9 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable(z.element().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.trait().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable("zanpakuto.ssbleach.bankai").withStyle(ChatFormatting.DARK_GRAY));
+        if (form(s) != BLADE_FORM) {
+            out.add(Component.translatable(form(s) == BOW_FORM ? "zanpakuto.ssbleach.form.bow" : "zanpakuto.ssbleach.form.claw", (int) ARROW).withStyle(ChatFormatting.BLUE));
+        }
         if (finished(s)) {
             out.add(Component.translatable("zanpakuto.ssbleach.final").withStyle(ChatFormatting.GOLD));
         }

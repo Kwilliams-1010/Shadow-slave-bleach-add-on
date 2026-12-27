@@ -1,0 +1,30 @@
+{
+  "type": "shadowslave:soul_forge",
+  "pattern": [
+    "PRP",
+    "MGM",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "R": {
+      "item": "ssbleach:reishi_dust"
+    },
+    "M": {
+      "item": "ssbleach:intact_mask"
+    },
+    "G": {
+      "item": "ssbleach:grain_of_zero"
+    }
+  },
+  "fuel": {
+    "item": "shadowslave:fallen_soul_shard",
+    "count": 1
+  },
+  "result": {
+    "item": "ssbleach:unwritten_name",
+    "count": 1
+  }
+}

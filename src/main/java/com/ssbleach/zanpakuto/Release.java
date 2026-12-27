@@ -142,7 +142,7 @@ public final class Release {
     }
 
     /** What the element leaves on whatever it cuts. */
-    private static void touch(ServerPlayer sp, LivingEntity e, Zanpakuto z) {
+    static void touch(ServerPlayer sp, LivingEntity e, Zanpakuto z) {
         switch (z.element()) {
             case FLAME -> e.setSecondsOnFire(4);
             case ICE -> give(sp, e, MobEffects.MOVEMENT_SLOWDOWN, 80, 1);

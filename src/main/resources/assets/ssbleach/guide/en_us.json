@@ -39,6 +39,83 @@
       ]
     },
     {
+      "id": "ssbleach_races",
+      "title": "The Five Races",
+      "icon": "ssbleach:unwritten_name",
+      "entries": [
+        {
+          "title": "What Are You?",
+          "lines": [
+            "After your zanpakutō tells you its name, you choose what you are. It has an opinion, but **the choice is yours**. Your race is separate from your Aspect, so any race can have any Aspect.",
+            "",
+            "- Press **Z** for your race's power. You can change the key in Controls.",
+            "- Type **/ssbleach race** to see your race and your **three deeds**.",
+            "- Each deed gives Reishi Dust and Soul Candy. The first also gives a book. All three make your power ready **a quarter sooner**, and you get an **Unwritten Name**.",
+            "",
+            "People in the Seireitei notice what you are. Go and say hello."
+          ]
+        },
+        {
+          "title": "Reaper",
+          "lines": [
+            "The sword is yours, so use it.",
+            "",
+            "- **Always:** 10% more damage with your own zanpakutō.",
+            "- **Stillness** (15 essence, 25 seconds): less damage for 4 seconds, and your next zanpakutō blow within 10 seconds hits half again as hard. That works for Shikai as well."
+          ]
+        },
+        {
+          "title": "Hollow",
+          "lines": [
+            "You start with 2 fewer hearts and end up the strongest of all up close.",
+            "",
+            "- **Always:** defeating enemies heals you, and your zanpakutō becomes quick **claws**.",
+            "- **You grow** at Awakened and at Transcendent. Each shape has more health, damage and speed, and you can see it.",
+            "- **Howl** (20 essence, 16 seconds): hurts, slows and weakens everything around you."
+          ]
+        },
+        {
+          "title": "Unmasked",
+          "lines": [
+            "A Hollow that broke its own mask.",
+            "",
+            "- **Always:** 4 armor and 2 toughness.",
+            "- **Unfold** (40 essence, 75 seconds): for 20 seconds you do a quarter more damage and have 5 more armor and 3 more toughness on top. You're faster, and hard to push."
+          ]
+        },
+        {
+          "title": "Wakeful",
+          "lines": [
+            "The archers of the Long Watch, who swore not to sleep.",
+            "",
+            "- **Always:** your zanpakutō is a **bow**. Hold right-click to draw it, for 4 essence a shot. Its element works on arrows. **Tap** right-click for Shikai, and **sneak** for Bankai.",
+            "- Your essence slowly comes back by itself.",
+            "- **Hollows do 15% more damage to you.** Keep your distance.",
+            "- **Gather** (30 seconds): a quarter of your essence back over 5 seconds, and you run faster."
+          ]
+        },
+        {
+          "title": "Keepsaker",
+          "lines": [
+            "Just a person, with one thing they never threw away.",
+            "",
+            "- Hold something ordinary and press the key to make it your **keepsake**. It can't be a weapon, a tool, armor or food. A clock, a book or a flower is fine.",
+            "- In your hand it's a **weapon** that grows with your rank. You keep it when you die.",
+            "- **Bright Step** (10 essence, 4.5 seconds): 8 blocks where you're looking, in the air as well, through anyone in the way.",
+            "- To choose another, sneak and press the key with the new one in your hand."
+          ]
+        },
+        {
+          "title": "Changing Your Mind",
+          "lines": [
+            "An **Unwritten Name** lets you choose again. It's only used up if you go through with it. Make one on the Soul Forge from a Grain of Zero, 2 Intact Masks, 4 paper and 2 Reishi Dust, or finish all three deeds for a free one.",
+            "",
+            "Your deeds for each race are remembered if you come back to it."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_seireitei",
       "title": "The Seireitei",
       "icon": "ssbleach:hell_butterfly",

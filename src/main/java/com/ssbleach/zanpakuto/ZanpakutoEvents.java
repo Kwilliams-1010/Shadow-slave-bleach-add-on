@@ -74,6 +74,7 @@ public final class ZanpakutoEvents {
         store.put(sp.getUUID(), z);
         give(sp, z, store.serial(sp.getUUID()));
         com.ssbleach.realm.Realms.mark(sp, "named");
+        com.ssbleach.kin.Kindred.hint(sp, answers);
         HuecoMundo.quizDone(sp);
         sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(z.meaning())));
         sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal(z.name()).withStyle(s -> s.withColor(z.color()))));

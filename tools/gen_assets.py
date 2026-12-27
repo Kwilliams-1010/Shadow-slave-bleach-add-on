@@ -82,8 +82,8 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace
-L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT)
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin
+L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT); L.update(kin.TEXT)
 dump("lang/en_us.json", L)
 
 def entry(t, *lines): return {"title": t, "lines": list(lines)}
@@ -93,6 +93,7 @@ dump("guide/en_us.json", {"chapters": [
   entry("Your Own Zanpakutō", "The first time you enter the **Seireitei** or **Hueco Mundo**, a blank sword asks you six questions. Your answers decide what it becomes. Nothing can hurt you while you answer. If you close it, type **/ssbleach quiz** to begin again.", "", "- **Element:** what its cuts leave behind", "- **Style:** what happens when you release it", "- **Trait:** a small gift that's always on", "", "It also gets a name nobody else in the world has, and that name shapes how it looks: its colors, the grain of its steel, the engraving along the blade, its guard, its fittings and its grip. You only get one, so answer honestly."),
   entry("Using It", "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.", "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent.", "", "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."),
  ]},
+ kin.CHAPTER,
  town.CHAPTER,
  world.CHAPTER,
  forest.CHAPTER,
@@ -124,6 +125,7 @@ dump("guide/en_us.json", {"chapters": [
 from art import draw_all, ELEMENTS, STYLES
 draw_all(root)
 import mesh
+kin.emblems(os.path.join(root,"textures/gui"), os.path.join(root,"textures/item"))
 mesh.build(root); mesh.robes(root)
 def obj(m, display, **tex):
     t={k:"ssbleach:item/"+v for k,v in tex.items()}; t["particle"]=next(iter(t.values()))
@@ -154,6 +156,8 @@ def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0):
 # The players' own blades: one little model for each part, which BladeModels.java puts together.
 def part(name, m, tex, *mats): dump(f"models/item/part/{name}.json", obj(m, {}, **{k: "mesh/"+tex for k in mats}))
 os.makedirs(os.path.join(root,"models/item/part"),exist_ok=True)
+kin.forms(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"))
+for k in ("bow_body","bow_trim","bow_light","claw_body","claw_trim","claw_light"): part("form_"+k,"form_"+k,"form_"+k,"skin")
 for k in range(mesh.GRAINS): part(f"steel_{k}","part_steel",f"grain_{k}","steel")
 for e in ELEMENTS:
     part(f"temper_{e}","part_temper",f"temper_{e}","temper")
@@ -188,6 +192,7 @@ def forge(name,pattern,key,shards): recipe(name,{"type":"shadowslave:soul_forge"
 C={"C":"ssbleach:menos_cloth"}
 forge("shihakusho_robe",["C C","CCC","CCC"],C,2); forge("shihakusho_hakama",["CCC","C C","C C"],C,2); forge("shihakusho_sandals",["C C","C C"],C,1)
 forge("plumb_line",["HTH","WMW"," H "],{"H":"ssbleach:hourglass_steel","T":"minecraft:string","W":"ssbleach:watch_silver","M":"ssbleach:intact_mask"},4)
+forge("unwritten_name",["PRP","MGM","PRP"],{"P":"minecraft:paper","R":"ssbleach:reishi_dust","M":"ssbleach:intact_mask","G":"ssbleach:grain_of_zero"},1)
 forge("captains_haori",["CMC","CRC","C C"],{**C,"M":"ssbleach:intact_mask","R":"ssbleach:shihakusho_robe"},3)
 recipe("soul_candy",{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"ssbleach:reishi_dust"},{"item":"minecraft:sugar"},{"item":"minecraft:paper"}],"result":{"item":"ssbleach:soul_candy","count":2}})
 
@@ -196,4 +201,4 @@ town.build(sys.argv[1])
 captains.build(sys.argv[1])
 elders.build(sys.argv[1])
 forest.build(sys.argv[1])
-court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1])
+court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1])

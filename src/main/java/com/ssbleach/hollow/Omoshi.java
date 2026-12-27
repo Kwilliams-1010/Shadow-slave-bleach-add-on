@@ -69,6 +69,7 @@ public final class Omoshi extends Fighter {
     private final List<Wave> waves = new ArrayList<>();
     private Vec3 anchor;
     private int rest = 20, heavyRest = 200, rainRest = 60, tollRest = 0, alone;
+    private int slams;
     private float stuckFrom;
     private boolean second;
     private Move last = Move.IDLE;
@@ -277,7 +278,8 @@ public final class Omoshi extends Fighter {
         } else if (far > 13.5 && rainRest <= 0 || rainRest <= -260) {
             rainRest = 200;
             begin(Move.RAIN);
-        } else if (far < 13.5 && last == Move.SLAM && random.nextInt(3) == 0) {
+        } else if (far < 13.5 && last == Move.SLAM && (++slams > 1 || random.nextInt(3) == 0)) {
+            slams = 0;
             playSound(SoundEvents.CHAIN_STEP, 5, 0.3f);
             begin(Move.SWEEP);
         } else if (far < 17) {

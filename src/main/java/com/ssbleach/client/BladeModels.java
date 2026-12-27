@@ -33,7 +33,7 @@ final class BladeModels {
     static final int STEEL = 1, TEMPER = 2, FITTINGS = 3, WRAP = 4, INLAY = 5, PLAIN = -1;
 
     /** Everything that changes the shape or the pictures. Colours are not in it: they're tints. */
-    private record Look(Style style, Element element, int grain, int carving, int cut, int weave) {
+    private record Look(Style style, Element element, int grain, int carving, int cut, int weave, int form) {
     }
 
     private record Part(String model, int tint) {
@@ -57,15 +57,25 @@ final class BladeModels {
                 new Part("icon_grip", PLAIN), new Part("icon_wrap_" + l.weave, WRAP), new Part("icon_metal_" + name(l.style), FITTINGS));
     }
 
+    /** The other shapes a blade can take: a body that's always the same, and the parts that carry its owner's colours. */
+    private static List<Part> forms(String f, boolean icon) {
+        String p = (icon ? "icon_" : "") + "form_" + f + "_";
+        return List.of(new Part(p + "body", STEEL), new Part(p + "trim", FITTINGS), new Part(p + "light", INLAY));
+    }
+
     private static ResourceLocation at(String part) {
         return SsBleach.id("item/part/" + part);
     }
 
     static void ask(ModelEvent.RegisterAdditional e) {
+        for (String f : new String[] {"bow", "claw"}) {
+            forms(f, false).forEach(p -> e.register(at(p.model)));
+            forms(f, true).forEach(p -> e.register(at(p.model)));
+        }
         for (Style s : Style.values()) {
             for (Element el : Element.values()) {
                 for (int i = 0; i < Math.max(Math.max(Design.GRAINS, Design.CUTS), Math.max(Design.WEAVES, Design.CARVINGS)); i++) {
-                    Look l = new Look(s, el, i % Design.GRAINS, i % Design.CARVINGS, i % Design.CUTS, i % Design.WEAVES);
+                    Look l = new Look(s, el, i % Design.GRAINS, i % Design.CARVINGS, i % Design.CUTS, i % Design.WEAVES, 0);
                     solid(l).forEach(p -> e.register(at(p.model)));
                     flat(l).forEach(p -> e.register(at(p.model)));
                 }
@@ -93,7 +103,13 @@ final class BladeModels {
                         return blank;
                     }
                     Design d = Design.of(z);
-                    return made.computeIfAbsent(new Look(z.style(), z.element(), d.grain(), d.carving(), d.cut(), d.weave()), l -> new Finished(blank, gather(models, solid(l), false), gather(models, flat(l), true)));
+                    int form = ZanpakutoItem.form(s);
+                    if (form != ZanpakutoItem.BLADE_FORM) {
+                        boolean bow = form == ZanpakutoItem.BOW_FORM;
+                        String f = bow ? "bow" : "claw";
+                        return made.computeIfAbsent(new Look(Style.FANG, Element.FLAME, 0, 0, 0, 0, form), l -> new Finished(models.getOrDefault(new ModelResourceLocation(SsBleach.id(bow ? "sleepless" : "deadweight"), "inventory"), blank), gather(models, forms(f, false), false), gather(models, forms(f, true), true)));
+                    }
+                    return made.computeIfAbsent(new Look(z.style(), z.element(), d.grain(), d.carving(), d.cut(), d.weave(), 0), l -> new Finished(blank, gather(models, solid(l), false), gather(models, flat(l), true)));
                 }
             };
         }

@@ -1,0 +1,549 @@
+package com.ssbleach.kin;
+
+import com.shadowslavemod.api.soul.PlayerSoulApi;
+import com.shadowslavemod.lore.LoreBooks;
+import com.ssbleach.SsBleach;
+import com.ssbleach.combat.Foes;
+import com.ssbleach.combat.Power;
+import com.ssbleach.fx.Conjured;
+import com.ssbleach.fx.Spark;
+import com.ssbleach.hollow.Hollow;
+import com.ssbleach.item.ModItems;
+import com.ssbleach.net.Net;
+import com.ssbleach.palace.Voice;
+import com.ssbleach.realm.Realms;
+import com.ssbleach.zanpakuto.ZanpakutoItem;
+import com.ssbleach.zanpakuto.ZanpakutoStore;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Which kin each player is, what that does for them, the power that comes with it, and their three deeds. */
+@Mod.EventBusSubscriber(modid = SsBleach.ID)
+public final class Kindred {
+    public static final ResourceLocation POWER = SsBleach.id("kin_power");
+    /** Ticks each power rests, and what it costs in essence. By kin. */
+    static final int[] REST = {0, 500, 320, 1500, 600, 90};
+    static final float[] COST = {0, 15, 20, 40, 0, 10};
+    public static final int RELEASE = 400, READY = 200;
+    /** A Reaper's own blade, and one blow after Stillness; a released Unmasked; how much more a Hollow hurts a Wakeful; rest left once all three deeds are done. */
+    public static final float OWN = 1.1f, STILL = 1.5f, LOOSED = 1.25f, FRAIL = 1.15f, MASTERY = 0.75f;
+    private static final String KIN = "ssbleach_kin";
+    private static final int COMING_IN = 60;
+
+    private Kindred() {
+    }
+
+    // ---- what's remembered
+
+    private static CompoundTag tag(Player p) {
+        CompoundTag k = Realms.kept(p);
+        if (!k.contains(KIN)) {
+            k.put(KIN, new CompoundTag());
+        }
+        return k.getCompound(KIN);
+    }
+
+    public static Kin of(Player p) {
+        return Kin.named(tag(p).getString("is"));
+    }
+
+    private static long now(ServerPlayer sp) {
+        return sp.server.overworld().getGameTime();
+    }
+
+    /** 1 to 3, by rank. Only Hollows change shape. */
+    public static int stage(Player p) {
+        int s = Power.steps(p);
+        return s >= 3 ? 3 : s >= 1 ? 2 : 1; // Awakened, then Transcendent
+    }
+
+    public static boolean released(ServerPlayer sp) {
+        return of(sp) == Kin.UNMASKED && tag(sp).getLong("released") > now(sp);
+    }
+
+    public static boolean may(ServerPlayer sp) {
+        return of(sp) == Kin.NONE || tag(sp).getBoolean("again");
+    }
+
+    public static int deed(Player p, int n) {
+        int[] d = tag(p).getIntArray("deeds_" + of(p).id());
+        return n < d.length ? d[n] : 0;
+    }
+
+    public static boolean master(Player p) {
+        Kin k = of(p);
+        return k != Kin.NONE && deed(p, 0) >= k.needs(0) && deed(p, 1) >= k.needs(1) && deed(p, 2) >= k.needs(2);
+    }
+
+    // ---- choosing
+
+    /** Opens the choice, if they still have one to make; otherwise what they are and how far they've come. */
+    public static void open(ServerPlayer sp) {
+        int[] d = {deed(sp, 0), deed(sp, 1), deed(sp, 2)};
+        Net.openKin(sp, of(sp).ordinal(), Kin.named(tag(sp).getString("hint")).ordinal(), may(sp), d);
+    }
+
+    public static void hint(ServerPlayer sp, byte[] answers) {
+        tag(sp).putString("hint", Kin.suggest(answers).name());
+        if (may(sp)) {
+            tag(sp).putInt("ask", COMING_IN);
+        }
+    }
+
+    /** Lets somebody choose again. */
+    public static void again(ServerPlayer sp) {
+        tag(sp).putBoolean("again", true);
+        open(sp);
+    }
+
+    /** From the player's screen, so nothing in it is trusted. */
+    public static boolean choose(ServerPlayer sp, int which) {
+        Kin k = Kin.at(which);
+        if (k == Kin.NONE || !may(sp) || ZanpakutoStore.get(sp.server).of(sp.getUUID()).isEmpty()) {
+            return false;
+        }
+        CompoundTag t = tag(sp);
+        if (of(sp) != Kin.NONE) {
+            if (k == of(sp)) { // nothing changes, and nothing is used up
+                t.remove("again");
+                return false;
+            }
+            if (!sp.isCreative() && !UnwrittenName.spend(sp)) {
+                t.remove("again");
+                return false;
+            }
+        }
+        become(sp, k);
+        return true;
+    }
+
+    static void become(ServerPlayer sp, Kin k) {
+        CompoundTag t = tag(sp);
+        t.putString("is", k.name());
+        t.remove("again");
+        t.remove("ask");
+        t.remove("released");
+        t.remove("still");
+        refresh(sp);
+        if (k == Kin.HOLLOW && stage(sp) >= 2) {
+            grew(sp);
+        }
+        Realms.mark(sp, "kin");
+        sync(sp);
+        sp.sendSystemMessage(Component.translatable("kin.ssbleach.now", k.title()));
+        sp.sendSystemMessage(Component.translatable(k.key() + ".welcome").withStyle(ChatFormatting.GRAY));
+        ServerLevel w = sp.serverLevel();
+        w.sendParticles(Spark.glow(k.color, 2.4f), sp.getX(), sp.getY() + 1, sp.getZ(), 50, 0.6, 0.9, 0.6, 0.08);
+        w.playSound(null, sp.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7f, 1.3f);
+    }
+
+    static void forget(ServerPlayer sp) {
+        Realms.kept(sp).remove(KIN);
+        refresh(sp);
+        sync(sp);
+    }
+
+    // ---- deeds
+
+    static void did(ServerPlayer sp, Kin who, int n, int by) {
+        if (of(sp) != who || by <= 0) {
+            return;
+        }
+        int was = deed(sp, n), need = who.needs(n);
+        if (was >= need) {
+            return;
+        }
+        int[] d = {deed(sp, 0), deed(sp, 1), deed(sp, 2)};
+        d[n] = Math.min(need, was + by);
+        tag(sp).putIntArray("deeds_" + who.id(), d);
+        if (d[n] < need) {
+            return;
+        }
+        sp.sendSystemMessage(Component.translatable("kin.ssbleach.deed", Component.translatable(who.key() + ".deed." + (n + 1))).withStyle(ChatFormatting.GOLD));
+        sp.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
+        Realms.mark(sp, "deed");
+        give(sp, new ItemStack(ModItems.REISHI_DUST.get(), 16));
+        give(sp, new ItemStack(ModItems.SOUL_CANDY.get(), 4));
+        if (n == 0) {
+            try {
+                LoreBooks.Book b = LoreBooks.get(SsBleach.id("kin/" + who.id()));
+                if (b != null && !LoreBooks.hasSeen(sp, b.id())) {
+                    give(sp, LoreBooks.stack(b));
+                }
+            } catch (LinkageError changed) {
+                SsBleach.LOG.warn("Shadow Slave's lore has changed: no book for a deed", changed);
+            }
+        }
+        if (master(sp)) {
+            sp.sendSystemMessage(Component.translatable("kin.ssbleach.master", who.title()).withStyle(ChatFormatting.GOLD));
+            if (!tag(sp).getBoolean("named_" + who.id())) {
+                tag(sp).putBoolean("named_" + who.id(), true);
+                give(sp, new ItemStack(ModItems.UNWRITTEN_NAME.get()));
+            }
+            Realms.mark(sp, "kin_master");
+        }
+    }
+
+    private static void grew(ServerPlayer sp) {
+        did(sp, Kin.HOLLOW, 2, stage(sp) - deed(sp, 2));
+    }
+
+    static void give(ServerPlayer p, ItemStack s) {
+        if (!p.getInventory().add(s)) {
+            p.drop(s, false);
+        }
+    }
+
+    // ---- the power
+
+    /** @return true if it was used */
+    public static boolean power(ServerPlayer sp) {
+        Kin k = of(sp);
+        if (k == Kin.NONE || !sp.isAlive() || sp.isSpectator() || Voice.blocks(sp, POWER)) {
+            return false;
+        }
+        long left = tag(sp).getLong("rest") - now(sp);
+        if (left > 0) {
+            sp.displayClientMessage(Component.translatable("kin.ssbleach.resting", (left + 19) / 20), true);
+            return false;
+        }
+        if (k == Kin.KEEPSAKER && !Keepsake.ready(sp)) {
+            return false; // it took a keepsake just now, or said why it can't
+        }
+        float cost = COST[k.ordinal()];
+        if (!sp.isCreative() && PlayerSoulApi.essence(sp) < cost) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.essence", (int) cost), true);
+            return false;
+        }
+        boolean done = switch (k) {
+            case REAPER -> still(sp);
+            case HOLLOW -> howl(sp);
+            case UNMASKED -> release(sp);
+            case WAKEFUL -> gather(sp);
+            case KEEPSAKER -> Keepsake.step(sp);
+            default -> false;
+        };
+        if (!done) {
+            return false;
+        }
+        if (!sp.isCreative()) {
+            PlayerSoulApi.setEssence(sp, PlayerSoulApi.essence(sp) - cost);
+        }
+        tag(sp).putLong("rest", now(sp) + Math.round(REST[k.ordinal()] * (master(sp) ? MASTERY : 1)));
+        if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
+            Voice.used(sp, POWER);
+        }
+        return true;
+    }
+
+    /** Stand quite still for a moment. The next blow with your own blade lands half again as hard. */
+    private static boolean still(ServerPlayer sp) {
+        tag(sp).putLong("still", now(sp) + READY);
+        sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, 0, false, false, true));
+        Conjured.make(sp.serverLevel(), Conjured.Kind.RIPPLE, sp.position().add(0, 0.1, 0), 0, null, 12, 2.4f, null).painted(Kin.REAPER.color, 0xFFFFFF, 1);
+        sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 0.8f);
+        return true;
+    }
+
+    private static boolean howl(ServerPlayer sp) {
+        int st = stage(sp);
+        double r = 4 + st;
+        ServerLevel w = sp.serverLevel();
+        List<LivingEntity> near = Foes.around(sp, sp.position(), r);
+        for (LivingEntity e : near) {
+            e.hurt(sp.damageSources().playerAttack(sp), (3 + 2 * st) * Power.scale(sp));
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, st - 1), sp);
+            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0), sp);
+            e.knockback(0.6 + 0.2 * st, sp.getX() - e.getX(), sp.getZ() - e.getZ());
+        }
+        did(sp, Kin.HOLLOW, 1, near.size());
+        Conjured.make(w, Conjured.Kind.RIPPLE, sp.position().add(0, 0.1, 0), 0, null, 14, (float) r, null).painted(Kin.HOLLOW.color, 0xFFFFFF, 1);
+        w.playSound(null, sp.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.8f, 1.35f - 0.2f * st);
+        return true;
+    }
+
+    private static boolean release(ServerPlayer sp) {
+        tag(sp).putLong("released", now(sp) + RELEASE);
+        did(sp, Kin.UNMASKED, 0, 1);
+        ServerLevel w = sp.serverLevel();
+        w.sendParticles(Spark.glow(Kin.UNMASKED.color, 3), sp.getX(), sp.getY() + 1, sp.getZ(), 70, 0.7, 1, 0.7, 0.14);
+        w.playSound(null, sp.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 2, 0.6f);
+        w.playSound(null, sp.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1, 1.4f);
+        Foes.around(sp, sp.position(), 4).forEach(e -> e.knockback(1, sp.getX() - e.getX(), sp.getZ() - e.getZ()));
+        refresh(sp);
+        sync(sp);
+        return true;
+    }
+
+    private static boolean gather(ServerPlayer sp) {
+        tag(sp).putInt("gather", 5);
+        sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1, false, false, true));
+        sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5f, 1.5f);
+        return true;
+    }
+
+    // ---- what each kin is always worth
+
+    private static void set(ServerPlayer sp, Attribute what, double amount, Operation how) {
+        AttributeInstance a = sp.getAttribute(what);
+        if (a == null) {
+            return;
+        }
+        UUID id = UUID.nameUUIDFromBytes(("ssbleach kin " + what.getDescriptionId()).getBytes());
+        AttributeModifier is = a.getModifier(id);
+        if (is != null && is.getAmount() == amount) {
+            return;
+        }
+        a.removeModifier(id);
+        if (amount != 0) {
+            a.addTransientModifier(new AttributeModifier(id, "Kin", amount, how));
+        }
+    }
+
+    static void refresh(ServerPlayer sp) {
+        Kin k = of(sp);
+        int st = stage(sp);
+        boolean hollow = k == Kin.HOLLOW, hard = k == Kin.UNMASKED, loose = released(sp);
+        set(sp, Attributes.MAX_HEALTH, hollow ? st == 1 ? -4 : st == 2 ? 2 : 6 : 0, Operation.ADDITION);
+        set(sp, Attributes.ATTACK_DAMAGE, hollow ? st : 0, Operation.ADDITION);
+        set(sp, Attributes.MOVEMENT_SPEED, hollow ? 0.04 * st : loose ? 0.12 : 0, Operation.MULTIPLY_BASE);
+        set(sp, Attributes.ARMOR, hard ? loose ? 9 : 4 : 0, Operation.ADDITION);
+        set(sp, Attributes.ARMOR_TOUGHNESS, hard ? loose ? 5 : 2 : 0, Operation.ADDITION);
+        set(sp, Attributes.KNOCKBACK_RESISTANCE, loose ? 0.4 : 0, Operation.ADDITION);
+        if (sp.getHealth() > sp.getMaxHealth()) {
+            sp.setHealth(sp.getMaxHealth());
+        }
+    }
+
+    /** Tells everyone who can see them what they look like. */
+    static void sync(ServerPlayer sp) {
+        Net.showKin(sp, of(sp).ordinal(), look(sp));
+    }
+
+    /** What to draw: a Hollow's stage, or 1 for an open mask or a keepsake that's awake. */
+    static int look(ServerPlayer sp) {
+        return switch (of(sp)) {
+            case HOLLOW -> stage(sp);
+            case UNMASKED -> released(sp) ? 1 : 0;
+            case KEEPSAKER -> Keepsake.held(sp) ? 1 : 0;
+            default -> 0;
+        };
+    }
+
+    // ---- events
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp)) {
+            return;
+        }
+        if (sp.tickCount % 5 == 0) {
+            int seen = of(sp).ordinal() * 10 + look(sp);
+            if (seen != tag(sp).getInt("seen")) { // grew up, sealed itself again, or put the keepsake away
+                tag(sp).putInt("seen", seen);
+                refresh(sp);
+                sync(sp);
+            }
+        }
+        CompoundTag t = tag(sp);
+        if (t.contains("ask")) {
+            int left = t.getInt("ask") - 1;
+            t.putInt("ask", left);
+            if (left <= 0) {
+                t.remove("ask");
+                if (sp.isAlive() && may(sp)) {
+                    open(sp);
+                }
+            }
+        }
+        if (sp.tickCount % 20 != 3 || !sp.isAlive()) {
+            return;
+        }
+        refresh(sp);
+        Kin k = of(sp);
+        if (k == Kin.HOLLOW) {
+            grew(sp);
+        }
+        if (k == Kin.WAKEFUL) {
+            float most = PlayerSoulApi.maxEssence(sp), more = most * 0.004f;
+            int g = t.getInt("gather");
+            if (g > 0) {
+                t.putInt("gather", g - 1);
+                more += most * 0.05f;
+                sp.serverLevel().sendParticles(Spark.glow(Kin.WAKEFUL.color, 1.6f), sp.getX(), sp.getY() + 1, sp.getZ(), 14, 1.2, 0.9, 1.2, 0.02);
+            }
+            if (PlayerSoulApi.essence(sp) < most) {
+                PlayerSoulApi.setEssence(sp, Math.min(most, PlayerSoulApi.essence(sp) + more));
+            }
+        }
+        if (released(sp)) {
+            sp.serverLevel().sendParticles(Spark.glow(Kin.UNMASKED.color, 1.5f), sp.getX(), sp.getY() + 1, sp.getZ(), 5, 0.4, 0.7, 0.4, 0.03);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHurt(LivingHurtEvent e) {
+        if (e.getSource().getEntity() instanceof ServerPlayer sp && e.getEntity() != sp) {
+            Kin k = of(sp);
+            if (k == Kin.REAPER && ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp)) {
+                float by = OWN;
+                if (tag(sp).getLong("still") > now(sp)) {
+                    tag(sp).remove("still");
+                    by *= STILL;
+                    did(sp, Kin.REAPER, 1, 1);
+                    Vec3 at = e.getEntity().getBoundingBox().getCenter();
+                    sp.serverLevel().sendParticles(Spark.glow(k.color, 2.2f), at.x, at.y, at.z, 24, 0.3, 0.4, 0.3, 0.12);
+                    sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1, 0.7f);
+                }
+                e.setAmount(e.getAmount() * by);
+            } else if (released(sp)) {
+                e.setAmount(e.getAmount() * LOOSED);
+            }
+        }
+        if (e.getEntity() instanceof ServerPlayer sp && of(sp) == Kin.WAKEFUL && e.getSource().getEntity() instanceof Hollow) {
+            e.setAmount(e.getAmount() * FRAIL);
+        }
+    }
+
+    private static boolean boss(LivingEntity e) {
+        return e.getMaxHealth() >= 250 && e instanceof Hollow;
+    }
+
+    @SubscribeEvent
+    public static void onKill(LivingDeathEvent e) {
+        LivingEntity dead = e.getEntity();
+        if (!(e.getSource().getEntity() instanceof ServerPlayer sp) || dead == sp || e.isCanceled() || !(dead instanceof net.minecraft.world.entity.monster.Enemy)) {
+            return;
+        }
+        boolean own = ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp), hollow = dead instanceof Hollow;
+        switch (of(sp)) {
+            case REAPER -> {
+                did(sp, Kin.REAPER, 0, own && hollow ? 1 : 0);
+                did(sp, Kin.REAPER, 2, own && boss(dead) ? 1 : 0);
+            }
+            case HOLLOW -> {
+                sp.heal(Math.min(2 + 2 * stage(sp), dead.getMaxHealth() * 0.1f));
+                Vec3 at = dead.getBoundingBox().getCenter(), way = sp.getBoundingBox().getCenter().subtract(at);
+                for (int i = 1; i <= 8; i++) {
+                    Vec3 p = at.add(way.scale(i / 8.0));
+                    sp.serverLevel().sendParticles(Spark.glow(Kin.HOLLOW.color, 1.4f), p.x, p.y, p.z, 1, 0.08, 0.08, 0.08, 0);
+                }
+                did(sp, Kin.HOLLOW, 0, 1);
+            }
+            case UNMASKED -> {
+                if (released(sp)) {
+                    did(sp, Kin.UNMASKED, 1, 1);
+                    did(sp, Kin.UNMASKED, 2, boss(dead) ? 1 : 0);
+                }
+            }
+            case WAKEFUL -> {
+                did(sp, Kin.WAKEFUL, 1, own && dead.distanceTo(sp) >= 20 ? 1 : 0);
+                did(sp, Kin.WAKEFUL, 2, hollow ? 1 : 0);
+            }
+            case KEEPSAKER -> did(sp, Kin.KEEPSAKER, 1, Keepsake.held(sp) ? 1 : 0);
+            default -> { }
+        }
+    }
+
+    /** An arrow from a Wakeful's own bow found somebody. */
+    public static void struck(ServerPlayer sp) {
+        did(sp, Kin.WAKEFUL, 0, 1);
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            refresh(sp);
+            sync(sp);
+            if (of(sp) == Kin.NONE && ZanpakutoStore.get(sp.server).of(sp.getUUID()).isPresent()) {
+                tag(sp).putInt("ask", 100); // somebody who had their blade before there was a choice
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            if (!e.isEndConquered()) {
+                tag(sp).remove("released");
+            }
+            refresh(sp);
+            sync(sp);
+            if (!e.isEndConquered()) {
+                sp.setHealth(sp.getMaxHealth());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMoved(PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            sync(sp);
+            if (of(sp) == Kin.NONE && ZanpakutoStore.get(sp.server).of(sp.getUUID()).isPresent()) {
+                tag(sp).putInt("ask", COMING_IN);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onSeen(PlayerEvent.StartTracking e) {
+        if (e.getTarget() instanceof ServerPlayer seen && e.getEntity() instanceof ServerPlayer by) {
+            Net.showKinTo(by, seen, of(seen).ordinal(), look(seen));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent e) {
+        var set = Commands.literal("set");
+        for (Kin k : Kin.values()) {
+            if (k != Kin.NONE) {
+                set.then(Commands.literal(k.id()).executes(c -> {
+                    become(c.getSource().getPlayerOrException(), k);
+                    return 1;
+                }));
+            }
+        }
+        e.getDispatcher().register(Commands.literal("ssbleach").then(Commands.literal("race").executes(c -> {
+            ServerPlayer sp = c.getSource().getPlayerOrException();
+            if (ZanpakutoStore.get(sp.server).of(sp.getUUID()).isEmpty()) {
+                c.getSource().sendFailure(Component.translatable("kin.ssbleach.no_blade"));
+                return 0;
+            }
+            open(sp);
+            return 1;
+        }).then(set.requires(s -> s.hasPermission(2))).then(Commands.literal("reset").requires(s -> s.hasPermission(2)).then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+            ServerPlayer who = EntityArgument.getPlayer(c, "player");
+            forget(who);
+            c.getSource().sendSuccess(() -> Component.translatable("kin.ssbleach.reset", who.getDisplayName()), true);
+            return 1;
+        })))));
+    }
+}
