@@ -1,0 +1,15 @@
+{
+  "loader": "ssbleach:fine",
+  "mesh": "arm_lash_0_light",
+  "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "arm_lash_0_light"
+    }
+  ],
+  "textures": {
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
+}

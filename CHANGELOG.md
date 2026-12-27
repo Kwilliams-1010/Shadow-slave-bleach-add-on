@@ -2,11 +2,23 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
-## In progress: 1.8.0
+## 1.8.0 (2026-12-27): More Shikai, more Bankai, more cutscenes
 
-- New kinds of Shikai, with new weapon shapes
-- Different kinds of Bankai, following from the blade's name
-- More cutscenes
+- **Four new kinds of Shikai**, making eight:
+  - Lash catches the enemies in front of you and drags them in.
+  - Swarm sends six splinters that find their own way.
+  - Echo steps you back, and what you left behind cuts twice.
+  - Fall leaps, and comes down on them.
+- **Eight new weapon shapes** for them, each with its own weapon art: Haul, Long Arm, Pinned, Loose Orbit, Said Twice, Trading Places, Aftershocks and Split the Ground.
+- **32 kinds of Bankai.** The blade's name decides which one of four it has, and its element changes what it does. Older blades have one too.
+  - Ground: the land around you belongs to the blade.
+  - Host: seven copies of your blade fly at your enemies.
+  - Giant: a blade as tall as a house falls on them.
+  - Crown: it all goes into you, and every swing sends a cut flying.
+- **The smith can teach a blade its other Shikai** for 16 Reishi Dust, and back again. This is how an older blade gets one of the new ones.
+- **More cutscenes:** every blade's Bankai, the first time you release your Shikai, the Bankai of all 14 Aspects, and the first meeting with six bosses (Grand Fisher, Shirotsuno, Kazoe, Meridian, Omoshi and Toi).
+- `/ssbleach scenes rare` keeps Bankai scenes to rare blades. `/ssbleach scenes again` lets you see the first-time scenes again.
+- Guide pages for the kinds of Shikai, the kinds of Bankai and the scenes.
 
 ## 1.7.0 (2026-12-27): Looks and cutscenes
 

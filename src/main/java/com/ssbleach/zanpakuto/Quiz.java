@@ -50,8 +50,10 @@ public final class Quiz {
         return Element.values()[best];
     }
 
-    static Style style(byte[] answers) {
-        return Style.values()[answers[4]];
+    /** Each answer suits two of them, and the seed says which. */
+    static Style style(byte[] answers, long seed) {
+        Style s = Style.values()[answers[4]];
+        return (seed * 0x9E3779B97F4A7C15L >>> 40 & 1) == 0 ? s : s.twin();
     }
 
     static Trait trait(byte[] answers) {

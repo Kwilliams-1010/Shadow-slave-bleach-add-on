@@ -45,6 +45,11 @@ public final class Release {
         return PlayerSoulApi.addonData(sp, SsBleach.ID).getLong(BANKAI_UNTIL) > sp.server.overworld().getGameTime();
     }
 
+    /** Ticks of Bankai still to come. */
+    static long left(ServerPlayer sp) {
+        return Math.max(0, PlayerSoulApi.addonData(sp, SsBleach.ID).getLong(BANKAI_UNTIL) - sp.server.overworld().getGameTime());
+    }
+
     public static boolean inShikai(ServerPlayer sp) {
         return PlayerSoulApi.addonData(sp, SsBleach.ID).getLong(SHIKAI_UNTIL) > sp.server.overworld().getGameTime();
     }
@@ -76,6 +81,16 @@ public final class Release {
         if (!ready(sp, SHIKAI, Rank.SLEEPER, shikaiCost(z))) {
             return false;
         }
+        // the first time a blade is ever released, everybody stops to look
+        String met = "met_" + z.name();
+        if (!com.ssbleach.realm.Realms.kept(sp).getBoolean(met) && Scenes.first(sp, z, () -> perform(sp, z))) {
+            com.ssbleach.realm.Realms.kept(sp).putBoolean(met, true);
+            return true;
+        }
+        return perform(sp, z);
+    }
+
+    private static boolean perform(ServerPlayer sp, Zanpakuto z) {
         boolean bankai = inBankai(sp);
         double size = bankai ? BANKAI_SIZE : 1;
         float power = power(sp);
@@ -115,6 +130,78 @@ public final class Release {
                 ring(level, dust, sp.position(), r);
                 com.ssbleach.fx.Conjured.seal(level, sp.position(), r, z.element().ordinal(), z.color(), 0xFFFFFF, 2.6f, 40);
             }
+            case LASH -> {
+                List<LivingEntity> who = Arts.front(sp, 9 * size, 60).stream().filter(sp::hasLineOfSight).sorted(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(sp))).limit(bankai ? 8 : 5).toList();
+                Vec3 hand = sp.position().add(0, 0.2, 0), look = Arts.flat(sp.getLookAngle());
+                if (who.isEmpty()) {
+                    com.ssbleach.fx.Conjured.streak(level, sp.position().add(look.scale(9 * size)), hand, z.color(), 0xFFFFFF);
+                }
+                for (LivingEntity e : who) {
+                    com.ssbleach.fx.Conjured.streak(level, e.position().add(0, e.getBbHeight() * 0.4 - 0.6, 0), hand, z.color(), 0xFFFFFF);
+                    hit(sp, z, List.of(e), 7 * power);
+                    Vec3 in = sp.position().add(look.scale(1.8)).subtract(e.position());
+                    e.setDeltaMovement(e.getDeltaMovement().scale(0.3));
+                    Arts.shove(e, in.scale(0.23).add(0, 0.22, 0));
+                    give(sp, e, MobEffects.MOVEMENT_SLOWDOWN, 40, 2);
+                }
+                level.playSound(null, sp.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.2f, 0.7f);
+            }
+            case SWARM -> {
+                List<LivingEntity> who = Arts.nearest(sp, 14 * size, 8);
+                if (who.isEmpty()) {
+                    say(sp, "art.ssbleach.nobody");
+                    return false;
+                }
+                int n = bankai ? 9 : 6;
+                for (int i = 0; i < n; i++) {
+                    double a = Math.toRadians(sp.getYRot() + 90 + 180.0 * i / (n - 1));
+                    Manifest.fly(sp, z, sp.position().add(-Math.sin(a) * 1.3, 1.5 + 0.5 * Math.sin(Math.PI * i / (n - 1)), Math.cos(a) * 1.3), who.get(i % who.size()), 1.7f * power, 0.42f);
+                }
+            }
+            case ECHO -> {
+                Vec3 was = sp.position();
+                float yaw = sp.getYRot();
+                if (!FlashStep.dash(sp, Vec3.directionFromRotation(0, yaw).scale(-1), 5)) {
+                    say(sp, "ability.ssbleach.flash_step.blocked");
+                    return false;
+                }
+                com.ssbleach.captain.Decoy.left(sp, was, yaw, 26);
+                double r = 3.6 * size;
+                com.ssbleach.combat.Ongoing.start(sp, "echo", t -> {
+                    if (t == 9 || t == 20) { // the cut you would have made, and then once more
+                        hit(sp, z, Foes.around(sp, was, r), (t == 9 ? 7 : 3.5f) * power);
+                        com.ssbleach.fx.Conjured.make(level, com.ssbleach.fx.Conjured.Kind.RIPPLE, was.add(0, 0.8, 0), 0, null, 12, (float) r, null).painted(z.color(), 0xFFFFFF, 1);
+                        level.playSound(null, was.x, was.y, was.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1, t == 9 ? 0.7f : 1.1f);
+                    }
+                    return t < 20;
+                }, () -> { });
+            }
+            case FALL -> {
+                Vec3 way = Arts.flat(sp.getLookAngle());
+                LivingEntity at = Arts.target(sp, 12);
+                double far = at == null ? 5 : Math.min(11, at.position().multiply(1, 0, 1).distanceTo(sp.position().multiply(1, 0, 1)));
+                sp.setDeltaMovement(way.x * far * 0.085, 0.78, way.z * far * 0.085);
+                sp.hurtMarked = true;
+                double r = 3.8 * size;
+                com.ssbleach.combat.Ongoing.start(sp, "fall", t -> {
+                    sp.resetFallDistance();
+                    if (t == 11 && !sp.onGround()) {
+                        sp.setDeltaMovement(sp.getDeltaMovement().x, -1.3, sp.getDeltaMovement().z);
+                        sp.hurtMarked = true;
+                    }
+                    if (t > 4 && (sp.onGround() || sp.isInWater()) || t >= 34) {
+                        List<LivingEntity> under = Foes.around(sp, sp.position(), r);
+                        hit(sp, z, under, 9.5f * power);
+                        under.forEach(e -> Arts.shove(e, new Vec3(0, 0.45, 0)));
+                        com.ssbleach.fx.Conjured.make(level, com.ssbleach.fx.Conjured.Kind.ART, sp.position(), level.random.nextFloat() * 360, null, z.element() == Element.STORM ? 11 : 22, (float) (0.9 * size), null)
+                                .art(z.element().ordinal(), z.element() == Element.STORM ? com.ssbleach.fx.Conjured.STRIKE : com.ssbleach.fx.Conjured.RISE, Arts.pale(z), 0xFFFFFF);
+                        com.ssbleach.fx.Conjured.make(level, com.ssbleach.fx.Conjured.Kind.RIPPLE, sp.position().add(0, 0.1, 0), 0, null, 12, (float) r, null).painted(z.color(), 0xFFFFFF, 1);
+                        level.playSound(null, sp.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.8f, 0.8f);
+                        return false;
+                    }
+                    return true;
+                }, () -> { });
+            }
         }
         PlayerSoulApi.spend(sp, shikaiCost(z), SHIKAI);
         PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(SHIKAI_UNTIL, sp.server.overworld().getGameTime() + SHIKAI_SHOWN);
@@ -142,8 +229,8 @@ public final class Release {
         }
         PlayerSoulApi.spend(sp, BANKAI_COST, BANKAI);
         PlayerSoulApi.setCooldown(sp, BANKAI, BANKAI_COOLDOWN);
-        Rarity r = Rarity.of(sp.getMainHandItem());
-        if (!Scenes.begin(sp, z, r, true, () -> awaken(sp, z, Math.round(r.scene * (1 - Scenes.PEAK))))) {
+        int film = Rarity.of(sp.getMainHandItem()).scene;
+        if (!Scenes.bankai(sp, z, true, () -> awaken(sp, z, Math.round(film * (1 - Scenes.PEAK))))) {
             awaken(sp, z, 0);
         }
         return true;
@@ -155,10 +242,11 @@ public final class Release {
         PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_FROM, sp.server.overworld().getGameTime());
         turn(sp, z);
         com.ssbleach.kin.Kindred.changed(sp);
+        Manifest.open(sp, z);
         com.ssbleach.fx.Conjured.seal(sp.serverLevel(), sp.position(), 6, z.element().ordinal(), z.color(), 0xFFFFFF, 6, 50);
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);
-        sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name()).withStyle(s -> s.withColor(z.color())), true);
+        sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name() + ": ").append(Component.translatable(Manifest.key(z))).withStyle(s -> s.withColor(z.color())), true);
     }
 
     static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {

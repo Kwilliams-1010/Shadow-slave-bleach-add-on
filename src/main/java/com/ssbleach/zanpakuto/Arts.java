@@ -62,6 +62,8 @@ public final class Arts {
     /** Who swung at whom, and when. */
     private static final Map<UUID, int[]> SWUNG = new HashMap<>();
     private static final Set<UUID> GATES = new HashSet<>();
+    /** Until when everything somebody's blade does is done again. */
+    private static final Map<UUID, Integer> TWICE = new HashMap<>();
 
     private Arts() {
     }
@@ -612,6 +614,150 @@ public final class Arts {
                     return false;
                 }, () -> { });
             }
+            case "LASH_0" -> { // Haul: to them, or to wherever the hook catches
+                LivingEntity e = target(sp, 24 * size);
+                Vec3 eye = sp.getEyePosition(), hook;
+                if (e != null) {
+                    hook = e.getBoundingBox().getCenter();
+                } else {
+                    var wall = sp.level().clip(new ClipContext(eye, eye.add(sp.getLookAngle().scale(24 * size)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, sp));
+                    if (wall.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+                        say(sp, "art.ssbleach.nothing");
+                        return false;
+                    }
+                    hook = wall.getLocation();
+                }
+                Conjured.streak(w, sp.position(), hook.add(0, -1, 0), z.color(), 0xFFFFFF);
+                sound(w, sp.position(), SoundEvents.CHAIN_PLACE, 1.4f, 0.8f);
+                Vec3 go = hook.subtract(sp.position().add(0, 0.6, 0));
+                sp.setDeltaMovement(go.normalize().scale(Math.min(2.9, 0.55 + go.length() * 0.13)).add(0, 0.24, 0));
+                sp.hurtMarked = true;
+                Ongoing.start(sp, name, t -> {
+                    sp.resetFallDistance();
+                    if (e != null && e.isAlive() && sp.distanceTo(e) < 3.2 + e.getBbWidth() / 2) {
+                        sp.setDeltaMovement(0, 0.15, 0);
+                        sp.hurtMarked = true;
+                        strike(sp, z, List.of(e), 13 * power);
+                        ripple(sp, z, e.position(), 2.6);
+                        sound(w, e.position(), SoundEvents.TRIDENT_HIT, 1.1f, 0.7f);
+                        return false;
+                    }
+                    return t < 26;
+                }, () -> { });
+            }
+            case "LASH_1" -> { // Long Arm: three times across, further each time
+                sound(w, sp.position(), SoundEvents.TRIDENT_RIPTIDE_1, 0.8f, 1.5f);
+                Ongoing.start(sp, name, t -> {
+                    if (t % 6 == 0) {
+                        double r = (6 + t / 6 * 2) * size;
+                        sp.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+                        for (int i = 0; i <= 26; i++) {
+                            double a = Math.toRadians(sp.getYRot() + (t / 6 % 2 == 0 ? 1 : -1) * (-62 + i * 124 / 26.0));
+                            for (double k = r - 1.4; k <= r; k += 0.45) {
+                                Vec3 p = sp.position().add(-Math.sin(a) * k, 1 + 0.35 * Math.sin(i * 0.5), Math.cos(a) * k);
+                                w.sendParticles(Spark.glow(k > r - 0.4 ? 0xFFFFFF : z.color(), 1.6f), p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0);
+                            }
+                        }
+                        strike(sp, z, front(sp, r, 62), 5 * power);
+                        sound(w, sp.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.1f, 0.8f + t * 0.03f);
+                    }
+                    return t < 12;
+                }, () -> { });
+            }
+            case "SWARM_0" -> { // Pinned: a needle through each shadow
+                List<LivingEntity> who = nearest(sp, 14 * size, size > 1 ? 8 : 5);
+                if (who.isEmpty()) {
+                    say(sp, "art.ssbleach.nobody");
+                    return false;
+                }
+                for (LivingEntity e : who) {
+                    Manifest.fly(sp, z, e.position().add(0, e.getBbHeight() + 4, 0), e, 7 * power, 0.6f);
+                    com.ssbleach.captain.Captains.bind(sp, e, 40);
+                }
+            }
+            case "SWARM_1" -> { // Loose Orbit: they go round you for a while
+                Conjured c = Conjured.make(w, Conjured.Kind.HOST, sp.position(), 0, sp, 124, 0.62f, null).painted(z.color(), 0xFFFFFF, 9);
+                sound(w, sp.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 1.3f, 0.8f);
+                Ongoing.stop(sp, "orbit");
+                Ongoing.start(sp, "orbit", t -> {
+                    if (t % 10 == 5) {
+                        strike(sp, z, Foes.around(sp, sp.position(), 3.4 * size), 1.8f * power);
+                    }
+                    return t < 120;
+                }, c::finish);
+            }
+            case "ECHO_0" -> { // Said Twice
+                TWICE.put(sp.getUUID(), sp.tickCount + (size > 1 ? 200 : 140));
+                ripple(sp, z, sp.position(), 2);
+                sound(w, sp.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, 1.2f);
+            }
+            case "ECHO_1" -> { // Trading Places
+                LivingEntity e = target(sp, 20);
+                if (e == null || com.ssbleach.captain.Captains.strong(e) || give(e) <= 0) {
+                    say(sp, e == null ? "art.ssbleach.nobody" : "art.ssbleach.too_heavy");
+                    return false;
+                }
+                Vec3 mine = sp.position(), theirs = e.position();
+                if (!w.noCollision(sp, sp.getBoundingBox().move(theirs.subtract(mine)))) {
+                    say(sp, "ability.ssbleach.flash_step.blocked");
+                    return false;
+                }
+                e.teleportTo(mine.x, mine.y, mine.z);
+                sp.connection.teleport(theirs.x, theirs.y, theirs.z, sp.getYRot() + 180, sp.getXRot());
+                sp.resetFallDistance();
+                Conjured.streak(w, mine, theirs, z.color(), 0xFFFFFF);
+                sound(w, theirs, SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.2f);
+                Ongoing.start(sp, name, t -> {
+                    if (t == 5) { // what you left where you were
+                        double r = 3.4 * size;
+                        show(sp, z, floor(w, mine, 4), 26, 0.9 * size);
+                        ripple(sp, z, mine, r);
+                        strike(sp, z, Foes.around(sp, mine, r), 11 * power);
+                    }
+                    return t < 5;
+                }, () -> { });
+            }
+            case "FALL_0" -> { // Aftershocks
+                Vec3 p = sp.position();
+                Ongoing.start(sp, name, t -> {
+                    if (t % 7 == 0) {
+                        double in = t / 7 * 2.6 * size, r = in + 2.8 * size;
+                        ripple(sp, z, p, r);
+                        int n = 5 + t / 7 * 4;
+                        for (int i = 0; i < n; i++) {
+                            double a = i * Math.PI * 2 / n + t;
+                            show(sp, z, floor(w, p.add(Math.cos(a) * (r - 1), 0, Math.sin(a) * (r - 1)), 4), 20, 0.5 * size);
+                        }
+                        List<LivingEntity> who = Foes.around(sp, p, r).stream().filter(e -> e.position().distanceTo(p) + e.getBbWidth() >= in - 0.6).toList();
+                        strike(sp, z, who, 7.5f * power);
+                        who.forEach(e -> shove(e, new Vec3(0, 0.4, 0)));
+                        sound(w, p, SoundEvents.GENERIC_EXPLODE, 0.8f, 0.9f - t * 0.02f);
+                    }
+                    return t < 14;
+                }, () -> { });
+            }
+            case "FALL_1" -> { // Split the Ground
+                Vec3 way = flat(sp.getLookAngle()), from = sp.position();
+                Set<UUID> met = new HashSet<>();
+                Vec3[] last = {from};
+                sound(w, from, SoundEvents.ANVIL_LAND, 0.7f, 0.6f);
+                Ongoing.start(sp, name, t -> {
+                    for (int k = 0; k < 2; k++) {
+                        Vec3 p = floor(w, from.add(way.scale(1.8 + 1.3 * (t * 2 + k))).with(net.minecraft.core.Direction.Axis.Y, last[0].y), 3);
+                        if (Math.abs(p.y - last[0].y) > 2.2) {
+                            return false;
+                        }
+                        last[0] = p;
+                        Vec3 side = way.yRot(Mth.HALF_PI).scale((k == 0 ? 1 : -1) * 0.6);
+                        show(sp, z, Element.STONE.ordinal(), Conjured.RISE, p.add(side), 30, 0.62 * size);
+                        List<LivingEntity> hit = Foes.around(sp, p, 1.7 * size).stream().filter(e -> met.add(e.getUUID())).toList();
+                        strike(sp, z, hit, 13 * power);
+                        hit.forEach(e -> shove(e, new Vec3(0, 0.75, 0)));
+                        sound(w, p, SoundEvents.DEEPSLATE_BREAK, 1.1f, 0.6f);
+                    }
+                    return t < 5 * size;
+                }, () -> { });
+            }
             case "bow" -> { // Arrow Rain
                 Vec3 p = aim(sp, 30);
                 double r = 4 * size;
@@ -702,6 +848,20 @@ public final class Arts {
             Zanpakuto z = ZanpakutoItem.of(sp.getMainHandItem());
             if (z != null) {
                 cut(sp, e.getEntity(), z);
+                int until = TWICE.getOrDefault(sp.getUUID(), 0);
+                if (until > sp.tickCount && until < sp.tickCount + 1000 && Foes.is(sp, e.getEntity())) {
+                    float again = e.getAmount() * 0.5f;
+                    LivingEntity who = e.getEntity();
+                    Ongoing.start(sp, "twice", t -> {
+                        if (t == 6 && who.isAlive()) {
+                            who.invulnerableTime = 0;
+                            who.hurt(sp.damageSources().indirectMagic(sp, sp), again);
+                            dust(sp, z, who.getBoundingBox().getCenter(), 12, 0.4, 2);
+                            sound(sp.serverLevel(), who.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.7f);
+                        }
+                        return t < 6;
+                    }, () -> { });
+                }
             }
         }
     }

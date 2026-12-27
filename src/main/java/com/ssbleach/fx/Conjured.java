@@ -25,11 +25,11 @@ import net.minecraftforge.network.NetworkHooks;
 /** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
 public final class Conjured extends Entity {
     public enum Kind {
-        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK;
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST;
 
         /** Follows whoever it is on. */
         boolean follows() {
-            return this == CASE || this == FLOWER || this == WINGS || this == FLAME_RING || this == EMBERS || this == BLADE_FIRE || this == RODS || this == HALO;
+            return this == CASE || this == FLOWER || this == WINGS || this == FLAME_RING || this == EMBERS || this == BLADE_FIRE || this == RODS || this == HALO || this == HOST || this == GIANT || this == CREST;
         }
     }
 
@@ -51,6 +51,10 @@ public final class Conjured extends Entity {
     public float turnO, tiltO, tallO;
     /** Only where it's drawn: whether its landing has been felt, and its sparks have flown. */
     public boolean felt, sparked;
+
+    /** Only where it's drawn: the blade it's a copy of, and when it last changed its mind. */
+    public net.minecraft.world.item.ItemStack like = net.minecraft.world.item.ItemStack.EMPTY;
+    public float since, before;
 
     private Predicate<Conjured> each;
     private float strength = 24;
@@ -90,7 +94,7 @@ public final class Conjured extends Entity {
 
     public boolean waits() {
         return edge() == UNPAINTED && switch (kind()) {
-            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK -> true;
+            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST -> true;
             default -> false;
         };
     }
@@ -283,6 +287,7 @@ public final class Conjured extends Entity {
         return getBoundingBox().inflate(switch (kind()) {
             case FROST, SWORD_RING, GREAT_SWORD, WAVE -> size() + 6;
             case DRAGON -> 9;
+            case GIANT, CLEAVE -> size() * 1.6f + 3;
             case ART -> size() * 7 + 2;
             case BEAM, SHAFT, SPOT, CHAIN, TREMOR, STREAK, SEAL -> tall() + size() + 2;
             case FLAMES, EMBERS, EMBERS_STILL, RIPPLE, COFFIN -> size() + tall() + 2;

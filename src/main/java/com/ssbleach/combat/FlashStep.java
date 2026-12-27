@@ -24,7 +24,12 @@ public final class FlashStep {
             // On foot, looking a little down should still carry you forward.
             look = Vec3.directionFromRotation(0, sp.getYRot());
         }
-        Vec3 to = landing(sp, look.normalize(), range);
+        return dash(sp, look, range);
+    }
+
+    /** The same, whichever way they happen to be looking. */
+    public static boolean dash(ServerPlayer sp, Vec3 way, double range) {
+        Vec3 to = landing(sp, way.normalize(), range);
         if (to == null) {
             return false;
         }

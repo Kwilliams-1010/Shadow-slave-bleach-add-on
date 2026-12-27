@@ -55,7 +55,11 @@ def guard(m, style, bow, metal="guard"):
                       "fang": (1 / np.sqrt((s / 4.3) ** 2 + (c / 2.2) ** 2), 0.42, lambda q, w: 0.16 * np.maximum(0, abs(q) - 1.4) ** 1.6),
                       "bloom": (2.95 + 0.6 * np.cos(6 * a), 0.45, lambda q, w: 0 * q),
                       "step": (1 / np.sqrt((s / 3.8) ** 2 + (c / 2.7) ** 2), 0.42, lambda q, w: 0.36 * q),
-                      "ward": (1 / ((np.abs(s) / 4.3) ** 5 + (np.abs(c) / 3.1) ** 5) ** 0.2, 0.8, lambda q, w: 0 * q)}[style]
+                      "ward": (1 / ((np.abs(s) / 4.3) ** 5 + (np.abs(c) / 3.1) ** 5) ** 0.2, 0.8, lambda q, w: 0 * q),
+                      "lash": (2.95 + 0.75 * np.cos(3 * a), 0.42, lambda q, w: -0.05 * q * np.abs(q)),
+                      "swarm": (2.75 + 0.95 * np.abs(np.cos(4 * a)) ** 1.6, 0.42, lambda q, w: 0 * q),
+                      "echo": (np.sqrt(3.2 + 10.5 * s ** 2), 0.42, lambda q, w: 0.10 * np.maximum(0, abs(q) - 0.8) ** 1.5),
+                      "fall": (1 / ((np.abs(s) / 3.7) ** 7 + (np.abs(c) / 3.5) ** 7) ** (1 / 7), 1.05, lambda q, w: 0 * q)}[style]
     prof = [(0.0, -1), (0.55, -1), (0.8, -1.25), (0.94, -1.1), (1.0, -0.5), (1.0, 0.5), (0.94, 1.1), (0.8, 1.25), (0.55, 1), (0.0, 1)]   # a raised rim
     pos, uv = [], []
     for k, h in prof:

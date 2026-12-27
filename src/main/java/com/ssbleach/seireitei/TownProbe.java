@@ -14,6 +14,10 @@ public final class TownProbe {
         return Shop.offers();
     }
 
+    public static net.minecraft.network.chat.Component teach(net.minecraft.server.level.ServerPlayer sp, Townsfolk smith) {
+        return Smith.teach(sp, smith);
+    }
+
     private TownProbe() {
     }
 }

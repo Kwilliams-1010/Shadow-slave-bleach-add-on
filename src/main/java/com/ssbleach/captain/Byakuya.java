@@ -269,6 +269,7 @@ public final class Byakuya {
     // ---- Bankai
 
     private static void bankaiStart(ServerPlayer sp) {
+        com.ssbleach.zanpakuto.Scenes.aspect(sp, "byakuya");
         ServerLevel level = sp.serverLevel();
         Vec3 f = Vec3.directionFromRotation(0, sp.getYRot()), s = new Vec3(-f.z, 0, f.x);
         for (int side = -1; side <= 1; side += 2) {

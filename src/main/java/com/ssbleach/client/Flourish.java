@@ -218,6 +218,22 @@ final class Flourish {
         pose.popPose();
     }
 
+    /** What a thrown blade leaves in the air. The pose points along it, up being forward. */
+    static void tail(PoseStack pose, MultiBufferSource b, int rgb) {
+        VertexConsumer out = pen(b, "fx/trail", Fine.Mode.LIGHT);
+        for (int side = 0; side < 2; side++) {
+            float x = side == 0 ? 0.3f : 0, z = side == 0 ? 0 : 0.3f;
+            corner(pose, out, -x, 0.7f, -z, 0, 0, rgb, 0.9f);
+            corner(pose, out, x, 0.7f, z, 0, 1, rgb, 0.9f);
+            corner(pose, out, x, -2.4f, z, 1, 1, rgb, 0.9f);
+            corner(pose, out, -x, -2.4f, -z, 1, 0, rgb, 0.9f);
+        }
+    }
+
+    static void felt(Conjured e, float power) {
+        jolt(e, 0, 0, power);
+    }
+
     /** The light in a flying cut: torn along the back, and a hard line in front. The pose looks where it's going. */
     static void wave(PoseStack pose, MultiBufferSource b, float w, float deep, float tall, int edge, int core, float a, float age) {
         VertexConsumer out = pen(b, "fx/wave", Fine.Mode.LIGHT);

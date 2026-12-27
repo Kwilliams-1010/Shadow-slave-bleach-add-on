@@ -158,7 +158,13 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             }
             case SEAL -> Flourish.circle(e, age, pose, buffers);
             case STREAK -> Flourish.streak(e, age, pose, buffers);
-            case ART -> art(e, age, partial, pose, buffers, lit);
+            case ART -> {
+                float k = SceneView.clear(e.getPosition(partial), e.size());
+                if (k > 0.02f) {
+                    pose.scale(k, k, k);
+                    art(e, age, partial, pose, buffers, lit);
+                }
+            }
             case CHAIN -> links(e, partial, pose, buffers, light);
             case TREMOR -> { // a ring going out along the floor, with fire standing on it
                 float r = Mth.lerp(partial, e.tallO, e.tall()), k = Mth.clamp((38 - r) / 8, 0, 1);
@@ -183,6 +189,48 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             });
             case COFFIN -> coffin(e, age, pose, buffers);
             case HALO -> on(e, partial, pose, who -> halo(e, (LivingEntity) who, age, partial, pose, buffers));
+            case HOST -> on(e, partial, pose, who -> host(e, age, pose, buffers));
+            case THROWN -> {
+                pose.mulPose(Axis.YP.rotation(Mth.rotLerp(partial, e.turnO * Mth.RAD_TO_DEG, e.turn() * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD));
+                pose.mulPose(Axis.XP.rotation(Mth.HALF_PI - Mth.lerp(partial, e.tiltO, e.tilt())));
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotationDegrees(age * 34));
+                copy(e, pose, buffers, 1.15f * e.size() * Mth.clamp(age / 3, 0.2f, 1));
+                pose.popPose();
+                pose.scale(e.size(), e.size(), e.size());
+                Flourish.tail(pose, buffers, e.edge());
+            }
+            case GIANT -> on(e, partial, pose, who -> {
+                float k = presence(e, age, 14), out = change(e, partial); // out: 1 at rest behind them, 0 while it's away
+                if (out > 0.02f) {
+                    pose.mulPose(Axis.YP.rotationDegrees(-((LivingEntity) who).yBodyRot));
+                    pose.translate(-3.1f, 1.7f + 0.16f * Mth.sin(age * 0.07f) + (1 - k) * 3 + (1 - out) * 2.6f, -0.9f);
+                    pose.mulPose(Axis.XP.rotationDegrees(-9));
+                    pose.mulPose(Axis.ZP.rotationDegrees(13));
+                    pose.pushPose();
+                    pose.mulPose(Axis.YP.rotationDegrees(90));
+                    copy(e, pose, buffers, e.size() * k * out);
+                    pose.popPose();
+                    Flourish.shaft(pose, buffers, "fx/shaft", 1.1f * k * out, e.size() * 1.1f, e.edge(), 0.24f * k * out);
+                }
+            });
+            case CLEAVE -> {
+                float t = Mth.clamp(age / 9, 0, 1), swing = t * t * t, gone = Mth.clamp((e.life() - age) / 7, 0, 1);
+                pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
+                if (age >= 9) {
+                    Flourish.broken(pose, buffers, age - 9, e.life() - age, 1.7f, e.edge(), 0.4f);
+                    Flourish.impact(pose, buffers, (age - 9) / 11, 1.6f, e.edge(), e.core(), 1);
+                    Flourish.felt(e, 1.1f);
+                }
+                pose.mulPose(Axis.YP.rotationDegrees(34)); // from the side, so you can see it over your own shoulder
+                pose.translate(0, 2.1f, -e.size() * 0.74f); // the hilt end; the point comes down on them and past
+                pose.mulPose(Axis.XP.rotationDegrees(-70 + 176 * swing));
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotationDegrees(90));
+                copy(e, pose, buffers, e.size() * Mth.clamp(age / 3, 0.3f, 1) * gone);
+                pose.popPose();
+            }
+            case CREST -> on(e, partial, pose, who -> crest(e, (LivingEntity) who, age, partial, pose, buffers));
             case GREAT_SWORD -> {
                 float k = presence(e, age, 12);
                 pose.translate(0, -e.size() * (0.24f + 0.85f * (1 - k)), 0); // buried to the guard
@@ -191,6 +239,65 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             }
         }
         pose.popPose();
+    }
+
+    /** Goes smoothly from one to the other when a piece's {@code tall} is set to 0 or 1. */
+    private static float change(Conjured e, float partial) {
+        float now = e.tickCount + partial, want = e.tall();
+        float step = Mth.clamp((now - e.since) / 7, 0, 1);
+        e.since = now;
+        return e.before = Mth.clamp(e.before + Mth.clamp(want - e.before, -step * 2, step), 0, 1);
+    }
+
+    /** A copy of its owner's blade, standing on its pommel: s blocks from there to the point. */
+    private static void copy(Conjured e, PoseStack pose, MultiBufferSource buffers, float s) {
+        if (e.on() instanceof LivingEntity who && com.ssbleach.zanpakuto.ZanpakutoItem.of(who.getMainHandItem()) != null) {
+            e.like = who.getMainHandItem();
+        }
+        if (e.like.isEmpty() || s <= 0.01f) {
+            return;
+        }
+        pose.pushPose();
+        float k = s / 1.3f; // the drawing's own length, corner to corner
+        pose.scale(k, k, k);
+        pose.translate(0, 0.65f, 0);
+        pose.mulPose(Axis.ZP.rotationDegrees(45));
+        Minecraft.getInstance().getItemRenderer().renderStatic(e.like, ItemDisplayContext.NONE, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pose, buffers, e.level(), e.getId());
+        pose.popPose();
+    }
+
+    /** As many copies as there are left, going round. */
+    private static void host(Conjured e, float age, PoseStack pose, MultiBufferSource buffers) {
+        int n = Math.max(0, Math.round(e.tall())), most = Math.max(7, n);
+        boolean small = e.size() < 0.8f;
+        float k = Mth.clamp(age / 10, 0, 1) * Mth.clamp((e.life() - age) / 8, 0, 1), r = small ? 2.1f : 1.75f;
+        for (int i = 0; i < n; i++) {
+            float a = Mth.TWO_PI * i / most + age * (small ? 0.16f : 0.07f);
+            pose.pushPose();
+            pose.translate(Mth.cos(a) * r * k, (small ? 0.9f : 1.25f) + 0.12f * Mth.sin(age * 0.11f + i * 1.7f), Mth.sin(a) * r * k);
+            pose.mulPose(Axis.YP.rotation(-a));
+            pose.mulPose(Axis.ZP.rotationDegrees(small ? -78 : -14));
+            if (small) {
+                pose.translate(0, -0.5f, 0);
+            }
+            copy(e, pose, buffers, (small ? 0.8f : 1.25f) * k);
+            pose.popPose();
+            Flourish.facing(pose, buffers, "fx/soft", Mth.cos(a) * r * k, small ? 0.9f : 1.7f, Mth.sin(a) * r * k, small ? 0.4f : 0.75f, 0, e.edge(), 0.22f * k);
+        }
+    }
+
+    /** Its element's seal, standing behind their shoulders. */
+    private static void crest(Conjured e, LivingEntity who, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
+        if (who == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson() && !SceneView.running()) {
+            return;
+        }
+        float k = presence(e, age, 12), r = e.size() * (0.4f + 0.6f * k);
+        pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot)));
+        pose.translate(0, who.getBbHeight() * 0.86f, -0.62f);
+        pose.mulPose(Axis.XP.rotationDegrees(90 - 8));
+        Flourish.ground(pose, buffers, Flourish.seal((int) e.tall()), Fine.Mode.LIGHT, r, 0, age * 0.02f, e.edge(), 0.7f * k);
+        Flourish.ground(pose, buffers, "fx/seal_plain", Fine.Mode.LIGHT, r * 1.32f, -0.05f, -age * 0.012f, e.core(), 0.25f * k);
+        Flourish.ground(pose, buffers, "fx/soft", Fine.Mode.LIGHT, r * 1.4f, -0.02f, 0, e.edge(), 0.16f * k);
     }
 
     private interface Around {

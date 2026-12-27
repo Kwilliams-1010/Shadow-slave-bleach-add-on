@@ -244,6 +244,7 @@ public final class Aizen {
     private static final Map<UUID, Integer> GROWN = new HashMap<>();
 
     private static void bankaiStart(ServerPlayer sp) {
+        com.ssbleach.zanpakuto.Scenes.aspect(sp, "aizen");
         ServerLevel level = sp.serverLevel();
         GROWN.put(sp.getUUID(), 0);
         Conjured halo = Conjured.make(level, Conjured.Kind.HALO, sp.position(), 0, sp, BANKAI_TICKS + 10, 1, k -> {

@@ -169,6 +169,7 @@ public final class Ichigo {
     }
 
     private static void bankaiStart(ServerPlayer sp) {
+        com.ssbleach.zanpakuto.Scenes.aspect(sp, "ichigo");
         ServerLevel level = sp.serverLevel();
         level.sendParticles(SlashWave.dust(BLACK, 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 80, 0.8, 1.2, 0.8, 0);
         level.sendParticles(SlashWave.dust(RED, 1.6f), sp.getX(), sp.getY() + 1, sp.getZ(), 40, 1.1, 1.2, 1.1, 0);

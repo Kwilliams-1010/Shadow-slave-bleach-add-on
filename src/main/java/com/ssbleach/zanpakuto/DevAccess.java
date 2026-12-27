@@ -25,6 +25,31 @@ public final class DevAccess {
         return out;
     }
 
+    public static boolean use(ServerPlayer sp) {
+        return Release.shikai(sp, ZanpakutoItem.of(sp.getMainHandItem()));
+    }
+
+    public static boolean enter(ServerPlayer sp, net.minecraft.world.entity.Mob m) {
+        return Scenes.enter(sp, m, true);
+    }
+
+    /** An ordinary one whose Bankai is of this kind. */
+    public static net.minecraft.world.item.ItemStack bladeFor(ServerPlayer sp, Element e, Manifest want) {
+        java.util.Random r = new java.util.Random(e.ordinal() * 8L + want.ordinal());
+        Zanpakuto z;
+        do {
+            byte[] a = new byte[Quiz.QUESTIONS];
+            for (int k = 0; k < a.length; k++) {
+                a[k] = (byte) r.nextInt(Quiz.ANSWERS);
+            }
+            long s = r.nextLong();
+            z = Zanpakuto.forge(a, s, n -> r.nextInt(3) > 0);
+        } while (z.element() != e || Manifest.of(z) != want || Rarity.of(z) != Rarity.STEADY);
+        ZanpakutoStore store = ZanpakutoStore.get(sp.server);
+        store.put(sp.getUUID(), z);
+        return ZanpakutoItem.create(z, sp, store.serial(sp.getUUID()));
+    }
+
     /** Blades as the quiz would make them. */
     public static List<net.minecraft.world.item.ItemStack> made(int count) {
         java.util.Random r = new java.util.Random(11);
@@ -131,6 +156,19 @@ public final class DevAccess {
         ZanpakutoStore store = ZanpakutoStore.get(sp.server);
         store.put(sp.getUUID(), z);
         return ZanpakutoItem.create(z, sp, store.serial(sp.getUUID()));
+    }
+
+    public static boolean scene(ServerPlayer sp, String aspect) {
+        Scenes.aspect(sp, aspect);
+        return Scenes.in(sp);
+    }
+
+    public static Zanpakuto of(net.minecraft.world.item.ItemStack s) {
+        return ZanpakutoItem.of(s);
+    }
+
+    public static boolean manifests(ServerPlayer sp) {
+        return com.ssbleach.combat.Ongoing.running(sp, Manifest.WORK);
     }
 
     private DevAccess() {

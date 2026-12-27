@@ -15,6 +15,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -26,15 +28,38 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** What happens in the world while a rare blade shows itself. The camera is the owner's alone (client/SceneView.java); everything it films, others see too. */
+/** What happens in the world while a blade, an Aspect or a boss shows itself. The camera is the owner's alone (client/SceneView.java); everything it films, others see too. */
 @Mod.EventBusSubscriber(modid = SsBleach.ID)
 public final class Scenes {
     /** How far through it the blade opens. */
     public static final float PEAK = 0.62f;
     private static final String OFF = "scenes_off";
 
+    /** How it's filmed: client/SceneView.java has the camera for each. The first four are {@link Manifest}'s. */
+    public static final int RELEASE = 4, RISES = 5, CIRCLED = 6, FAR = 7;
+    private static final String RARE_ONLY = "scenes_rare", SEEN = "saw_";
+
+    /**
+     * What is shown.
+     *
+     * @param way   whose choreography it has
+     * @param art   which of {@link Conjured#ARTS} comes out of the ground
+     * @param seal  whose sign is written there; past the last, nobody's
+     * @param on    who the camera is on
+     * @param name  these four are either words or keys of the language file
+     */
+    private record Act(int length, int shots, Element way, int art, int seal, int color, Entity on, String name, String meaning, String phrase, String tag, int tagColor) {
+        boolean boss() {
+            return shots >= RISES;
+        }
+
+        int pale() {
+            return net.minecraft.util.FastColor.ARGB32.lerp(0.15f, 0xFF000000 | color, 0xFFFFFFFF) & 0xFFFFFF;
+        }
+    }
+
     private static final class Running {
-        final Zanpakuto blade;
+        final Act act;
         final Vec3 at;
         final float yaw;
         final int length;
@@ -42,11 +67,11 @@ public final class Scenes {
         Runnable then;
         int t;
 
-        Running(Zanpakuto blade, Vec3 at, float yaw, int length, boolean shields, Runnable then) {
-            this.blade = blade;
+        Running(Act act, Vec3 at, float yaw, boolean shields, Runnable then) {
+            this.act = act;
             this.at = at;
             this.yaw = yaw;
-            this.length = length;
+            this.length = act.length;
             this.shields = shields;
             this.then = then;
         }
@@ -75,24 +100,122 @@ public final class Scenes {
 
     public static void want(ServerPlayer sp, boolean yes) {
         Realms.kept(sp).putBoolean(OFF, !yes);
+        Realms.kept(sp).putBoolean(RARE_ONLY, false);
     }
+
+    /** For the self test, whose player has no screen. */
+    static boolean DEV;
 
     /**
      * @param shields whether nothing can touch them, or they it, until it's over
      * @param then    what the blade does when it opens. It always happens, even if the scene is cut short
      * @return false if there's no scene, and whatever {@code then} was is still to be done
      */
-    static boolean begin(ServerPlayer sp, Zanpakuto z, Rarity r, boolean shields, Runnable then) {
-        if (r.scene == 0 || in(sp) || !wanted(sp) || sp instanceof FakePlayer && !DEV || !sp.isAlive() || sp.isPassenger()) {
+    private static boolean begin(ServerPlayer sp, Act a, boolean shields, Runnable then) {
+        if (in(sp) || !wanted(sp) || sp instanceof FakePlayer && !DEV || !sp.isAlive() || sp.isPassenger() || sp.isSpectator()) {
             return false;
         }
-        NOW.put(sp.getUUID(), new Running(z, sp.position(), sp.getYRot(), r.scene, shields, then));
-        Net.scene(sp, r.scene, r.ordinal(), z, sp.getYRot());
+        float yaw = sp.getYRot();
+        if (a.boss()) { // from the boss's side: which way it looks to see them
+            Vec3 d = sp.position().subtract(a.on.position());
+            yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+        }
+        NOW.put(sp.getUUID(), new Running(a, sp.position(), yaw, shields, then));
+        Net.scene(sp, a.on.getId(), a.length, a.shots, a.color, yaw, a.name, a.meaning, a.phrase, a.tag, a.tagColor);
         return true;
     }
 
-    /** For the self test, whose player has no screen. */
-    static boolean DEV;
+    private static Act of(ServerPlayer sp, Zanpakuto z, int length, int shots, String meaning, String tag, int tagColor) {
+        return new Act(length, shots, z.element(), z.element().ordinal(), z.element().ordinal(), z.color(), sp, z.name(), meaning, z.phrase(), tag, tagColor);
+    }
+
+    /** A blade's Bankai. */
+    static boolean bankai(ServerPlayer sp, Zanpakuto z, boolean shields, Runnable then) {
+        Rarity r = Rarity.of(sp.getMainHandItem());
+        if (r == Rarity.STEADY && shields && Realms.kept(sp).getBoolean(RARE_ONLY)) {
+            return false;
+        }
+        return begin(sp, of(sp, z, r.scene, Manifest.of(z).ordinal(), Manifest.key(z), r == Rarity.STEADY ? "transformation.ssbleach.bankai" : r.key() + ".short", r == Rarity.STEADY ? 0xFFFFFF : r.color), shields, then);
+    }
+
+    /** The first time it's released. */
+    static boolean first(ServerPlayer sp, Zanpakuto z, Runnable then) {
+        return begin(sp, of(sp, z, 56, RELEASE, z.meaning(), "scene.ssbleach.shikai", 0xFFFFFF), true, () -> {
+            then.run();
+        });
+    }
+
+    /** The moment it's named. */
+    static boolean born(ServerPlayer sp, Zanpakuto z) {
+        Rarity r = Rarity.of(z);
+        return begin(sp, of(sp, z, Math.max(70, r.scene), Manifest.of(z).ordinal(), z.meaning(), r == Rarity.STEADY ? "scene.ssbleach.born" : r.key() + ".short", r == Rarity.STEADY ? 0xFFFFFF : r.color), true, null);
+    }
+
+    // ---- Aspects
+
+    private record Role(Element way, int art, int seal, int color, int shots, String form) {
+    }
+
+    private static final Map<String, Role> ROLES = Map.ofEntries(
+            Map.entry("ichigo", new Role(Element.SHADOW, 4, 8, 0xD02038, 3, "tensa_zangetsu")), Map.entry("byakuya", new Role(Element.BLOOD, 6, 8, 0xFFA8CC, 1, "senbonzakura_kageyoshi")),
+            Map.entry("hitsugaya", new Role(Element.ICE, 1, 1, 0x9BE3FF, 2, "daiguren_hyorinmaru")), Map.entry("yamamoto", new Role(Element.FLAME, 0, 0, 0xFF7A2A, 0, "zanka_no_tachi")),
+            Map.entry("aizen", new Role(Element.MOON, 8, 8, 0xC9A8FF, 3, "hogyoku_form")), Map.entry("lamplighter", new Role(Element.FLAME, 9, 8, 0xFFC76A, 0, "lane_of_a_thousand_lamps")),
+            Map.entry("gravekeeper", new Role(Element.STONE, 10, 8, 0xA9B7A0, 2, "the_yard_remembers")), Map.entry("kite_runner", new Role(Element.WIND, 11, 3, 0xFF8FA0, 1, "a_hundred_strings")),
+            Map.entry("bell_ringer", new Role(Element.SHADOW, 12, 8, 0xE8C67A, 2, "one_note_forever")), Map.entry("thornwright", new Role(Element.BLOOD, 6, 6, 0xC2385C, 0, "the_house_that_grew")),
+            Map.entry("wirewalker", new Role(Element.STORM, 2, 2, 0xF5E663, 1, "city_without_a_switch")), Map.entry("tidewright", new Role(Element.MOON, 5, 5, 0x8FC6FF, 0, "the_second_moon")),
+            Map.entry("weighmaster", new Role(Element.STONE, 13, 8, 0xE9D9A2, 2, "court_of_even_hands")), Map.entry("wordless", new Role(Element.WIND, 14, 8, 0xE8E8F4, 3, "a_page_with_nothing_on_it")));
+
+    public static java.util.Set<String> aspects() {
+        return ROLES.keySet();
+    }
+
+    /** An Aspect's Bankai has begun. It goes on behind the scene. */
+    public static void aspect(ServerPlayer sp, String who) {
+        aspect(sp, who, true);
+    }
+
+    private static boolean aspect(ServerPlayer sp, String who, boolean shields) {
+        Role r = ROLES.get(who);
+        return r != null && begin(sp, new Act(76, r.shots, r.way, r.art, r.seal, r.color, sp, "transformation.ssbleach." + r.form, "aspect.ssbleach." + who, "scene.ssbleach.says." + who, "transformation.ssbleach.bankai", 0xFFFFFF), shields, null);
+    }
+
+    // ---- bosses
+
+    private record Entrance(int length, int shots, int color, double from) {
+    }
+
+    private static final Map<String, Entrance> ENTRANCES = Map.of("grand_fisher", new Entrance(76, RISES, 0x7FA8E8, 26), "shirotsuno", new Entrance(80, CIRCLED, 0xE0503C, 24), "kazoe", new Entrance(80, FAR, 0xFFCE70, 24),
+            "meridian", new Entrance(80, CIRCLED, 0xFF9ED2, 28), "omoshi", new Entrance(90, RISES, 0xF0B24A, 40), "toi", new Entrance(96, FAR, 0xF2ECFF, 40));
+
+    public static int bossLength(String id) {
+        return ENTRANCES.get(id).length;
+    }
+
+    public static java.util.Set<String> bosses() {
+        return ENTRANCES.keySet();
+    }
+
+    /** The first time they come face to face with one. */
+    private static void meet(ServerPlayer sp) {
+        for (Mob m : sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(40), Mob::isAlive)) {
+            var id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(m.getType());
+            Entrance e = id == null || !id.getNamespace().equals(SsBleach.ID) ? null : ENTRANCES.get(id.getPath());
+            if (e != null && m.distanceTo(sp) < e.from && !Realms.kept(sp).getBoolean(SEEN + id.getPath()) && up(m) && sp.hasLineOfSight(m) && enter(sp, m, true)) {
+                Realms.kept(sp).putBoolean(SEEN + id.getPath(), true);
+                return;
+            }
+        }
+    }
+
+    private static boolean up(Mob m) {
+        return !(m instanceof com.ssbleach.hollow.GrandFisher f) || !f.isHidden();
+    }
+
+    static boolean enter(ServerPlayer sp, Mob m, boolean shields) {
+        String id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(m.getType()).getPath();
+        Entrance e = ENTRANCES.get(id);
+        return e != null && begin(sp, new Act(e.length, e.shots, Element.STONE, 7, 8, e.color, m, "entity.ssbleach." + id, "", "scene.ssbleach.says." + id, "scene.ssbleach.boss." + id, e.color), shields, null);
+    }
 
     /** Over, one way or another. */
     public static void end(ServerPlayer sp) {
@@ -109,6 +232,9 @@ public final class Scenes {
     public static void onTick(TickEvent.PlayerTickEvent e) {
         if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp) {
             tick(sp);
+            if (sp.tickCount % 10 == 3 && !in(sp) && !sp.isCreative() && com.ssbleach.zanpakuto.ZanpakutoEvents.isRealm(sp.level().dimension())) {
+                meet(sp);
+            }
         }
     }
 
@@ -118,7 +244,7 @@ public final class Scenes {
             return;
         }
         int t = s.t++, peak = Math.round(s.length * PEAK);
-        if (t >= s.length || sp.position().distanceToSqr(s.at) > 16) { // done, or something carried them off
+        if (t >= s.length || s.act.on.isRemoved() || sp.position().distanceToSqr(s.at) > 16) { // done, or something carried them off
             end(sp);
             return;
         }
@@ -126,7 +252,7 @@ public final class Scenes {
         sp.resetFallDistance();
         if (sp.position().distanceToSqr(s.at) > 0.01) {
             if (sp.connection != null) {
-                sp.connection.teleport(s.at.x, s.at.y, s.at.z, s.yaw, 0);
+                sp.connection.teleport(s.at.x, s.at.y, s.at.z, s.act.boss() ? s.yaw + 180 : s.yaw, 0);
             } else {
                 sp.setPos(s.at);
             }
@@ -139,9 +265,9 @@ public final class Scenes {
 
     // ---- what each element does with its moment
 
-    private static void piece(ServerLevel level, Vec3 at, Zanpakuto z, int how, int life, double size) {
-        int light = z.element() == Element.FLAME ? 0xFFD98A : 0xFFFFFF;
-        Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(z.element().ordinal(), how, Arts.pale(z), light);
+    private static void piece(ServerLevel level, Vec3 at, Act z, int how, int life, double size) {
+        int light = z.art == Element.FLAME.ordinal() ? 0xFFD98A : 0xFFFFFF;
+        Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(z.art, how, z.pale(), light);
     }
 
     private static void sound(ServerPlayer sp, SoundEvent s, float loud, float pitch) {
@@ -160,25 +286,29 @@ public final class Scenes {
 
     private static void play(ServerPlayer sp, Running s, int t, int peak) {
         ServerLevel level = sp.serverLevel();
-        Zanpakuto z = s.blade;
+        Act z = s.act;
+        if (z.boss()) {
+            entrance(sp, s, t, peak);
+            return;
+        }
         boolean grand = s.length >= Rarity.AGELESS.scene;
         int left = s.length - t;
         if (t == 0) {
             sound(sp, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6f, 0.6f);
         }
         if (t == 5) {
-            Conjured.seal(level, s.at, grand ? 6 : 4.5, z.element().ordinal(), z.color(), 0xFFFFFF, 1.2f, left);
+            Conjured.seal(level, s.at, grand ? 6 : 4.5, z.seal, z.color, 0xFFFFFF, 1.2f, left);
             sound(sp, SoundEvents.BEACON_POWER_SELECT, 1.2f, 0.6f);
         }
         if (t > 8 && t < peak && t % 2 == 0) { // light runs in towards the blade
             Vec3 p = spot(s, level.random.nextInt(360), 2.5 + level.random.nextDouble() * 3, 0.2 + level.random.nextDouble() * 2.6), d = s.at.add(0, 1.6, 0).subtract(p).scale(0.11);
-            level.sendParticles(com.ssbleach.fx.Spark.glow(z.color(), 1.6f), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1);
+            level.sendParticles(com.ssbleach.fx.Spark.glow(z.color, 1.6f), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1);
         }
         // eight beats, from a quarter of the way in until just before it opens
         int first = Math.round(s.length * 0.24f), gap = Math.max(2, (peak - 6 - first) / 8), beat = t >= first && (t - first) % gap == 0 ? (t - first) / gap : -1;
         if (beat >= 0 && beat < 8) {
             int stay = left + 6;
-            switch (z.element()) {
+            switch (z.way) {
                 case FLAME -> { // fires light one after another, in a ring
                     piece(level, spot(s, beat * 45, 4.6, 0), z, Conjured.RISE, stay, 1 + 0.06 * beat);
                     sound(sp, SoundEvents.FIRECHARGE_USE, 0.7f, 0.6f + beat * 0.07f);
@@ -221,19 +351,36 @@ public final class Scenes {
             sound(sp, SoundEvents.BEACON_ACTIVATE, 1.4f, 0.8f);
         }
         if (t == peak) {
-            Conjured.seal(level, s.at, grand ? 11 : 8, z.element().ordinal(), z.color(), 0xFFFFFF, grand ? 9 : 6, left + 4);
+            Conjured.seal(level, s.at, grand ? 11 : 8, z.seal, z.color, 0xFFFFFF, grand ? 9 : 6, left + 4);
             for (int i = 0; i < 40; i++) {
                 double a = i * Math.PI / 20;
-                level.sendParticles(com.ssbleach.fx.Spark.glow(i % 3 == 0 ? 0xFFFFFF : z.color(), 2), s.at.x, s.at.y + 0.6, s.at.z, 0, Math.cos(a) * 0.55, 0.08 + 0.06 * (i % 4), Math.sin(a) * 0.55, 1);
+                level.sendParticles(com.ssbleach.fx.Spark.glow(i % 3 == 0 ? 0xFFFFFF : z.color, 2), s.at.x, s.at.y + 0.6, s.at.z, 0, Math.cos(a) * 0.55, 0.08 + 0.06 * (i % 4), Math.sin(a) * 0.55, 1);
             }
             sound(sp, SoundEvents.TRIDENT_THUNDER, 1.5f, 1.1f);
             sound(sp, SoundEvents.BELL_RESONATE, 1.4f, 0.7f);
         }
         if (grand && t == peak + 14) { // it isn't finished yet
             for (int k = 0; k < 6; k++) {
-                piece(level, spot(s, 55 + k * 50, 8, 0), z, z.element() == Element.STORM ? Conjured.STRIKE : Conjured.RISE, z.element() == Element.STORM ? 12 : left, 1.3);
+                piece(level, spot(s, 55 + k * 50, 8, 0), z, z.way == Element.STORM ? Conjured.STRIKE : Conjured.RISE, z.way == Element.STORM ? 12 : left, 1.3);
             }
             sound(sp, SoundEvents.BELL_BLOCK, 1.6f, 0.5f);
+        }
+    }
+
+    /** Bosses bring their own noise. This only marks the moment they're named. */
+    private static void entrance(ServerPlayer sp, Running s, int t, int peak) {
+        Entity m = s.act.on;
+        if (t == 2) {
+            sound(sp, SoundEvents.BELL_RESONATE, 1.6f, 0.5f);
+        }
+        if (t == peak) {
+            Conjured.seal(sp.serverLevel(), m.position(), 3 + m.getBbWidth() * 1.6, 8, s.act.color, 0xFFFFFF, 1.5f + m.getBbHeight() * 0.6f, 30);
+            sound(sp, SoundEvents.TRIDENT_THUNDER, 1.6f, 0.6f);
+        }
+        // whoever has no entrance of its own waits for the camera
+        if (m instanceof Mob mob && s.act.shots != RISES) {
+            mob.getNavigation().stop();
+            mob.setDeltaMovement(0, Math.min(0, mob.getDeltaMovement().y), 0);
         }
     }
 
@@ -284,6 +431,20 @@ public final class Scenes {
         e.getDispatcher().register(Commands.literal("ssbleach").then(Commands.literal("scenes")
                 .then(Commands.literal("on").executes(c -> say(c.getSource().getPlayerOrException(), true)))
                 .then(Commands.literal("off").executes(c -> say(c.getSource().getPlayerOrException(), false)))
+                .then(Commands.literal("rare").executes(c -> {
+                    ServerPlayer sp = c.getSource().getPlayerOrException();
+                    want(sp, true);
+                    Realms.kept(sp).putBoolean(RARE_ONLY, true);
+                    sp.sendSystemMessage(Component.translatable("scene.ssbleach.rare"));
+                    return 1;
+                }))
+                .then(Commands.literal("again").executes(c -> {
+                    ServerPlayer sp = c.getSource().getPlayerOrException();
+                    bosses().forEach(b -> Realms.kept(sp).remove(SEEN + b));
+                    java.util.List.copyOf(Realms.kept(sp).getAllKeys()).stream().filter(k -> k.startsWith("met_")).forEach(k -> Realms.kept(sp).remove(k));
+                    sp.sendSystemMessage(Component.translatable("scene.ssbleach.again"));
+                    return 1;
+                }))
                 .then(Commands.literal("play").executes(c -> {
                     ServerPlayer sp = c.getSource().getPlayerOrException();
                     Component no = show(sp);
@@ -303,14 +464,16 @@ public final class Scenes {
 
     /** Only to look at. Anything that hits them ends it. @return why not, or null */
     static Component show(ServerPlayer sp) {
-        Zanpakuto z = ZanpakutoItem.of(sp.getMainHandItem());
-        if (z == null || !ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp)) {
-            return Component.translatable("art.ssbleach.hold");
-        }
         if (!wanted(sp)) {
             return Component.translatable("scene.ssbleach.off");
         }
-        Rarity r = Rarity.of(sp.getMainHandItem());
-        return begin(sp, z, r == Rarity.STEADY ? Rarity.RADIANT : r, false, null) ? null : Component.translatable("scene.ssbleach.busy");
+        Zanpakuto z = ZanpakutoItem.of(sp.getMainHandItem());
+        boolean blade = z != null && ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp);
+        var aspect = com.shadowslavemod.api.soul.PlayerSoulApi.aspect(sp);
+        String who = aspect != null && aspect.getNamespace().equals(SsBleach.ID) ? aspect.getPath() : null;
+        if (!blade && !ROLES.containsKey(String.valueOf(who))) {
+            return Component.translatable("art.ssbleach.hold");
+        }
+        return (blade ? bankai(sp, z, false, null) : aspect(sp, who, false)) ? null : Component.translatable("scene.ssbleach.busy");
     }
 }

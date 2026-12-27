@@ -62,6 +62,16 @@ public final class Decoy extends PathfinderMob implements OwnableEntity {
         return d;
     }
 
+    /** What somebody leaves behind when they step away: it stands there, and it's gone in a moment. */
+    public static void left(ServerPlayer sp, Vec3 at, float yaw, int life) {
+        Decoy d = of(sp, 12, life);
+        d.goal = null;
+        d.setNoAi(true);
+        d.moveTo(at.x, at.y, at.z, yaw, 0);
+        d.setYHeadRot(yaw);
+        d.yBodyRot = yaw;
+    }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();

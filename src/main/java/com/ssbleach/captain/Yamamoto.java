@@ -272,6 +272,7 @@ public final class Yamamoto {
     // ---- Bankai
 
     private static void bankaiStart(ServerPlayer sp) {
+        com.ssbleach.zanpakuto.Scenes.aspect(sp, "yamamoto");
         ServerLevel level = sp.serverLevel();
         Conjured ground = Conjured.make(level, Conjured.Kind.EMBERS, sp.position(), 0, sp, BANKAI_TICKS + 10, 3, null), sword = Conjured.make(level, Conjured.Kind.BLADE_FIRE, sp.position(), 0, sp, BANKAI_TICKS + 10, 1, null);
         Ongoing.stop(sp, "zanka");

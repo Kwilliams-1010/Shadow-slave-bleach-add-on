@@ -356,6 +356,7 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable("art.ssbleach.line", key, Component.translatable(Arts.elementKey(z))).append(until(ch, Ladder.ART)).withStyle(steps >= 1 && ch >= Ladder.ART ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         out.add(Component.translatable("art.ssbleach.line.sneak", key, Component.translatable(Arts.weaponKey(s, z))).append(until(ch, Ladder.WEAPON_ART)).withStyle(steps >= 2 && ch >= Ladder.WEAPON_ART ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         out.add(Component.translatable("zanpakuto.ssbleach.bankai").append(until(ch, Ladder.BANKAI)).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        out.add(Component.literal("  ").append(Component.translatable(Manifest.key(z))).append(": ").append(Component.translatable(Manifest.key(z) + ".desc")).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         out.add(Component.translatable("art.ssbleach.line.last", Component.translatable(Arts.lastKey(z))).append(until(ch, Ladder.LAST_ACT)).withStyle(steps >= 3 && ch >= Ladder.LAST_ACT ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         if (form(s) != BLADE_FORM) {
             out.add(Component.translatable(form(s) == BOW_FORM ? "zanpakuto.ssbleach.form.bow" : "zanpakuto.ssbleach.form.claw", (int) ARROW).withStyle(ChatFormatting.BLUE));

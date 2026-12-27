@@ -3,7 +3,7 @@ import math, os
 import numpy as np, cv2, cairocffi as cairo
 SIZE, SS = 256, 3
 ELEMENTS = ["flame","ice","storm","wind","shadow","moon","blood","stone"]
-STYLES = ["fang","bloom","step","ward"]
+STYLES = ["fang","bloom","step","ward","lash","swarm","echo","fall"]
 
 def save(path, rgba):
     """rgba: float image 0..1 with straight alpha. Faint fringe pixels go, or the game would give them thick sides."""
@@ -103,7 +103,9 @@ def hilt(guard, bow=3.0, wrap=None, metal=((236,238,242),(128,134,148)), skin=(2
          "fang": np.minimum(ell(g - 0.16 * np.maximum(0, a - 1.4) ** 1.6, 0.66, 4.1), 9),
          "bloom": np.minimum(ell(g, 0.5, 4.0), np.minimum(np.sqrt(g ** 2 + (a - 2.9) ** 2) - 1.0, ell(g, 0.95, 1.7))),
          "step": ell(g - 0.38 * s, 0.62, 3.7),
-         "ward": np.maximum(np.abs(g - 0.15) - 1.0 + 0.09 * a, a - 4.5) }[guard]
+         "ward": np.maximum(np.abs(g - 0.15) - 1.0 + 0.09 * a, a - 4.5),
+         "lash": np.minimum(ell(g, 0.58, 3.4), np.sqrt((g + 0.7) ** 2 + (s - 3.3) ** 2) - 0.75), "swarm": np.minimum(ell(g, 0.5, 3.9), np.minimum(np.sqrt(g ** 2 + (a - 1.9) ** 2) - 0.8, np.sqrt(g ** 2 + (a - 3.6) ** 2) - 0.7)),
+         "echo": np.minimum(ell(g - 0.55, 0.42, 3.8), ell(g + 0.55, 0.42, 3.8)), "fall": np.maximum(np.abs(g) - 1.15, a - 3.7) }[guard]
     layers.append(met(d, *metal, 0.5 + s / 7))
     return over(*layers)
 def rim(img, strength=0.55):

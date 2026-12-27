@@ -1,0 +1,15 @@
+{
+  "loader": "ssbleach:fine",
+  "mesh": "part_guard_lash",
+  "gui_light": "front",
+  "layers": [
+    {
+      "part": "guard",
+      "texture": "cut_4"
+    }
+  ],
+  "textures": {
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
+}

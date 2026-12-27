@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 /** Hardens a player's own zanpakutō, cuts it a new design, and mends everything else. */
 final class Smith {
     private static final String K = "talk.ssbleach.smith.";
-    private static final int LOOK = 8, PER_DUST = 150;
+    private static final int LOOK = 8, TEACH = 16, PER_DUST = 150;
 
     private Smith() {
     }
@@ -70,6 +70,27 @@ final class Smith {
         ZanpakutoEvents.reforge(sp, z.recut());
         work(smith);
         return Component.translatable(K + "look.done", z.name());
+    }
+
+    static Component teachLabel(ServerPlayer sp) {
+        Zanpakuto z = ZanpakutoEvents.carried(sp);
+        return z == null ? Component.translatable(K + "ask.teach") : Component.translatable(K + "ask.teach.cost", Component.translatable(z.style().twin().key()), TEACH);
+    }
+
+    /** Every blade can be released in two ways. It only ever remembers one. */
+    static Component teach(ServerPlayer sp, Townsfolk smith) {
+        Zanpakuto z = ZanpakutoEvents.carried(sp);
+        if (z == null) {
+            return Component.translatable(K + "no_blade");
+        }
+        Price p = new Price(ModItems.REISHI_DUST.get(), TEACH);
+        if (!Pay.take(sp, p)) {
+            return Component.translatable(K + "short", prices(p));
+        }
+        Zanpakuto now = z.retaught();
+        ZanpakutoEvents.reforge(sp, now);
+        work(smith);
+        return Component.translatable(K + "teach.done", z.name(), Component.translatable(now.style().key() + ".desc"), now.phrase());
     }
 
     /** The piece they're wearing that has the fewest rivets, or null. */

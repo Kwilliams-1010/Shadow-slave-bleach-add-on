@@ -239,6 +239,7 @@ public final class Hitsugaya {
     // ---- Bankai
 
     private static void bankaiStart(ServerPlayer sp) {
+        com.ssbleach.zanpakuto.Scenes.aspect(sp, "hitsugaya");
         ServerLevel level = sp.serverLevel();
         Conjured wings = Conjured.make(level, Conjured.Kind.WINGS, sp.position(), 0, sp, BANKAI_TICKS + 10, 1, null);
         Ongoing.stop(sp, "wings");

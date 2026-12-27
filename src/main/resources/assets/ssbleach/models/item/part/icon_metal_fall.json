@@ -1,0 +1,15 @@
+{
+  "loader": "ssbleach:fine",
+  "mesh": "flat",
+  "gui_light": "front",
+  "layers": [
+    {
+      "texture": "icon_metal_fall",
+      "mode": "clear"
+    }
+  ],
+  "textures": {
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
+}

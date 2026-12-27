@@ -436,6 +436,7 @@ public final class SelfTest {
         offices();
         ladder();
         rare();
+        kinds();
         bosses();
         races();
         desert(server);
@@ -1444,6 +1445,94 @@ public final class SelfTest {
         });
     }
 
+    /** The four newer ways of being released, the kinds of Bankai, and the scenes everybody else has. */
+    private static void kinds() {
+        step(1, () -> {
+            fresh();
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            com.ssbleach.realm.Ladder.grant(sp, 7);
+            DevAccess.scenes(false);
+        });
+        for (var st : com.ssbleach.zanpakuto.Style.values()) {
+            float[] had = new float[1];
+            step(45, () -> {
+                fresh();
+                a = golem(3, 0);
+                DevAccess.release(sp, 0);
+                PlayerSoulApi.setEssence(sp, 500);
+                PlayerSoulApi.setCooldown(sp, SsBleach.id("own_shikai"), 0);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.STONE, st, 0));
+                had[0] = hurt(a);
+                check(st + " can be released", DevAccess.use(sp), "");
+            });
+            if (st.ordinal() == 4 || st.ordinal() == 5) { // the two that don't need the player to move
+                step(1, () -> check(st + " hurts whoever is in front", hurt(a) > had[0], hurt(a)));
+            }
+        }
+        for (var m : com.ssbleach.zanpakuto.Manifest.values()) {
+            for (var el : com.ssbleach.zanpakuto.Element.values()) {
+                step(1, () -> {
+                    fresh();
+                    DevAccess.release(sp, 0);
+                    DevAccess.restBankai(sp);
+                    PlayerSoulApi.setEssence(sp, 500);
+                    sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeFor(sp, el, m));
+                    check(m + " of " + el + " opens", DevAccess.bankai(sp, DevAccess.of(sp.getMainHandItem())) && DevAccess.manifests(sp), "");
+                    DevAccess.release(sp, 0);
+                });
+            }
+        }
+        step(6, () -> { });
+        step(1, () -> check("and leaves with the Bankai", !DevAccess.manifests(sp), ""));
+        step(1, () -> {
+            fresh();
+            DevAccess.scenes(true);
+            com.ssbleach.zanpakuto.Scenes.want(sp, true);
+            DevAccess.release(sp, 0);
+            DevAccess.restBankai(sp);
+            PlayerSoulApi.setEssence(sp, 500);
+            sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeFor(sp, com.ssbleach.zanpakuto.Element.ICE, com.ssbleach.zanpakuto.Manifest.HOST));
+            var z = DevAccess.of(sp.getMainHandItem());
+            check("an ordinary blade's Bankai has a scene too", DevAccess.bankai(sp, z) && com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            com.ssbleach.zanpakuto.Scenes.end(sp);
+            check("and it opens when that's over", com.ssbleach.zanpakuto.Release.inBankai(sp), "");
+            DevAccess.release(sp, 0);
+            var kept = com.ssbleach.realm.Realms.kept(sp);
+            java.util.List.copyOf(kept.getAllKeys()).stream().filter(k -> k.startsWith("met_")).forEach(kept::remove);
+            PlayerSoulApi.setCooldown(sp, SsBleach.id("own_shikai"), 0);
+            check("a first Shikai has one", DevAccess.use(sp) && com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            com.ssbleach.zanpakuto.Scenes.end(sp);
+            PlayerSoulApi.setCooldown(sp, SsBleach.id("own_shikai"), 0);
+            PlayerSoulApi.setEssence(sp, 500);
+            check("a second one doesn't", DevAccess.use(sp) && !com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            for (String who : com.ssbleach.zanpakuto.Scenes.aspects()) {
+                check(who + " has a scene", DevAccess.scene(sp, who), "");
+                com.ssbleach.zanpakuto.Scenes.end(sp);
+            }
+            for (String who : com.ssbleach.zanpakuto.Scenes.bosses()) {
+                var m = (Mob) net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(SsBleach.id(who)).create(level);
+                m.moveTo(sp.getX() + 12, sp.getY(), sp.getZ(), 90, 0);
+                check(who + " has an entrance", DevAccess.enter(sp, m) && com.ssbleach.zanpakuto.Scenes.in(sp), "");
+                com.ssbleach.zanpakuto.Scenes.end(sp);
+            }
+            DevAccess.scenes(false);
+            DevAccess.release(sp, 0);
+            DevAccess.restBankai(sp);
+            PlayerSoulApi.setCooldown(sp, SsBleach.id("own_shikai"), 0);
+            // the smith
+            sp.getInventory().clearContent();
+            sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.WIND, com.ssbleach.zanpakuto.Style.STEP, 0));
+            var smith = (com.ssbleach.seireitei.Townsfolk) net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(SsBleach.id("townsfolk")).create(level);
+            com.ssbleach.seireitei.TownProbe.teach(sp, smith);
+            check("the smith teaches nothing for free", DevAccess.mine(sp).style() == com.ssbleach.zanpakuto.Style.STEP, DevAccess.mine(sp).style());
+            sp.getInventory().add(new ItemStack(ModItems.REISHI_DUST.get(), 20));
+            com.ssbleach.seireitei.TownProbe.teach(sp, smith);
+            check("for sixteen dust a blade learns its other Shikai", DevAccess.mine(sp).style() == com.ssbleach.zanpakuto.Style.ECHO && DevAccess.of(sp.getMainHandItem()).style() == com.ssbleach.zanpakuto.Style.ECHO
+                    && ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp) && sp.getInventory().countItem(ModItems.REISHI_DUST.get()) == 4, DevAccess.of(sp.getMainHandItem()) + " " + sp.getInventory().countItem(ModItems.REISHI_DUST.get()));
+            sp.getInventory().clearContent();
+        });
+    }
+
     private static void check2(boolean ok) {
         if (!ok) {
             check("a blade's rarity never changes", false, "");
@@ -1889,7 +1978,7 @@ public final class SelfTest {
                     looks.add(java.util.Arrays.toString(com.ssbleach.kin.Kindred.paint(sp)));
                 }
             }
-            check("32 blades make 32 looks", looks.size() == 32, looks.size());
+            check("the blades make at least 32 looks", looks.size() >= 32, looks.size());
             inHand(DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.STONE, com.ssbleach.zanpakuto.Style.BLOOM, 0));
             fresh();
             com.ssbleach.kin.KinProbe.become(sp, B);

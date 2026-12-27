@@ -96,7 +96,11 @@ final class BladeModels {
     private static final Spot[][] SPOTS = {{new Spot(3.4f, 0, 0.92f), new Spot(-6.8f, 180, 0.55f)}, {new Spot(15.2f, 0, 0.72f), new Spot(-9, 180, 0.6f)},
             {new Spot(-6.4f, 180, 0.8f), new Spot(2.6f, 0, 1.75f)}, {new Spot(24.6f, 0, 0.62f), new Spot(4, 180, 0.8f)},
             {new Spot(3.2f, 0, 0.8f), new Spot(-7.6f, 180, 0.6f)}, {new Spot(18.6f, 0, 0.62f), new Spot(-9.6f, 180, 0.7f)},
-            {new Spot(3.6f, 0, 1.1f), new Spot(-6.8f, 180, 0.7f)}, {new Spot(14.2f, 0, 0.98f), new Spot(-9, 180, 0.7f)}};
+            {new Spot(3.6f, 0, 1.1f), new Spot(-6.8f, 180, 0.7f)}, {new Spot(14.2f, 0, 0.98f), new Spot(-9, 180, 0.7f)},
+            {new Spot(11.6f, 0, 0.66f), new Spot(-8.6f, 180, 0.6f)}, {new Spot(3.0f, 0, 0.86f), new Spot(-6.8f, 180, 0.6f)},
+            {new Spot(4.4f, 0, 1.0f), new Spot(-6.8f, 180, 0.6f)}, {new Spot(3.0f, 0, 0.95f), new Spot(-6.8f, 180, 0.6f)},
+            {new Spot(4.6f, 0, 0.98f), new Spot(-6.8f, 180, 0.6f)}, {new Spot(5.0f, 0, 0.7f), new Spot(-5.0f, 180, 0.7f)},
+            {new Spot(15.6f, 0, 0.8f), new Spot(-9.6f, 180, 0.65f)}, {new Spot(3.8f, 0, 1.05f), new Spot(-6.8f, 180, 0.65f)}};
 
     private static String arm(Look l) {
         return "arm_" + name(l.style) + "_" + l.arm + "_";

@@ -31,7 +31,7 @@
           "title": "Using It",
           "lines": [
             "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.",
-            "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return. You need to be Transcendent and to have beaten Kazoe.",
+            "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return, and your blade does something of its own as well (see **Kinds of Bankai**). You need to be Transcendent and to have beaten Kazoe.",
             "",
             "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."
           ]
@@ -60,11 +60,112 @@
             "",
             "A blade finished in the **Falling Palace** becomes Radiant if it wasn't already, so everyone can get there.",
             "",
-            "Rare blades have a **scene** of their own when you call Bankai: the camera leaves you, the ground answers, and the blade says its name. Nothing can hurt you while it lasts, and you can't hurt anything either. Rarity is for show: it doesn't make a blade hit harder.",
+            "Rarity is for show: it doesn't make a blade hit harder. A rare blade's Bankai has a longer scene."
+          ]
+        },
+        {
+          "title": "Kinds of Shikai",
+          "lines": [
+            "Each blade is released in one of eight ways, and turns into one of two weapons.",
+            "",
+            "- **Fang:** a flying slash.",
+            "- **Bloom:** a burst all around you.",
+            "- **Step:** a dash that cuts what it passes.",
+            "- **Ward:** a guard that throws enemies back.",
+            "- **Lash:** catches enemies in front of you and drags them in.",
+            "- **Swarm:** six splinters that find their own way to your enemies.",
+            "- **Echo:** you step back, and what you left behind cuts twice.",
+            "- **Fall:** you leap, and come down on them.",
+            "",
+            "Every one has a twin: Fang and Lash, Bloom and Swarm, Step and Echo, Ward and Fall. For 16 Reishi Dust, **Old Tetsu** in the Seireitei can teach your blade its twin instead, and back again. Nothing else about it changes."
+          ]
+        },
+        {
+          "title": "Kinds of Bankai",
+          "lines": [
+            "Besides making you stronger, a Bankai brings something of its own. Which one follows from your blade's name. Hold your cursor over your blade to see yours.",
+            "",
+            "- **Ground:** the ground around you belongs to the blade, and hurts whoever stands on it.",
+            "- **Host:** seven copies of your blade circle you and fly at your enemies.",
+            "- **Giant:** a blade as tall as a house stands behind you and falls on your enemies.",
+            "- **Crown:** all of it goes into you, and every swing sends a cut flying.",
+            "",
+            "With eight elements, that makes thirty-two:"
+          ]
+        },
+        {
+          "title": "Bankai: Ground",
+          "lines": [
+            "The ground around you belongs to the blade, and hurts whoever stands on it.",
+            "",
+            "- **Field of Cinders** (flame): enemies on it burn.",
+            "- **White Acre** (ice): enemies on it freeze in place, again and again.",
+            "- **Thunder's Floor** (storm): lightning picks two of them every second.",
+            "- **The Open Eye** (wind): it drags them to the middle.",
+            "- **Night Indoors** (shadow): it blinds them, and you're faster in it.",
+            "- **Moonlit Court** (moon): it heals you and your friends.",
+            "- **Red Garden** (blood): it feeds you with what it takes.",
+            "- **Kingdom of Stones** (stone): it slows them, and you take less damage in it."
+          ]
+        },
+        {
+          "title": "Bankai: Host",
+          "lines": [
+            "Seven copies of your blade circle you and fly at your enemies.",
+            "",
+            "- **Seven Torches** (flame): each sets fire.",
+            "- **Seven Winters** (ice): each slows.",
+            "- **Seven Rods** (storm): each jumps to a second enemy.",
+            "- **Seven Swallows** (wind): each throws its target.",
+            "- **Seven Ravens** (shadow): each blinds.",
+            "- **Seven Lanterns at Sea** (moon): each heals you a little.",
+            "- **Seven Debts** (blood): each leaves a wound that bleeds.",
+            "- **Seven Pillars** (stone): each toughens you."
+          ]
+        },
+        {
+          "title": "Bankai: Giant",
+          "lines": [
+            "A blade as tall as a house stands behind you and falls on your enemies.",
+            "",
+            "- **The Furnace Bearer** (flame): the ground burns where it lands.",
+            "- **Glacier's Edge** (ice): ice stands where it lands.",
+            "- **Heaven's Tall Nail** (storm): lightning follows it down.",
+            "- **Cloud Splitter** (wind): it throws them into the air.",
+            "- **Eclipse at Noon** (shadow): whoever it hits can't see.",
+            "- **The Fallen Crescent** (moon): it heals you for each one it hits.",
+            "- **The Long Sentence** (blood): what it cuts keeps bleeding.",
+            "- **Mountain Cleaver** (stone): stone bursts up around it."
+          ]
+        },
+        {
+          "title": "Bankai: Crown",
+          "lines": [
+            "All of it goes into you, and every swing sends a cut flying.",
+            "",
+            "- **Sun on Both Shoulders** (flame): you hit harder, and fire can't hurt you.",
+            "- **Crown of Frost** (ice): you take less damage, and whoever comes close slows down.",
+            "- **Storm in the Bones** (storm): you strike and move faster.",
+            "- **Weightless** (wind): you run and jump like the wind.",
+            "- **Wearing the Dark** (shadow): you're faster, and those near you are weaker.",
+            "- **Halo of Tides** (moon): it heals you the whole time.",
+            "- **Heart Unsheathed** (blood): you hit harder, and below half health it heals you.",
+            "- **Bones of Iron** (stone): you take much less damage."
+          ]
+        },
+        {
+          "title": "Scenes",
+          "lines": [
+            "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.",
+            "",
+            "- your blade's **naming**, and the first time you release it",
+            "- every **Bankai**: your blade's, and that of all fourteen Aspects",
+            "- the first time you meet each of the six **bosses**",
             "",
             "- **Sneak** or **jump:** skip it",
-            "- **/ssbleach scenes off** and **on:** never play them, or play them again",
-            "- **/ssbleach scenes play:** watch your own, whatever blade you have. It gives no Bankai, and anything that hits you ends it."
+            "- **/ssbleach scenes off**, **on** or **rare:** never, always, or only for rare blades and everything that isn't a blade's Bankai",
+            "- **/ssbleach scenes again:** see first releases and bosses once more",
+            "- **/ssbleach scenes play:** watch yours. It gives no Bankai, and anything that hits you ends it"
           ]
         },
         {
@@ -108,6 +209,14 @@
             "- **Sickle:** **Reap**, pulls in everyone in front of you. It hits twice as hard if they're below 30% health.",
             "- **Shield blade:** **Closed Gate**, for 4 seconds, hits from the front do 80% less, and some of it goes back.",
             "- **Mace:** **Ground Breaker**, you leap, land and break the ground.",
+            "- **Hooked chain:** **Haul**, the hook catches an enemy or a wall, and pulls you there.",
+            "- **Linked blade:** **Long Arm**, three wide cuts, each reaching further.",
+            "- **Needle fan:** **Pinned**, a needle falls on up to 5 enemies and holds them for 2 seconds.",
+            "- **Splintered blade:** **Loose Orbit**, splinters circle you for 6 seconds and cut whoever comes close.",
+            "- **Twin blade:** **Said Twice**, for 7 seconds, every hit lands again a moment later at half strength.",
+            "- **Mirrored blade:** **Trading Places**, you swap places with an enemy, and what you left there bursts. It doesn't work on bosses.",
+            "- **Great hammer:** **Aftershocks**, three rings break the ground, each wider.",
+            "- **Great cleaver:** **Split the Ground**, a line of stone tears open in front of you.",
             "- **Bow:** **Arrow Rain**, arrows fall where you look.",
             "- **Claws:** **Five Cuts**, five quick cuts, and the last is the hardest."
           ]
@@ -323,7 +432,7 @@
             "Right-click someone to talk.",
             "",
             "- **Captain Amane**, in the hall up the steps: advice, and a patrol you can do once a day.",
-            "- **Old Tetsu**, at the smithy: tempers your zanpakutō, cuts it a new design, mends your gear. His Soul Forge is free to use.",
+            "- **Old Tetsu**, at the smithy: tempers your zanpakutō, cuts it a new design, teaches it another release, mends your gear. His Soul Forge is free to use.",
             "- **Hachiro**, across from the smithy: trades for Mask Shards and Reishi Dust.",
             "- **Fumi**, at the archive: talks about the lore you've read, and copies books for you.",
             "- **The Gate Guard**, by the round gate in the north-east: lets you run the **Seam**, and later takes you to the **Long Watch**."

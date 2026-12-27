@@ -78,6 +78,7 @@ public abstract class Calling implements AspectPassive {
         }
         Captains.note(TransformationApi.register(shape(TransformationDefinition.builder(bankai).minRank(Rank.TRANSCENDENT).cost(45).upkeep(4).duration(1200).cooldown(2400))
                 .onStart(sp -> {
+                    com.ssbleach.zanpakuto.Scenes.aspect(sp, id.getPath());
                     begins(sp);
                     sound(sp, sp.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 0.9f);
                     dust(sp, sp.position().add(0, 1, 0), 90, 1.4, 2.4f);

@@ -33,7 +33,11 @@ import net.minecraftforge.event.TickEvent;
 
 /** The owner's side of a scene: where the camera goes, and what is written across it. For everyone, how the blade is held up. */
 public final class SceneView {
-    private record Scene(int who, int length, Rarity rarity, int color, float yaw, String name, String meaning, String phrase, long from) {
+    private record Scene(int who, int on, int length, int shots, int color, float yaw, String name, String meaning, String phrase, String tag, int tagColor, long from) {
+        boolean boss() {
+            return shots >= Scenes.RISES;
+        }
+
         /** 0 to 1. */
         float at() {
             Minecraft mc = Minecraft.getInstance();
@@ -62,6 +66,13 @@ public final class SceneView {
                 e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
             }
         });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> {
+            // whatever wandered in between them and the camera isn't in the picture
+            if (mine != null && eye != null && e.getEntity().getId() != mine.who && e.getEntity().getId() != mine.on
+                    && e.getEntity().getBoundingBox().inflate(1.8).contains(eye.position())) {
+                e.setCanceled(true);
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener((ViewportEvent.ComputeFov e) -> {
             if (mine != null) {
                 e.setFOV(fov);
@@ -79,20 +90,44 @@ public final class SceneView {
         return mine != null;
     }
 
-    public static void begin(int who, int length, int rarity, int element, int color, float yaw, String name, String meaning, String phrase) {
+    /** How much of something this big is left in the picture: nothing stands right in front of the camera. */
+    public static float clear(Vec3 at, float size) {
+        if (mine == null || eye == null || mine.boss()) {
+            return 1;
+        }
+        double far = eye.position().distanceTo(at.add(0, size * 0.5, 0));
+        return ease(1.4f + size * 0.6f, 3.0f + size * 0.9f, (float) far);
+    }
+
+    /** The words may be keys of the language file. */
+    private static String word(String s) {
+        return net.minecraft.client.resources.language.I18n.exists(s) ? net.minecraft.client.resources.language.I18n.get(s) : s;
+    }
+
+    public static void begin(int who, int on, int length, int shots, int color, float yaw, String name, String meaning, String phrase, String tag, int tagColor) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             return;
         }
-        Scene s = new Scene(who, length, Rarity.values()[Math.floorMod(rarity, Rarity.values().length)], color, yaw, name, meaning, phrase, mc.level.getGameTime());
-        SEEN.put(who, s);
+        name = word(name);
+        meaning = word(meaning);
+        int comma = shots >= Scenes.RISES ? name.indexOf(", ") : -1;
+        if (comma > 0) { // "Somebody, Who Does Something"
+            meaning = name.substring(comma + 2);
+            name = name.substring(0, comma);
+        }
+        Scene s = new Scene(who, on, length, shots, color, yaw, name, meaning, word(phrase), word(tag), tagColor, mc.level.getGameTime());
+        if (!s.boss()) {
+            SEEN.put(who, s);
+        }
         if (who == mc.player.getId()) {
             stop();
             mine = s;
             let = flashed = false;
             stood = mc.player.position();
             reach = 9;
-            side = room(mc, spot(yaw, 38, 3, 1)) >= room(mc, spot(yaw, -38, 3, 1));
+            double off = s.boss() ? 7 : 3;
+            side = room(mc, s, spot(yaw, 38, off, 1)) >= room(mc, s, spot(yaw, -38, off, 1));
             before = mc.options.getCameraType();
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             eye = new Marker(EntityType.MARKER, mc.level);
@@ -145,9 +180,10 @@ public final class SceneView {
         }
         mc.player.setDeltaMovement(Vec3.ZERO);
         mc.player.setPos(stood);
-        mc.player.setYRot(mine.yaw);
-        mc.player.setYBodyRot(mine.yaw);
-        mc.player.setYHeadRot(mine.yaw);
+        float faces = mine.boss() ? mine.yaw + 180 : mine.yaw;
+        mc.player.setYRot(faces);
+        mc.player.setYBodyRot(faces);
+        mc.player.setYHeadRot(faces);
         mc.player.setXRot(0);
         boolean down = mc.options.keyShift.isDown() || mc.options.keyJump.isDown();
         if (!down) {
@@ -181,8 +217,14 @@ public final class SceneView {
         return new Vec3(-Math.sin(a) * far, up, Math.cos(a) * far);
     }
 
-    private static double room(Minecraft mc, Vec3 way) {
-        Vec3 from = mc.player.position().add(0, 1.4, 0);
+    /** Where the one it's about is standing. */
+    private static Vec3 base(Minecraft mc, Scene s) {
+        Entity e = s.boss() ? mc.level.getEntity(s.on) : null;
+        return e == null ? stood : e.getPosition(mc.getFrameTime());
+    }
+
+    private static double room(Minecraft mc, Scene s, Vec3 way) {
+        Vec3 from = base(mc, s).add(0, 1.4, 0);
         HitResult hit = mc.level.clip(new ClipContext(from, from.add(way), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
         return hit.getType() == HitResult.Type.MISS ? way.length() : hit.getLocation().distanceTo(from);
     }
@@ -190,33 +232,128 @@ public final class SceneView {
     private static void look(Minecraft mc) {
         Scene s = mine;
         float t = s.at(), flip = side ? 1 : -1;
-        Vec3 off, to;
-        if (t < 0.26f) { // close, from the front: the hand and the blade
+        float peak = Scenes.PEAK;
+        Vec3 off, to, base = base(mc, s);
+        boolean grand = s.length >= Rarity.AGELESS.scene;
+        if (s.boss()) {
+            Entity e = mc.level.getEntity(s.on);
+            float h = e == null ? 4 : e.getBbHeight(), w = e == null ? 2 : e.getBbWidth(), far = 2.2f + h * 1.05f + w * 0.7f;
+            if (s.shots == Scenes.RISES) { // from its feet up to its face
+                if (t < 0.5f) {
+                    float k = ease(0, 0.5f, t);
+                    off = spot(s.yaw, flip * Mth.lerp(k, 24, 12), far * Mth.lerp(k, 0.75f, 0.95f), Mth.lerp(k, 0.5f, h * 0.35f));
+                    to = new Vec3(0, h * Mth.lerp(k, 0.12f, 0.8f), 0);
+                    fov = 62;
+                } else {
+                    float k = ease(0.5f, 1, t);
+                    off = spot(s.yaw, flip * Mth.lerp(k, -34, -18), far * Mth.lerp(k, 1.0f, 1.65f), h * Mth.lerp(k, 0.3f, 0.45f));
+                    to = new Vec3(0, h * 0.52, 0);
+                    fov = Mth.lerp(k, 78, 68);
+                }
+            } else if (s.shots == Scenes.CIRCLED) { // round it, close, then back
+                if (t < peak) {
+                    float k = t / peak;
+                    off = spot(s.yaw, flip * Mth.lerp(k, 150, 20), far * Mth.lerp(k, 0.9f, 1.05f), h * Mth.lerp(k, 0.95f, 0.5f));
+                    to = new Vec3(0, h * 0.66, 0);
+                    fov = 66;
+                } else {
+                    float k = ease(peak, 1, t);
+                    off = spot(s.yaw, flip * Mth.lerp(k, 6, -4), far * Mth.lerp(k, 0.9f, 1.5f), h * Mth.lerp(k, 0.32f, 0.4f));
+                    to = new Vec3(0, h * 0.55, 0);
+                    fov = Mth.lerp(k, 84, 68);
+                }
+            } else { // very small, a long way off; and then very near
+                if (t < 0.42f) {
+                    float k = ease(0, 0.42f, t);
+                    off = spot(s.yaw, flip * Mth.lerp(k, 30, 20), far * Mth.lerp(k, 2.9f, 2.1f), h * 0.9f);
+                    to = new Vec3(0, h * 0.5, 0);
+                    fov = 56;
+                } else if (t < peak) {
+                    float k = ease(0.42f, peak, t);
+                    off = spot(s.yaw, -flip * 20, far * Mth.lerp(k, 0.62f, 0.52f), h * 0.86f);
+                    to = new Vec3(0, h * 0.86, 0);
+                    fov = 46;
+                } else {
+                    float k = ease(peak, 1, t);
+                    off = spot(s.yaw, flip * Mth.lerp(k, 2, 12), far * Mth.lerp(k, 0.85f, 1.45f), h * Mth.lerp(k, 0.1f, 0.3f));
+                    to = new Vec3(0, h * 0.55, 0);
+                    fov = Mth.lerp(k, 88, 70);
+                }
+            }
+        } else if (s.shots == Scenes.RELEASE) { // the hand, the blade, and one step back
+            if (t < peak - 0.06f) {
+                float k = ease(0, peak - 0.06f, t);
+                off = spot(s.yaw, flip * Mth.lerp(k, 62, 26), Mth.lerp(k, 2.5f, 1.9f), Mth.lerp(k, 1.0f, 1.5f));
+                to = new Vec3(0, Mth.lerp(k, 1.2f, 1.75f), 0);
+                fov = Mth.lerp(k, 60, 52);
+            } else {
+                float k = ease(peak - 0.06f, 1, t);
+                off = spot(s.yaw, flip * Mth.lerp(k, -52, -34), Mth.lerp(k, 3.0f, 5.2f), Mth.lerp(k, 0.8f, 1.5f));
+                to = new Vec3(0, 1.25, 0);
+                fov = Mth.lerp(k, 80, 68);
+            }
+        } else if (t < 0.26f) {
             float k = ease(0, 0.26f, t);
-            off = spot(s.yaw, flip * Mth.lerp(k, 46, 30), Mth.lerp(k, 2.7f, 2.0f), Mth.lerp(k, 0.75f, 1.25f));
-            to = new Vec3(0, Mth.lerp(k, 1.15f, 1.5f), 0);
-            fov = Mth.lerp(k, 58, 50);
-        } else if (t < Scenes.PEAK) { // round them, rising, while it gathers
-            float k = (t - 0.26f) / (Scenes.PEAK - 0.26f);
-            off = spot(s.yaw, flip * Mth.lerp(k, 118, 322), Mth.lerp(k, 5.2f, 7.4f), Mth.lerp(k, 2.0f, 4.6f));
+            if (s.shots == 2) { // over the shoulder, at whatever is waiting
+                off = spot(s.yaw, 180 - flip * Mth.lerp(k, 30, 22), Mth.lerp(k, 2.8f, 2.2f), Mth.lerp(k, 1.7f, 2.0f));
+                to = new Vec3(0, 1.55, 0).add(spot(s.yaw, 0, 1.2, 0));
+                fov = 60;
+            } else if (s.shots == 3) { // the eyes
+                off = spot(s.yaw, flip * Mth.lerp(k, 26, 12), Mth.lerp(k, 1.7f, 1.25f), 1.66f);
+                to = new Vec3(0, 1.6, 0);
+                fov = 46;
+            } else if (s.shots == 1) { // from above
+                off = spot(s.yaw, flip * Mth.lerp(k, 70, 40), Mth.lerp(k, 3.2f, 3.0f), Mth.lerp(k, 5.4f, 2.6f));
+                to = new Vec3(0, 1.3, 0);
+                fov = 60;
+            } else { // close, from the front: the hand and the blade
+                off = spot(s.yaw, flip * Mth.lerp(k, 46, 30), Mth.lerp(k, 2.7f, 2.0f), Mth.lerp(k, 0.75f, 1.25f));
+                to = new Vec3(0, Mth.lerp(k, 1.15f, 1.5f), 0);
+                fov = Mth.lerp(k, 58, 50);
+            }
+        } else if (t < peak) { // round them, rising, while it gathers
+            float k = (t - 0.26f) / (peak - 0.26f);
+            off = spot(s.yaw, flip * Mth.lerp(k, 118, s.shots == 3 ? 340 : 322), Mth.lerp(k, 5.2f, 7.4f), s.shots == 2 ? Mth.lerp(k, 3.4f, 1.0f) : Mth.lerp(k, 2.0f, 4.6f));
             to = new Vec3(0, Mth.lerp(k, 1.4f, 1.8f), 0);
             fov = Mth.lerp(k, 66, 74);
-        } else if (s.rarity != Rarity.AGELESS || t < 0.83f) { // low, in front, thrown back as it opens
-            float k = ease(Scenes.PEAK - 0.12f, 1, t);
-            off = spot(s.yaw, flip * Mth.lerp(k, -14, -24), Mth.lerp(k, 3.6f, 7.0f), Mth.lerp(k, 1.0f, 2.1f));
-            to = new Vec3(0, Mth.lerp(k, 1.35f, 1.15f), 0);
-            fov = Mth.lerp(k, 84, 70);
-        } else { // and from above, to see what it wrote on the ground
+        } else if (t >= 0.83f && (grand || s.shots == 0)) { // from above, to see what it wrote on the ground
             float k = ease(0.80f, 1, t);
             off = spot(s.yaw, 180 + flip * Mth.lerp(k, 24, 0), Mth.lerp(k, 5.6f, 8.6f), Mth.lerp(k, 11.5f, 8.2f));
             to = new Vec3(0, 0.2, 0).add(spot(s.yaw, 180, 1.6, 0));
             fov = 70;
+        } else {
+            float k = ease(peak - 0.12f, 1, t);
+            switch (s.shots) {
+                case 1 -> { // still going round, with the copies
+                    off = spot(s.yaw, flip * Mth.lerp(k, -40, 30), Mth.lerp(k, 3.4f, 5.6f), Mth.lerp(k, 0.9f, 2.0f));
+                    to = new Vec3(0, 1.25, 0);
+                    fov = Mth.lerp(k, 84, 70);
+                }
+                case 2 -> { // from the ground, up at it
+                    off = spot(s.yaw, flip * Mth.lerp(k, -16, -26), Mth.lerp(k, 4.2f, 8.4f), Mth.lerp(k, 0.4f, 0.9f));
+                    to = new Vec3(0, Mth.lerp(k, 3.4f, 2.7f), 0);
+                    fov = Mth.lerp(k, 86, 76);
+                }
+                case 3 -> { // from the face round to what stands behind them
+                    off = spot(s.yaw, flip * Mth.lerp(k, 20, 166), Mth.lerp(k, 2.8f, 4.6f), Mth.lerp(k, 1.2f, 2.0f));
+                    to = new Vec3(0, 1.45, 0);
+                    fov = Mth.lerp(k, 80, 66);
+                }
+                default -> { // low, in front, thrown back as it opens
+                    off = spot(s.yaw, flip * Mth.lerp(k, -14, -24), Mth.lerp(k, 3.6f, 7.0f), Mth.lerp(k, 1.0f, 2.1f));
+                    to = new Vec3(0, Mth.lerp(k, 1.35f, 1.15f), 0);
+                    fov = Mth.lerp(k, 84, 70);
+                }
+            }
         }
         // never through a wall: it comes in as far as it must at once, and goes back out gently
-        Vec3 aim = stood.add(to), want = stood.add(off), line = want.subtract(aim);
+        Vec3 aim = base.add(to), want = base.add(off), line = want.subtract(aim);
         double full = line.length();
         HitResult hit = mc.level.clip(new ClipContext(aim, want, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
         float free = (float) (hit.getType() == HitResult.Type.MISS ? full : Math.max(0.9, hit.getLocation().distanceTo(aim) - 0.35));
+        if (s.boss() && reach < full && free >= full) {
+            reach = (float) full; // these cut from far to near
+        }
         reach = free < reach ? free : Math.min(free, reach + 0.25f);
         Vec3 at = aim.add(line.scale(Math.min(full, reach) / full)), d = aim.subtract(at);
         float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), pitch = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
@@ -258,7 +395,7 @@ public final class SceneView {
             g.fill(0, 0, w, h, (int) (255 * (t < 0.03f ? 1 - t / 0.03f : (t - 0.97f) / 0.03f)) << 24);
         }
         // what they say to it, a letter at a time
-        int cut = mine.phrase.lastIndexOf(", ");
+        int cut = mine.phrase.lastIndexOf(", " + mine.name);
         String said = cut > 0 ? mine.phrase.substring(0, cut) + "..." : mine.phrase;
         if (t > 0.07f && t < peak - 0.03f) {
             int n = Mth.clamp((int) ((t - 0.07f) / 0.24f * said.length()), 0, said.length());
@@ -276,7 +413,7 @@ public final class SceneView {
             g.fillGradient(w / 2 - wide, (int) (y + size * 5.2f), w / 2 + wide, (int) (y + size * 5.2f) + 1, (int) (220 * out) << 24 | rgb, (int) (220 * out) << 24 | rgb);
             line(g, f, Component.literal(name).withStyle(s -> s.withBold(true)), w / 2f, y - size * 4, size, pale(rgb), in * out);
             line(g, f, Component.literal(mine.meaning), w / 2f, y + size * 5.2f + 7, 1.6f, 0xFFFFFF, ease(peak + 0.06f, peak + 0.13f, t) * out);
-            line(g, f, Component.translatable(mine.rarity.key() + ".short"), w / 2f, y - size * 4 - 14, 1, mine.rarity.color, ease(peak + 0.1f, peak + 0.17f, t) * out);
+            line(g, f, Component.literal(mine.tag), w / 2f, y - size * 4 - 14, 1, mine.tagColor, ease(peak + 0.1f, peak + 0.17f, t) * out);
         }
         if (bar > 14) {
             line(g, f, Component.translatable("scene.ssbleach.skip", mc.options.keyShift.getTranslatedKeyMessage()), w - 6 - f.width(Component.translatable("scene.ssbleach.skip", mc.options.keyShift.getTranslatedKeyMessage())) / 2f, h - bar / 2f - 4, 1, 0x8A8F9A, 0.9f);

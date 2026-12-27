@@ -30,7 +30,7 @@ public record Zanpakuto(String name, String meaning, String phrase, Element elem
         }
         Random r = new Random(seed);
         Element element = Quiz.element(answers, seed);
-        Style style = Quiz.style(answers);
+        Style style = Quiz.style(answers, seed);
 
         int names = element.nameCount() * ENDS.length;
         int start = r.nextInt(names);
@@ -56,6 +56,18 @@ public record Zanpakuto(String name, String meaning, String phrase, Element elem
 
     public Zanpakuto recut() {
         return new Zanpakuto(name, meaning, phrase, element, style, trait, color, bonusDamage, temper, look + 1);
+    }
+
+    /** The same blade, released the other way. What its owner says to it changes to match. */
+    public Zanpakuto retaught() {
+        Style s = style.twin();
+        String after = phrase;
+        for (String v : style.verbs) {
+            if (phrase.startsWith(v + " ")) {
+                after = s.verbs[Math.floorMod(name.hashCode(), s.verbs.length)] + phrase.substring(v.length());
+            }
+        }
+        return new Zanpakuto(name, meaning, after, element, s, trait, color, bonusDamage, temper, look);
     }
 
     private static String join(String first, String end) {

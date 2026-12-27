@@ -120,6 +120,7 @@ public final class Talk {
             case SMITH -> {
                 out.add(new Option("temper", Smith.temperLabel(sp)));
                 out.add(new Option("look", Smith.lookLabel(sp)));
+                out.add(new Option("teach", Smith.teachLabel(sp)));
                 if (Realms.done(sp, "plummet")) {
                     out.add(new Option("rivet", Smith.rivetLabel(sp)));
                 }
@@ -206,6 +207,7 @@ public final class Talk {
             case "next" -> page(sp, r, line(r, "next." + step(sp)));
             case "temper" -> page(sp, r, Smith.temper(sp, who));
             case "rivet" -> page(sp, r, Smith.rivet(sp, who));
+            case "teach" -> page(sp, r, Smith.teach(sp, who));
             case "look" -> page(sp, r, Smith.look(sp, who));
             case "mend" -> page(sp, r, Smith.mend(sp, who));
             case "copies" -> copies(sp);

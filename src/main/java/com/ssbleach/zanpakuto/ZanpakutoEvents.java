@@ -78,7 +78,7 @@ public final class ZanpakutoEvents {
         com.ssbleach.kin.Kindred.hint(sp, answers);
         HuecoMundo.quizDone(sp);
         Rarity r = Rarity.of(z);
-        if (!Scenes.begin(sp, z, r, true, null)) {
+        if (!Scenes.born(sp, z)) {
             sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(z.meaning())));
             sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal(z.name()).withStyle(s -> s.withColor(z.color()))));
         }

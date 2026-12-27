@@ -1,10 +1,10 @@
-"""What a blade turns into when it's released: eight weapons, two for each style, and eight ornaments, one for each element. Each weapon comes in three layers and
+"""What a blade turns into when it's released: sixteen weapons, two for each style, and eight ornaments, one for each element. Each weapon comes in three layers and
 the ornaments in one, so that the owner's own colours go on. client/BladeModels.java lays an ornament on a weapon. All original designs."""
 import math, os
 import numpy as np, cv2
 from art import Draw
 W, G1, G2, D = (255, 255, 255), (232, 236, 244), (146, 152, 170), (104, 108, 124)
-ARMS = ("fang_0", "fang_1", "bloom_0", "bloom_1", "step_0", "step_1", "ward_0", "ward_1"); ELEMENTS = ("flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone")
+ARMS = ("fang_0", "fang_1", "bloom_0", "bloom_1", "step_0", "step_1", "ward_0", "ward_1", "lash_0", "lash_1", "swarm_0", "swarm_1", "echo_0", "echo_1", "fall_0", "fall_1"); ELEMENTS = ("flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone")
 H = math.sqrt(0.5)
 class Pen(Draw):
     """Draws along the weapon: u towards the tip, v towards the edge. The fist closes at u = 0."""
@@ -62,6 +62,42 @@ def weapon(name):
         B.go(("M", 4.2, -5.0), ("C", 11, -5.8, 18, -5.4, 22.4, -4.0), ("L", 27.6, 0), ("L", 22.4, 4.4), ("C", 18, 5.8, 11, 6.0, 4.2, 5.0), ("L", 5.8, 0), "Z", ("M", 9.6, -1.1), ("L", 9.6, 1.1), ("L", 18.4, 1.1), ("L", 20.4, 0), ("L", 18.4, -1.1), "Z").tint(8, -6, 14, 6)
         hilt(T, end, 5.4, 0.95); bands(T, end + 1, 2.8, 6, 1.05); T.dot(end - 0.5, 0, 1.4); T.go(("M", 3.0, -5.8), ("L", 5.4, -5.4), ("L", 6.8, 0), ("L", 5.4, 5.4), ("L", 3.0, 5.8), ("L", 4.0, 0), "Z").tint(3, -6, 5, 6, W, G1, D)
         for m in (1, -1): L.stroke(0.6, ("M", 8.0, 3.4 * m), ("L", 20.4, 3.2 * m), ("L", 24.4, 0.2 * m)); [L.dot(u, 4.9 * m if u < 16 else 4.5 * m, 0.34, W, W) for u in (9, 12.5, 16, 19.5)]
+    elif name == "lash_0":                                                                                       # a hooked blade on a short haft, with a chain and a weight
+        hilt(T, -8.6, 13.0, 0.78); bands(T, -3.4, 3.4, 6, 0.9); T.go(("M", 10.6, -1.6), ("L", 13.4, -1.9), ("L", 14.6, 0), ("L", 13.4, 1.9), ("L", 10.6, 1.6), "Z").tint(11, -2, 13, 2, W, G1, D)
+        B.go(("M", 11.6, 0.6), ("C", 16.0, -0.4, 22.0, 2.0, 24.6, 9.4), ("C", 19.6, 5.4, 15.4, 4.4, 11.8, 4.2), ("L", 13.0, 2.4), "Z").tint(12, 0, 18, 8); B.go(("M", 13.4, -1.0), ("C", 16.4, -1.8, 19.6, -3.8, 21.4, -7.0), ("C", 17.4, -5.4, 14.0, -4.4, 11.8, -1.4), "Z").tint(12, -1, 20, -6)
+        q = [(-8.4 + 14.5 * (k / 11) ** 1.35, 1.2 + 4.6 * math.sin(math.pi * min(1, k / 11 * 0.72) ** 0.8)) for k in range(0, 12)]
+        for k, (u, v) in enumerate(q[1:]): (T.go(*[("M" if i == 0 else "L", u + 0.62 * math.cos(a), v + 0.86 * math.sin(a)) for i, a in enumerate(np.linspace(0, 2 * math.pi, 16))], "Z").pen(G1 if k % 2 else G2, 0.42))
+        T.dot(q[-1][0] + 1.5, q[-1][1] - 0.4, 1.4); L.stroke(0.55, ("M", 13.6, 2.0), ("C", 17.0, 2.0, 20.4, 3.8, 22.8, 7.4)); L.stroke(0.45, ("M", 14.2, -2.0), ("L", 19.4, -5.0)); L.dot(11.9, 0, 0.5, W, W)
+    elif name == "lash_1":                                                                                       # a blade that comes apart in links, lying in a curve
+        P = lambda k: (4.2 + 2.72 * k, -2.6 * math.sin(k * 0.62)); n = 10; hilt(T, end, 3.4); bands(T, end + 1, 2.8, 6); T.go(("M", 2.6, -3.4), ("L", 4.6, -2.0), ("L", 4.6, 2.0), ("L", 2.6, 3.4), ("L", 3.4, 0), "Z").tint(3, -3, 5, 3, W, G1, D); T.dot(end - 0.4, 0, 1.2)
+        q = [P(k * 0.25) for k in range(4 * n - 2)]; T.stroke(0.6, ("M", *q[0]), *[("L", *x) for x in q[1:]], rgb=G2)
+        for k in range(n):
+            (u, v), (u2, v2) = P(k + 0.05), P(k + 0.95); w = 1.9 - 0.11 * k; du, dv = u2 - u, v2 - v; l = math.hypot(du, dv); du, dv = du / l, dv / l; c = lambda a, b: (u + du * a * l - dv * b, v + dv * a * l + du * b)
+            B.go(("M", *c(0.0, -w * 0.62)), ("L", *c(0.62, -w * 0.72)), ("L", *c(1.12, 0)), ("L", *c(0.66, w)), ("L", *c(-0.06, w * 0.7)), ("L", *c(0.16, 0)), "Z").tint(*c(0, -w), *c(0.5, w)); L.stroke(0.4, ("M", *c(0.3, 0)), ("L", *c(0.86, 0)))
+    elif name == "swarm_0":                                                                                      # a spray of needles in one fist
+        hilt(T, end, 3.6, 0.9); bands(T, end + 1, 2.8, 6, 1.0); T.dot(end - 0.4, 0, 1.2); T.go(("M", 2.8, -1.4), ("L", 5.4, -4.0), ("L", 6.6, -2.4), ("L", 6.8, 0), ("L", 6.6, 2.4), ("L", 5.4, 4.0), ("L", 2.8, 1.4), "Z").tint(3, -4, 6, 4, W, G1, D)
+        for a, r in ((-26, 20.0), (-13, 24.6), (0, 27.4), (13, 24.6), (26, 20.0)): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); X = lambda u, v: (4.6 + c * u - s * v, s * u + c * v); B.go(("M", *X(0.6, -0.42)), ("L", *X(r * 0.42, -1.1)), ("L", *X(r, 0)), ("L", *X(r * 0.42, 1.1)), ("L", *X(0.6, 0.42)), "Z").tint(*X(6, -1), *X(9, 1)); L.stroke(0.38, ("M", *X(3.4, 0)), ("L", *X(r * 0.8, 0)))
+    elif name == "swarm_1":                                                                                      # a hilt whose blade is a flock of splinters, holding a sword's shape
+        hilt(T, end, 3.8); bands(T, end + 1, 2.8, 6); T.dot(end - 0.4, 0, 1.2); T.go(("M", 2.4, -4.2), ("C", 4.4, -3.0, 5.0, -1.4, 5.0, 0), ("C", 5.0, 1.4, 4.4, 3.0, 2.4, 4.2), ("C", 3.4, 1.6, 3.4, -1.6, 2.4, -4.2), "Z").tint(3, -4, 5, 4, W, G1, D)
+        g = np.random.default_rng(5); C = lambda u: -0.0025 * (u - 4) ** 2; rows = [(6.2 + 1.92 * i, j) for i in range(12) for j in (-1, 0, 1)]
+        for i, (u, j) in enumerate(rows):
+            wide = 2.35 * (1 - max(0, (u - 19) / 10)); u, v = u + (0.9 if j == 0 else 0) + 0.3 * (g.random() - 0.5), C(u) + j * wide * 0.86; l, w = 1.75 + 0.5 * g.random(), 0.66 + 0.2 * g.random(); t = math.radians(j * 16 + 20 * (g.random() - 0.5)); c, s = math.cos(t), math.sin(t); X = lambda a, b: (u + c * a - s * b, v + s * a + c * b)
+            (L if i % 6 == 4 else B).go(("M", *X(-0.6, 0)), ("L", *X(0.1, -w)), ("L", *X(l, 0)), ("L", *X(0.1, w)), "Z").tint(*X(0, -w), *X(0, w))
+    elif name == "echo_0":                                                                                       # two of the same blade, side by side
+        hilt(T, end, 4.4); bands(T, end + 1, 2.8, 6); T.dot(end - 0.4, 0, 1.2); T.go(("M", 3.4, -4.6), ("C", 5.0, -4.2, 5.8, -3.4, 6.0, -2.4), ("L", 5.2, 0), ("L", 6.0, 2.4), ("C", 5.8, 3.4, 5.0, 4.2, 3.4, 4.6), ("C", 4.0, 2.0, 4.0, -2.0, 3.4, -4.6), "Z").tint(3, -5, 6, 5, W, G1, D)
+        for m, r in ((-1, 26.2), (1, 27.0)): B.go(("M", 5.2, 2.5 * m - 1.15), ("C", 13, 2.5 * m - 1.9, 20, 2.5 * m - 2.7, r, 2.5 * m - 4.2), ("C", r - 4.4, 2.5 * m - 0.6, 14, 2.5 * m + 1.2, 5.2, 2.5 * m + 1.1), "Z").tint(10, 2.5 * m - 2, 12, 2.5 * m + 1.4); L.stroke(0.42, ("M", 7.0, 2.5 * m), ("C", 14, 2.5 * m - 0.3, 19, 2.5 * m - 1.0, r - 3.4, 2.5 * m - 2.8))
+    elif name == "echo_1":                                                                                       # a blade at each end, one the other's reflection
+        hilt(T, -4.6, 4.6, 0.9); bands(T, -3.6, 3.6, 7, 1.0)
+        for m in (1, -1): T.go(("M", 3.8 * m, -2.4), ("L", 5.8 * m, -1.7), ("L", 5.8 * m, 1.7), ("L", 3.8 * m, 2.4), "Z").tint(4 * m, -2, 5 * m, 2, W, G1, D); r = 25.0 if m == 1 else 10.2; B.go(("M", 5.2 * m, -1.5 * m), ("C", (5 + r * 0.35) * m, -2.3 * m, (3 + r * 0.7) * m, -1.6 * m, r * m, (3.4 if m == 1 else 1.6) * m), ("C", (r * 0.78) * m, (2.6 if m == 1 else 1.9) * m, (4 + r * 0.3) * m, 2.2 * m, 5.2 * m, 1.7 * m), "Z").tint(8 * m, -2 * m, 9 * m, 2 * m); L.stroke(0.45, ("M", 6.8 * m, 0), ("C", (5 + r * 0.4) * m, -0.2 * m, (2 + r * 0.7) * m, 0.4 * m, (r - 2.6) * m, (2.4 if m == 1 else 0.9) * m))
+        L.dot(0, 0, 0.7, W, W)
+    elif name == "fall_0":                                                                                       # a great hammer
+        hilt(T, -9.2, 17.0, 0.85); bands(T, -3.6, 3.6, 7, 0.95); T.dot(-9.8, 0, 1.3); T.go(("M", 13.4, -1.7), ("L", 16.4, -2.4), ("L", 16.4, 2.4), ("L", 13.4, 1.7), "Z").tint(13, -2, 15, 2, W, G1, D); T.go(("M", 24.4, -1.6), ("L", 27.8, 0), ("L", 24.4, 1.6), "Z").tint(24, -1, 26, 1)
+        B.go(("M", 16.0, -5.6), ("L", 17.4, -7.6), ("L", 23.4, -7.6), ("L", 24.8, -5.6), ("L", 24.0, -3.6), ("L", 24.0, 3.6), ("L", 24.8, 5.6), ("L", 23.4, 8.6), ("L", 17.4, 8.6), ("L", 16.0, 5.6), ("L", 16.8, 3.6), ("L", 16.8, -3.6), "Z").tint(17, -8, 23, 8); [T.go(("M", 16.3, a), ("L", 24.5, a), ("L", 24.3, a + 0.9), ("L", 16.5, a + 0.9), "Z").tint(17, a, 22, a + 1, W, G1, D) for a in (-4.5, 3.6)]
+        L.stroke(0.7, ("M", 18.4, -1.9), ("L", 22.4, -1.9), ("L", 22.4, 1.9), ("L", 18.4, 1.9), "Z"); L.dot(20.4, 0, 0.8, W, W); [L.stroke(0.55, ("M", 18.4, a), ("L", 22.4, a)) for a in (-6.4, 7.0)]
+    elif name == "fall_1":                                                                                       # a cleaver as wide as a door
+        hilt(T, end, 4.6, 0.95); bands(T, end + 1, 2.8, 6, 1.05); T.dot(end - 0.5, 0, 1.35); T.go(("M", 3.0, -3.0), ("L", 5.4, -3.6), ("L", 5.4, 3.0), ("L", 3.0, 2.4), "Z").tint(3, -3, 5, 3, W, G1, D)
+        B.go(("M", 4.8, -3.4), ("L", 26.0, -4.6), ("L", 29.4, -1.0), ("L", 27.6, 6.4), ("C", 20, 7.8, 13, 7.0, 8.6, 5.2), ("C", 7.4, 3.6, 6.4, 2.8, 4.8, 2.6), "Z", ("M", 22.6, -2.2), ("L", 22.6, -0.4), ("L", 25.6, -0.4), ("L", 26.4, -1.4), ("L", 25.4, -2.4), "Z").tint(10, -5, 15, 7)
+        L.stroke(0.6, ("M", 7.2, -1.8), ("L", 20.6, -2.5)); L.stroke(0.5, ("M", 9.4, 3.4), ("C", 14.0, 5.0, 20, 5.6, 26.2, 4.6)); [L.dot(u, 0.7 - 0.02 * u, 0.42, W, W) for u in (9.5, 13, 16.5, 20)]
     else:                                                                                                        # a mace with four flanges
         hilt(T, -8.6, 15.0, 0.82); bands(T, -3.4, 3.4, 6, 0.9); T.dot(-9.2, 0, 1.3); T.go(("M", 12.6, -1.8), ("L", 14.8, -2.2), ("L", 14.8, 2.2), ("L", 12.6, 1.8), "Z").tint(12, -2, 13, 2, W, G1, D); T.go(("M", 26.6, -1.5), ("L", 30.4, 0), ("L", 26.6, 1.5), "Z").tint(27, -1, 28, 1)
         B.go(("M", 14.6, -1.8), ("L", 16.4, -5.6), ("L", 20.6, -6.8), ("L", 24.8, -5.6), ("L", 26.8, -1.8), ("L", 26.8, 1.8), ("L", 24.8, 5.6), ("L", 20.6, 6.8), ("L", 16.4, 5.6), ("L", 14.6, 1.8), "Z").tint(18, -7, 22, 7); [B.go(("M", 15.6, 2.0 * m), ("L", 17.2, 3.9 * m), ("L", 24.0, 3.9 * m), ("L", 25.8, 2.0 * m), "Z").tint(18, 1 * m, 20, 5 * m, G2, D) for m in (1, -1)]
@@ -112,4 +148,4 @@ if __name__ == "__main__":
         for p, c in zip(ps, cols): im = cv2.resize(show(p), (384, 384), interpolation=cv2.INTER_AREA).astype(float); a = im[..., 3:] / 255; out = out * (1 - a) + im[..., :3] * np.array(c) / 255 * a
         return out[..., ::-1]
     row = [lay(list(weapon(a).values()), ((190, 214, 255), (242, 206, 120), (120, 220, 255))) for a in ARMS]; r2 = [lay([ornament(e)], (c,)) for e, c in zip(ELEMENTS, ((255, 106, 43), (155, 227, 255), (245, 230, 99), (156, 240, 180), (107, 79, 168), (221, 228, 255), (194, 24, 60), (181, 155, 124)))]
-    cv2.imwrite("/tmp/arms.png", np.vstack([np.hstack(row[:4]), np.hstack(row[4:]), np.hstack(r2[:4]), np.hstack(r2[4:])]).astype(np.uint8))
+    cv2.imwrite("/tmp/arms.png", np.vstack([np.hstack(row[:4]), np.hstack(row[4:8]), np.hstack(row[8:12]), np.hstack(row[12:]), np.hstack(r2[:4]), np.hstack(r2[4:])]).astype(np.uint8))
