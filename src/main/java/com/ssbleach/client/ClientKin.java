@@ -37,8 +37,12 @@ public final class ClientKin {
                 if (mc.level == null) {
                     com.ssbleach.zanpakuto.Bond.forget();
                     SEEN.clear();
+                    CHANGING.clear();
                 }
                 return;
+            }
+            if (!mc.isPaused()) {
+                ash(mc);
             }
             if (mc.player.tickCount % 10 == 0) {
                 for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
@@ -64,8 +68,50 @@ public final class ClientKin {
 
     public static void show(UUID who, int kin, int look, int[] p) {
         if (p.length == 5) {
-            SEEN.put(who, new int[] {kin, look, p[0], p[1], p[2], p[3], p[4]});
+            int[] is = {kin, look, p[0], p[1], p[2], p[3], p[4]}, was = SEEN.put(who, is);
+            Minecraft mc = Minecraft.getInstance();
+            if (was != null && mc.level != null && (masked(was) != masked(is) || masked(is) && was[1] / com.ssbleach.kin.Kindred.PART != look / com.ssbleach.kin.Kindred.PART)) {
+                CHANGING.put(who, new Change(was, mc.level.getGameTime(), masked(is) ? FORMS : ROTS));
+            }
         }
+    }
+
+    /** How many ticks a mask takes to come, and to go. */
+    static final int FORMS = 24, ROTS = 32;
+    private static final Map<UUID, Change> CHANGING = new HashMap<>();
+
+    /** A mask on its way on or off. @param was how they looked before */
+    record Change(int[] was, long since, int takes) {
+        float far(float partial) {
+            Minecraft mc = Minecraft.getInstance();
+            return mc.level == null ? 1 : Math.max(0, Math.min(1, (mc.level.getGameTime() - since + partial) / takes));
+        }
+    }
+
+    private static boolean masked(int[] k) {
+        return k[0] == com.ssbleach.kin.Kin.BEARER.ordinal() && (k[1] & 15) == 1 || (k[1] & com.ssbleach.kin.Kindred.FACE) != 0;
+    }
+
+    static Change changing(UUID who) {
+        return CHANGING.get(who);
+    }
+
+    /** Ash off everybody whose mask is changing. */
+    private static void ash(Minecraft mc) {
+        CHANGING.entrySet().removeIf(e -> e.getValue().far(0) >= 1);
+        CHANGING.forEach((id, c) -> {
+            var who = mc.level.getPlayerByUUID(id);
+            if (who == null || who == mc.player && mc.options.getCameraType().isFirstPerson()) {
+                return;
+            }
+            var look = net.minecraft.world.phys.Vec3.directionFromRotation(who.getXRot(), who.yHeadRot);
+            var r = who.getRandom();
+            for (int i = 0; i < 3; i++) {
+                var at = who.getEyePosition().add(look.scale(0.32)).add((r.nextDouble() - 0.5) * 0.45, (r.nextDouble() - 0.55) * 0.5, (r.nextDouble() - 0.5) * 0.45);
+                float d = r.nextInt(3) == 0 ? 0.75f : 0.10f;
+                mc.level.addParticle(i == 0 ? net.minecraft.core.particles.ParticleTypes.ASH : new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(d, d * 0.93f, d * 0.8f), 0.35f), at.x, at.y, at.z, 0, -0.02, 0);
+            }
+        });
     }
 
     public static int[] of(UUID who) {

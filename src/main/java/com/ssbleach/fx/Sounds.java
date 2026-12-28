@@ -32,6 +32,7 @@ public final class Sounds {
     public static final RegistryObject<SoundEvent> WINGED_VOICE = of("winged_voice", 42);
     public static final RegistryObject<SoundEvent> MASK_CRACK = of("mask_crack", 30);
     public static final RegistryObject<SoundEvent> MASK_ON = of("mask_on", 42);
+    public static final RegistryObject<SoundEvent> MASK_ROT = of("mask_rot", 36);
     public static final RegistryObject<SoundEvent> TEAR = of("tear", 48);
     public static final RegistryObject<SoundEvent> BUTTERFLY = of("butterfly", 24);
     public static final RegistryObject<SoundEvent> FIRE = of("fire", 42);

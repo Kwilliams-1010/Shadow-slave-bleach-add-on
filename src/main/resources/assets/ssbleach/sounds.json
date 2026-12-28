@@ -486,6 +486,15 @@
    }
   ]
  },
+ "mask_rot": {
+  "subtitle": "subtitles.ssbleach.mask_rot",
+  "sounds": [
+   {
+    "name": "ssbleach:mask_rot",
+    "attenuation_distance": 24
+   }
+  ]
+ },
  "music.grand_fisher": {
   "sounds": [
    {

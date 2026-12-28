@@ -43,7 +43,6 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
 
     /** One thing they wear: its colour, the colour of its light, and for a crest how big it has grown. */
     record Piece(String mesh, int tint, int glow, float size) {
-        static final float HIP = -1;
     }
 
     private static int soft(int color, float k) {
@@ -99,7 +98,9 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
                 }
             }
             case BEARER -> {
-                out.add(new Piece("bearer_" + style + much, WHITE, eyes, look == 1 ? 1 : Piece.HIP));
+                if (look == 1) {
+                    out.add(new Piece("bearer_" + style + much, WHITE, eyes, 1));
+                }
                 crest = look == 1 ? grown : 0;
             }
             case REAPER -> {
@@ -156,42 +157,52 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer who, float walk, float speed, float partial, float age, float yaw, float pitch) {
         if (!who.isInvisible()) {
-            draw(ClientKin.of(who.getUUID()), getParentModel(), pose, buffers, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(who, 0), walk, speed, age, 1);
+            int over = net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(who, 0);
+            ClientKin.Change c = ClientKin.changing(who.getUUID());
+            if (c != null) {
+                change(c, ClientKin.of(who.getUUID()), getParentModel(), pose, buffers, light, over, walk, speed, age, partial);
+            } else {
+                draw(ClientKin.of(who.getUUID()), getParentModel(), pose, buffers, light, over, walk, speed, age, 1);
+            }
         }
     }
 
     /** All of it, on any body shaped like a player. */
     static void draw(int[] kin, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade) {
         for (Piece p : pieces(kin)) {
-            draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, shade);
+            draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, shade, 1);
         }
     }
 
-    private static void draw(Piece p, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade) {
+    /** Somebody whose mask is on its way: what's new grows, and what's gone rots. */
+    private static void change(ClientKin.Change c, int[] kin, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float partial) {
+        List<Piece> was = pieces(c.was()), is = pieces(kin);
+        float far = c.far(partial);
+        for (Piece p : is) {
+            draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, 1, was.stream().anyMatch(o -> o.mesh.equals(p.mesh)) ? 1 : far);
+        }
+        for (Piece p : was) {
+            if (is.stream().noneMatch(o -> o.mesh.equals(p.mesh))) {
+                draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, 1, 1 - far);
+            }
+        }
+    }
+
+    private static void draw(Piece p, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade, float left) {
         SkinnedMesh m = SkinnedMesh.get(p.mesh);
-        if (m == null) {
+        if (m == null || left <= 0) {
             return;
         }
         m.rest();
         pose.pushPose();
-        if (p.size == Piece.HIP) { // hung at the belt, looking outwards
-            body.body.translateAndRotate(pose);
+        follow(m, "head", body.head);
+        follow(m, "body", body.body);
+        follow(m, "right_arm", body.rightArm);
+        follow(m, "left_arm", body.leftArm);
+        if (p.size != 1) { // smaller, but still sitting on the head
             Bone h = m.bone("head");
-            h.scale = 0.6f;
-            h.yRot = -1.25f;
-            h.x = 6.9f - 1.7f;
-            h.y = 11.6f + 2.4f;
-            h.z = -1.4f + 0.6f;
-        } else {
-            follow(m, "head", body.head);
-            follow(m, "body", body.body);
-            follow(m, "right_arm", body.rightArm);
-            follow(m, "left_arm", body.leftArm);
-            if (p.size != 1) { // smaller, but still sitting on the head
-                Bone h = m.bone("head");
-                h.scale = p.size;
-                h.y -= 6 * (1 - p.size);
-            }
+            h.scale = p.size;
+            h.y -= 6 * (1 - p.size);
         }
         for (int i = 1; i <= 3; i++) { // a tail, if it has one
             Bone t = m.bone("tail" + i);
@@ -207,9 +218,23 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             m.bone("body").y += Mth.sin(age * 0.06f) * 0.35f;
         }
         m.bend();
-        m.draw(pose, buffers.getBuffer(Fine.skin(SsBleach.id("textures/entity/" + p.mesh + ".png"))), light, over, shade * (p.tint >> 16 & 255) / 255f, shade * (p.tint >> 8 & 255) / 255f, shade * (p.tint & 255) / 255f, 1);
+        var skin = buffers.getBuffer(Fine.skin(SsBleach.id("textures/entity/" + p.mesh + ".png")));
+        float r = shade * (p.tint >> 16 & 255) / 255f, g = shade * (p.tint >> 8 & 255) / 255f, b = shade * (p.tint & 255) / 255f;
+        if (left < 1) {
+            m.drawRotten(pose, skin, light, over, r, g, b, left, false);
+        } else {
+            m.draw(pose, skin, light, over, r, g, b, 1);
+        }
         if (GLOWS.computeIfAbsent(p.mesh, n -> Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + n + "_glow.png")).isPresent())) {
-            m.draw(pose, buffers.getBuffer(Fine.lit(SsBleach.id("textures/entity/" + p.mesh + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (p.glow >> 16 & 255) / 255f, (p.glow >> 8 & 255) / 255f, (p.glow & 255) / 255f, 1);
+            var lit = buffers.getBuffer(Fine.lit(SsBleach.id("textures/entity/" + p.mesh + "_glow.png")));
+            r = (p.glow >> 16 & 255) / 255f;
+            g = (p.glow >> 8 & 255) / 255f;
+            b = (p.glow & 255) / 255f;
+            if (left < 1) {
+                m.drawRotten(pose, lit, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, left, true);
+            } else {
+                m.draw(pose, lit, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, 1);
+            }
         }
         pose.popPose();
     }

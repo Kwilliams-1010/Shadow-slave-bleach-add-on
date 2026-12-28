@@ -287,7 +287,7 @@ public final class Kindred {
             return false;
         }
         if (k == Kin.BEARER && sp.isShiftKeyDown()) {
-            return mask(sp);
+            return mask(sp, false);
         }
         if (sp.isShiftKeyDown() && (k == Kin.WAKEFUL || k == Kin.KEEPSAKER && Keepsake.held(sp))) {
             return form(sp, k);
@@ -362,14 +362,14 @@ public final class Kindred {
     }
 
     /** On, or off again early. Whatever's left of it comes off its rest. */
-    private static boolean mask(ServerPlayer sp) {
+    static boolean mask(ServerPlayer sp, boolean itself) {
         CompoundTag t = tag(sp);
         if (masked(sp)) {
             int rest = Mastery.rests(sp);
             long left = Math.min(Mastery.lasts(sp), t.getLong("mask") - now(sp));
             t.remove("mask");
             t.putLong("mask_rest", now(sp) + rest - left * (rest / 2) / Mastery.lasts(sp));
-            sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1, 0.8f);
+            sp.serverLevel().playSound(null, sp.blockPosition(), Sounds.MASK_ROT.get(), SoundSource.PLAYERS, 1, 1);
             refresh(sp);
             sync(sp);
             return true;
@@ -377,6 +377,9 @@ public final class Kindred {
         long left = t.getLong("mask_rest") - now(sp);
         boolean ever = Mastery.forever(sp);
         if (left > 0 && !ever) {
+            if (itself) {
+                return false;
+            }
             sp.displayClientMessage(Component.translatable("kin.ssbleach.bearer.resting", (left + 19) / 20), true);
             return false;
         }
@@ -384,7 +387,7 @@ public final class Kindred {
             sp.displayClientMessage(Component.translatable("kin.ssbleach.bearer.one"), true);
             return false;
         }
-        if (!sp.isCreative() && !ever) {
+        if (!sp.isCreative() && !ever && !itself) {
             if (PlayerSoulApi.essence(sp) < MASK_COST) {
                 sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.essence", (int) MASK_COST), true);
                 return false;
@@ -393,12 +396,13 @@ public final class Kindred {
         }
         t.putLong("mask", Mastery.until(sp, now(sp)));
         t.putLong("mask_rest", ever ? 0 : now(sp) + Mastery.lasts(sp) + Math.round(Mastery.rests(sp) * (master(sp) ? MASTERY : 1)));
-        Mastery.tell(sp);
+        Mastery.tell(sp, itself);
         did(sp, Kin.BEARER, 0, 1);
         ServerLevel w = sp.serverLevel();
-        w.sendParticles(Spark.glow(0x101018, 3.2f), sp.getX(), sp.getEyeY(), sp.getZ(), 40, 0.35, 0.35, 0.35, 0.08);
-        w.sendParticles(Spark.glow(Kin.BEARER.color, 2), sp.getX(), sp.getEyeY(), sp.getZ(), 24, 0.3, 0.3, 0.3, 0.1);
-        w.playSound(null, sp.blockPosition(), Sounds.HOLLOW_ROAR.get(), SoundSource.PLAYERS, 0.8f, Sounds.near(1.5f));
+        w.playSound(null, sp.blockPosition(), Sounds.MASK_ON.get(), SoundSource.PLAYERS, 1, 1);
+        if (itself) {
+            w.playSound(null, sp.blockPosition(), Sounds.HOLLOW_ROAR.get(), SoundSource.PLAYERS, 0.8f, 1.15f);
+        }
         refresh(sp);
         sync(sp);
         if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
@@ -572,17 +576,17 @@ public final class Kindred {
         if (k == Kin.BEARER && t.contains("mask")) {
             long m = t.getLong("mask") - now(sp);
             if (m > 0 && com.ssbleach.ichigo.HollowState.masked(sp)) { // the other one goes on over it
-                mask(sp);
+                mask(sp, false);
             } else if (m <= 0) { // it slides off by itself, and that's tiring
                 t.remove("mask");
                 if (Mastery.level(sp) < 5) {
                     sp.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0, false, false, true));
                 }
-                sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1, 0.7f);
+                sp.serverLevel().playSound(null, sp.blockPosition(), Sounds.MASK_ROT.get(), SoundSource.PLAYERS, 1, 1);
                 refresh(sp);
                 sync(sp);
             } else {
-                sp.serverLevel().sendParticles(Spark.glow(0x101018, 2), sp.getX(), sp.getY() + 1.3, sp.getZ(), 5, 0.3, 0.5, 0.3, 0.02);
+                sp.serverLevel().sendParticles(Spark.glow(0x101018, 0.7f), sp.getX(), sp.getY() + 1.3, sp.getZ(), 4, 0.3, 0.5, 0.3, 0.02);
             }
         }
         if (k == Kin.WAKEFUL) {

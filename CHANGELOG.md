@@ -2,6 +2,12 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.3.0 (2026-12-27): It comes when it's needed
+
+- **Your mask comes by itself when you're badly hurt:** when you lose about a third of your health within ten seconds, or less than that if you're already low. It's free, but it still has to have rested. Ichigo's Hollow Mask does the same, from Transcendent. You can still put it on and take it off yourself.
+- **It rots in and out.** Coming or going, the bone and its horns turn black in patches and fall away in flakes and ash. What's round one eye is the first to come and the last to go. There's a new sound for it crumbling.
+- A Maskbearer's mask no longer hangs at the hip when it isn't worn.
+
 ## 2.2.0 (2026-12-27): Your own face
 
 - **Mask mastery.** The more you wear your mask, the longer it stays on. There are seven levels, from 15 seconds up to **for good**, after two hours of wearing it.

@@ -203,6 +203,7 @@ final class SquadShots {
 
     private static void masks() {
         server(1, sp -> {
+            sp.teleportTo(sp.server.getLevel(Seireitei.LEVEL), 0.5, 64, 50.5, 180, 6);
             PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
             sp.setGameMode(GameType.SURVIVAL);
             sp.setInvulnerable(true);
@@ -225,6 +226,66 @@ final class SquadShots {
             mc.options.hideGui = true;
             mc.options.fov().set(30);
         });
+        client(1, mc -> {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true, net.minecraftforge.event.entity.living.LivingAttackEvent.class, e -> {
+                if (e.getEntity() instanceof ServerPlayer s) {
+                    SsBleach.LOG.info("[real] attack {} {} cancelled {} at {} health {}", e.getSource().getMsgId(), e.getAmount(), e.isCanceled(), s.tickCount, s.getHealth());
+                }
+            });
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true, net.minecraftforge.event.entity.living.LivingDamageEvent.class, e -> {
+                if (e.getEntity() instanceof ServerPlayer s) {
+                    SsBleach.LOG.info("[real] damage {} {} cancelled {} at {} health {}", e.getSource().getMsgId(), e.getAmount(), e.isCanceled(), s.tickCount, s.getHealth());
+                }
+            });
+        });
+        server(4, sp -> { // hurt until it comes
+            com.ssbleach.kin.KinProbe.mask(sp, 7);
+            sp.setShiftKeyDown(true);
+            com.ssbleach.kin.Kindred.power(sp);
+            sp.setShiftKeyDown(false);
+            sp.connection.teleport(0.5, 64.5, 50.5, 180, 6);
+            sp.setHealth(sp.getMaxHealth());
+            sp.setInvulnerable(false);
+        });
+        shot(60, "rot_none");
+        server(2, sp -> {
+            say("no mask to begin with", !com.ssbleach.kin.Kindred.masked(sp), "");
+            sp.invulnerableTime = 0;
+            float had = sp.getHealth();
+            say("hit", sp.hurt(sp.damageSources().generic(), sp.getMaxHealth() * 0.2f), had + " of " + sp.getMaxHealth() + " -> " + sp.getHealth());
+            say("one blow isn't enough", !com.ssbleach.kin.Kindred.masked(sp), sp.getHealth());
+        });
+        for (int i = 0; i < 4; i++) {
+            server(14, sp -> {
+                if (!com.ssbleach.kin.Kindred.masked(sp)) {
+                    sp.invulnerableTime = 0;
+                    var from = sp.damageSources().generic();
+                    boolean attack = net.minecraftforge.common.ForgeHooks.onPlayerAttack(sp, from, 9);
+                    SsBleach.LOG.info("[real] try {} {} attack {} safe {} dead {} fire {}", sp.hurt(from, sp.getMaxHealth() * 0.2f), sp.getHealth(), attack, sp.isInvulnerableTo(from), sp.isDeadOrDying(), sp.isSleeping());
+                }
+            });
+        }
+        server(0, sp -> {
+            say("a few more are", com.ssbleach.kin.Kindred.masked(sp), sp.getHealth());
+            sp.setInvulnerable(true);
+        });
+        for (int i = 0; i < 6; i++) {
+            shot(3, "rot_on" + i);
+        }
+        server(30, sp -> {
+            sp.setShiftKeyDown(true);
+            com.ssbleach.kin.Kindred.power(sp);
+            sp.setShiftKeyDown(false);
+        });
+        for (int i = 0; i < 6; i++) {
+            shot(4, "rot_off" + i);
+        }
+        server(30, sp -> {
+            sp.setShiftKeyDown(true);
+            com.ssbleach.kin.Kindred.power(sp);
+            sp.setShiftKeyDown(false);
+        });
+        client(30, mc -> { });
         for (int i = 0; i < 6; i++) {
             var st = com.ssbleach.zanpakuto.Style.values()[i < 4 ? i : 0];
             int lvl = i < 4 ? 7 : i == 4 ? 3 : 1;

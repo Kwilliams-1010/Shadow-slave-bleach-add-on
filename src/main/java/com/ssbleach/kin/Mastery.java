@@ -139,7 +139,10 @@ public final class Mastery {
     }
 
     /** As it goes on. */
-    public static void tell(ServerPlayer sp) {
+    public static void tell(ServerPlayer sp, boolean itself) {
+        if (itself) {
+            sp.sendSystemMessage(Component.translatable(K + "came").withStyle(ChatFormatting.GOLD));
+        }
         sp.displayClientMessage(forever(sp) ? Component.translatable(K + "on.ever") : Component.translatable(K + "on", time(lasts(sp) / 20), level(sp), LAST), true);
     }
 
@@ -156,6 +159,7 @@ public final class Mastery {
                 PlayerSoulApi.setSlotCooldown(sp, Ichigo.MASK_SLOT, 0);
             } else if (was) {
                 PlayerSoulApi.setSlotCooldown(sp, Ichigo.MASK_SLOT, rests(sp) * 3 / 4);
+                sp.serverLevel().playSound(null, sp.blockPosition(), Sounds.MASK_ROT.get(), SoundSource.PLAYERS, 1, 1);
             }
             if (on != was) {
                 Kindred.tag(sp).putBoolean("hollow_on", on);
@@ -164,6 +168,40 @@ public final class Mastery {
         if (sp.tickCount % 20 == 11 && sp.isAlive() && !sp.isSpectator() && wearing(sp)) {
             add(sp, 1);
         }
+    }
+
+    /** How much they've been hurt lately, and when that was. */
+    private static final java.util.Map<java.util.UUID, float[]> HURT = new java.util.HashMap<>();
+    /** The share of their health they have to lose before it comes; less, if they're nearly done for; and for how long a blow is remembered. */
+    static final float ENOUGH = 0.35f, NEARLY = 0.12f, LOW = 0.35f;
+    static final int LATELY = 200;
+
+    /** Hurt enough, and it comes by itself. It costs nothing, but it still has to have rested. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onHurt(net.minecraftforge.event.entity.living.LivingDamageEvent e) {
+        if (e.isCanceled() || e.getAmount() <= 0 || !(e.getEntity() instanceof ServerPlayer sp) || sp.isSpectator() || Kindred.of(sp) != Kin.BEARER && !Ichigo.ASPECT.equals(PlayerSoulApi.aspect(sp))) {
+            return;
+        }
+        float[] h = HURT.computeIfAbsent(sp.getUUID(), k -> new float[2]);
+        float now = sp.tickCount, most = sp.getMaxHealth(), left = sp.getHealth() - e.getAmount();
+        h[0] = now < h[1] || now - h[1] > LATELY ? e.getAmount() : h[0] + e.getAmount();
+        h[1] = now;
+        if (wearing(sp)) {
+            h[0] = 0;
+        } else if (left > 0 && (h[0] >= most * ENOUGH || left < most * LOW && h[0] >= most * NEARLY)) {
+            h[0] = 0;
+            if (com.ssbleach.palace.Voice.blocks(sp, Kindred.POWER)) {
+                return;
+            }
+            if (Kindred.of(sp) != Kin.BEARER || !Kindred.mask(sp, true)) {
+                Ichigo.maskItself(sp);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) {
+        HURT.remove(e.getEntity().getUUID());
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

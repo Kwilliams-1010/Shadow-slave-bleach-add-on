@@ -33,6 +33,10 @@ final class MaskTest {
         return ok;
     }
 
+    private static void hit(float share) {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDamageEvent(sp, sp.damageSources().generic(), sp.getMaxHealth() * share));
+    }
+
     static void plan() {
         step(105, () -> {
             fresh();
@@ -91,6 +95,38 @@ final class MaskTest {
             KinProbe.mask(sp, 2);
             check("taking the mastery away takes the rest", Kindred.masked(sp) && kept.getLong("mask") < Mastery.EVER, "");
             KinProbe.become(sp, Kin.REAPER);
+        });
+        step(4, () -> { // it comes by itself
+            fresh();
+            KinProbe.become(sp, Kin.BEARER);
+            KinProbe.mask(sp, 2);
+            KinProbe.maskRested(sp);
+            PlayerSoulApi.setEssence(sp, 0);
+            sp.setHealth(sp.getMaxHealth());
+            hit(0.2f);
+            check("one blow doesn't bring the mask", !Kindred.masked(sp), "");
+            sp.tickCount += 250;
+            hit(0.2f);
+            check("nor another, long after", !Kindred.masked(sp), "");
+            hit(0.2f);
+            check("two together do, for nothing", Kindred.masked(sp), PlayerSoulApi.essence(sp));
+            press();
+            hit(0.9f);
+            check("but not before it's rested", !Kindred.masked(sp), "");
+            KinProbe.maskRested(sp);
+            sp.setHealth(sp.getMaxHealth() * 0.4f);
+            hit(0.15f);
+            check("when they're low, less will do", Kindred.masked(sp), "");
+            KinProbe.become(sp, Kin.REAPER);
+            hit(0.9f);
+            check("a Reaper hasn't got one", !Kindred.masked(sp), "");
+            sp.setHealth(sp.getMaxHealth());
+            PlayerSoulApi.setAspect(sp, Ichigo.ASPECT);
+            PlayerSoulApi.setSlotCooldown(sp, 3, 0);
+            hit(0.4f);
+            check("Ichigo's comes too", HollowState.masked(sp), "");
+            PlayerSoulApi.setAspect(sp, null);
+            PlayerSoulApi.setSlotCooldown(sp, 3, 0);
         });
         // the other mask
         step(8, () -> {

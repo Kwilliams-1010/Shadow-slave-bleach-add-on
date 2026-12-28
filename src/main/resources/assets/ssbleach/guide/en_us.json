@@ -400,6 +400,7 @@
             "- When it kneels, **stop**. Hold out your hand with right-click. If you strike it, it gets up again.",
             "- A **Maskbearer** keeps everything a Reaper has, with any Aspect.",
             "- **Sneak and press Z** for your mask (35 essence, a minute's rest): 30% more damage, healing from your hits, 15% less damage taken, and speed. It lasts 15 seconds at first. The more you wear it, the longer it stays on: see **Mask Mastery**.",
+            "- **It comes by itself when you're badly hurt:** when you lose about a third of your health within ten seconds, or less than that if you're already low. That's free, but it still has to have rested.",
             "- If it runs out by itself, you're weak for 4 seconds. Take it off early and it's ready sooner."
           ]
         },
@@ -421,7 +422,7 @@
             "- Every second with it on counts, and it grows a little between levels too.",
             "- **Fighting is faster:** each enemy you defeat with it on is worth 5 more seconds, and a great Hollow is worth a minute.",
             "- It rests for less time at every level.",
-            "- Ichigo's **Hollow Mask** counts towards the same mastery and lasts just as long. It eats less of your health at each level, and in the end none. Use it again to take it off.",
+            "- Ichigo's **Hollow Mask** comes by itself in the same way. It counts towards the same mastery and lasts just as long. It eats less of your health at each level, and in the end none. Use it again to take it off.",
             "",
             "See how far you are with **/ssbleach mask**, or **/ssbleach race** if you're a Maskbearer."
           ]

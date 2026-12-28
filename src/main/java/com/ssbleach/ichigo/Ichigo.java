@@ -1,5 +1,6 @@
 package com.ssbleach.ichigo;
 
+import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.RegistrationResult;
 import com.shadowslavemod.api.ability.AbilityApi;
@@ -151,12 +152,23 @@ public final class Ichigo {
         if (HollowState.masked(sp)) { // off again, and that costs nothing
             HollowState.removeMask(sp);
             say(sp, "mask.ssbleach.off");
-            sound(sp, SoundEvents.ARMOR_EQUIP_LEATHER, 1, 0.8f);
             return false;
         }
         HollowState.wearMask(sp);
-        com.ssbleach.kin.Mastery.tell(sp);
+        com.ssbleach.kin.Mastery.tell(sp, false);
         sound(sp, Sounds.MASK_ON.get(), 1, 1);
+        return true;
+    }
+
+    /** It comes without being asked. */
+    public static boolean maskItself(ServerPlayer sp) {
+        if (!ASPECT.equals(PlayerSoulApi.aspect(sp)) || PlayerSoulApi.rank(sp).ordinal() < Rank.TRANSCENDENT.ordinal() || PlayerSoulApi.slotCooldown(sp, MASK_SLOT) > 0 || HollowState.sealLeft(sp) > 0 || HollowState.takenOver(sp)) {
+            return false;
+        }
+        HollowState.wearMask(sp);
+        com.ssbleach.kin.Mastery.tell(sp, true);
+        sound(sp, Sounds.MASK_ON.get(), 1, 1);
+        sound(sp, Sounds.HOLLOW_ROAR.get(), 0.8f, 1.15f);
         return true;
     }
 
