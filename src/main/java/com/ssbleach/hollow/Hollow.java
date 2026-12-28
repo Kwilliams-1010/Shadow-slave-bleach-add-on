@@ -61,6 +61,7 @@ public class Hollow extends Monster {
         // Hollows don't turn on each other over a stray claw.
         targetSelector.addGoal(1, new HurtByTargetGoal(this, Hollow.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, com.ssbleach.squad.Comrade.class, true));
     }
 
     @Override

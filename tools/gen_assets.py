@@ -118,7 +118,8 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads
+L.update(squads.TEXT)
 L.update(ace.TEXT)
 L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT); L.update(kin.TEXT); L.update(offices.TEXT); L.update(story.TEXT)
 dump("lang/en_us.json", L)
@@ -143,6 +144,7 @@ dump("guide/en_us.json", {"chapters": [
  kin.CHAPTER,
  ace.CHAPTER,
  town.CHAPTER,
+ squads.CHAPTER,
  world.CHAPTER,
  forest.CHAPTER,
  court.CHAPTER,
@@ -247,7 +249,7 @@ MAUL={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,5.5,1.2],"
 METALS={"hourglass_steel","watch_silver","fetter_iron","deadweight","sleepless","sleepless_drawn_0","sleepless_drawn_1","plumb_line"}
 for n in mesh.ITEMS:
     more={"overrides":[{"predicate":{"ssbleach:pull":0.01},"model":"ssbleach:item/sleepless_drawn_0"},{"predicate":{"ssbleach:pull":0.95},"model":"ssbleach:item/sleepless_drawn_1"}]} if n=="sleepless" else {}
-    model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone", "plumb_line", "remembering_glass") else PLAIN, {"skin"} if n in METALS else (), skin="mesh/"+n), n, **more)
+    model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone", "squad_badge", "plumb_line", "remembering_glass") else PLAIN, {"skin"} if n in METALS else (), skin="mesh/"+n), n, **more)
 
 # Every picture the items use, moved out of the shared sheet. Colour runs on under the see-through parts, so smoothing never pulls a dark line in.
 def settle(a, b):
@@ -284,4 +286,4 @@ town.build(sys.argv[1])
 captains.build(sys.argv[1])
 elders.build(sys.argv[1])
 forest.build(sys.argv[1])
-court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1])
+court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1]); squads.build(sys.argv[1])

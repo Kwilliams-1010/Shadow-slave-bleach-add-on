@@ -64,6 +64,13 @@ final class FolkRenderers {
                 mesh.bone(side + "_arm").zRot = out * (0.05f + breath * 0.012f);
                 mesh.bone(side + "_fore").xRot = -0.12f - 0.2f * speed;
             }
+            if (e instanceof com.ssbleach.squad.Comrade && e.role() == Role.GUARD) { // the spear comes up, and goes in
+                float hit = attackTime > 0 ? Mth.sin(Mth.sqrt(attackTime) * Mth.PI) : 0;
+                mesh.bone("right_arm").xRot = -0.25f - 1.25f * hit;
+                mesh.bone("right_fore").xRot = -0.2f - 0.5f * hit;
+                mesh.bone("chest").yRot = yaw * 0.12f - 0.4f * hit;
+                return;
+            }
             switch (e.role()) {
                 case CAPTAIN -> { // a hand on her sword
                     mesh.bone("left_fore").xRot = -0.55f;

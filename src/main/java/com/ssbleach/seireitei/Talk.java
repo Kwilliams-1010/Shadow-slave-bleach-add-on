@@ -96,6 +96,9 @@ public final class Talk {
             Realms.mark(sp, met);
             return page(sp, r, first ? line(r, "first") : line(r, "hello." + sp.getRandom().nextInt(GREETINGS)));
         }
+        if (r == Role.CLERK) {
+            return com.ssbleach.squad.Squads.greet(sp);
+        }
         return page(sp, r, line(r, "hello." + sp.getRandom().nextInt(r == Role.GATEKEEPER ? 3 : 5)));
     }
 
@@ -106,6 +109,7 @@ public final class Talk {
             case CAPTAIN -> {
                 out.add(ask(r, "next"));
                 out.add(new Option("patrol", Patrol.label(sp)));
+                out.add(ask(r, "squads"));
                 out.add(ask(r, "place"));
                 out.add(ask(r, "spell"));
                 if (Realms.done(sp, "fisher")) {
@@ -190,6 +194,9 @@ public final class Talk {
         Role r = who.role();
         if (r == Role.ARCHIVIST && id.startsWith("copy:")) {
             return copy(sp, ResourceLocation.tryParse(id.substring(5)));
+        }
+        if (r == Role.CLERK) {
+            return com.ssbleach.squad.Squads.picked(sp, id);
         }
         if (options(sp, r).stream().noneMatch(o -> o.id.equals(id))) {
             return null;

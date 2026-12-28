@@ -359,6 +359,7 @@ public final class Town {
         lamp(6, y + 7, z - 4);
         post("gate_west", Role.GUARD, -7, y, z - 6, 180, 0);
         post("gate_east", Role.GUARD, 7, y, z - 6, 180, 0);
+        post("registrar", Role.CLERK, -10, y, 53, -90, 0);
     }
 
     private void hall() {

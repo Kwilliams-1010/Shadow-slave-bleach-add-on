@@ -61,8 +61,8 @@ public final class SelfTest {
     private static final BlockPos AT = new BlockPos(0, 200, 0);
     private static int wait = 60, failed;
     private static boolean planned;
-    private static ServerLevel level;
-    private static FakePlayer sp;
+    static ServerLevel level;
+    static FakePlayer sp;
 
     public static void attach() {
         MinecraftForge.EVENT_BUS.addListener(SelfTest::tick);
@@ -111,12 +111,12 @@ public final class SelfTest {
         }
     }
 
-    private static void check(String what, boolean ok, Object detail) {
+    static void check(String what, boolean ok, Object detail) {
         failed += ok ? 0 : 1;
         LINES.add((ok ? "PASS " : "FAIL ") + what + " - " + detail);
     }
 
-    private static void step(int waitAfter, Runnable r) {
+    static void step(int waitAfter, Runnable r) {
         STEPS.add(new Step(waitAfter, r));
     }
 
@@ -128,7 +128,7 @@ public final class SelfTest {
         return m;
     }
 
-    private static void fresh() {
+    static void fresh() {
         level.getEntitiesOfClass(LivingEntity.class, new AABB(AT).inflate(80)).forEach(e -> e.discard());
         AbilityApi.stop(sp, "test");
         sp.setHealth(sp.getMaxHealth());
@@ -191,6 +191,10 @@ public final class SelfTest {
             check("rank set", PlayerSoulApi.setRank(sp, Rank.SUPREME), PlayerSoulApi.rank(sp));
             check("Aspect set", PlayerSoulApi.setAspect(sp, Ichigo.ASPECT), PlayerSoulApi.aspect(sp));
         });
+        if (Boolean.getBoolean("ssbleach.squads")) {
+            SquadTest.plan();
+            return;
+        }
         // Getsuga: full charge, pierces, misses what is out of its path
         step(32, () -> {
             fresh();
@@ -434,6 +438,7 @@ public final class SelfTest {
         plummet(server);
         palace(server);
         offices();
+        SquadTest.plan();
         ladder();
         rare();
         kinds();

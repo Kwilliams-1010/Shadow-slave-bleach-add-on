@@ -52,6 +52,7 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.WINGED_HOLLOW.get(), HollowRenderers.Winged::new);
             e.registerEntityRenderer(ModEntities.GRAND_FISHER.get(), HollowRenderers.Fisher::new);
             e.registerEntityRenderer(ModEntities.TOWNSFOLK.get(), FolkRenderers.Folk::new);
+            e.registerEntityRenderer(ModEntities.COMRADE.get(), FolkRenderers.Folk::new);
             e.registerEntityRenderer(ModEntities.MENOS_GRANDE.get(), ForestRenderers.Grande::new);
             e.registerEntityRenderer(ModEntities.ADJUCHAS.get(), ForestRenderers.Quick::new);
             e.registerEntityRenderer(ModEntities.SHIROTSUNO.get(), ForestRenderers.King::new);

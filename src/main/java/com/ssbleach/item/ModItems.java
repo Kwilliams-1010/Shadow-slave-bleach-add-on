@@ -80,6 +80,7 @@ public final class ModItems {
     public static final RegistryObject<Item> ASAUCHI = ITEMS.register("asauchi", () -> new Asauchi(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> PLUMB_LINE = ITEMS.register("plumb_line", () -> new PlumbLine(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> HELL_BUTTERFLY = ITEMS.register("hell_butterfly", () -> new HellButterfly(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> SQUAD_BADGE = ITEMS.register("squad_badge", () -> new com.ssbleach.squad.Badge(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
     public static final RegistryObject<Item> SOUL_PHONE = ITEMS.register("soul_phone", () -> new SoulPhone(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> LESSER_EGG = egg("lesser_hollow", ModEntities.LESSER_HOLLOW, 0x2B333C, 0xECE5D0);
     public static final RegistryObject<Item> WINGED_EGG = egg("winged_hollow", ModEntities.WINGED_HOLLOW, 0x3A2C48, 0x8C3044);
@@ -103,7 +104,7 @@ public final class ModItems {
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ssbleach")).icon(() -> new ItemStack(ZANGETSU.get()))
             .displayItems((params, out) -> {
-                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, RYUJIN_JAKKA, KYOKA_SUIGETSU, SHIROTSUNO_BLADE, KAZOE_BLADE, SLEEPLESS, DEADWEIGHT, KOTAE, ASAUCHI, GRAIN_OF_ZERO, HELL_BUTTERFLY, GARGANTA_KEY, PLUMB_LINE, SOUL_PHONE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, CLOAK_OF_THREADS, REMEMBERING_GLASS, UNWRITTEN_NAME, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK, HOURGLASS_STEEL, WATCH_SILVER, FETTER_IRON, DAWN_THREAD,
+                List.of(ZANGETSU, SENBONZAKURA, HYORINMARU, RYUJIN_JAKKA, KYOKA_SUIGETSU, SHIROTSUNO_BLADE, KAZOE_BLADE, SLEEPLESS, DEADWEIGHT, KOTAE, ASAUCHI, GRAIN_OF_ZERO, HELL_BUTTERFLY, GARGANTA_KEY, PLUMB_LINE, SOUL_PHONE, SQUAD_BADGE, ROBE, HAKAMA, SANDALS, CAPTAINS_HAORI, CLOAK_OF_THREADS, REMEMBERING_GLASS, UNWRITTEN_NAME, SOUL_CANDY, MASK_SHARD, REISHI_DUST, MENOS_CLOTH, INTACT_MASK, HOURGLASS_STEEL, WATCH_SILVER, FETTER_IRON, DAWN_THREAD,
                             LESSER_EGG, WINGED_EGG, FISHER_EGG, MENOS_EGG, ADJUCHAS_EGG, KING_EGG, COUNTSWORN_EGG, KAZOE_EGG, WAKEFUL_EGG, MERIDIAN_EGG, TETHERED_EGG, OMOSHI_EGG, MURMUR_EGG, TOI_EGG)
                     .forEach(i -> out.accept(i.get()));
                 ModBlocks.BLOCKS.getEntries().stream().filter(b -> b != ModBlocks.MENOS_TRUNK && b != ModBlocks.COURT_COLUMN && b != ModBlocks.COURT_SEAL && b != ModBlocks.TALLY_LAMP && b != ModBlocks.WATCH_COLUMN && b != ModBlocks.PALACE_COLUMN && b != ModBlocks.PALACE_SEAL && b != ModBlocks.LOOM_CLOTH && b != ModBlocks.FEAST_BASKET && b != ModBlocks.WARM_SPRING && b != ModBlocks.COLD_SPRING && b != ModBlocks.FETTER_BARS && b != ModBlocks.IRON_WEIGHT && b != ModBlocks.SCALES && b != ModBlocks.WATCH_SEAL && b != ModBlocks.WATCH_BELL && b != ModBlocks.GREAT_LENS).forEach(b -> out.accept(b.get()));

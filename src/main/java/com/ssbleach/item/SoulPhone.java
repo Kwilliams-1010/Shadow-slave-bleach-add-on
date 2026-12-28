@@ -30,7 +30,7 @@ public final class SoulPhone extends Item {
     }
 
     /** Names the direction from one place to another. Yaw 0 is south and turns towards the west. */
-    static String way(double dx, double dz) {
+    public static String way(double dx, double dz) {
         double yaw = Math.toDegrees(Math.atan2(-dx, dz));
         return WAYS[Math.floorMod((int) Math.round(yaw / 45), 8)];
     }

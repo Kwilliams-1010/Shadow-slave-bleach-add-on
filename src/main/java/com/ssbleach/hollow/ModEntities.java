@@ -51,6 +51,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Omoshi>> OMOSHI = TYPES.register("omoshi", () -> EntityType.Builder.<Omoshi>of(Omoshi::new, MobCategory.MONSTER).sized(6.5f, 11).clientTrackingRange(14).updateInterval(1).fireImmune().build("omoshi"));
 
     public static final RegistryObject<EntityType<Townsfolk>> TOWNSFOLK = TYPES.register("townsfolk", () -> EntityType.Builder.<Townsfolk>of(Townsfolk::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).fireImmune().build("townsfolk"));
+    public static final RegistryObject<EntityType<com.ssbleach.squad.Comrade>> COMRADE = TYPES.register("comrade", () -> EntityType.Builder.<com.ssbleach.squad.Comrade>of(com.ssbleach.squad.Comrade::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).noSave().noSummon().build("comrade"));
     public static final RegistryObject<EntityType<StrawDummy>> STRAW_DUMMY = TYPES.register("straw_dummy", () -> EntityType.Builder.<StrawDummy>of(StrawDummy::new, MobCategory.MISC).sized(0.9f, 2.1f).clientTrackingRange(8).fireImmune().build("straw_dummy"));
 
     public static final RegistryObject<EntityType<com.ssbleach.fx.Conjured>> CONJURED = TYPES.register("conjured", () -> EntityType.Builder.<com.ssbleach.fx.Conjured>of(com.ssbleach.fx.Conjured::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).fireImmune().noSave().noSummon().build("conjured"));
@@ -79,6 +80,7 @@ public final class ModEntities {
             e.put(TOI.get(), Toi.attributes().build());
             e.put(DECOY.get(), com.ssbleach.captain.Decoy.attributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.attributes().build());
+            e.put(COMRADE.get(), com.ssbleach.squad.Comrade.attributes().build());
             e.put(STRAW_DUMMY.get(), StrawDummy.attributes().build());
         });
         bus.addListener((SpawnPlacementRegisterEvent e) -> {

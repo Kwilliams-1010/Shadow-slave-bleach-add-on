@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9046,
+  "requires": [
+    "ssbleach:a_place_to_stand"
+  ],
+  "min_rank": "sleeper",
+  "icon": "ssbleach:mask_shard",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "mission",
+      "text": "Finish a mission"
+    }
+  ],
+  "rewards": {
+    "coins": 60,
+    "items": [
+      {
+        "item": "ssbleach:reishi_dust",
+        "count": 6
+      }
+    ]
+  }
+}

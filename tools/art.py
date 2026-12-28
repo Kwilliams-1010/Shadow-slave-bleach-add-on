@@ -189,6 +189,13 @@ def items(out):
         for c_ in range(3): x, y = 11.4 + c_ * 3.4, 19 + r_ * 2.9; d.path(f"M {x} {y} L {x+2.4} {y} L {x+2.4} {y+1.8} L {x} {y+1.8} Z").fill((255,150,110) if (r_, c_) == (0, 1) else (120,132,160), (220,84,60) if (r_, c_) == (0, 1) else (82,92,118), a=(x,y), b=(x,y+2))
     d.path("M 22.6 19 C 25 20 25.4 22 24.6 24").pen((60,50,90), 0.5); d.path("M 24 24 L 25.4 24 L 25.8 28 L 23.6 28 Z").fill((180,120,240), (90,50,150), a=(24,24), b=(25,28), line=(30,20,50), lw=0.4)
     keep(out + "soul_phone.png", d.rgba())
+    d = Draw(SIZE * FINE, SIZE * FINE, SIZE * FINE / 32)                                                                       # Squad Badge: a wooden tally with a brass rim, a lantern flower cut in it, and a red cord
+    d.path("M 14.6 5.6 C 12 3.4 12.4 0.8 16 0.8 C 19.6 0.8 20 3.4 17.4 5.6").pen((186,40,52), 1.1); d.path("M 15 28.6 L 13.6 31.6").pen((186,40,52), 0.9); d.path("M 17 28.6 L 18.4 31.6").pen((150,28,42), 0.9)
+    d.path("M 16 4.4 L 24.4 8.8 L 25.4 19.6 C 24.4 24.6 20.6 27.8 16 29.4 C 11.4 27.8 7.6 24.6 6.6 19.6 L 7.6 8.8 Z").fill((255,226,150), (206,150,62), (128,82,30), a=(8,5), b=(25,28), line=INK, lw=0.6)
+    d.path("M 16 6.6 L 22.6 10.1 L 23.4 19.2 C 22.6 23.2 19.6 25.8 16 27.2 C 12.4 25.8 9.4 23.2 8.6 19.2 L 9.4 10.1 Z").fill((96,60,44), (58,34,28), (36,20,20), a=(10,7), b=(22,26), line=(70,40,18), lw=0.4)
+    for k_ in range(6): a_ = k_ * math.pi / 3 - math.pi / 2; x_, y_ = 16 + 3.7 * math.cos(a_), 16.4 + 3.7 * math.sin(a_); d.circle(x_, y_, 1.75).fill((255,246,226), (232,196,132), a=(x_ - 0.6, y_ - 0.8), r=2.6)
+    d.circle(16, 16.4, 2.0).fill((255,170,90), (196,74,40), a=(15.4,15.8), r=2.8); d.circle(16, 5.6, 0.8).fill((60,36,24), (30,16,12))
+    keep(out + "squad_badge.png", d.rgba())
     d = Draw(SIZE * FINE, SIZE * FINE, SIZE * FINE / 32)                                                                       # Garganta Key: a torn mouth for a bow, a jawbone for a blade
     d.path("M 14 14 L 18 13.4 L 18.4 29 L 16.2 31 L 14 29 Z").fill(BONE, BONE_D, a=(13,14), b=(19,30), line=INK, lw=0.6)
     d.path("M 18 20 L 23.6 19.4 L 22.4 22.4 L 18.2 23 Z").fill(BONE, BONE_D, a=(18,19), b=(24,23), line=INK, lw=0.5); d.path("M 18.2 25 L 25 24.6 L 23.4 28 L 18.3 28 Z").fill(BONE, BONE_D, a=(18,24), b=(25,28), line=INK, lw=0.5)

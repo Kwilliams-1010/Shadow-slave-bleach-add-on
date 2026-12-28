@@ -4,7 +4,9 @@ package com.ssbleach.seireitei;
 public enum Role {
     CAPTAIN("captain"), TRADER("trader"), SMITH("smith"), ARCHIVIST("archivist"), GUARD("guard"), GATEKEEPER("guard"), TOWNSMAN("townsman"), TOWNSWOMAN("townswoman"), DUMMY("straw_dummy"),
     // The Falling Palace. New ones go at the end: people are saved by number.
-    SPRINGS("keeper_springs"), FEAST("keeper_feast"), FORGE("keeper_forge"), LOOM("keeper_loom"), QUIET("keeper_quiet"), ELEVENTH("eleventh");
+    SPRINGS("keeper_springs"), FEAST("keeper_feast"), FORGE("keeper_forge"), LOOM("keeper_loom"), QUIET("keeper_quiet"), ELEVENTH("eleventh"),
+    // The squads' registrar, by the gate.
+    CLERK("townswoman");
 
     public final String body;
 

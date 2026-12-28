@@ -550,6 +550,7 @@
             "- **Old Tetsu**, at the smithy: tempers your zanpakutō, cuts it a new design, teaches it another release, mends your gear. His Soul Forge is free to use.",
             "- **Hachiro**, across from the smithy: trades for Mask Shards and Reishi Dust.",
             "- **Fumi**, at the archive: talks about the lore you've read, and copies books for you.",
+            "- **Registrar Ume**, in the square inside the south gate: squads and missions.",
             "- **The Gate Guard**, by the round gate in the north-east: lets you run the **Seam**, and later takes you to the **Long Watch**."
           ]
         },
@@ -582,6 +583,73 @@
           "title": "Soul Phone",
           "lines": [
             "Hachiro sells it for 10 Mask Shards and 4 Reishi Dust. Right-click to learn how far away the nearest Hollow is and in which direction. It also lights the Hollow up for a few seconds."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_squads",
+      "title": "Squads and Missions",
+      "icon": "ssbleach:squad_badge",
+      "entries": [
+        {
+          "title": "Signing Up",
+          "lines": [
+            "**Registrar Ume** stands in the square just inside the Seireitei's south gate, where you arrive. Ask her about the six squads, then join one. Any rank and any race can.",
+            "",
+            "She gives you a **Squad Badge**:",
+            "",
+            "- **Right-click:** what your mission is, and which way to go",
+            "- **Sneak and right-click:** call your squadmates",
+            "",
+            "You can also type **/ssbleach squad**."
+          ]
+        },
+        {
+          "title": "The Six Squads",
+          "lines": [
+            "Each has a gift that grows with your seat.",
+            "",
+            "- **First Squad, the Shut Gate:** Hollows do less damage to you (3% to 18%).",
+            "- **Second Squad, the Low Lantern:** defeating a Hollow heals you and everyone near you (1 to 3.5 health).",
+            "- **Third Squad, the Long Road:** you're faster in the Bleach realms (2% to 12%).",
+            "- **Fourth Squad, the Whetstone:** you do more damage to Hollows (2% to 12%).",
+            "- **Fifth Squad, the Open Ledger:** missions pay you more (10% to 60%).",
+            "- **Sixth Squad, the Banked Fire:** defeating a Hollow gives you back essence (2 to 7).",
+            "",
+            "You can change squads, but you lose half your honor."
+          ]
+        },
+        {
+          "title": "Missions",
+          "lines": [
+            "Ume has **three new missions every day**. You can have one at a time. You're paid the moment it's done, wherever you are.",
+            "",
+            "- **Hunt:** defeat a number of one kind of Hollow, anywhere. It counts for squad members hunting nearby, too.",
+            "- **Track down:** a Hollow with a name, and its pack. Go to the right realm and follow your badge.",
+            "- **Bring home:** somebody's lost. Find them, and keep them alive through three waves.",
+            "- **Hold the gate:** Hollows come through the sky over the square. Keep Sergeant Kuma standing.",
+            "",
+            "They get harder, and pay better, as you get further in the story. If you fail one you can try it again. **Anyone who helps gets half the pay**, as long as they're in a squad."
+          ]
+        },
+        {
+          "title": "Seats",
+          "lines": [
+            "Missions pay **honor**, and honor moves you up. Each new seat comes with a gift.",
+            "",
+            "- **Recruit:** 0 honor.",
+            "- **Tenth Seat:** 40 honor. One squadmate come when you call.",
+            "- **Fifth Seat:** 120 honor. Two squadmates come when you call.",
+            "- **Third Seat:** 260 honor. Three squadmates come when you call.",
+            "- **Lieutenant:** 450 honor. Three squadmates come when you call.",
+            "- **Captain:** 700 honor, and an exam. Four squadmates come when you call.",
+            "",
+            "Squadmates stay for 2 minutes and need 10 to rest. What they defeat counts for your hunt.",
+            "",
+            "**The exam** is six waves at the gate, and the last one brings something with a name. Pass it and you get a **Captain's Haori** with your squad's name on it, and everybody hears about it.",
+            "",
+            "As a captain, every 100 more honor brings a parcel: a Grain of Zero, Reishi Dust and Soul Candy."
           ]
         }
       ]

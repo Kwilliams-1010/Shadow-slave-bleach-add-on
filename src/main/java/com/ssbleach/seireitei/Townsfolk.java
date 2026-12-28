@@ -26,12 +26,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Someone who lives here. Nothing can hurt them, and they stay by their place. */
-public final class Townsfolk extends PathfinderMob {
+public class Townsfolk extends PathfinderMob {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(Townsfolk.class, EntityDataSerializers.INT);
     private String post = "";
     private Vec3 place;
     private float faces;
     private int roam;
+
+    /** Somebody who isn't from any one place. */
+    protected final void looks(Role r) {
+        entityData.set(ROLE, r.ordinal());
+    }
 
     public Townsfolk(EntityType<? extends Townsfolk> type, Level level) {
         super(type, level);

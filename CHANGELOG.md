@@ -2,6 +2,20 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.0.0 (2026-12-27): Squads and missions
+
+- **Six squads to join**, each with its own gift that grows as you're promoted: less damage from Hollows, healing for everyone near you, speed, more damage to Hollows, better pay, or essence for each kill. Any rank and any race can join. Talk to Registrar Ume in the square where you arrive in the Seireitei.
+- **Three new missions every day**, of four kinds:
+  - *Hunt:* defeat a number of one kind of Hollow.
+  - *Track down:* find a Hollow with a name, and its pack.
+  - *Bring home:* find somebody who's lost and keep them alive through three waves.
+  - *Hold the gate:* Hollows tear through the sky over the town square. Keep Sergeant Kuma standing.
+- Missions get harder and pay better as you get further in the story. A failed one can be tried again, and anybody in a squad who helps gets half the pay.
+- **Six seats**, from Recruit up to Captain, with gifts on the way. The last takes an exam: six waves at the gate. Captains get a haori with their squad's name on it, and everyone on the server hears about it.
+- **Squad Badge:** right-click to see your mission and which way to go; sneak and right-click to call up to four squadmates, who fight beside you for two minutes.
+- Your seat shows next to your name in the player list.
+- Three quests, a handbook chapter, and the command `/ssbleach squad`.
+
 ## 1.9.0 (2026-12-27): The last thing you have
 
 - **A new key (backslash): your ultimate.** Needs Supreme and Omoshi beaten. It costs 80 essence, lasts 25 seconds and rests for 12 minutes, or 9 once your race's three deeds are done.
