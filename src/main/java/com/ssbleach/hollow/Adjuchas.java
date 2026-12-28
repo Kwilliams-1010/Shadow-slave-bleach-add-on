@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Conjured;
 import com.ssbleach.fx.Spark;
 import javax.annotation.Nullable;
@@ -103,7 +104,7 @@ public final class Adjuchas extends Fighter {
                 }
                 if (boltRest < -40 && far < 5 && onGround()) {
                     springBack(t, 1.35);
-                    playSound(SoundEvents.PHANTOM_FLAP, 1.2f, 1.5f);
+                    playSound(Sounds.GALE.get(), 1.2f, Sounds.near(1.5f));
                     springing = 11;
                     boltRest = 0;
                     return;
@@ -134,7 +135,7 @@ public final class Adjuchas extends Fighter {
                     setDeltaMovement(f.x, getDeltaMovement().y, f.z);
                 }
                 if (ticks == SLASH_ONE || ticks == SLASH_TWO) {
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.7f);
+                    playSound(Sounds.SLASH_HEAVY.get(), 1.2f, Sounds.near(0.7f));
                     Vec3 at = position().add(forward().scale(1.7));
                     near(at, 1.9).forEach(e -> strike(e, ticks == SLASH_ONE ? 0.8f : 1, 0.35, 0.12));
                 }
@@ -167,7 +168,7 @@ public final class Adjuchas extends Fighter {
     }
 
     private void bolt(ServerLevel sl, Vec3 from, Vec3 dir) {
-        playSound(SoundEvents.BLAZE_SHOOT, 1.4f, 1.3f);
+        playSound(Sounds.FIRE.get(), 1.4f, Sounds.near(1.3f));
         Conjured.make(sl, Conjured.Kind.ORB, from, 0, this, 60, 0.5f, k -> {
             Vec3 at = k.position(), to = at.add(dir.scale(1.15));
             HitResult wall = sl.clip(new ClipContext(at, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, k));
@@ -182,7 +183,7 @@ public final class Adjuchas extends Fighter {
                 });
                 sl.sendParticles(Spark.glow(GREEN, 3.4f), end.x, end.y, end.z, 30, 0.6, 0.6, 0.6, 0.1);
                 sl.sendParticles(Spark.glow(0xFFFFFF, 2), end.x, end.y, end.z, 12, 0.3, 0.3, 0.3, 0.12);
-                sl.playSound(null, end.x, end.y, end.z, SoundEvents.GENERIC_EXPLODE, getSoundSource(), 1, 1.6f);
+                sl.playSound(null, end.x, end.y, end.z, Sounds.BLAST.get(), getSoundSource(), 1, Sounds.near(1.6f));
                 return false;
             }
             k.setDeltaMovement(dir.scale(1.15));
@@ -206,7 +207,7 @@ public final class Adjuchas extends Fighter {
         setDeltaMovement(side.scale(0.95).add(way.scale(0.2)).add(0, 0.16, 0));
         hasImpulse = true;
         dodgeRest = 30;
-        playSound(SoundEvents.PHANTOM_FLAP, 1.2f, 1.7f);
+        playSound(Sounds.GALE.get(), 1.2f, Sounds.near(1.7f));
         ((ServerLevel) level()).sendParticles(Spark.glow(0x2A2436, 2.4f), getX(), getY() + 1.3, getZ(), 14, 0.3, 0.7, 0.3, 0.02);
         go(Move.DODGE);
     }
@@ -224,16 +225,16 @@ public final class Adjuchas extends Fighter {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.VINDICATOR_AMBIENT;
+        return Sounds.HOLLOW_VOICE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource s) {
-        return SoundEvents.ZOGLIN_HURT;
+        return Sounds.HOLLOW_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ZOGLIN_DEATH;
+        return Sounds.HOLLOW_DEATH.get();
     }
 }

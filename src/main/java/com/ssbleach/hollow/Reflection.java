@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Spark;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -92,7 +93,7 @@ public final class Reflection extends Fighter {
                     }
                 }
                 if (hit) {
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, ticks == CUT_THREE ? 0.7f : 1.1f);
+                    playSound(Sounds.SLASH.get(), 1, Sounds.near(ticks == CUT_THREE ? 0.7f : 1.1f));
                     boolean last = ticks == CUT_THREE;
                     near(position().add(forward().scale(1.5)), last ? 2 : 1.7).forEach(e -> {
                         e.invulnerableTime = 0;
@@ -113,7 +114,7 @@ public final class Reflection extends Fighter {
                 }
                 if (ticks == THRUST_GO) {
                     struck = false;
-                    playSound(SoundEvents.TRIDENT_RIPTIDE_1, 1, 1.3f);
+                    playSound(Sounds.WAVE.get(), 1, Sounds.near(1.3f));
                     Vec3 f = forward().scale(1.5);
                     setDeltaMovement(f.x, 0.12, f.z);
                     hasImpulse = true;
@@ -192,7 +193,7 @@ public final class Reflection extends Fighter {
         if (state() == Move.GUARD && s.getSourcePosition() != null && !s.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             Vec3 from = s.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize();
             if (from.dot(forward()) > 0.2) { // go round it, or wait
-                playSound(SoundEvents.SHIELD_BLOCK, 1.2f, 1.1f);
+                playSound(Sounds.CLASH.get(), 1.2f, Sounds.near(1.1f));
                 if (s.getEntity() instanceof LivingEntity e && horizontal(e) < 4) {
                     go(Move.RIPOSTE);
                 }

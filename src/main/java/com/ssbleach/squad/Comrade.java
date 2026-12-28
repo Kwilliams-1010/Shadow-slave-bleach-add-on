@@ -1,5 +1,6 @@
 package com.ssbleach.squad;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Spark;
 import com.ssbleach.hollow.Hollow;
 import com.ssbleach.seireitei.Role;
@@ -9,7 +10,6 @@ import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -157,7 +157,7 @@ public class Comrade extends Townsfolk {
         if (level() instanceof ServerLevel w && !isRemoved()) {
             w.sendParticles(Spark.glow(0x2A2A3A, 2), getX(), getY() + 1, getZ(), 24, 0.3, 0.7, 0.3, 0.05);
             w.sendParticles(Spark.glow(0xFFFFFF, 1.2f), getX(), getY() + 1, getZ(), 12, 0.3, 0.7, 0.3, 0.05);
-            w.playSound(null, blockPosition(), SoundEvents.ENDER_EYE_DEATH, SoundSource.NEUTRAL, 0.8f, 1.4f);
+            w.playSound(null, blockPosition(), Sounds.BUTTERFLY.get(), SoundSource.NEUTRAL, 0.8f, 1.1f);
         }
         discard();
     }

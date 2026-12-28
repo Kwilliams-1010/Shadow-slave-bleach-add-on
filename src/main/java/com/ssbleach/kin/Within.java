@@ -1,5 +1,6 @@
 package com.ssbleach.kin;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Conjured;
 import com.ssbleach.fx.Spark;
 import com.ssbleach.hollow.Fighter;
@@ -157,7 +158,7 @@ public final class Within extends Fighter {
         Move m = state();
         if (m == Move.KNEEL && shape() == 0) { // it had stopped
             say("struck");
-            playSound(SoundEvents.RAVAGER_ROAR, 1, 1.3f);
+            playSound(Sounds.HOLLOW_ROAR.get(), 1, Sounds.near(1.3f));
             go(Move.UP);
             setHealth(getMaxHealth() * 0.35f);
             return false;
@@ -197,7 +198,7 @@ public final class Within extends Fighter {
         ServerPlayer p = who();
         if (p != null) { // and yours
             p.setHealth(Math.max(1, p.getHealth() * (1 - PRICE)));
-            p.playNotifySound(SoundEvents.BONE_BLOCK_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 2, 0.5f);
+            p.playNotifySound(Sounds.MASK_CRACK.get(), net.minecraft.sounds.SoundSource.PLAYERS, 2, Sounds.near(0.5f));
             sl.sendParticles(Spark.glow(Kin.HOLLOW.color, 1.8f), p.getX(), p.getEyeY(), p.getZ(), 14, 0.2, 0.2, 0.2, 0.1);
             Vec3 away = p.position().subtract(position()).multiply(1, 0, 1).normalize();
             p.push(away.x * 0.9, 0.3, away.z * 0.9);
@@ -278,7 +279,7 @@ public final class Within extends Fighter {
                     setDeltaMovement(f.x, getDeltaMovement().y, f.z);
                 }
                 if (ticks == CUT_ONE || ticks == CUT_TWO || ticks == CUT_THREE && masked()) {
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, ticks == CUT_THREE ? 0.6f : 1);
+                    playSound(Sounds.SLASH.get(), 1, Sounds.near(ticks == CUT_THREE ? 0.6f : 1));
                     burst(ticks == CUT_THREE ? 1.2f : 0.75f, 1.8);
                 }
                 if (ticks >= (masked() ? LONG_CUTS : CUTS)) {
@@ -290,7 +291,7 @@ public final class Within extends Fighter {
                 hold(t, ticks < LUNGE_GO ? 14 : 0);
                 if (ticks == LUNGE_GO) {
                     struck = false;
-                    playSound(SoundEvents.TRIDENT_RIPTIDE_1, 1, 0.9f);
+                    playSound(Sounds.WAVE.get(), 1, Sounds.near(0.9f));
                     Vec3 f = forward().scale(1.6);
                     setDeltaMovement(f.x, 0.12, f.z);
                     hasImpulse = true;
@@ -312,7 +313,7 @@ public final class Within extends Fighter {
                     gather(sl, position().add(0, 1.6, 0), ticks / (float) HOWL_HIT, glow(), 0.7f);
                 }
                 if (ticks == HOWL_HIT) {
-                    playSound(SoundEvents.RAVAGER_ROAR, 1.4f, 0.8f);
+                    playSound(Sounds.HOLLOW_ROAR.get(), 1.4f, Sounds.near(0.8f));
                     Conjured.make(sl, Conjured.Kind.RIPPLE, position().add(0, 0.1, 0), 0, null, 14, REACH, null).painted(glow(), 0xFFFFFF, 1);
                     for (LivingEntity e : near(position(), REACH)) {
                         if (e.onGround() || e.getY() < getY() + 0.5) {
@@ -405,7 +406,7 @@ public final class Within extends Fighter {
             playSound(SoundEvents.WARDEN_DIG, 0.7f, 1.3f);
             go(Move.SINK);
         } else if (rest <= 0 && howlRest <= 0 && far < REACH - 1.5) {
-            playSound(SoundEvents.WARDEN_SONIC_CHARGE, 1, 1.5f);
+            playSound(Sounds.CERO_CHARGE.get(), 1, Sounds.near(1.5f));
             go(Move.HOWL);
         } else if (far < 3 && rest <= 0) {
             go(Move.CUTS);

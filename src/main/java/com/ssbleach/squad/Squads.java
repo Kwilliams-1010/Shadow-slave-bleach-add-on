@@ -1,5 +1,6 @@
 package com.ssbleach.squad;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.ssbleach.SsBleach;
 import com.ssbleach.hollow.Hollow;
@@ -21,7 +22,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -112,7 +112,7 @@ public final class Squads {
         refresh(sp);
         sp.refreshTabListName();
         sp.sendSystemMessage(Component.translatable(K + "joined", q.title(), seatName(seat(sp))).withStyle(ChatFormatting.GOLD));
-        sp.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.2f);
+        sp.playNotifySound(Sounds.PROMOTED.get(), SoundSource.PLAYERS, 0.9f, 1);
     }
 
     static void leave(ServerPlayer sp) {
@@ -171,7 +171,7 @@ public final class Squads {
         t.putInt("seat", s);
         Squad q = of(sp);
         sp.sendSystemMessage(Component.translatable(K + "rose", seatName(s), q == null ? Component.empty() : q.title()).withStyle(ChatFormatting.GOLD));
-        sp.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1, 1);
+        sp.playNotifySound(Sounds.PROMOTED.get(), SoundSource.PLAYERS, 1, 1);
         if (q != null) {
             sp.serverLevel().sendParticles(com.ssbleach.fx.Spark.glow(q.color, 2.4f), sp.getX(), sp.getY() + 1, sp.getZ(), 60, 0.6, 1, 0.6, 0.1);
         }
@@ -378,7 +378,7 @@ public final class Squads {
             w.addFreshEntity(c);
             w.sendParticles(com.ssbleach.fx.Spark.glow(q.color, 2.2f), p.x, p.y + 1, p.z, 26, 0.3, 0.8, 0.3, 0.06);
         }
-        w.playSound(null, sp.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.4f, 1.3f);
+        w.playSound(null, sp.blockPosition(), Sounds.SQUAD_BELL.get(), SoundSource.PLAYERS, 1.2f, 1);
         sp.displayClientMessage(Component.translatable(K + "call.come", q.title()), true);
         return true;
     }

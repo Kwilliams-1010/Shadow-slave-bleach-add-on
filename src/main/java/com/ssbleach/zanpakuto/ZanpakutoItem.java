@@ -115,6 +115,20 @@ public final class ZanpakutoItem extends SwordItem {
         return form(s) == BOW_FORM ? net.minecraft.world.item.UseAnim.BOW : super.getUseAnimation(s);
     }
 
+    private static final java.util.Map<net.minecraft.world.entity.LivingEntity, Integer> SWUNG = new java.util.WeakHashMap<>();
+
+    /** A zanpakutō can be heard going past; the big ones more so. */
+    @Override
+    public boolean onEntitySwing(ItemStack s, net.minecraft.world.entity.LivingEntity who) {
+        if (who.level() instanceof net.minecraft.server.level.ServerLevel w && who.tickCount - SWUNG.getOrDefault(who, -99) >= 7 | who.tickCount < SWUNG.getOrDefault(who, 0)) {
+            SWUNG.put(who, who.tickCount);
+            Zanpakuto z = of(s);
+            boolean big = z != null && released(s) > 0 && com.ssbleach.zanpakuto.Design.of(z).size() > 1.04f;
+            w.playSound(null, who.getX(), who.getY() + 1, who.getZ(), big ? com.ssbleach.fx.Sounds.SLASH_HEAVY.get() : com.ssbleach.fx.Sounds.SLASH.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.45f, 0.92f + who.getRandom().nextFloat() * 0.16f);
+        }
+        return super.onEntitySwing(s, who);
+    }
+
     @Override
     public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity who, ItemStack s, int left) {
         if (level instanceof net.minecraft.server.level.ServerLevel sl && 72000 - left == DRAW) {

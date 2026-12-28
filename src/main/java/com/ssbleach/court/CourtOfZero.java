@@ -1,5 +1,6 @@
 package com.ssbleach.court;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.RegistrationResult;
 import com.shadowslavemod.api.memory.MemoryApi;
 import com.shadowslavemod.api.memory.MemoryDefinition;
@@ -259,7 +260,7 @@ public final class CourtOfZero {
         k.setTarget(sp);
         w.addFreshEntity(k);
         w.players().forEach(p -> p.sendSystemMessage(Component.translatable("entity.ssbleach.kazoe.comes")));
-        w.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 4, 0.5f);
+        w.playSound(null, at.x, at.y, at.z, Sounds.GONG.get(), SoundSource.HOSTILE, 4, Sounds.near(0.5f));
         return true;
     }
 

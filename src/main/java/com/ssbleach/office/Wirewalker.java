@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.fx.Conjured;
@@ -41,13 +42,13 @@ final class Wirewalker extends Calling {
             Vec3 here = at;
             e = foes(sp, e.position(), 8).stream().filter(o -> !met.contains(o) && o.isAlive()).min(java.util.Comparator.comparingDouble(o -> middle(o).distanceToSqr(here))).orElse(null);
         }
-        sound(sp, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.7f, 1.7f);
+        sound(sp, at, Sounds.STORM.get(), 0.7f, Sounds.near(1.7f));
     }
 
     private void bolt(ServerPlayer sp, Vec3 at, double size) {
         show(sp, STORM, Conjured.STRIKE, at, 11, size);
         dust(sp, at.add(0, 0.6, 0), 16, 0.7, 2.4f);
-        sound(sp, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.2f);
+        sound(sp, at, Sounds.STORM.get(), 0.8f, Sounds.near(1.2f));
     }
 
     @Override

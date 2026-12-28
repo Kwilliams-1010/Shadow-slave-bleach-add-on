@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.fx.Conjured;
@@ -30,7 +31,7 @@ final class BellRinger extends Calling {
 
     private void ring(ServerPlayer sp, Vec3 at, double r, float damage, double push, float pitch) {
         ripple(sp, at, r);
-        sound(sp, at, SoundEvents.BELL_BLOCK, 2.4f, pitch);
+        sound(sp, at, Sounds.GONG.get(), 2.4f, Sounds.near(pitch));
         List<LivingEntity> who = foes(sp, at, r);
         strike(sp, who, damage);
         if (push > 0) {
@@ -74,7 +75,7 @@ final class BellRinger extends Calling {
             case 3 -> {
                 LISTENING.put(sp.getUUID(), sp.level().getGameTime() + 50);
                 mark(sp, mid, 50, 1.6);
-                sound(sp, mid, SoundEvents.BELL_RESONATE, 1.6f, 1.2f);
+                sound(sp, mid, Sounds.GONG.get(), 1.6f, Sounds.near(1.2f));
             }
             default -> {
                 Vec3 p = Arts.aim(sp, 20);
@@ -83,7 +84,7 @@ final class BellRinger extends Calling {
                 lasting(sp, "bell", t -> {
                     if (t == 29) {
                         ring(sp, p, 10, 38, 0.9, 0.5f);
-                        sound(sp, p, SoundEvents.GENERIC_EXPLODE, 1.8f, 0.5f);
+                        sound(sp, p, Sounds.BLAST.get(), 1.8f, Sounds.near(0.5f));
                         foes(sp, p, 10).forEach(e -> give(e, MobEffects.MOVEMENT_SLOWDOWN, 80, 3));
                     }
                     if (t == 44 || t == 56) {

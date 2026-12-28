@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.item.ModItems;
 import java.util.HashSet;
 import java.util.List;
@@ -147,7 +148,7 @@ public final class GrandFisher extends Hollow {
                     face(t, 14);
                 }
                 if (ticks == SWIPE_HIT) {
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2, 0.5f);
+                    playSound(Sounds.SLASH_HEAVY.get(), 2, Sounds.near(0.5f));
                     Vec3 look = Vec3.directionFromRotation(0, getYRot());
                     for (LivingEntity e : near(6.2)) {
                         Vec3 to = e.position().subtract(position()).multiply(1, 0, 1);
@@ -176,7 +177,7 @@ public final class GrandFisher extends Hollow {
             case ROAR -> {
                 getNavigation().stop();
                 if (ticks == 8) {
-                    playSound(SoundEvents.RAVAGER_ROAR, 4, 0.55f);
+                    playSound(Sounds.HOLLOW_ROAR.get(), 4, Sounds.near(0.55f));
                     near(9).forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), this));
                 }
                 if (ticks == 18) {
@@ -249,7 +250,7 @@ public final class GrandFisher extends Hollow {
             playSound(SoundEvents.RAVAGER_ATTACK, 3, 0.6f);
         } else if (ticks > LEAP_JUMP + 4 && onGround() || ticks > 70) {
             sand(sl, 120, 4, 0.5);
-            playSound(SoundEvents.GENERIC_EXPLODE, 2, 0.6f);
+            playSound(Sounds.BLAST.get(), 2, Sounds.near(0.6f));
             near(5).forEach(e -> strike(e, 1.2f, 0.7, 0.55));
             leapRest = angry() ? 70 : 130;
             swipeRest = 18;
@@ -292,8 +293,8 @@ public final class GrandFisher extends Hollow {
     private void rise(ServerLevel sl) {
         go(State.RISING);
         sand(sl, 160, 3, 0.6);
-        playSound(SoundEvents.RAVAGER_ROAR, 3, 0.7f);
-        playSound(SoundEvents.GENERIC_EXPLODE, 1.5f, 0.7f);
+        playSound(Sounds.HOLLOW_ROAR.get(), 3, Sounds.near(0.7f));
+        playSound(Sounds.BLAST.get(), 1.5f, Sounds.near(0.7f));
         near(4.4).forEach(e -> strike(e, 0.9f, 0.5, 0.8));
     }
 
@@ -448,7 +449,7 @@ public final class GrandFisher extends Hollow {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return isHidden() ? null : SoundEvents.RAVAGER_AMBIENT;
+        return isHidden() ? null : Sounds.HOLLOW_VOICE.get();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.ssbleach.squad;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.SsBleach;
 import com.ssbleach.combat.Power;
 import com.ssbleach.fx.Conjured;
@@ -28,7 +29,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -294,7 +294,7 @@ public final class Missions {
         if (more != null) {
             sp.sendSystemMessage(Component.translatable(K + "found", more.getDescription()).withStyle(ChatFormatting.GREEN));
         }
-        sp.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
+        sp.playNotifySound(Sounds.MISSION_DONE.get(), SoundSource.PLAYERS, 1, 1);
         Squads.honour(sp, h);
     }
 
@@ -464,7 +464,7 @@ public final class Missions {
         FIGHTS.add(f);
         f.here().forEach(p -> {
             p.sendSystemMessage(Component.translatable(K + "begins." + f.type, f.type.equals("rescue") ? lost(f.m) : marked(f.m)).withStyle(ChatFormatting.YELLOW));
-            p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.4f, 0.7f);
+            p.playNotifySound(Sounds.ALARM.get(), SoundSource.PLAYERS, 1, 1);
         });
     }
 
@@ -544,7 +544,8 @@ public final class Missions {
             }
         }
         f.sent = f.foes.size();
-        f.w.playSound(null, BlockPos.containing(f.at), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.6f, 0.7f);
+        f.w.playSound(null, f.foes.isEmpty() ? BlockPos.containing(f.at) : f.foes.get(0).blockPosition(), Sounds.TEAR.get(), SoundSource.HOSTILE, 1.4f, 1);
+        f.w.playSound(null, BlockPos.containing(f.at), Sounds.HOLLOW_ROAR.get(), SoundSource.HOSTILE, 1, 1);
     }
 
     /** @return false once it's over */

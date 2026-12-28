@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.combat.FlashStep;
@@ -111,7 +112,7 @@ final class Tidewright extends Calling {
                     if (t == 46) {
                         ripple(sp, p, 13);
                         dust(sp, p.add(0, 1, 0), 160, 5, 3.4f);
-                        sound(sp, p, SoundEvents.GENERIC_EXPLODE, 2, 0.4f);
+                        sound(sp, p, Sounds.BLAST.get(), 2, Sounds.near(0.4f));
                         sound(sp, p, SoundEvents.AMETHYST_BLOCK_RESONATE, 2, 0.4f);
                         List<LivingEntity> who = foes(sp, p, 11);
                         strike(sp, who, 45);

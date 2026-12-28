@@ -1,5 +1,6 @@
 package com.ssbleach.palace;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.SsBleach;
 import com.ssbleach.fx.Conjured;
 import com.ssbleach.fx.Spark;
@@ -115,7 +116,7 @@ public final class Trials {
             }
         }
         NOW.put(i, r);
-        w.playSound(null, BlockPos.containing(i.middle()), SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 4, 1.2f);
+        w.playSound(null, BlockPos.containing(i.middle()), Sounds.GONG.get(), SoundSource.BLOCKS, 4, Sounds.near(1.2f));
         switch (i) {
             case FEAST -> fill(w, r);
             case FORGE -> reflect(w, r);

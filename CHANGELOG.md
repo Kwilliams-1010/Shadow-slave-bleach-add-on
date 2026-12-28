@@ -2,6 +2,14 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.1.0 (2026-12-27): Something to hear
+
+- **Ten pieces of original music.** Every boss has its own: Grand Fisher, Shirotsuno, Kazoe, Meridian, Omoshi and Toi. There's also one for missions with a fight in them, one for your inner Hollow, a quiet one for the Seireitei and a lonely one for the White Desert. Boss music starts with the health bar, goes round without a break, and fades out when the fight is over. The Music slider controls it all.
+- **41 new sounds, with 75 variations in all**, in place of most of the borrowed Minecraft ones: blades swinging, Flash Step, Shikai, Bankai, ultimates and last blows, Hollows' voices, masks cracking, beams, the sky tearing, and one for each of the eight elements.
+- Shadow Slave: Bleach makes every one of them itself, from code: no samples and nobody else's recordings.
+- Subtitles for all the sounds.
+- **Fixed:** a boss knocked out of the world used to fall for ever with its health bar still showing. It climbs back now.
+
 ## 2.0.0 (2026-12-27): Squads and missions
 
 - **Six squads to join**, each with its own gift that grows as you're promoted: less damage from Hollows, healing for everyone near you, speed, more damage to Hollows, better pay, or essence for each kill. Any rank and any race can join. Talk to Registrar Ume in the square where you arrive in the Seireitei.

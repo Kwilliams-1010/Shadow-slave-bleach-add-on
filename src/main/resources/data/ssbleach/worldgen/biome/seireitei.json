@@ -14,10 +14,10 @@
       "probability": 0.0012
     },
     "music": {
-      "sound": "minecraft:music.overworld.cherry_grove",
-      "min_delay": 6000,
-      "max_delay": 18000,
-      "replace_current_music": false
+      "sound": "ssbleach:music.seireitei",
+      "min_delay": 300,
+      "max_delay": 1200,
+      "replace_current_music": true
     }
   },
   "spawners": {

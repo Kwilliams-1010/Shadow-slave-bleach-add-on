@@ -1,5 +1,6 @@
 package com.ssbleach.item;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.SsBleach;
 import com.ssbleach.combat.SlashWave;
 import com.ssbleach.seireitei.Seireitei;
@@ -9,7 +10,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -52,7 +52,7 @@ public final class HellButterfly extends Item {
                 sp.displayClientMessage(Component.translatable(no), true);
                 return InteractionResultHolder.fail(s);
             }
-            level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 1.4f);
+            level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.BUTTERFLY.get(), SoundSource.PLAYERS, 1, 1);
         }
         p.startUsingItem(hand);
         return InteractionResultHolder.consume(s);

@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ShadowSlaveApi;
 import com.shadowslavemod.lore.LoreBooks;
 import com.ssbleach.SsBleach;
@@ -108,7 +109,7 @@ public final class Shirotsuno extends Fighter {
             entityData.set(ANGRY, true);
             getNavigation().stop();
             setDeltaMovement(0, getDeltaMovement().y, 0);
-            playSound(SoundEvents.WARDEN_ROAR, 5, 1.2f);
+            playSound(Sounds.HOLLOW_ROAR.get(), 5, Sounds.near(1.2f));
             fighters.stream().map(sl::getPlayerByUUID).filter(java.util.Objects::nonNull).forEach(p -> p.displayClientMessage(Component.translatable("entity.ssbleach.shirotsuno.second"), true));
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.38);
             go(Move.SPLIT);
@@ -127,7 +128,7 @@ public final class Shirotsuno extends Fighter {
                     face(t.position(), 12);
                 }
                 if (ticks == CLAW_ONE || ticks == CLAW_TWO) {
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2, 0.5f);
+                    playSound(Sounds.SLASH_HEAVY.get(), 2, Sounds.near(0.5f));
                     near(position().add(forward().scale(2.6)), 2.6).forEach(e -> strike(e, 0.9f, 0.6, 0.2));
                     Vec3 at = position().add(forward().scale(3.2)), side = new Vec3(-forward().z, 0, forward().x).scale(ticks == CLAW_ONE ? 1 : -1);
                     for (int i = -4; i <= 4; i++) {
@@ -151,7 +152,7 @@ public final class Shirotsuno extends Fighter {
                 if (ticks >= PAW) {
                     aim = forward();
                     trampled.clear();
-                    playSound(SoundEvents.RAVAGER_ROAR, 3, 1.1f);
+                    playSound(Sounds.HOLLOW_ROAR.get(), 3, Sounds.near(1.1f));
                     go(Move.CHARGE);
                 }
             }
@@ -195,7 +196,7 @@ public final class Shirotsuno extends Fighter {
                 }
                 gather(sl, brow(), ticks / (float) GATHER, RED, 1);
                 if (ticks >= GATHER) {
-                    playSound(SoundEvents.WARDEN_SONIC_BOOM, 4, 0.9f);
+                    playSound(Sounds.CERO.get(), 4, Sounds.near(0.9f));
                     go(Move.FIRE);
                 }
             }
@@ -235,7 +236,7 @@ public final class Shirotsuno extends Fighter {
         boolean sees = getSensing().hasLineOfSight(t);
         if (rearRest <= 0 && far < 12) {
             getNavigation().stop();
-            playSound(SoundEvents.RAVAGER_ROAR, 3, 0.7f);
+            playSound(Sounds.HOLLOW_ROAR.get(), 3, Sounds.near(0.7f));
             go(Move.REAR);
         } else if (far < 4.6 && clawRest <= 0) {
             getNavigation().stop();
@@ -243,7 +244,7 @@ public final class Shirotsuno extends Fighter {
         } else if (isAngry() && ceroRest <= 0 && far > 7 && far < 36 && sees) {
             getNavigation().stop();
             aim = t.getBoundingBox().getCenter().subtract(brow()).normalize();
-            playSound(SoundEvents.WARDEN_SONIC_CHARGE, 4, 1);
+            playSound(Sounds.CERO_CHARGE.get(), 4, Sounds.near(1));
             go(Move.GATHER);
         } else if (chargeRest <= 0 && far > 6 && far < 24 && sees && Math.abs(t.getY() - getY()) < 3) {
             getNavigation().stop();
@@ -272,7 +273,7 @@ public final class Shirotsuno extends Fighter {
         if (ticks > 2 && horizontalCollision) {
             setDeltaMovement(Vec3.ZERO);
             dust(sl, position().add(forward().scale(2)), 60, 1.8);
-            playSound(SoundEvents.GENERIC_EXPLODE, 2.4f, 0.7f);
+            playSound(Sounds.BLAST.get(), 2.4f, Sounds.near(0.7f));
             playSound(SoundEvents.RAVAGER_STUNNED, 3, 0.7f);
             chargeRest = 120;
             go(Move.DAZED);
@@ -285,7 +286,7 @@ public final class Shirotsuno extends Fighter {
     /** Antlers burst out of the ground in lines, one after another, away from it. */
     private void stamp(ServerLevel sl, double turn) {
         dust(sl, position(), 70, 3);
-        playSound(SoundEvents.GENERIC_EXPLODE, 2.6f, 0.6f);
+        playSound(Sounds.BLAST.get(), 2.6f, Sounds.near(0.6f));
         near(position(), 3.6).forEach(e -> strike(e, 1, 0.9, 0.5));
         Vec3 mid = position();
         double base = Math.toRadians(getYRot()) + turn;
@@ -302,7 +303,7 @@ public final class Shirotsuno extends Fighter {
                 Conjured.make(sl, Conjured.Kind.ANTLER, at, random.nextFloat() * 360, this, wait + 26, 0.85f + random.nextFloat() * 0.4f, k -> {
                     if (k.tickCount == wait) {
                         dust(sl, k.position(), 6, 0.6);
-                        sl.playSound(null, k.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, getSoundSource(), 1.4f, 0.6f + random.nextFloat() * 0.3f);
+                        sl.playSound(null, k.blockPosition(), Sounds.MASK_CRACK.get(), getSoundSource(), 1.4f, Sounds.near(0.6f + random.nextFloat() * 0.3f));
                         near(k.position(), 1.0).forEach(e -> {
                             if (hit.add(e.getUUID())) {
                                 strike(e, 1, 0.1, 0.75);
@@ -421,12 +422,12 @@ public final class Shirotsuno extends Fighter {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource s) {
-        return SoundEvents.ZOGLIN_HURT;
+        return Sounds.HOLLOW_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WARDEN_DEATH;
+        return Sounds.HOLLOW_ROAR.get();
     }
 
     @Override

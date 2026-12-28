@@ -1,12 +1,12 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -78,17 +78,17 @@ public final class WingedHollow extends Hollow {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PHANTOM_AMBIENT;
+        return Sounds.WINGED_VOICE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource s) {
-        return SoundEvents.PHANTOM_HURT;
+        return Sounds.HOLLOW_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PHANTOM_DEATH;
+        return Sounds.HOLLOW_DEATH.get();
     }
 
     @Override
@@ -161,7 +161,7 @@ public final class WingedHollow extends Hollow {
             if (t != null && --wait <= 0 && getSensing().hasLineOfSight(t)) {
                 diving = 45;
                 entityData.set(DIVING, true);
-                playSound(SoundEvents.PHANTOM_SWOOP, 3, 0.7f);
+                playSound(Sounds.GALE.get(), 3, Sounds.near(0.7f));
             }
         }
     }

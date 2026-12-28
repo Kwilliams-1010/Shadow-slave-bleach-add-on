@@ -1,5 +1,6 @@
 package com.ssbleach.captain;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.ability.AbilityContext;
 import com.shadowslavemod.api.ability.AbilityDefinition;
@@ -107,8 +108,8 @@ public final class Yamamoto {
         float charge = c.charge();
         warn(sp);
         SlashWaves.launch(new SlashWave(sp, new SlashWave.Shape(1.25, 11 + 7 * charge, 2.4 + 2 * charge, 1.3), (5.5f + 8 * charge) * power(sp), ORANGE, GOLD, e -> ignite(sp, e, 5)).burning());
-        Captains.sound(sp, sp.position(), SoundEvents.BLAZE_SHOOT, 1.4f, 0.6f);
-        Captains.sound(sp, sp.position(), SoundEvents.FIRECHARGE_USE, 1.2f, 0.7f);
+        Captains.sound(sp, sp.position(), Sounds.FIRE.get(), 1.4f, Sounds.near(0.6f));
+        Captains.sound(sp, sp.position(), Sounds.FIRE.get(), 1.2f, Sounds.near(0.7f));
         sp.swing(InteractionHand.MAIN_HAND, true);
         return true;
     }
@@ -168,7 +169,7 @@ public final class Yamamoto {
             }
             return t < WALL_TICKS;
         }, () -> flames.forEach(Conjured::finish));
-        Captains.sound(sp, mid, SoundEvents.FIRECHARGE_USE, 1.6f, 0.5f);
+        Captains.sound(sp, mid, Sounds.FIRE.get(), 1.6f, Sounds.near(0.5f));
         return true;
     }
 
@@ -214,7 +215,7 @@ public final class Yamamoto {
             ring.finish();
         });
         level.sendParticles(Spark.flame(2), sp.getX(), sp.getY() + 0.6, sp.getZ(), 40, 1.2, 0.5, 1.2, 0.12);
-        Captains.sound(sp, sp.position(), SoundEvents.BLAZE_SHOOT, 1.6f, 0.4f);
+        Captains.sound(sp, sp.position(), Sounds.FIRE.get(), 1.6f, Sounds.near(0.4f));
         return true;
     }
 
@@ -261,11 +262,11 @@ public final class Yamamoto {
                 }
                 level.sendParticles(Spark.flame(3), mid.x, mid.y + 1.4, mid.z, 110, 2, 1.4, 2, 0.14);
                 level.sendParticles(Spark.glow(GOLD, 5), mid.x, mid.y + 1.4, mid.z, 30, 1.4, 1, 1.4, 0.1);
-                Captains.sound(sp, mid, SoundEvents.GENERIC_EXPLODE, 2.4f, 0.6f);
+                Captains.sound(sp, mid, Sounds.BLAST.get(), 2.4f, Sounds.near(0.6f));
             }
             return t < CAGE_TICKS;
         }, () -> parts.forEach(Conjured::finish));
-        Captains.sound(sp, mid, SoundEvents.FIRECHARGE_USE, 2.4f, 0.4f);
+        Captains.sound(sp, mid, Sounds.FIRE.get(), 2.4f, Sounds.near(0.4f));
         return true;
     }
 
@@ -286,7 +287,7 @@ public final class Yamamoto {
             level.sendParticles(i % 3 == 0 ? Spark.flame(1.6f) : Spark.glow(i % 2 == 0 ? ORANGE : GOLD, 1.2f), sp.getX() + out.x, sp.getY() + 0.8 + out.y, sp.getZ() + out.z, 0, -out.x, -out.y, -out.z, 0.12);
         }
         Captains.sound(sp, sp.position(), SoundEvents.FIRE_EXTINGUISH, 1.6f, 0.4f);
-        Captains.sound(sp, sp.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 0.5f);
+        Captains.sound(sp, sp.position(), Sounds.BANKAI.get(), 1.2f, 0.5f);
         Captains.title(sp, "zanka_no_tachi");
     }
 

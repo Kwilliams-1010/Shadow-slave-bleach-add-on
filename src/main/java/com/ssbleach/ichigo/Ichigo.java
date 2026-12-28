@@ -1,5 +1,6 @@
 package com.ssbleach.ichigo;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.RegistrationResult;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.ability.AbilityContext;
@@ -107,7 +108,7 @@ public final class Ichigo {
         float damage = (6 + 10 * charge) * Power.scale(sp) * (bankai ? 1.3f : 1f);
         SlashWave.Shape shape = new SlashWave.Shape(1.6, 16 + 12 * charge, 1.5 + 1.5 * charge, 0.9);
         SlashWaves.launch(new SlashWave(sp, shape, damage, bankai ? RED : BLUE, bankai ? BLACK : WHITE, e -> { }));
-        sound(sp, SoundEvents.TRIDENT_THROW, 1.2f, bankai ? 0.6f : 0.8f);
+        sound(sp, Sounds.WAVE.get(), 1.2f, bankai ? 0.8f : 1);
         sp.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         return true;
     }
@@ -140,7 +141,7 @@ public final class Ichigo {
             level.sendParticles(SlashWave.dust(BLUE, 1.8f), sp.getX() + Math.cos(a) * REIATSU_RADIUS, sp.getY() + 0.2,
                     sp.getZ() + Math.sin(a) * REIATSU_RADIUS, 2, 0.1, 0.8, 0.1, 0);
         }
-        sound(sp, SoundEvents.WARDEN_HEARTBEAT, 2f, 0.6f);
+        sound(sp, Sounds.HEARTBEAT.get(), 2f, Sounds.near(0.6f));
         return true;
     }
 
@@ -148,20 +149,20 @@ public final class Ichigo {
         ServerPlayer sp = c.player();
         HollowState.wearMask(sp);
         say(sp, "ability.ssbleach.hollow_mask.on");
-        sound(sp, SoundEvents.RAVAGER_ROAR, 0.8f, 1.4f);
+        sound(sp, Sounds.MASK_ON.get(), 1, 1);
         return true;
     }
 
     private static boolean finalStart(AbilityContext c) {
         say(c.player(), "ability.ssbleach.final_getsuga.gather");
-        sound(c.player(), SoundEvents.BEACON_ACTIVATE, 1.5f, 0.5f);
+        sound(c.player(), Sounds.BANKAI.get(), 1.2f, 1);
         return true;
     }
 
     private static boolean finalGetsuga(AbilityContext c) {
         ServerPlayer sp = c.player();
         SlashWaves.launch(new SlashWave(sp, new SlashWave.Shape(2.4, 48, 6, 2.5), 60 * Power.scale(sp), BLACK, RED, e -> { }));
-        sound(sp, SoundEvents.GENERIC_EXPLODE, 2f, 0.6f);
+        sound(sp, Sounds.LAST_BLOW.get(), 1.4f, 1);
         TransformationApi.end(sp, "final_getsuga");
         HollowState.seal(sp);
         say(sp, "ability.ssbleach.final_getsuga.sealed");

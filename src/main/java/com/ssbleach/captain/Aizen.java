@@ -1,5 +1,6 @@
 package com.ssbleach.captain;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.ability.AbilityContext;
 import com.shadowslavemod.api.ability.AbilityDefinition;
@@ -195,7 +196,7 @@ public final class Aizen {
         }
         boolean held = Captains.bind(sp, foe, BAKUDO_TICKS);
         Conjured.make(sp.serverLevel(), Conjured.Kind.RODS, foe.position(), sp.getYRot(), foe, BAKUDO_TICKS + 4, 1, k -> k.tickCount < 3 || foe.hasEffect(held ? Captains.BOUND.get() : MobEffects.MOVEMENT_SLOWDOWN)).painted(GOLD, 0xFFFBE8, 0);
-        Captains.sound(sp, foe.position(), SoundEvents.TRIDENT_HIT, 1.6f, 1.4f);
+        Captains.sound(sp, foe.position(), Sounds.CUT.get(), 1.6f, Sounds.near(1.4f));
         Captains.sound(sp, foe.position(), SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.7f);
         return true;
     }
@@ -226,12 +227,12 @@ public final class Aizen {
                 in.forEach(e -> Captains.hit(sp, e, 34 * Power.scale(sp)));
                 level.sendParticles(Spark.shard(0x3A2A55, 3), mid.x, mid.y + tall * 0.45, mid.z, 90, 1.2, tall * 0.25, 1.2, 0.3);
                 level.sendParticles(Spark.glow(VIOLET, 5), mid.x, mid.y + tall * 0.4, mid.z, 34, 0.9, tall * 0.22, 0.9, 0.1);
-                Captains.sound(sp, mid, SoundEvents.GENERIC_EXPLODE, 2.2f, 0.5f);
+                Captains.sound(sp, mid, Sounds.BLAST.get(), 2.2f, Sounds.near(0.5f));
                 Captains.sound(sp, mid, SoundEvents.ANVIL_LAND, 1.4f, 0.5f);
             }
             return t < BOX_CRUSH + 1;
         }, () -> { });
-        Captains.sound(sp, mid, SoundEvents.WARDEN_SONIC_CHARGE, 2, 0.6f);
+        Captains.sound(sp, mid, Sounds.CERO_CHARGE.get(), 2, Sounds.near(0.6f));
         return true;
     }
 
@@ -258,7 +259,7 @@ public final class Aizen {
         });
         level.sendParticles(Spark.glow(LILAC, 4), sp.getX(), sp.getY() + 1.2, sp.getZ(), 40, 0.8, 0.9, 0.8, 0.08);
         level.sendParticles(Spark.shard(0xF2ECFF, 1.8f), sp.getX(), sp.getY() + 1.2, sp.getZ(), 40, 0.6, 0.8, 0.6, 0.12);
-        Captains.sound(sp, sp.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 1.3f);
+        Captains.sound(sp, sp.position(), Sounds.BANKAI.get(), 1.4f, 1.3f);
         Captains.title(sp, "hogyoku_form");
     }
 

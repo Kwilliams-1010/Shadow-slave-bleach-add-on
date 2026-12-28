@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.captain.Captains;
@@ -108,7 +109,7 @@ final class Weighmaster extends Calling {
                     if (t == 35) {
                         ripple(sp, p, 14);
                         sound(sp, p, SoundEvents.ANVIL_LAND, 2, 0.4f);
-                        sound(sp, p, SoundEvents.GENERIC_EXPLODE, 2, 0.5f);
+                        sound(sp, p, Sounds.BLAST.get(), 2, Sounds.near(0.5f));
                         strike(sp, List.of(most), 58);
                         strike(sp, foes(sp, p, 13).stream().filter(e -> e != most).toList(), 26);
                     }

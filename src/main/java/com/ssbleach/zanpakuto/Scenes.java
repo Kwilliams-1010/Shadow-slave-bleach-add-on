@@ -1,5 +1,6 @@
 package com.ssbleach.zanpakuto;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.SsBleach;
 import com.ssbleach.fx.Conjured;
 import com.ssbleach.net.Net;
@@ -300,7 +301,7 @@ public final class Scenes {
         boolean grand = s.length >= Rarity.AGELESS.scene;
         int left = s.length - t;
         if (t == 0) {
-            sound(sp, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6f, 0.6f);
+            sound(sp, Sounds.MOONLIGHT.get(), 1.6f, Sounds.near(0.6f));
         }
         if (t == 5) {
             Conjured.seal(level, s.at, grand ? 6 : 4.5, z.seal, z.color, 0xFFFFFF, 1.2f, left);
@@ -317,7 +318,7 @@ public final class Scenes {
             switch (z.way) {
                 case FLAME -> { // fires light one after another, in a ring
                     piece(level, spot(s, beat * 45, 4.6, 0), z, Conjured.RISE, stay, 1 + 0.06 * beat);
-                    sound(sp, SoundEvents.FIRECHARGE_USE, 0.7f, 0.6f + beat * 0.07f);
+                    sound(sp, Sounds.FIRE.get(), 0.7f, Sounds.near(0.6f + beat * 0.07f));
                 }
                 case ICE -> { // it grows outward in four lines
                     for (int k = 0; k < 4; k++) {
@@ -325,36 +326,36 @@ public final class Scenes {
                             piece(level, spot(s, 45 + k * 90 + (beat % 4) * 9, 2.6 + beat * 0.7, 0), z, Conjured.RISE, stay, 0.6 + beat * 0.12);
                         }
                     }
-                    sound(sp, SoundEvents.GLASS_BREAK, 0.8f, 0.5f + beat * 0.08f);
+                    sound(sp, Sounds.ICE.get(), 0.8f, Sounds.near(0.5f + beat * 0.08f));
                 }
                 case STORM -> { // it walks round them
                     piece(level, spot(s, beat * 135, 6 - beat * 0.35, 0), z, Conjured.STRIKE, 10, 0.9);
-                    sound(sp, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.9f, 0.8f + beat * 0.06f);
+                    sound(sp, Sounds.STORM.get(), 0.9f, Sounds.near(0.8f + beat * 0.06f));
                 }
                 case WIND -> {
                     piece(level, spot(s, beat * 45, 5 - beat * 0.2, 0.1), z, Conjured.SPIN, stay, 0.5 + beat * 0.07);
-                    sound(sp, SoundEvents.PHANTOM_FLAP, 1, 0.6f + beat * 0.08f);
+                    sound(sp, Sounds.GALE.get(), 1, Sounds.near(0.6f + beat * 0.08f));
                 }
                 case SHADOW -> { // it closes in
                     piece(level, spot(s, beat * 45 + 22, 6.4 - beat * 0.36, 0), z, Conjured.RISE, stay, 0.75);
-                    sound(sp, SoundEvents.SCULK_CLICKING, 1, 0.5f + beat * 0.05f);
+                    sound(sp, Sounds.DUSK.get(), 1, Sounds.near(0.5f + beat * 0.05f));
                 }
                 case MOON -> { // one great moon behind them, and small ones round about
                     piece(level, beat == 0 ? spot(s, 180, 4.2, 0.6) : spot(s, 180 + (beat % 2 == 0 ? 1 : -1) * (22 + beat * 15), 5.2, 0.5 + (beat % 3) * 0.8), z, beat == 0 ? Conjured.RISE : Conjured.SPIN, stay, beat == 0 ? 2.1 : 0.42);
-                    sound(sp, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.6f + beat * 0.09f);
+                    sound(sp, Sounds.MOONLIGHT.get(), 1.4f, Sounds.near(0.6f + beat * 0.09f));
                 }
                 case BLOOD -> {
                     piece(level, spot(s, beat * 137.5, 2.4 + beat * 0.5, 0), z, Conjured.RISE, stay, 0.7 + 0.05 * beat);
-                    sound(sp, SoundEvents.CHORUS_FLOWER_GROW, 1, 0.5f + beat * 0.06f);
+                    sound(sp, Sounds.BLOOD.get(), 1, Sounds.near(0.5f + beat * 0.06f));
                 }
                 case STONE -> { // a wall goes up behind them
                     piece(level, spot(s, 180 + (beat % 2 == 0 ? 1 : -1) * (beat + 1) / 2 * 24, 4.8, 0), z, Conjured.RISE, stay, 1.35 - 0.06 * beat);
-                    sound(sp, SoundEvents.DEEPSLATE_BREAK, 1.3f, 0.5f + beat * 0.03f);
+                    sound(sp, Sounds.STONE.get(), 1.3f, Sounds.near(0.5f + beat * 0.03f));
                 }
             }
         }
-        if (t == peak - 8) {
-            sound(sp, SoundEvents.BEACON_ACTIVATE, 1.4f, 0.8f);
+        if (t == Math.max(1, peak - 37)) {
+            sound(sp, Sounds.BANKAI_RISE.get(), 1.1f, 1);
         }
         if (t == peak) {
             Conjured.seal(level, s.at, grand ? 11 : 8, z.seal, z.color, 0xFFFFFF, grand ? 9 : 6, left + 4);
@@ -362,14 +363,13 @@ public final class Scenes {
                 double a = i * Math.PI / 20;
                 level.sendParticles(com.ssbleach.fx.Spark.glow(i % 3 == 0 ? 0xFFFFFF : z.color, 2), s.at.x, s.at.y + 0.6, s.at.z, 0, Math.cos(a) * 0.55, 0.08 + 0.06 * (i % 4), Math.sin(a) * 0.55, 1);
             }
-            sound(sp, SoundEvents.TRIDENT_THUNDER, 1.5f, 1.1f);
-            sound(sp, SoundEvents.BELL_RESONATE, 1.4f, 0.7f);
+            sound(sp, Sounds.BANKAI.get(), 1.2f, 1);
         }
         if (grand && t == peak + 14) { // it isn't finished yet
             for (int k = 0; k < 6; k++) {
                 piece(level, spot(s, 55 + k * 50, 8, 0), z, z.way == Element.STORM ? Conjured.STRIKE : Conjured.RISE, z.way == Element.STORM ? 12 : left, 1.3);
             }
-            sound(sp, SoundEvents.BELL_BLOCK, 1.6f, 0.5f);
+            sound(sp, Sounds.GONG.get(), 1.6f, Sounds.near(0.5f));
         }
     }
 
@@ -377,11 +377,11 @@ public final class Scenes {
     private static void entrance(ServerPlayer sp, Running s, int t, int peak) {
         Entity m = s.act.on;
         if (t == 2) {
-            sound(sp, SoundEvents.BELL_RESONATE, 1.6f, 0.5f);
+            sound(sp, Sounds.GONG.get(), 1.6f, Sounds.near(0.5f));
         }
         if (t == peak) {
             Conjured.seal(sp.serverLevel(), m.position(), 3 + m.getBbWidth() * 1.6, 8, s.act.color, 0xFFFFFF, 1.5f + m.getBbHeight() * 0.6f, 30);
-            sound(sp, SoundEvents.TRIDENT_THUNDER, 1.6f, 0.6f);
+            sound(sp, Sounds.HOLLOW_ROAR.get(), 1, 0.8f);
         }
         // whoever has no entrance of its own waits for the camera
         if (m instanceof Mob mob && s.act.shots != RISES) {

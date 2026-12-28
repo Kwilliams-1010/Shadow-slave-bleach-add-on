@@ -1,5 +1,6 @@
 package com.ssbleach.hueco;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.lore.LoreAreas;
 import com.shadowslavemod.soul.Rank;
@@ -21,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -190,7 +190,7 @@ public final class HuecoMundo {
             f.finalizeSpawn(w, w.getCurrentDifficultyAt(p), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
             w.addFreshEntity(f);
             sp.sendSystemMessage(Component.translatable("entity.ssbleach.grand_fisher.light"));
-            sp.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1, 0.6f);
+            sp.playNotifySound(Sounds.GONG.get(), SoundSource.HOSTILE, 1, Sounds.near(0.6f));
             return true;
         }
         return false;

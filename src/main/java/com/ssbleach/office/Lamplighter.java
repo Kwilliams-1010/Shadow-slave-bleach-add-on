@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.fx.Conjured;
@@ -101,7 +102,7 @@ final class Lamplighter extends Calling {
                         Conjured.make(sp.serverLevel(), Conjured.Kind.FLAMES, p, sp.getYRot() + side * 25, null, 60 + i * 4, 1.3f, null).painted(color, 0xFFFFFF, 1.6f);
                     }
                 }
-                sound(sp, sp.position(), SoundEvents.FIRECHARGE_USE, 1.3f, 0.7f);
+                sound(sp, sp.position(), Sounds.FIRE.get(), 1.3f, Sounds.near(0.7f));
                 strike(sp, who, 12);
                 who.forEach(e -> e.setSecondsOnFire(6));
             }
@@ -122,7 +123,7 @@ final class Lamplighter extends Calling {
                     if (t == 60) {
                         ripple(sp, mid, 15);
                         dust(sp, mid.add(0, 1.5, 0), 160, 7, 3);
-                        sound(sp, mid, SoundEvents.GENERIC_EXPLODE, 1.6f, 1.2f);
+                        sound(sp, mid, Sounds.BLAST.get(), 1.6f, Sounds.near(1.2f));
                         List<LivingEntity> who = foes(sp, mid, 15);
                         strike(sp, who, 16);
                         who.forEach(e -> e.setSecondsOnFire(6));

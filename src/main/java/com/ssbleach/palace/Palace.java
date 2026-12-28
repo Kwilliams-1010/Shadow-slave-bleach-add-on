@@ -1,5 +1,6 @@
 package com.ssbleach.palace;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.RegistrationResult;
 import com.shadowslavemod.api.memory.MemoryApi;
 import com.shadowslavemod.api.memory.MemoryDefinition;
@@ -312,7 +313,7 @@ public final class Palace {
         k.setTarget(sp);
         w.addFreshEntity(k);
         w.players().stream().filter(p -> p.distanceToSqr(at) < 90 * 90).forEach(p -> p.sendSystemMessage(Component.translatable("entity.ssbleach.toi.comes")));
-        w.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 5, 0.5f);
+        w.playSound(null, at.x, at.y, at.z, Sounds.GONG.get(), SoundSource.HOSTILE, 5, Sounds.near(0.5f));
         return true;
     }
 

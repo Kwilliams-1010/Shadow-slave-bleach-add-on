@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
@@ -39,7 +40,7 @@ final class Gravekeeper extends Calling {
         Vec3 p = floor(sp, e.position());
         rise(sp, GRAVE, p, 34, Math.max(size, e.getBbWidth() * 0.9 * size));
         earth(sp, p, 24, 0.6);
-        sound(sp, p, SoundEvents.DEEPSLATE_BREAK, 1.2f, 0.6f);
+        sound(sp, p, Sounds.STONE.get(), 1.2f, Sounds.near(0.6f));
         strike(sp, List.of(e), damage);
         Arts.shove(e, new Vec3(0, 0.45, 0));
     }
@@ -77,7 +78,7 @@ final class Gravekeeper extends Calling {
                         Vec3 p = sp.position();
                         earth(sp, p, 90, 1.6);
                         ripple(sp, p, 5.5);
-                        sound(sp, p, SoundEvents.GENERIC_EXPLODE, 0.9f, 0.8f);
+                        sound(sp, p, Sounds.BLAST.get(), 0.9f, Sounds.near(0.8f));
                         List<LivingEntity> who = foes(sp, p, 5.5);
                         strike(sp, who, 9);
                         who.forEach(e -> Arts.shove(e, Arts.flat(e.position().subtract(p)).scale(0.7).add(0, 0.5, 0)));
@@ -111,7 +112,7 @@ final class Gravekeeper extends Calling {
                 });
             }
             default -> {
-                sound(sp, mid, SoundEvents.BELL_BLOCK, 2, 0.4f);
+                sound(sp, mid, Sounds.GONG.get(), 2, Sounds.near(0.4f));
                 mark(sp, mid, 50, 13);
                 lasting(sp, "yard", t -> {
                     if (t % 6 == 0 && t < 30) {
@@ -121,7 +122,7 @@ final class Gravekeeper extends Calling {
                             rise(sp, GRAVE, g, 74 - t, 1.05);
                             earth(sp, g, 12, 0.5);
                         }
-                        sound(sp, mid, SoundEvents.DEEPSLATE_BREAK, 1.6f, 0.5f);
+                        sound(sp, mid, Sounds.STONE.get(), 1.6f, Sounds.near(0.5f));
                     }
                     if (t == 12) {
                         foes(sp, mid, 13).forEach(e -> Captains.bind(sp, e, 40));
@@ -129,7 +130,7 @@ final class Gravekeeper extends Calling {
                     if (t == 46) {
                         List<LivingEntity> who = foes(sp, mid, 13);
                         ripple(sp, mid, 14);
-                        sound(sp, mid, SoundEvents.GENERIC_EXPLODE, 1.8f, 0.5f);
+                        sound(sp, mid, Sounds.BLAST.get(), 1.8f, Sounds.near(0.5f));
                         strike(sp, who, 38);
                         sp.heal(Math.min(12, 2 * who.size()));
                     }

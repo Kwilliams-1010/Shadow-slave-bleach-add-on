@@ -1,0 +1,569 @@
+{
+ "slash": {
+  "subtitle": "subtitles.ssbleach.slash",
+  "sounds": [
+   {
+    "name": "ssbleach:slash1"
+   },
+   {
+    "name": "ssbleach:slash2"
+   },
+   {
+    "name": "ssbleach:slash3"
+   },
+   {
+    "name": "ssbleach:slash4"
+   }
+  ]
+ },
+ "slash_heavy": {
+  "subtitle": "subtitles.ssbleach.slash_heavy",
+  "sounds": [
+   {
+    "name": "ssbleach:slash_heavy1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "ssbleach:slash_heavy2",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "cut": {
+  "subtitle": "subtitles.ssbleach.cut",
+  "sounds": [
+   {
+    "name": "ssbleach:cut1"
+   },
+   {
+    "name": "ssbleach:cut2"
+   },
+   {
+    "name": "ssbleach:cut3"
+   }
+  ]
+ },
+ "flash_step": {
+  "subtitle": "subtitles.ssbleach.flash_step",
+  "sounds": [
+   {
+    "name": "ssbleach:flash_step1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:flash_step2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:flash_step3",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "clash": {
+  "subtitle": "subtitles.ssbleach.clash",
+  "sounds": [
+   {
+    "name": "ssbleach:clash1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:clash2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:clash3",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "draw_steel": {
+  "subtitle": "subtitles.ssbleach.draw_steel",
+  "sounds": [
+   {
+    "name": "ssbleach:draw_steel"
+   }
+  ]
+ },
+ "shikai": {
+  "subtitle": "subtitles.ssbleach.shikai",
+  "sounds": [
+   {
+    "name": "ssbleach:shikai",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "bankai": {
+  "subtitle": "subtitles.ssbleach.bankai",
+  "sounds": [
+   {
+    "name": "ssbleach:bankai",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "bankai_rise": {
+  "subtitle": "subtitles.ssbleach.bankai_rise",
+  "sounds": [
+   {
+    "name": "ssbleach:bankai_rise",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "ultimate": {
+  "subtitle": "subtitles.ssbleach.ultimate",
+  "sounds": [
+   {
+    "name": "ssbleach:ultimate",
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "last_blow": {
+  "subtitle": "subtitles.ssbleach.last_blow",
+  "sounds": [
+   {
+    "name": "ssbleach:last_blow",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "wave": {
+  "subtitle": "subtitles.ssbleach.wave",
+  "sounds": [
+   {
+    "name": "ssbleach:wave1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "ssbleach:wave2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "cero_charge": {
+  "subtitle": "subtitles.ssbleach.cero_charge",
+  "sounds": [
+   {
+    "name": "ssbleach:cero_charge",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "cero": {
+  "subtitle": "subtitles.ssbleach.cero",
+  "sounds": [
+   {
+    "name": "ssbleach:cero",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "hollow_voice": {
+  "subtitle": "subtitles.ssbleach.hollow_voice",
+  "sounds": [
+   {
+    "name": "ssbleach:hollow_voice1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:hollow_voice2",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:hollow_voice3",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:hollow_voice4",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "hollow_hurt": {
+  "subtitle": "subtitles.ssbleach.hollow_hurt",
+  "sounds": [
+   {
+    "name": "ssbleach:hollow_hurt1"
+   },
+   {
+    "name": "ssbleach:hollow_hurt2"
+   },
+   {
+    "name": "ssbleach:hollow_hurt3"
+   }
+  ]
+ },
+ "hollow_death": {
+  "subtitle": "subtitles.ssbleach.hollow_death",
+  "sounds": [
+   {
+    "name": "ssbleach:hollow_death1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "ssbleach:hollow_death2",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "hollow_roar": {
+  "subtitle": "subtitles.ssbleach.hollow_roar",
+  "sounds": [
+   {
+    "name": "ssbleach:hollow_roar1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "ssbleach:hollow_roar2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "giant_voice": {
+  "subtitle": "subtitles.ssbleach.giant_voice",
+  "sounds": [
+   {
+    "name": "ssbleach:giant_voice1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "ssbleach:giant_voice2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "winged_voice": {
+  "subtitle": "subtitles.ssbleach.winged_voice",
+  "sounds": [
+   {
+    "name": "ssbleach:winged_voice1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "ssbleach:winged_voice2",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "ssbleach:winged_voice3",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "mask_crack": {
+  "subtitle": "subtitles.ssbleach.mask_crack",
+  "sounds": [
+   {
+    "name": "ssbleach:mask_crack1",
+    "attenuation_distance": 20
+   },
+   {
+    "name": "ssbleach:mask_crack2",
+    "attenuation_distance": 20
+   }
+  ]
+ },
+ "mask_on": {
+  "subtitle": "subtitles.ssbleach.mask_on",
+  "sounds": [
+   {
+    "name": "ssbleach:mask_on",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "tear": {
+  "subtitle": "subtitles.ssbleach.tear",
+  "sounds": [
+   {
+    "name": "ssbleach:tear1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "ssbleach:tear2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "butterfly": {
+  "subtitle": "subtitles.ssbleach.butterfly",
+  "sounds": [
+   {
+    "name": "ssbleach:butterfly1"
+   },
+   {
+    "name": "ssbleach:butterfly2"
+   }
+  ]
+ },
+ "fire": {
+  "subtitle": "subtitles.ssbleach.fire",
+  "sounds": [
+   {
+    "name": "ssbleach:fire1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "ssbleach:fire2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "ice": {
+  "subtitle": "subtitles.ssbleach.ice",
+  "sounds": [
+   {
+    "name": "ssbleach:ice1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "ssbleach:ice2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "storm": {
+  "subtitle": "subtitles.ssbleach.storm",
+  "sounds": [
+   {
+    "name": "ssbleach:storm1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "ssbleach:storm2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "gale": {
+  "subtitle": "subtitles.ssbleach.gale",
+  "sounds": [
+   {
+    "name": "ssbleach:gale1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "ssbleach:gale2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "dusk": {
+  "subtitle": "subtitles.ssbleach.dusk",
+  "sounds": [
+   {
+    "name": "ssbleach:dusk1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "ssbleach:dusk2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "moonlight": {
+  "subtitle": "subtitles.ssbleach.moonlight",
+  "sounds": [
+   {
+    "name": "ssbleach:moonlight1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "ssbleach:moonlight2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "blood": {
+  "subtitle": "subtitles.ssbleach.blood",
+  "sounds": [
+   {
+    "name": "ssbleach:blood1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "ssbleach:blood2",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "stone": {
+  "subtitle": "subtitles.ssbleach.stone",
+  "sounds": [
+   {
+    "name": "ssbleach:stone1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "ssbleach:stone2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "blast": {
+  "subtitle": "subtitles.ssbleach.blast",
+  "sounds": [
+   {
+    "name": "ssbleach:blast1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "ssbleach:blast2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "heartbeat": {
+  "subtitle": "subtitles.ssbleach.heartbeat",
+  "sounds": [
+   {
+    "name": "ssbleach:heartbeat",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "gong": {
+  "subtitle": "subtitles.ssbleach.gong",
+  "sounds": [
+   {
+    "name": "ssbleach:gong",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "clock": {
+  "subtitle": "subtitles.ssbleach.clock",
+  "sounds": [
+   {
+    "name": "ssbleach:clock1"
+   },
+   {
+    "name": "ssbleach:clock2"
+   }
+  ]
+ },
+ "squad_bell": {
+  "subtitle": "subtitles.ssbleach.squad_bell",
+  "sounds": [
+   {
+    "name": "ssbleach:squad_bell",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "alarm": {
+  "subtitle": "subtitles.ssbleach.alarm",
+  "sounds": [
+   {
+    "name": "ssbleach:alarm",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "promoted": {
+  "subtitle": "subtitles.ssbleach.promoted",
+  "sounds": [
+   {
+    "name": "ssbleach:promoted"
+   }
+  ]
+ },
+ "mission_done": {
+  "subtitle": "subtitles.ssbleach.mission_done",
+  "sounds": [
+   {
+    "name": "ssbleach:mission_done"
+   }
+  ]
+ },
+ "level_up": {
+  "subtitle": "subtitles.ssbleach.level_up",
+  "sounds": [
+   {
+    "name": "ssbleach:level_up"
+   }
+  ]
+ },
+ "music.grand_fisher": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/grand_fisher",
+    "stream": true
+   }
+  ]
+ },
+ "music.shirotsuno": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/shirotsuno",
+    "stream": true
+   }
+  ]
+ },
+ "music.kazoe": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/kazoe",
+    "stream": true
+   }
+  ]
+ },
+ "music.meridian": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/meridian",
+    "stream": true
+   }
+  ]
+ },
+ "music.omoshi": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/omoshi",
+    "stream": true
+   }
+  ]
+ },
+ "music.toi": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/toi",
+    "stream": true
+   }
+  ]
+ },
+ "music.the_line": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/the_line",
+    "stream": true
+   }
+  ]
+ },
+ "music.within": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/within",
+    "stream": true
+   }
+  ]
+ },
+ "music.seireitei": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/seireitei",
+    "stream": true
+   }
+  ]
+ },
+ "music.white_desert": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/white_desert",
+    "stream": true
+   }
+  ]
+ }
+}

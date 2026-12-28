@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ShadowSlaveApi;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.lore.LoreBooks;
@@ -326,7 +327,7 @@ public final class Toi extends Fighter {
     private void rings(ServerLevel sl) {
         for (int k : BEATS) {
             if (ticks == k) {
-                playSound(SoundEvents.BELL_BLOCK, 6, 0.6f);
+                playSound(Sounds.GONG.get(), 6, Sounds.near(0.6f));
                 playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 4, 0.6f);
                 near(position(), 3.4).forEach(e -> strike(e, 1, 1.2, 0.5));
                 waves.add(new Wave(tickCount, Conjured.make(sl, Conjured.Kind.TREMOR, position().add(0, 0.06, 0), 0, null, 60, 1, null).painted(GOLD, WHITE, 2), new HashSet<>()));
@@ -363,7 +364,7 @@ public final class Toi extends Fighter {
                 Conjured.make(sl, Conjured.Kind.MARK, at, 0, null, SILENCE_HIT, 2.6f, null).painted(GOLD, WHITE, 0);
             }
             say("entity.ssbleach.toi.silence");
-            playSound(SoundEvents.WARDEN_SONIC_CHARGE, 5, 1.3f);
+            playSound(Sounds.CERO_CHARGE.get(), 5, Sounds.near(1.3f));
         }
         if (ticks < SILENCE_HIT) {
             for (Vec3 at : safe) {
@@ -375,7 +376,7 @@ public final class Toi extends Fighter {
             }
         }
         if (ticks == SILENCE_HIT) {
-            playSound(SoundEvents.WARDEN_SONIC_BOOM, 5, 0.7f);
+            playSound(Sounds.CERO.get(), 5, Sounds.near(0.7f));
             Conjured.make(sl, Conjured.Kind.RIPPLE, middle.add(0, 0.1, 0), 0, null, 16, 20, null).painted(NIGHT, WHITE, 1);
             for (LivingEntity e : near(middle, REACH)) {
                 if (safe.stream().noneMatch(s -> e.position().subtract(s).horizontalDistance() < 2.9) && strike(e, 1.6f, 0.3, 0.2) && e instanceof ServerPlayer p) {
@@ -587,7 +588,7 @@ public final class Toi extends Fighter {
                     p.removeEffect(MobEffects.WEAKNESS);
                 }
             });
-            playSound(SoundEvents.BELL_RESONATE, 5, 0.6f);
+            playSound(Sounds.GONG.get(), 5, Sounds.near(0.6f));
             say("entity.ssbleach.toi.kneels");
             begin(Move.KNEEL);
             return;

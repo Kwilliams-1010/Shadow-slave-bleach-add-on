@@ -1,5 +1,6 @@
 package com.ssbleach.ichigo;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.aspect.AspectPassive;
 import com.shadowslavemod.api.event.AbilityActivateEvent;
@@ -11,7 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -25,7 +25,7 @@ public final class IchigoPassive implements AspectPassive {
 
     static boolean chargeStarted(ServerPlayer sp) {
         CHARGING.put(sp.getUUID(), HollowState.now(sp));
-        Ichigo.sound(sp, SoundEvents.TRIDENT_RIPTIDE_1, 0.6f, 1.4f);
+        Ichigo.sound(sp, Sounds.WAVE.get(), 0.6f, Sounds.near(1.4f));
         return true;
     }
 
@@ -34,7 +34,7 @@ public final class IchigoPassive implements AspectPassive {
         if (HollowState.tryTakeOver(sp)) {
             AbilityApi.stop(sp, "hollow");
             Ichigo.say(sp, "aspect.ssbleach.ichigo.takeover");
-            Ichigo.sound(sp, SoundEvents.RAVAGER_ROAR, 1f, 0.8f);
+            Ichigo.sound(sp, Sounds.HOLLOW_ROAR.get(), 1f, Sounds.near(0.8f));
         }
         if (sp.tickCount % 5 == 0 && (HollowState.masked(sp) || HollowState.takenOver(sp))) {
             Ichigo.maskParticles(sp);

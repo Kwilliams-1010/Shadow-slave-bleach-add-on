@@ -1,5 +1,6 @@
 package com.ssbleach.captain;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.ability.AbilityContext;
 import com.shadowslavemod.api.ability.AbilityDefinition;
@@ -124,7 +125,7 @@ public final class Hitsugaya {
                 }
                 Captains.burst(level, Spark.flake(WHITE, 1.8f), end, 70, 0.9, 0.16);
                 Captains.burst(level, Spark.glow(ICE, 3.4f), end, 34, 0.9, 0.08);
-                Captains.sound(sp, end, SoundEvents.GLASS_BREAK, 1.6f, 0.7f);
+                Captains.sound(sp, end, Sounds.ICE.get(), 1.6f, Sounds.near(0.7f));
                 return false;
             }
             k.setDeltaMovement(dir[0].scale(DRAGON_SPEED));
@@ -132,7 +133,7 @@ public final class Hitsugaya {
         });
         d.aim(look);
         Captains.sound(sp, sp.position(), SoundEvents.ENDER_DRAGON_GROWL, 0.5f, 1.7f);
-        Captains.sound(sp, sp.position(), SoundEvents.PLAYER_HURT_FREEZE, 1.2f, 0.7f);
+        Captains.sound(sp, sp.position(), Sounds.ICE.get(), 1.2f, Sounds.near(0.7f));
         sp.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         return true;
     }
@@ -195,7 +196,7 @@ public final class Hitsugaya {
             level.sendParticles(Spark.flake(WHITE, 1.2f), g.x + Math.cos(a) * q, g.y + 0.2, g.z + Math.sin(a) * q, 2, 0.4, 0.1, 0.4, 0.03);
             return t < life;
         }, frost::finish);
-        Captains.sound(sp, g, SoundEvents.PLAYER_HURT_FREEZE, 1.6f, 0.5f);
+        Captains.sound(sp, g, Sounds.ICE.get(), 1.6f, Sounds.near(0.5f));
         return true;
     }
 
@@ -220,7 +221,7 @@ public final class Hitsugaya {
                         Captains.hit(sp, e, 26 * power(sp));
                         Vec3 p = e.getBoundingBox().getCenter();
                         Captains.burst(level, Spark.flake(WHITE, 1.8f), p, 30, 0.5, 0.12);
-                        Captains.sound(sp, p, SoundEvents.GLASS_BREAK, 1.2f, 1.5f);
+                        Captains.sound(sp, p, Sounds.ICE.get(), 1.2f, Sounds.near(1.5f));
                     } else {
                         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, Math.min(3, n), false, false), sp);
                         if (n > TOUCHES) {
@@ -231,7 +232,7 @@ public final class Hitsugaya {
             }
             return t < life;
         }, () -> { });
-        Captains.sound(sp, at, SoundEvents.BEACON_ACTIVATE, 1.2f, 1.6f);
+        Captains.sound(sp, at, Sounds.BANKAI.get(), 1.2f, 1.6f);
         Captains.say(sp, "ability.ssbleach.hyoten_hyakkaso.on");
         return true;
     }
@@ -246,7 +247,7 @@ public final class Hitsugaya {
         Ongoing.start(sp, "wings", t -> t < 40 || inBankai(sp), wings::finish);
         Captains.burst(level, Spark.flake(WHITE, 1.8f), sp.position().add(0, 1.2, 0), 110, 1.3, 0.16);
         Captains.burst(level, Spark.glow(ICE, 3), sp.position().add(0, 1.2, 0), 40, 0.8, 0.06);
-        Captains.sound(sp, sp.position(), SoundEvents.GLASS_BREAK, 1.6f, 0.5f);
+        Captains.sound(sp, sp.position(), Sounds.ICE.get(), 1.6f, Sounds.near(0.5f));
         Captains.title(sp, "daiguren_hyorinmaru");
     }
 

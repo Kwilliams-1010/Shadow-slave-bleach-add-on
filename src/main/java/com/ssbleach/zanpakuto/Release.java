@@ -1,5 +1,6 @@
 package com.ssbleach.zanpakuto;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.combat.Foes;
@@ -63,7 +64,7 @@ public final class Release {
             if (was != ZanpakutoItem.released(s)) {
                 Vec3 at = sp.getEyePosition().add(sp.getLookAngle().scale(0.8)).add(0, -0.4, 0);
                 sp.serverLevel().sendParticles(com.ssbleach.fx.Spark.glow(z.color(), 2), at.x, at.y, at.z, 26, 0.35, 0.35, 0.35, 0.06);
-                sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 1.3f);
+                if (was == 0 && ZanpakutoItem.released(s) == 1) sp.serverLevel().playSound(null, sp.blockPosition(), Sounds.SHIKAI.get(), SoundSource.PLAYERS, 0.9f, 1);
             }
         }
     }
@@ -171,7 +172,7 @@ public final class Release {
                     if (t == 9 || t == 20) { // the cut you would have made, and then once more
                         hit(sp, z, Foes.around(sp, was, r), (t == 9 ? 7 : 3.5f) * power);
                         com.ssbleach.fx.Conjured.make(level, com.ssbleach.fx.Conjured.Kind.RIPPLE, was.add(0, 0.8, 0), 0, null, 12, (float) r, null).painted(z.color(), 0xFFFFFF, 1);
-                        level.playSound(null, was.x, was.y, was.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1, t == 9 ? 0.7f : 1.1f);
+                        level.playSound(null, was.x, was.y, was.z, Sounds.SLASH.get(), SoundSource.PLAYERS, 1, Sounds.near(t == 9 ? 0.7f : 1.1f));
                     }
                     return t < 20;
                 }, () -> { });
@@ -196,7 +197,7 @@ public final class Release {
                         com.ssbleach.fx.Conjured.make(level, com.ssbleach.fx.Conjured.Kind.ART, sp.position(), level.random.nextFloat() * 360, null, z.element() == Element.STORM ? 11 : 22, (float) (0.9 * size), null)
                                 .art(z.element().ordinal(), z.element() == Element.STORM ? com.ssbleach.fx.Conjured.STRIKE : com.ssbleach.fx.Conjured.RISE, Arts.pale(z), 0xFFFFFF);
                         com.ssbleach.fx.Conjured.make(level, com.ssbleach.fx.Conjured.Kind.RIPPLE, sp.position().add(0, 0.1, 0), 0, null, 12, (float) r, null).painted(z.color(), 0xFFFFFF, 1);
-                        level.playSound(null, sp.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.8f, 0.8f);
+                        level.playSound(null, sp.blockPosition(), Sounds.BLAST.get(), SoundSource.PLAYERS, 0.8f, Sounds.near(0.8f));
                         return false;
                     }
                     return true;
@@ -212,7 +213,7 @@ public final class Release {
         int rest = bankai ? SHIKAI_COOLDOWN / 2 : SHIKAI_COOLDOWN;
         PlayerSoulApi.setCooldown(sp, SHIKAI, rest);
         sp.getCooldowns().addCooldown(sp.getMainHandItem().getItem(), rest);
-        level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 0.8f);
+        level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.SLASH_HEAVY.get(), SoundSource.PLAYERS, 1f, Sounds.near(0.8f));
         sp.displayClientMessage(Component.literal(z.phrase() + "!").withStyle(s -> s.withColor(z.color())), true);
         return true;
     }
@@ -248,7 +249,9 @@ public final class Release {
         Manifest.open(sp, z);
         com.ssbleach.fx.Conjured.seal(sp.serverLevel(), sp.position(), 6, z.element().ordinal(), z.color(), 0xFFFFFF, 6, 50);
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
-        sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);
+        if (more == 0) { // or its scene has already said so
+            sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.BANKAI.get(), SoundSource.PLAYERS, 1.2f, 1);
+        }
         sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name() + ": ").append(Component.translatable(Manifest.key(z))).withStyle(s -> s.withColor(z.color())), true);
     }
 

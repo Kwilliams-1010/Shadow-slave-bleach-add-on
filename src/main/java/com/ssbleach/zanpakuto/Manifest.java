@@ -1,5 +1,6 @@
 package com.ssbleach.zanpakuto;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.captain.Captains;
 import com.ssbleach.combat.Foes;
 import com.ssbleach.combat.Ongoing;
@@ -140,7 +141,7 @@ public enum Manifest {
             case STORM -> on.stream().skip(on.isEmpty() ? 0 : sp.getRandom().nextInt(on.size())).limit(2).forEach(e -> {
                 Conjured.make(sp.serverLevel(), Conjured.Kind.ART, Arts.floor(sp.serverLevel(), e.position(), 6), 0, null, 11, 1.2f, null).art(Element.STORM.ordinal(), Conjured.STRIKE, Arts.pale(z), 0xFFFFFF);
                 Release.hit(sp, z, List.of(e), 3 * Release.power(sp));
-                sound(sp, e.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.7f, 1.3f);
+                sound(sp, e.position(), Sounds.STORM.get(), 0.7f, Sounds.near(1.3f));
             });
             case WIND -> on.forEach(e -> Arts.shove(e, Arts.flat(mid.subtract(e.position())).scale(0.8).add(0, 0.2, 0)));
             case SHADOW -> {
@@ -193,7 +194,7 @@ public enum Manifest {
         Vec3[] at = {from};
         Conjured c = Conjured.make(sp.serverLevel(), Conjured.Kind.THROWN, from, 0, sp, 46, size, null).painted(z.color(), 0xFFFFFF, 1);
         c.point(way[0], 1);
-        sound(sp, from, SoundEvents.TRIDENT_THROW, 0.6f, 1.6f);
+        sound(sp, from, Sounds.WAVE.get(), 0.6f, Sounds.near(1.6f));
         Ongoing.start(sp, "copy", t -> {
             if (!to.isAlive() || to.level() != sp.level()) {
                 return false;
@@ -204,7 +205,7 @@ public enum Manifest {
                 Release.hit(sp, z, List.of(to), damage);
                 Vec3 p = to.getBoundingBox().getCenter();
                 sp.serverLevel().sendParticles(Spark.glow(z.color(), 1.8f), p.x, p.y, p.z, 8, 0.25, 0.3, 0.25, 0.08);
-                sound(sp, p, SoundEvents.TRIDENT_HIT, 0.6f, 1.5f);
+                sound(sp, p, Sounds.CUT.get(), 0.6f, Sounds.near(1.5f));
                 return false;
             }
             way[0] = way[0].lerp(d.normalize(), Math.min(1, 0.16 + 0.03 * t)).normalize();
@@ -256,7 +257,7 @@ public enum Manifest {
                 under.forEach(e -> Arts.shove(e, new Vec3(0, z.element() == Element.WIND ? 0.9 : 0.35, 0)));
                 int how = z.element() == Element.STORM ? Conjured.STRIKE : z.element() == Element.WIND ? Conjured.SPIN : Conjured.RISE;
                 Conjured.make(w, Conjured.Kind.ART, p, w.random.nextFloat() * 360, null, how == Conjured.STRIKE ? 11 : 26, real ? 2 : 1.35f, null).art(z.element().ordinal(), how, Arts.pale(z), 0xFFFFFF);
-                sound(sp, p, SoundEvents.GENERIC_EXPLODE, 0.9f, 0.7f);
+                sound(sp, p, Sounds.BLAST.get(), 0.9f, Sounds.near(0.7f));
             }
             return t < 9;
         }, () -> { });

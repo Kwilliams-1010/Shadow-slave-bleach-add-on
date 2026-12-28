@@ -1,10 +1,10 @@
 package com.ssbleach.combat;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Spark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -37,7 +37,7 @@ public final class FlashStep {
         ServerLevel level = sp.serverLevel();
         sp.stopRiding();
         level.sendParticles(Spark.glow(0xF2F4FA, 1.8f), from.x, from.y + 1, from.z, 12, 0.2, 0.5, 0.2, 0.02);
-        level.playSound(null, from.x, from.y, from.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.8f);
+        level.playSound(null, from.x, from.y, from.z, Sounds.FLASH_STEP.get(), SoundSource.PLAYERS, 0.8f, 1);
         sp.teleportTo(to.x, to.y, to.z);
         sp.resetFallDistance();
         var own = com.ssbleach.zanpakuto.ZanpakutoItem.of(sp.getMainHandItem());

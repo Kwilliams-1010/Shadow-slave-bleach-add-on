@@ -1,5 +1,6 @@
 package com.ssbleach.watch;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.RegistrationResult;
 import com.shadowslavemod.api.memory.MemoryApi;
 import com.shadowslavemod.api.memory.MemoryDefinition;
@@ -160,7 +161,7 @@ public final class LongWatch {
             }
             p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
             p.displayClientMessage(Component.translatable("dimension.ssbleach.long_watch.seen"), true);
-            p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1, 1.6f);
+            p.playNotifySound(Sounds.GONG.get(), SoundSource.HOSTILE, 1, Sounds.near(1.6f));
             w.getEntitiesOfClass(Wakeful.class, p.getBoundingBox().inflate(52, 30, 52), x -> x.isAlive() && x.getTarget() == null).forEach(x -> x.setTarget(p));
             Vec3 from = lamp.add(0, 1, 0), to = p.getBoundingBox().getCenter().add(p.getDeltaMovement().multiply(8, 0, 8));
             Shaft.loose(w, null, from, to.subtract(from).normalize(), 3.4, 7, ROSE, false, x -> x instanceof ServerPlayer q && !q.isCreative());
@@ -171,7 +172,7 @@ public final class LongWatch {
 
     static void ring(ServerPlayer sp, BlockPos pos) {
         ServerLevel w = sp.serverLevel();
-        w.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3, 0.6f);
+        w.playSound(null, pos, Sounds.GONG.get(), SoundSource.BLOCKS, 3, Sounds.near(0.6f));
         if (w.dimension() != LEVEL || WatchState.of(w).open || wave >= 0 || w.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
@@ -179,7 +180,7 @@ public final class LongWatch {
         rest = 50;
         away = 0;
         near(w).forEach(p -> p.sendSystemMessage(Component.translatable("block.ssbleach.watch_bell.rung")));
-        w.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 4, 0.7f);
+        w.playSound(null, pos, Sounds.GONG.get(), SoundSource.BLOCKS, 4, Sounds.near(0.7f));
     }
 
     private static List<ServerPlayer> near(ServerLevel w) {
@@ -217,7 +218,7 @@ public final class LongWatch {
             } else {
                 rest = 60;
                 here.forEach(p -> p.displayClientMessage(Component.translatable("block.ssbleach.watch_bell.next", WAVES.length - wave), true));
-                w.playSound(null, Watch.BELL, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3, 0.6f + wave * 0.15f);
+                w.playSound(null, Watch.BELL, Sounds.GONG.get(), SoundSource.BLOCKS, 3, Sounds.near(0.6f + wave * 0.15f));
             }
         }
     }

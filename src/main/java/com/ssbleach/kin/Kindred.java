@@ -1,5 +1,6 @@
 package com.ssbleach.kin;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.lore.LoreBooks;
 import com.ssbleach.SsBleach;
@@ -395,7 +396,7 @@ public final class Kindred {
         ServerLevel w = sp.serverLevel();
         w.sendParticles(Spark.glow(0x101018, 3.2f), sp.getX(), sp.getEyeY(), sp.getZ(), 40, 0.35, 0.35, 0.35, 0.08);
         w.sendParticles(Spark.glow(Kin.BEARER.color, 2), sp.getX(), sp.getEyeY(), sp.getZ(), 24, 0.3, 0.3, 0.3, 0.1);
-        w.playSound(null, sp.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.8f, 1.5f);
+        w.playSound(null, sp.blockPosition(), Sounds.HOLLOW_ROAR.get(), SoundSource.PLAYERS, 0.8f, Sounds.near(1.5f));
         refresh(sp);
         sync(sp);
         if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
@@ -431,7 +432,7 @@ public final class Kindred {
         }
         did(sp, Kin.HOLLOW, 1, near.size());
         Conjured.make(w, Conjured.Kind.RIPPLE, sp.position().add(0, 0.1, 0), 0, null, 14, (float) r, null).painted(Kin.HOLLOW.color, 0xFFFFFF, 1);
-        w.playSound(null, sp.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.8f, 1.35f - 0.2f * st);
+        w.playSound(null, sp.blockPosition(), Sounds.HOLLOW_ROAR.get(), SoundSource.PLAYERS, 0.8f, Sounds.near(1.35f - 0.2f * st));
         return true;
     }
 
@@ -440,7 +441,7 @@ public final class Kindred {
         did(sp, Kin.UNMASKED, 0, 1);
         ServerLevel w = sp.serverLevel();
         w.sendParticles(Spark.glow(Kin.UNMASKED.color, 3), sp.getX(), sp.getY() + 1, sp.getZ(), 70, 0.7, 1, 0.7, 0.14);
-        w.playSound(null, sp.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 2, 0.6f);
+        w.playSound(null, sp.blockPosition(), Sounds.MASK_ON.get(), SoundSource.PLAYERS, 1, 1);
         w.playSound(null, sp.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1, 1.4f);
         Foes.around(sp, sp.position(), 4).forEach(e -> e.knockback(1, sp.getX() - e.getX(), sp.getZ() - e.getZ()));
         refresh(sp);

@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Conjured;
 import com.ssbleach.fx.Spark;
 import com.ssbleach.palace.Palace;
@@ -149,7 +150,7 @@ public final class Murmur extends Fighter {
                 }
                 if (ticks == CLAW_HIT) {
                     getNavigation().stop();
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1.3f);
+                    playSound(Sounds.SLASH.get(), 1, Sounds.near(1.3f));
                     near(position().add(forward().scale(1.3 * big())), 1.5 * big()).forEach(e -> strike(e, 1, 0.4, 0.1));
                 }
                 if (ticks >= CLAW) {
@@ -188,7 +189,7 @@ public final class Murmur extends Fighter {
                 }
                 if (ticks == RUSH_GO) {
                     struck = false;
-                    playSound(SoundEvents.PHANTOM_SWOOP, 1.4f, 0.9f);
+                    playSound(Sounds.GALE.get(), 1.4f, Sounds.near(0.9f));
                 }
                 if (ticks >= RUSH_GO && ticks < RUSH_END) {
                     Vec3 f = forward().scale(0.72);

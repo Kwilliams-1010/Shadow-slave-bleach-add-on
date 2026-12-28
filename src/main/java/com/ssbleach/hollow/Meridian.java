@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ShadowSlaveApi;
 import com.shadowslavemod.lore.LoreBooks;
 import com.ssbleach.SsBleach;
@@ -106,7 +107,7 @@ public final class Meridian extends Fighter {
         getNavigation().stop();
         setDeltaMovement(way.x * speed, 0.12, way.z * speed);
         hasImpulse = true;
-        playSound(SoundEvents.PHANTOM_FLAP, 1.6f, 1.2f);
+        playSound(Sounds.GALE.get(), 1.6f, Sounds.near(1.2f));
         ((ServerLevel) level()).sendParticles(Spark.glow(ROSE, 1.8f), getX(), getY() + 1.4, getZ(), 12, 0.3, 0.8, 0.3, 0.02);
     }
 
@@ -237,7 +238,7 @@ public final class Meridian extends Fighter {
                     setDeltaMovement(f.x, getDeltaMovement().y, f.z);
                 }
                 if (ticks == BASH_HIT) {
-                    playSound(SoundEvents.SHIELD_BLOCK, 2, 0.6f);
+                    playSound(Sounds.CLASH.get(), 2, Sounds.near(0.6f));
                     near(position().add(forward().scale(1.6)), 2.1).forEach(e -> strike(e, 0.95f, 1.5, 0.35));
                 }
                 if (ticks >= BASH) {
@@ -301,7 +302,7 @@ public final class Meridian extends Fighter {
 
     /** The long shot. If the great lens is where it lands, it comes straight back into her eye. */
     private void shot(ServerLevel sl, Vec3 from) {
-        playSound(SoundEvents.WARDEN_SONIC_BOOM, 3, 1.5f);
+        playSound(Sounds.CERO.get(), 3, Sounds.near(1.5f));
         Vec3 lens = LongWatch.lens(sl), end = sl.clip(new ClipContext(from, from.add(aim.scale(48)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
         if (lens != null && end.multiply(1, 0, 1).distanceTo(lens.multiply(1, 0, 1)) < 1.5 && Math.abs(end.y - lens.y) < 3) {
             dazzle(sl, end);
@@ -354,7 +355,7 @@ public final class Meridian extends Fighter {
                 face(t.position(), 360);
             }
             sl.sendParticles(Spark.glow(ROSE, 3), getX(), getY() + 2, getZ(), 40, 0.5, 1.2, 0.5, 0.08);
-            playSound(SoundEvents.FIRECHARGE_USE, 2, 0.6f);
+            playSound(Sounds.FIRE.get(), 2, Sounds.near(0.6f));
             begin(Move.STALK);
         }
     }

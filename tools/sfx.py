@@ -71,6 +71,7 @@ def dusk(i): return norm(tail(mixd((norm(sweepring(1.0, 420, 90))[::1], 0, .6), 
 def moonlight(i): return norm(tail(mixd(*[(bell(n, 2.6, .5), k * .05, 1.6) for k, n in enumerate((('E5', 'B5', 'F#6'), ('D5', 'A5', 'E6'))[i])], (whoosh(.7, 2500, 9500, .3), 0, .22)), 2.6, .6, 8000))
 def blood(i): n = int(.6 * SR); return norm(mixd((lp(noise(n), 900) * np.exp(-T(.6) * 9) * (1 + .9 * np.sin(2 * np.pi * np.cumsum(38 - 20 * T(.6)) / SR)), 0, 2), (whoosh(.5, 250, 3300, .3), 0, .8), (boom(.6, 62, .3), .02, .6)))
 def stone(i): return norm(tail(mixd((boom(1.3, 40, 1.2), 0, 1.1), (crackle(1.0, 170, 150, 2200), .02, .9), (lp(noise(int(1.0 * SR)), 420) * np.exp(-T(1.0) * 5), 0, 1.4)), 1.0, .25, 2600))
+def blast(i): return norm(tail(mixd((boom(1.5, 44 - 6 * i, 1.1), 0, 1.2), (lp(noise(int(1.1 * SR)), 1300) * np.exp(-T(1.1) * 6), 0, .9), (crackle(.9, 120, 200, 5000), .02, .5)), 1.6, .35, 3000))
 def heartbeat(i): return norm(tail(mixd((boom(.45, 46, .15), 0, 1), (boom(.5, 40, .12), .24, .75)), 1.2, .3, 900))
 def gong(i): return norm(tail(mixd((bell('D3', 5), 0, 1), (bell('D2', 5), 0, .6), (taiko(1.8, 1.6), 0, .25)), 3.0, .5, 4200))
 def clock(i): return norm(mixd((tick(i == 1), 0, 1), (tick(i == 0), .02, .3)))
@@ -83,15 +84,16 @@ def level_up(i): return norm(tail(mixd(*[(box(n, 2), k * .09, .8) for k, n in en
 # name: how many, how far off it carries (16 is ordinary), what it says when it's heard
 S = {"slash": (4, 16, "Blade cuts the air"), "slash_heavy": (2, 24, "Heavy blade swings"), "cut": (3, 16, "Blade strikes"), "flash_step": (3, 20, "Flash Step"), "clash": (3, 20, "Blades meet"), "draw_steel": (1, 16, "Blade is drawn"), "shikai": (1, 32, "A blade is released"), "bankai": (1, 64, "Bankai"), "bankai_rise": (1, 48, "Power gathers"), "ultimate": (1, 80, "Something final begins"), "last_blow": (1, 96, "The last blow lands"), "wave": (2, 32, "A wave of force"), "cero_charge": (1, 40, "Something gathers light"), "cero": (1, 64, "A beam fires"),
  "hollow_voice": (4, 20, "Hollow growls"), "hollow_hurt": (3, 16, "Hollow is hurt"), "hollow_death": (2, 24, "Hollow falls apart"), "hollow_roar": (2, 48, "Hollow roars"), "giant_voice": (2, 48, "Something huge moans"), "winged_voice": (3, 28, "Winged Hollow shrieks"), "mask_crack": (2, 20, "A mask cracks"), "mask_on": (1, 28, "A mask forms"), "tear": (2, 32, "The sky tears"), "butterfly": (2, 16, "Butterfly's wings chime"),
- "fire": (2, 28, "Flames burst"), "ice": (2, 28, "Ice shatters"), "storm": (2, 48, "Lightning strikes"), "gale": (2, 28, "Wind howls"), "dusk": (2, 28, "Shadows fold"), "moonlight": (2, 28, "Moonlight rings"), "blood": (2, 24, "Blood splashes"), "stone": (2, 32, "Stone breaks"), "heartbeat": (1, 24, "A heart beats"), "gong": (1, 48, "A great bell sounds"), "clock": (2, 16, "A clock ticks"),
+ "fire": (2, 28, "Flames burst"), "ice": (2, 28, "Ice shatters"), "storm": (2, 48, "Lightning strikes"), "gale": (2, 28, "Wind howls"), "dusk": (2, 28, "Shadows fold"), "moonlight": (2, 28, "Moonlight rings"), "blood": (2, 24, "Blood splashes"), "stone": (2, 32, "Stone breaks"), "blast": (2, 48, "Something explodes"), "heartbeat": (1, 24, "A heart beats"), "gong": (1, 48, "A great bell sounds"), "clock": (2, 16, "A clock ticks"),
  "squad_bell": (1, 32, "Squad bell rings"), "alarm": (1, 48, "Alarm bell rings"), "promoted": (1, 16, "A promotion"), "mission_done": (1, 16, "Mission done"), "level_up": (1, 16, "Something grows")}
+LOUD = {'bankai', 'ultimate', 'last_blow', 'blast', 'storm', 'stone', 'cero', 'gong'}  # these come several at a time
 TEXT = {"subtitles.ssbleach." + k: v[2] for k, v in S.items()}
 if __name__ == '__main__':
     res = os.path.join(sys.argv[1], 'assets/ssbleach'); J = {}
     for k, (name, (n, far, _)) in enumerate(S.items()):
         L = []
         for i in range(n):
-            synth.seed(1000 + k * 10 + i); x = globals()[name](i); q = np.abs(x) > .0015; x = x[:np.nonzero(q)[0][-1] + 1]; m = min(len(x), 2000); x[-m:] *= np.linspace(1, 0, m); f = f"{name}{i + 1}" if n > 1 else name; write(os.path.join(res, 'sounds', f + '.ogg'), norm(hp(x, 30), .9), 5); L.append({"name": "ssbleach:" + f, **({"attenuation_distance": far} if far != 16 else {})})
+            synth.seed(1000 + k * 10 + i); x = globals()[name](i); q = np.abs(x) > .0015; x = x[:np.nonzero(q)[0][-1] + 1]; m = min(len(x), 2000); x[-m:] *= np.linspace(1, 0, m); f = f"{name}{i + 1}" if n > 1 else name; write(os.path.join(res, 'sounds', f + '.ogg'), norm(hp(x, 30), .62 if name in LOUD else .88), 5); L.append({"name": "ssbleach:" + f, **({"attenuation_distance": far} if far != 16 else {})})
         J[name] = {"subtitle": "subtitles.ssbleach." + name, "sounds": L}
         print(f"{name}: {len(x) / SR:.1f}s rms {np.sqrt((x ** 2).mean()):.2f}", end='; ', flush=True)
     for f in SONGS: J["music." + f.__name__] = {"sounds": [{"name": "ssbleach:music/" + f.__name__, "stream": True}]}

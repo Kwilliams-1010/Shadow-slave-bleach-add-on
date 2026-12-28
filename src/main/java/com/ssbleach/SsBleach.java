@@ -34,6 +34,7 @@ public final class SsBleach {
         ModFeatures.FEATURES.register(bus);
         ModEntities.init(bus);
         Spark.TYPES.register(bus);
+        com.ssbleach.fx.Sounds.register(bus);
         Captains.EFFECTS.register(bus);
         ModItems.ITEMS.register(bus);
         ModItems.TABS.register(bus);

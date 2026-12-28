@@ -1,5 +1,6 @@
 package com.ssbleach.zanpakuto;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.SsBleach;
 import com.ssbleach.hueco.HuecoMundo;
 import com.ssbleach.net.Net;
@@ -16,7 +17,6 @@ import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -86,7 +86,7 @@ public final class ZanpakutoEvents {
         if (r != Rarity.STEADY) {
             sp.sendSystemMessage(Component.translatable(r.key() + ".born").withStyle(s -> s.withColor(r.color)));
         }
-        sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 1f, 0.7f);
+        sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.DRAW_STEEL.get(), SoundSource.PLAYERS, 1, 1);
     }
 
     private static void give(ServerPlayer sp, Zanpakuto z, int serial) {

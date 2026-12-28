@@ -1,5 +1,6 @@
 package com.ssbleach.item;
 
+import com.ssbleach.fx.Sounds;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
@@ -73,7 +74,7 @@ public final class Deadweight extends Item {
         ServerLevel sl = sp.serverLevel();
         Vec3 dir = sp.getLookAngle(), from = sp.getEyePosition().add(dir.scale(0.6)).add(0, -0.3, 0);
         float damage = 8 * Power.scale(sp);
-        sl.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.4f, 0.6f);
+        sl.playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.WAVE.get(), SoundSource.PLAYERS, 1.4f, Sounds.near(0.6f));
         Conjured chain = Conjured.make(sl, Conjured.Kind.CHAIN, from, 0, sp, 60, 0.11f, null).painted(0xFFFFFF, 0, 1);
         Conjured.make(sl, Conjured.Kind.SINKER, from.add(0, -0.3, 0), 0, sp, 60, 0.42f, k -> {
             Vec3 hand = sp.getEyePosition().add(sp.getLookAngle().yRot(-0.5f).scale(0.6)).add(0, -0.45, 0), at = k.position(), to = at.add(dir.scale(SPEED));

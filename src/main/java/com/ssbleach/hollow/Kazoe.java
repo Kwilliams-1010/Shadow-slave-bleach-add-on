@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ShadowSlaveApi;
 import com.shadowslavemod.lore.LoreBooks;
 import com.ssbleach.SsBleach;
@@ -137,7 +138,7 @@ public final class Kazoe extends Fighter {
             second = true;
             countRest = Math.min(countRest, 20);
             tell("entity.ssbleach.kazoe.second");
-            playSound(SoundEvents.BELL_BLOCK, 4, 0.5f);
+            playSound(Sounds.GONG.get(), 4, Sounds.near(0.5f));
         }
         alone = t == null || !t.isAlive() || horizontal(t) > 90 ? alone + 1 : 0;
         if (alone > 500) {
@@ -157,7 +158,7 @@ public final class Kazoe extends Fighter {
                     drift(null, 0, 0.5);
                 }
                 if (ticks == SLASH_ONE || ticks == SLASH_TWO) {
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2, 0.8f);
+                    playSound(Sounds.SLASH_HEAVY.get(), 2, Sounds.near(0.8f));
                     Vec3 f = forward();
                     near(position().add(f.scale(1.6)), 2.7).stream().filter(e -> Math.abs(e.getY() - getY()) < 3.4).forEach(e -> strike(e, ticks == SLASH_ONE ? 0.8f : 1, 0.5, 0.18));
                     int turn = ticks == SLASH_ONE ? 1 : -1;
@@ -262,11 +263,11 @@ public final class Kazoe extends Fighter {
             turned = true;
             broke = 0;
             tell("entity.ssbleach.kazoe.turns");
-            playSound(SoundEvents.BELL_RESONATE, 4, 1.4f);
+            playSound(Sounds.GONG.get(), 4, Sounds.near(1.4f));
             go(Move.TURN);
         } else if (countRest <= 0) {
             tell("entity.ssbleach.kazoe.counts");
-            playSound(SoundEvents.BELL_BLOCK, 4, 0.7f);
+            playSound(Sounds.GONG.get(), 4, Sounds.near(0.7f));
             go(Move.COUNT);
         } else if (far < 4 && slashRest <= 0) {
             go(Move.SLASH);
@@ -315,7 +316,7 @@ public final class Kazoe extends Fighter {
             if (fly[0] == null) {
                 fly[0] = t == null ? forward() : t.getBoundingBox().getCenter().add(t.getDeltaMovement().multiply(6, 0, 6)).subtract(k.position()).normalize();
                 k.point(fly[0], 1);
-                sl.playSound(null, k.blockPosition(), SoundEvents.TRIDENT_THROW, getSoundSource(), 1.4f, 1.3f);
+                sl.playSound(null, k.blockPosition(), Sounds.WAVE.get(), getSoundSource(), 1.4f, Sounds.near(1.3f));
             }
             Vec3 at = k.position(), to = at.add(fly[0].scale(1.7));
             HitResult wall = sl.clip(new ClipContext(at, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, k));
@@ -416,8 +417,8 @@ public final class Kazoe extends Fighter {
         Conjured.make(sl, Conjured.Kind.RIPPLE, floor.add(0, 0.05, 0), 0, this, 14, 16, null).painted(WHITE, 0, 0);
         sl.sendParticles(Spark.glow(GOLD, 6), from.x, from.y, from.z, 60, 0.8, 0.8, 0.8, 0.5);
         sl.sendParticles(Spark.glow(0xFFFFFF, 4), from.x, from.y, from.z, 30, 0.4, 0.4, 0.4, 0.4);
-        playSound(SoundEvents.WARDEN_SONIC_BOOM, 6, 0.6f);
-        playSound(SoundEvents.BELL_BLOCK, 6, 0.5f);
+        playSound(Sounds.CERO.get(), 6, Sounds.near(0.6f));
+        playSound(Sounds.GONG.get(), 6, Sounds.near(0.5f));
         here(sl).forEach(p -> p.displayClientMessage(Component.translatable("entity.ssbleach.kazoe.zero"), true));
         for (LivingEntity e : near(position(), REACH)) {
             Vec3 mid = e.getBoundingBox().getCenter();

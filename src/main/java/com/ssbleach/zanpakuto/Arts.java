@@ -1,5 +1,6 @@
 package com.ssbleach.zanpakuto;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.SsBleach;
@@ -275,7 +276,7 @@ public final class Arts {
                         for (int i = 0; i < 3; i++) {
                             Conjured.make(w, Conjured.Kind.FLAMES, p, i * 60, null, 72, (float) r, null).painted(z.color(), 0xFFFFFF, 2.4f * (float) size);
                         }
-                        sound(w, p, SoundEvents.FIRECHARGE_USE, 1.4f, 0.6f);
+                        sound(w, p, Sounds.FIRE.get(), 1.4f, Sounds.near(0.6f));
                         strike(sp, z, Foes.around(sp, p, r), 8 * power);
                     } else if (t > 10 && t % 10 == 0) {
                         strike(sp, z, Foes.around(sp, p, r), 1.5f * power);
@@ -295,7 +296,7 @@ public final class Arts {
                     }
                     last[0] = p;
                     show(sp, z, p, 46 - t, (0.5 + 0.055 * t) * size);
-                    sound(w, p, SoundEvents.GLASS_BREAK, 0.7f, 0.8f + 0.05f * t);
+                    sound(w, p, Sounds.ICE.get(), 0.7f, Sounds.near(0.8f + 0.05f * t));
                     List<LivingEntity> hit = Foes.around(sp, p, 1.5 * size).stream().filter(e -> met.add(e.getUUID())).toList();
                     strike(sp, z, hit, 9 * power);
                     hit.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 5), sp));
@@ -319,7 +320,7 @@ public final class Arts {
                 Vec3 way = flat(sp.getLookAngle());
                 Vec3[] at = {sp.position().add(way.scale(1.5))};
                 Conjured c = show(sp, z, Element.WIND.ordinal(), Conjured.SPIN, at[0], 52, 1.15 * size);
-                sound(w, at[0], SoundEvents.ELYTRA_FLYING, 0.7f, 1.4f);
+                sound(w, at[0], Sounds.GALE.get(), 0.7f, Sounds.near(1.4f));
                 Ongoing.start(sp, name, t -> {
                     Vec3 p = floor(w, at[0].add(way.scale(0.36)), 3);
                     if (p.y - at[0].y < 1.6) {
@@ -358,7 +359,7 @@ public final class Arts {
                 }
                 dust(sp, z, was.add(0, 1, 0), 30, 0.4, 3);
                 show(sp, z, floor(w, e.position(), 6), 24, Math.max(0.7, e.getBbWidth() * 0.8) * size);
-                sound(w, sp.position(), SoundEvents.ENDERMAN_TELEPORT, 0.8f, 0.6f);
+                sound(w, sp.position(), Sounds.DUSK.get(), 0.8f, Sounds.near(0.6f));
                 strike(sp, z, List.of(e), 13 * power);
             }
             case MOON -> { // Ebb and Flow: it goes out, and it comes back
@@ -382,7 +383,7 @@ public final class Arts {
                     c.setPos(at[0]);
                     strike(sp, z, Foes.around(sp, at[0].add(0, -0.8, 0), 1.9 * size).stream().filter(e -> (turned[0] ? back : out).add(e.getUUID())).toList(), 6.5f * power);
                     if (t % 5 == 0) {
-                        sound(w, at[0], SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
+                        sound(w, at[0], Sounds.SLASH.get(), 0.7f, Sounds.near(1.5f));
                     }
                     return t < 38;
                 }, c::finish);
@@ -397,7 +398,7 @@ public final class Arts {
                     show(sp, z, floor(w, sp.position().add(Math.cos(a) * d, 0, Math.sin(a) * d), 4), 34 + rnd.nextInt(8), (0.75 + rnd.nextDouble() * 0.35) * size);
                 }
                 who.stream().limit(6).forEach(e -> show(sp, z, floor(w, e.position(), 4), 40, 0.8 * size));
-                sound(w, sp.position(), SoundEvents.SWEET_BERRY_BUSH_BREAK, 1.5f, 0.5f);
+                sound(w, sp.position(), Sounds.BLOOD.get(), 1.5f, Sounds.near(0.5f));
                 sp.heal(Math.min(10, strike(sp, z, who, 10 * power) * 0.25f));
             }
             case STONE -> { // Standing Stones: a wall first, and then not
@@ -407,7 +408,7 @@ public final class Arts {
                     double a = i * Math.PI / 3 + 0.3;
                     show(sp, z, floor(w, mid.add(Math.cos(a) * r, 0, Math.sin(a) * r), 4), 70, 0.62 * size);
                 }
-                sound(w, mid, SoundEvents.DEEPSLATE_BREAK, 1.6f, 0.5f);
+                sound(w, mid, Sounds.STONE.get(), 1.6f, Sounds.near(0.5f));
                 sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 70, 1));
                 sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, size > 1 ? 2 : 1));
                 Ongoing.start(sp, name, t -> {
@@ -416,7 +417,7 @@ public final class Arts {
                     }
                     if (t == 60) {
                         ripple(sp, z, mid, 6 * size);
-                        sound(w, mid, SoundEvents.GENERIC_EXPLODE, 0.9f, 0.7f);
+                        sound(w, mid, Sounds.BLAST.get(), 0.9f, Sounds.near(0.7f));
                         List<LivingEntity> who = Foes.around(sp, mid, 6 * size);
                         strike(sp, z, who, 10 * power);
                         who.forEach(e -> shove(e, flat(e.position().subtract(mid)).scale(0.9).add(0, 0.4, 0)));
@@ -439,7 +440,7 @@ public final class Arts {
         Vec3 p = floor(sp.serverLevel(), e.position(), 8);
         show(sp, z, Element.STORM.ordinal(), Conjured.STRIKE, p, 11, 1.25 * size);
         dust(sp, z, p.add(0, 0.6, 0), 18, 0.6, 2.2f);
-        sound(sp.serverLevel(), p, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.3f);
+        sound(sp.serverLevel(), p, Sounds.STORM.get(), 0.8f, Sounds.near(1.3f));
         if (e.isAlive()) {
             strike(sp, z, List.of(e), damage);
         }
@@ -456,13 +457,13 @@ public final class Arts {
                 for (int m = -1; m <= 1; m += 2) {
                     SlashWaves.launch(new SlashWave(sp, sp.getLookAngle().yRot((float) Math.toRadians(7 * m)), new SlashWave.Shape(1.7, 18 * size, 1.4 * size, 1), 8 * power, z.color(), 0xFFFFFF, e -> Release.touch(sp, e, z)));
                 }
-                sound(w, sp.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.7f);
+                sound(w, sp.position(), Sounds.SLASH_HEAVY.get(), 1.2f, Sounds.near(0.7f));
             }
             case "FANG_1" -> { // Full Circle
                 double r = 5.5 * size;
                 Set<UUID> met = new HashSet<>();
                 float yaw = sp.getYRot();
-                sound(w, sp.position(), SoundEvents.TRIDENT_RIPTIDE_1, 1, 1.2f);
+                sound(w, sp.position(), Sounds.WAVE.get(), 1, Sounds.near(1.2f));
                 Ongoing.start(sp, name, t -> {
                     for (int i = 0; i < 6; i++) { // round once, from the right
                         Vec3 d = Vec3.directionFromRotation(0, yaw + 90 - (t * 6 + i) * 360f / 54);
@@ -493,7 +494,7 @@ public final class Arts {
                     Vec3 d = way.yRot((float) Math.toRadians(24 * m));
                     show(sp, z, Element.WIND.ordinal(), Conjured.SPIN, sp.position().add(d.scale(1.5)), 16, 0.7 * size).setDeltaMovement(d.scale(0.6 * size));
                 }
-                sound(w, sp.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.2f, 1.1f);
+                sound(w, sp.position(), Sounds.GALE.get(), 1.2f, Sounds.near(1.1f));
             }
             case "BLOOM_1" -> { // Thrown Ring
                 LivingEntity first = target(sp, 20);
@@ -519,7 +520,7 @@ public final class Arts {
                         }
                         met.add(to[0].getUUID());
                         strike(sp, z, List.of(to[0]), 8 * power);
-                        sound(w, at[0], SoundEvents.TRIDENT_HIT, 0.9f, 1.4f);
+                        sound(w, at[0], Sounds.CUT.get(), 0.9f, Sounds.near(1.4f));
                         to[0] = met.size() >= (size > 1 ? 8 : 5) ? null : Foes.around(sp, at[0], 9).stream().filter(e -> !met.contains(e.getUUID())).min(Comparator.comparingDouble(e -> e.distanceToSqr(at[0]))).orElse(null);
                     } else if (to[0] != null && !to[0].isAlive()) {
                         to[0] = null;
@@ -543,7 +544,7 @@ public final class Arts {
                                 dust(sp, z, was.lerp(sp.position().add(0, 1, 0), i / 10.0), 1, 0.08, 2);
                             }
                             sp.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-                            sound(w, sp.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1.6f);
+                            sound(w, sp.position(), Sounds.SLASH.get(), 1, Sounds.near(1.6f));
                             strike(sp, z, List.of(e), 9 * power);
                         }
                     }
@@ -572,7 +573,7 @@ public final class Arts {
             case "WARD_0" -> { // Closed Gate
                 GATES.add(sp.getUUID());
                 Conjured c = show(sp, z, RING, Conjured.STRIKE, sp.position(), 80, 0.95);
-                sound(w, sp.position(), SoundEvents.SHIELD_BLOCK, 1.2f, 0.6f);
+                sound(w, sp.position(), Sounds.CLASH.get(), 1.2f, Sounds.near(0.6f));
                 Ongoing.start(sp, name, t -> {
                     Vec3 d = Vec3.directionFromRotation(0, sp.getYRot());
                     c.setPos(sp.position().add(d.scale(1.1)).add(0, 0.05, 0));
@@ -604,7 +605,7 @@ public final class Arts {
                         double a = i * Math.PI * 2 / 7;
                         show(sp, z, Element.STONE.ordinal(), Conjured.RISE, floor(w, p.add(Math.cos(a) * r * 0.62, 0, Math.sin(a) * r * 0.62), 4), 30, 0.55 * size);
                     }
-                    sound(w, p, SoundEvents.GENERIC_EXPLODE, 1.1f, 0.6f);
+                    sound(w, p, Sounds.BLAST.get(), 1.1f, Sounds.near(0.6f));
                     List<LivingEntity> who = Foes.around(sp, p, r);
                     strike(sp, z, who, 12 * power);
                     who.forEach(e -> {
@@ -639,14 +640,14 @@ public final class Arts {
                         sp.hurtMarked = true;
                         strike(sp, z, List.of(e), 13 * power);
                         ripple(sp, z, e.position(), 2.6);
-                        sound(w, e.position(), SoundEvents.TRIDENT_HIT, 1.1f, 0.7f);
+                        sound(w, e.position(), Sounds.CUT.get(), 1.1f, Sounds.near(0.7f));
                         return false;
                     }
                     return t < 26;
                 }, () -> { });
             }
             case "LASH_1" -> { // Long Arm: three times across, further each time
-                sound(w, sp.position(), SoundEvents.TRIDENT_RIPTIDE_1, 0.8f, 1.5f);
+                sound(w, sp.position(), Sounds.WAVE.get(), 0.8f, Sounds.near(1.5f));
                 Ongoing.start(sp, name, t -> {
                     if (t % 6 == 0) {
                         double r = (6 + t / 6 * 2) * size;
@@ -659,7 +660,7 @@ public final class Arts {
                             }
                         }
                         strike(sp, z, front(sp, r, 62), 5 * power);
-                        sound(w, sp.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.1f, 0.8f + t * 0.03f);
+                        sound(w, sp.position(), Sounds.SLASH.get(), 1.1f, Sounds.near(0.8f + t * 0.03f));
                     }
                     return t < 12;
                 }, () -> { });
@@ -689,7 +690,7 @@ public final class Arts {
             case "ECHO_0" -> { // Said Twice
                 TWICE.put(sp.getUUID(), sp.tickCount + (size > 1 ? 200 : 140));
                 ripple(sp, z, sp.position(), 2);
-                sound(w, sp.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, 1.2f);
+                sound(w, sp.position(), Sounds.MOONLIGHT.get(), 1.4f, Sounds.near(1.2f));
             }
             case "ECHO_1" -> { // Trading Places
                 LivingEntity e = target(sp, 20);
@@ -706,7 +707,7 @@ public final class Arts {
                 sp.connection.teleport(theirs.x, theirs.y, theirs.z, sp.getYRot() + 180, sp.getXRot());
                 sp.resetFallDistance();
                 Conjured.streak(w, mine, theirs, z.color(), 0xFFFFFF);
-                sound(w, theirs, SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.2f);
+                sound(w, theirs, Sounds.DUSK.get(), 0.9f, Sounds.near(1.2f));
                 Ongoing.start(sp, name, t -> {
                     if (t == 5) { // what you left where you were
                         double r = 3.4 * size;
@@ -731,7 +732,7 @@ public final class Arts {
                         List<LivingEntity> who = Foes.around(sp, p, r).stream().filter(e -> e.position().distanceTo(p) + e.getBbWidth() >= in - 0.6).toList();
                         strike(sp, z, who, 7.5f * power);
                         who.forEach(e -> shove(e, new Vec3(0, 0.4, 0)));
-                        sound(w, p, SoundEvents.GENERIC_EXPLODE, 0.8f, 0.9f - t * 0.02f);
+                        sound(w, p, Sounds.BLAST.get(), 0.8f, Sounds.near(0.9f - t * 0.02f));
                     }
                     return t < 14;
                 }, () -> { });
@@ -753,7 +754,7 @@ public final class Arts {
                         List<LivingEntity> hit = Foes.around(sp, p, 1.7 * size).stream().filter(e -> met.add(e.getUUID())).toList();
                         strike(sp, z, hit, 13 * power);
                         hit.forEach(e -> shove(e, new Vec3(0, 0.75, 0)));
-                        sound(w, p, SoundEvents.DEEPSLATE_BREAK, 1.1f, 0.6f);
+                        sound(w, p, Sounds.STONE.get(), 1.1f, Sounds.near(0.6f));
                     }
                     return t < 5 * size;
                 }, () -> { });
@@ -796,7 +797,7 @@ public final class Arts {
                                 w.sendParticles(Spark.glow(z.color(), 1.3f), p.x, p.y, p.z, 1, 0, 0, 0, 0);
                             }
                         }
-                        sound(w, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1, end ? 0.7f : 1.4f);
+                        sound(w, c, Sounds.SLASH.get(), 1, Sounds.near(end ? 0.7f : 1.4f));
                     }
                     return t < 12;
                 }, () -> { });
@@ -820,7 +821,7 @@ public final class Arts {
             if (flat(to).dot(Vec3.directionFromRotation(0, sp.getYRot())) > 0.1) {
                 float all = e.getAmount();
                 e.setAmount(all * 0.2f);
-                sound(sp.serverLevel(), sp.position(), SoundEvents.SHIELD_BLOCK, 1, 0.8f);
+                sound(sp.serverLevel(), sp.position(), Sounds.CLASH.get(), 1, Sounds.near(0.8f));
                 if (e.getSource().getEntity() instanceof LivingEntity by && by != sp && Foes.is(sp, by) && !e.getSource().is(net.minecraft.world.damagesource.DamageTypes.THORNS)) {
                     by.hurt(sp.damageSources().thorns(sp), all * 0.4f);
                 }
@@ -857,7 +858,7 @@ public final class Arts {
                             who.invulnerableTime = 0;
                             who.hurt(sp.damageSources().indirectMagic(sp, sp), again);
                             dust(sp, z, who.getBoundingBox().getCenter(), 12, 0.4, 2);
-                            sound(sp.serverLevel(), who.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.7f);
+                            sound(sp.serverLevel(), who.position(), Sounds.SLASH.get(), 0.8f, Sounds.near(1.7f));
                         }
                         return t < 6;
                     }, () -> { });
@@ -899,12 +900,12 @@ public final class Arts {
         switch (z.element()) {
             case FLAME -> {
                 strike(sp, z, Foes.around(sp, e.position(), 2.6), 4 * power);
-                sound(w, p, SoundEvents.FIRECHARGE_USE, 0.8f, 1.2f);
+                sound(w, p, Sounds.FIRE.get(), 0.8f, Sounds.near(1.2f));
             }
             case ICE -> {
                 strike(sp, z, List.of(e), 3 * power);
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 6), sp);
-                sound(w, p, SoundEvents.GLASS_BREAK, 0.9f, 1.3f);
+                sound(w, p, Sounds.ICE.get(), 0.9f, Sounds.near(1.3f));
             }
             case WIND -> {
                 show(sp, z, Element.WIND.ordinal(), Conjured.SPIN, p, 18, small * 1.2);
@@ -914,7 +915,7 @@ public final class Arts {
             }
             case SHADOW -> {
                 strike(sp, z, List.of(e), 6 * power); // the same cut again, from its own shadow
-                sound(w, p, SoundEvents.PLAYER_ATTACK_CRIT, 1, 0.5f);
+                sound(w, p, Sounds.BLOOD.get(), 1, Sounds.near(0.5f));
             }
             case MOON -> {
                 show(sp, z, Element.MOON.ordinal(), Conjured.FALL, p, 16, small);
@@ -926,7 +927,7 @@ public final class Arts {
                 strike(sp, z, List.of(e), 3 * power);
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1), sp);
                 sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120, 0));
-                sound(w, p, SoundEvents.DEEPSLATE_BREAK, 1.2f, 0.7f);
+                sound(w, p, Sounds.STONE.get(), 1.2f, Sounds.near(0.7f));
             }
             default -> { }
         }
@@ -978,7 +979,7 @@ public final class Arts {
                         Conjured.make(w, Conjured.Kind.FLAMES, p, (float) Math.toDegrees(a) + 90, null, 60 - 12 * k, 1.5f + 0.4f * k, null).painted(z.color(), 0xFFFFFF, 1.5f + 0.7f * k);
                     }
                     Conjured.make(w, Conjured.Kind.TREMOR, mid.add(0, 0.05, 0), 0, null, 14, (float) r + 2, null).painted(z.color(), 0xFFFFFF, (float) r + 2);
-                    sound(w, mid, SoundEvents.FIRECHARGE_USE, 2, 0.5f);
+                    sound(w, mid, Sounds.FIRE.get(), 2, Sounds.near(0.5f));
                     strike(sp, z, Foes.around(sp, mid, r + 2), 11 * power);
                 } else if (t > 30 && t % 8 == 0) {
                     strike(sp, z, Foes.around(sp, mid, 12), 2 * power);
@@ -1000,12 +1001,12 @@ public final class Arts {
                             double a = rnd.nextDouble() * Math.PI * 2, d = 5 + rnd.nextDouble() * 8;
                             show(sp, z, floor(w, mid.add(Math.cos(a) * d, 0, Math.sin(a) * d), 6), 48, 0.9 + rnd.nextDouble() * 0.9);
                         }
-                        sound(w, mid, SoundEvents.PLAYER_HURT_FREEZE, 2, 0.5f);
+                        sound(w, mid, Sounds.ICE.get(), 2, Sounds.near(0.5f));
                     }
                     if (t == 46) {
                         held.removeIf(e -> !e.isAlive());
                         held.forEach(e -> w.sendParticles(Spark.flake(pale(z), 2), e.getX(), e.getY(0.5), e.getZ(), 40, 0.6, 0.9, 0.6, 0.15));
-                        sound(w, mid, SoundEvents.GLASS_BREAK, 2, 0.5f);
+                        sound(w, mid, Sounds.ICE.get(), 2, Sounds.near(0.5f));
                         strike(sp, z, held, 32 * power);
                     }
                     return t < 50;
@@ -1020,7 +1021,7 @@ public final class Arts {
                     double a = rnd.nextDouble() * Math.PI * 2, d = 4 + rnd.nextDouble() * 12;
                     show(sp, z, Element.STORM.ordinal(), Conjured.STRIKE, floor(w, sp.position().add(Math.cos(a) * d, 0, Math.sin(a) * d), 8), 10, 1.5);
                     if (t % 12 == 0) {
-                        sound(w, sp.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 1.4f, 1);
+                        sound(w, sp.position(), Sounds.STORM.get(), 1.4f, Sounds.near(1));
                     }
                 }
                 return t < 72;
@@ -1043,7 +1044,7 @@ public final class Arts {
                     }
                     if (t % 8 == 4) {
                         strike(sp, z, who, 3 * power);
-                        sound(w, sp.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.2f, 0.8f);
+                        sound(w, sp.position(), Sounds.GALE.get(), 1.2f, Sounds.near(0.8f));
                     }
                     if (t == 74) {
                         strike(sp, z, who, 12 * power);
@@ -1060,12 +1061,12 @@ public final class Arts {
                     if (t == 2) {
                         Foes.around(sp, mid, 15).forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0), sp));
                         w.sendParticles(Spark.glow(0x08060E, 4), mid.x, mid.y + 1.5, mid.z, 260, 6, 1.6, 6, 0.01);
-                        sound(w, mid, SoundEvents.WARDEN_HEARTBEAT, 2, 0.6f);
+                        sound(w, mid, Sounds.HEARTBEAT.get(), 2, Sounds.near(0.6f));
                     }
                     if (t == 14 || t == 26 || t == 38) { // three times each, and never from where they're looking
                         List<LivingEntity> who = Foes.around(sp, mid, 15);
                         who.forEach(e -> show(sp, z, floor(w, e.position(), 6), 15, Mth.clamp(e.getBbWidth() * 0.9, 0.7, 2.6)));
-                        sound(w, mid, SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.4f);
+                        sound(w, mid, Sounds.BLOOD.get(), 1.6f, Sounds.near(0.4f));
                         strike(sp, z, who, 12 * power);
                     }
                     return t < 44;
@@ -1079,8 +1080,8 @@ public final class Arts {
                     if (t == 34) {
                         ripple(sp, z, p, 11);
                         dust(sp, z, p.add(0, 1, 0), 120, 4, 3);
-                        sound(w, p, SoundEvents.GENERIC_EXPLODE, 2, 0.5f);
-                        sound(w, p, SoundEvents.AMETHYST_BLOCK_RESONATE, 2, 0.5f);
+                        sound(w, p, Sounds.BLAST.get(), 2, Sounds.near(0.5f));
+                        sound(w, p, Sounds.MOONLIGHT.get(), 2, Sounds.near(0.5f));
                         strike(sp, z, Foes.around(sp, p, 9), 34 * power);
                         sp.heal(sp.getMaxHealth() * 0.3f);
                     }
@@ -1099,7 +1100,7 @@ public final class Arts {
                             double a = i * Math.PI * 2 / n + t;
                             show(sp, z, floor(w, mid.add(Math.cos(a) * r, 0, Math.sin(a) * r), 6), 50 - t / 2, 0.6 + 0.08 * (t / 7) + rnd.nextDouble() * 0.35);
                         }
-                        sound(w, mid, SoundEvents.SWEET_BERRY_BUSH_BREAK, 2, 0.4f);
+                        sound(w, mid, Sounds.BLOOD.get(), 2, Sounds.near(0.4f));
                         List<LivingEntity> who = Foes.around(sp, mid, r + 1.4);
                         float took = strike(sp, z, who.stream().filter(e -> met.add(e.getUUID())).toList(), 22 * power) + strike(sp, z, who, 2.5f * power);
                         float back = Math.min(20 - healed[0], took * 0.2f);
@@ -1121,7 +1122,7 @@ public final class Arts {
                             show(sp, z, floor(w, p.add(Math.cos(a) * 6, 0, Math.sin(a) * 6), 6), 46, 1.2);
                         }
                         show(sp, z, p, 46, 2.6);
-                        sound(w, p, SoundEvents.GENERIC_EXPLODE, 2, 0.4f);
+                        sound(w, p, Sounds.BLAST.get(), 2, Sounds.near(0.4f));
                         List<LivingEntity> who = Foes.around(sp, p, 8.5);
                         strike(sp, z, who, 34 * power);
                         who.forEach(e -> {
@@ -1149,7 +1150,7 @@ public final class Arts {
                 String what = i == 1 ? elementKey(z) : i == 2 ? weaponKey(s, z) : lastKey(z);
                 sp.sendSystemMessage(Component.translatable("art.ssbleach.learned." + i, Component.literal(z.name()).withStyle(c -> c.withColor(z.color())), Component.translatable(what).withStyle(c -> c.withColor(z.color())), key));
             }
-            sp.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 1);
+            sp.playNotifySound(Sounds.MOONLIGHT.get(), SoundSource.PLAYERS, 1.5f, Sounds.near(1));
         }
     }
 

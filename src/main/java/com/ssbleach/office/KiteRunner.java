@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.combat.SlashWave;
@@ -39,7 +40,7 @@ final class KiteRunner extends Calling {
                 sp.setDeltaMovement(f.x * 1.15, 1.15, f.z * 1.15);
                 sp.hurtMarked = true;
                 give(sp, MobEffects.SLOW_FALLING, 70, 0);
-                sound(sp, sp.position(), SoundEvents.ENDER_DRAGON_FLAP, 1, 1.4f);
+                sound(sp, sp.position(), Sounds.GALE.get(), 1, Sounds.near(1.4f));
                 lasting(sp, "kite", t -> {
                     k.setPos(sp.position().add(0, 2.4, 0));
                     return t < 58 && !(t > 12 && sp.onGround());
@@ -80,7 +81,7 @@ final class KiteRunner extends Calling {
                     hit.forEach(e -> met.put(e.getUUID(), t));
                     strike(sp, hit, 4.6f);
                     if (t % 5 == 0) {
-                        sound(sp, at[0], SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.7f);
+                        sound(sp, at[0], Sounds.SLASH.get(), 0.7f, Sounds.near(1.7f));
                     }
                     return true;
                 });
@@ -92,7 +93,7 @@ final class KiteRunner extends Calling {
                 for (int i = 0; i < 6; i++) {
                     show(sp, KITE, Conjured.SPIN, round(mid, i * Math.PI / 3, 6).add(0, 3 + i % 3, 0), 60, 1.1);
                 }
-                sound(sp, mid, SoundEvents.ELYTRA_FLYING, 1.2f, 1.2f);
+                sound(sp, mid, Sounds.GALE.get(), 1.2f, Sounds.near(1.2f));
                 lasting(sp, "wind", t -> {
                     if (t < 26) {
                         who.forEach(e -> {
@@ -110,7 +111,7 @@ final class KiteRunner extends Calling {
                     }
                     if (t == 44) {
                         ripple(sp, mid, 13);
-                        sound(sp, mid, SoundEvents.GENERIC_EXPLODE, 1.6f, 0.9f);
+                        sound(sp, mid, Sounds.BLAST.get(), 1.6f, Sounds.near(0.9f));
                         who.forEach(e -> dust(sp, e.position(), 16, 0.8, 2.4f));
                         strike(sp, who, 27);
                     }

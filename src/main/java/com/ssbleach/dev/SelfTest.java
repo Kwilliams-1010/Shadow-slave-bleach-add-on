@@ -193,6 +193,7 @@ public final class SelfTest {
         });
         if (Boolean.getBoolean("ssbleach.squads")) {
             SquadTest.plan();
+            SquadTest.fallen();
             return;
         }
         // Getsuga: full charge, pierces, misses what is out of its path
@@ -439,6 +440,7 @@ public final class SelfTest {
         palace(server);
         offices();
         SquadTest.plan();
+        SquadTest.fallen();
         ladder();
         rare();
         kinds();

@@ -1,5 +1,6 @@
 package com.ssbleach.captain;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.ability.AbilityContext;
 import com.shadowslavemod.api.ability.AbilityDefinition;
@@ -216,11 +217,11 @@ public final class Byakuya {
                 }
                 Captains.burst(level, Spark.glow(BLUE, 5), to, 70, 1.2, 0.12);
                 Captains.burst(level, Spark.glow(0xF2FBFF, 3), to, 34, 0.7, 0.16);
-                Captains.sound(sp, to, SoundEvents.GENERIC_EXPLODE, 1.2f, 1.3f);
+                Captains.sound(sp, to, Sounds.BLAST.get(), 1.2f, Sounds.near(1.3f));
             }
             return !stop;
         }, () -> { });
-        Captains.sound(sp, sp.position(), SoundEvents.BLAZE_SHOOT, 1.2f, 0.8f);
+        Captains.sound(sp, sp.position(), Sounds.FIRE.get(), 1.2f, Sounds.near(0.8f));
         sp.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         return true;
     }
@@ -258,7 +259,7 @@ public final class Byakuya {
                     level.sendParticles(Spark.glow(i % 2 == 0 ? PALE : PINK, 1.8f), p.x + Math.cos(a) * k * SENKEI_RADIUS, p.y + k * 0.4, p.z + Math.sin(a) * k * SENKEI_RADIUS, 1, 0.02, 0.02, 0.02, 0);
                 }
                 level.sendParticles(Spark.petal(PINK, 1.6f), p.x, p.y, p.z, 14, 0.3, 0.4, 0.3, 0.1);
-                Captains.sound(sp, p, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1.4f);
+                Captains.sound(sp, p, Sounds.SLASH.get(), 1, Sounds.near(1.4f));
             }
             return true;
         }, ring::finish);
@@ -286,7 +287,7 @@ public final class Byakuya {
             }
         }
         level.sendParticles(Spark.petal(PINK, 1.8f), sp.getX(), sp.getY() + 1.2, sp.getZ(), 120, 2.4, 1.2, 2.4, 0.16);
-        Captains.sound(sp, sp.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 1.2f);
+        Captains.sound(sp, sp.position(), Sounds.BANKAI.get(), 1.2f, 1.2f);
         Captains.title(sp, "senbonzakura_kageyoshi");
     }
 

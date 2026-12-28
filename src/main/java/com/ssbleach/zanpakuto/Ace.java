@@ -1,5 +1,6 @@
 package com.ssbleach.zanpakuto;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.soul.PlayerSoulApi;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.SsBleach;
@@ -187,8 +188,7 @@ public final class Ace {
         Conjured aura = Conjured.make(w, Conjured.Kind.AURA, sp.position(), 0, sp, ticks + MEALS, 1, null).painted(color, 0xFFFFFF, k.ordinal());
         Conjured.seal(w, sp.position(), 9, z == null ? 8 : z.element().ordinal(), color, 0xFFFFFF, 9, 60);
         w.sendParticles(Spark.glow(color, 3), sp.getX(), sp.getY() + 1, sp.getZ(), 140, 1.2, 1.6, 1.2, 0.2);
-        sound(sp, sp.position(), SoundEvents.TRIDENT_THUNDER, 2, 0.6f);
-        sound(sp, sp.position(), SoundEvents.BEACON_ACTIVATE, 2, 0.5f);
+        sound(sp, sp.position(), Sounds.ULTIMATE.get(), 1.3f, 1);
         Kindred.changed(sp);
         IntPredicate each = form(sp, k, color);
         Ongoing.stop(sp, WORK);
@@ -265,7 +265,7 @@ public final class Ace {
                         near.forEach(e -> Arts.shove(e, sp.position().subtract(e.position()).scale(0.16).add(0, 0.2, 0)));
                         hit(sp, near, 4 * power(sp));
                         ripple(w, sp.position(), 11, color);
-                        sound(sp, sp.position(), SoundEvents.RAVAGER_ROAR, 1.2f, 0.6f);
+                        sound(sp, sp.position(), Sounds.HOLLOW_ROAR.get(), 1.2f, Sounds.near(0.6f));
                     }
                     return true;
                 };
@@ -300,7 +300,7 @@ public final class Ace {
                         hit(sp, List.of(e), 2.1f * power(sp));
                     });
                     if (i[0] > 0) {
-                        sound(sp, sp.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.8f);
+                        sound(sp, sp.position(), Sounds.MOONLIGHT.get(), 1, Sounds.near(1.8f));
                     }
                 }
                 return true;
@@ -318,7 +318,7 @@ public final class Ace {
                 }
                 if (t % 40 == 0) {
                     ripple(w, sp.position(), 14, color);
-                    sound(sp, sp.position(), SoundEvents.NOTE_BLOCK_HAT.value(), 1.4f, t % 80 == 0 ? 0.8f : 1);
+                    sound(sp, sp.position(), Sounds.CLOCK.get(), 1.4f, Sounds.near(t % 80 == 0 ? 0.8f : 1));
                 }
                 return true;
             };
@@ -352,7 +352,7 @@ public final class Ace {
         String key = reaper(k) ? "true.ssbleach.blow." + z.element().name().toLowerCase(Locale.ROOT) : "ace.ssbleach." + k.id() + ".blow";
         sp.displayClientMessage(Component.translatable(key).withStyle(s -> s.withColor(color).withBold(true)), true);
         sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 90, 3, false, false));
-        sound(sp, sp.position(), SoundEvents.BELL_RESONATE, 2, 0.5f);
+        sound(sp, sp.position(), Sounds.GONG.get(), 2, Sounds.near(0.5f));
         IntPredicate act = reaper(k) ? blow(sp, z, Release.power(sp)) : other(sp, k, color, power(sp));
         Ongoing.start(sp, FINAL, act, () -> Ongoing.stop(sp, WORK));
         return true;
@@ -397,7 +397,7 @@ public final class Ace {
                     if (t <= 36) {
                         sun.setSize(0.4f + t * 0.085f);
                         if (t % 6 == 0) {
-                            sound(sp, at, SoundEvents.FIRECHARGE_USE, 2, 0.4f + t * 0.012f);
+                            sound(sp, at, Sounds.FIRE.get(), 2, Sounds.near(0.4f + t * 0.012f));
                             List<LivingEntity> near = Foes.around(sp, at, 14);
                             hit(sp, z, near, 1.5f * power);
                             near.forEach(e -> Arts.shove(e, at.subtract(e.position()).multiply(0.12, 0, 0.12).add(0, 0.1, 0))); // it has a pull of its own
@@ -432,7 +432,7 @@ public final class Ace {
                     if (t == 4) {
                         Conjured.make(w, Conjured.Kind.FROST, mid, 0, null, 82, 20, null);
                         held.addAll(Foes.around(sp, mid, 22));
-                        sound(sp, mid, SoundEvents.PLAYER_HURT_FREEZE, 2, 0.4f);
+                        sound(sp, mid, Sounds.ICE.get(), 2, Sounds.near(0.4f));
                     }
                     if (t >= 4 && t < 60 && t % 6 == 4) {
                         held.forEach(e -> {
@@ -445,14 +445,14 @@ public final class Ace {
                             double a = i * Math.PI * 2 / 9 + t;
                             Arts.show(sp, z, Arts.floor(w, mid.add(Math.cos(a) * r, 0, Math.sin(a) * r), 6), 78 - t, 1 + t * 0.022);
                         }
-                        sound(sp, mid, SoundEvents.GLASS_BREAK, 1.2f, 0.4f + t * 0.01f);
+                        sound(sp, mid, Sounds.ICE.get(), 1.2f, Sounds.near(0.4f + t * 0.01f));
                     }
                     if (t == 66) {
                         held.removeIf(e -> !e.isAlive() || e.level() != w);
                         held.forEach(e -> w.sendParticles(Spark.flake(0xEAF8FF, 2.4f), e.getX(), e.getY(0.5), e.getZ(), 50, 0.8, 1.1, 0.8, 0.2));
                         hit(sp, z, held, BLOW * 1.1f * power);
                         ripple(w, mid, 22, z.color());
-                        sound(sp, mid, SoundEvents.GLASS_BREAK, 2, 0.3f);
+                        sound(sp, mid, Sounds.ICE.get(), 2, Sounds.near(0.3f));
                         boom(sp, mid);
                     }
                     return t < 72;
@@ -462,7 +462,7 @@ public final class Ace {
                 Map<UUID, Integer> had = new HashMap<>();
                 yield t -> {
                     if (t % 12 == 0) {
-                        sound(sp, mid, SoundEvents.LIGHTNING_BOLT_THUNDER, 2, 0.8f + 0.01f * t);
+                        sound(sp, mid, Sounds.STORM.get(), 2, Sounds.near(0.8f + 0.01f * t));
                     }
                     if (t >= 6 && t < 70) {
                         List<LivingEntity> who = Foes.around(sp, mid, 22).stream().filter(e -> had.getOrDefault(e.getUUID(), 0) < 9).toList();
@@ -475,6 +475,9 @@ public final class Ace {
                             double a = rnd.nextDouble() * Math.PI * 2, r = 4 + rnd.nextDouble() * 15;
                             Arts.show(sp, z, Element.STORM.ordinal(), Conjured.STRIKE, Arts.floor(w, mid.add(Math.cos(a) * r, 0, Math.sin(a) * r), 8), 11, 1.8);
                         }
+                    }
+                    if (t == 70) {
+                        boom(sp, mid);
                     }
                     return t < 74;
                 };
@@ -489,7 +492,7 @@ public final class Ace {
                             Arts.show(sp, z, Element.WIND.ordinal(), Conjured.SPIN, Arts.floor(w, mid.add(Math.cos(a) * 9, 0, Math.sin(a) * 9), 6), 56, 1.9);
                         }
                         Arts.show(sp, z, Element.WIND.ordinal(), Conjured.SPIN, mid, 60, 3.4);
-                        sound(sp, mid, SoundEvents.TRIDENT_RIPTIDE_3, 2, 0.5f);
+                        sound(sp, mid, Sounds.WAVE.get(), 2, Sounds.near(0.5f));
                     }
                     if (t > 2 && t < 42) {
                         for (LivingEntity e : up) {
@@ -510,7 +513,7 @@ public final class Ace {
                             e.setDeltaMovement(0, -2.6 * Arts.give(e), 0);
                             e.hurtMarked = true;
                         });
-                        sound(sp, mid, SoundEvents.PHANTOM_SWOOP, 2, 0.4f);
+                        sound(sp, mid, Sounds.GALE.get(), 2, Sounds.near(0.4f));
                     }
                     if (t == 52) {
                         List<LivingEntity> left = up.stream().filter(e -> e.isAlive() && e.level() == w).toList();
@@ -532,7 +535,7 @@ public final class Ace {
                         }
                         in.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0), sp));
                         sp.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 60, 0, false, false));
-                        sound(sp, mid, SoundEvents.WARDEN_HEARTBEAT, 2, 0.6f);
+                        sound(sp, mid, Sounds.HEARTBEAT.get(), 2, Sounds.near(0.6f));
                     }
                     if (t >= 12 && t <= 48 && t % 4 == 0) {
                         in.removeIf(e -> !e.isAlive() || e.level() != w);
@@ -542,7 +545,7 @@ public final class Ace {
                             Conjured.streak(w, c.add(d), c.subtract(d), z.color(), 0xFFFFFF);
                         }
                         hit(sp, z, in, BLOW * 0.078f * power);
-                        sound(sp, mid, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.5f + 0.02f * t);
+                        sound(sp, mid, Sounds.SLASH.get(), 1.5f, Sounds.near(0.5f + 0.02f * t));
                     }
                     if (t == 60) { // whoever is nearly gone, is gone
                         in.removeIf(e -> !e.isAlive() || e.level() != w);
@@ -560,7 +563,7 @@ public final class Ace {
                 Arts.show(sp, z, Element.MOON.ordinal(), Conjured.FALL, at, 56, 4.4);
                 yield t -> {
                     if (t % 10 == 0 && t < 46) {
-                        sound(sp, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 2, 0.4f + t * 0.01f);
+                        sound(sp, at, Sounds.MOONLIGHT.get(), 2, Sounds.near(0.4f + t * 0.01f));
                     }
                     if (t == 46) {
                         hit(sp, z, Foes.around(sp, at, 13.5), BLOW * power);
@@ -581,7 +584,7 @@ public final class Ace {
                         owe.removeIf(e -> !e.isAlive() || e.level() != w);
                         owe.forEach(e -> Conjured.streak(w, e.position().add(0, e.getBbHeight() * 0.5 - 1, 0), sp.position(), z.color(), 0xFFFFFF));
                         sp.heal(Math.min(sp.getMaxHealth() * 0.3f, Arts.strike(sp, z, owe, BLOW * 0.24f * power) * 0.3f));
-                        sound(sp, mid, SoundEvents.WARDEN_HEARTBEAT, 2, 0.8f);
+                        sound(sp, mid, Sounds.HEARTBEAT.get(), 2, Sounds.near(0.8f));
                     }
                     if (t == 50) {
                         owe.removeIf(e -> !e.isAlive() || e.level() != w);
@@ -604,7 +607,7 @@ public final class Ace {
                             Arts.show(sp, z, Arts.floor(w, at.add(Math.cos(a) * 10, 0, Math.sin(a) * 10), 6), 76, 1.5);
                         }
                         Arts.mark(sp, z, at, 46, 10);
-                        sound(sp, at, SoundEvents.DEEPSLATE_BREAK, 2, 0.4f);
+                        sound(sp, at, Sounds.STONE.get(), 2, Sounds.near(0.4f));
                         sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 4));
                     }
                     if (t < 46 && t % 5 == 0) {
@@ -639,7 +642,7 @@ public final class Ace {
                         mouth.setPos(from);
                         mouth.setSize(0.2f + t * 0.05f);
                         if (t % 6 == 0) {
-                            sound(sp, from, SoundEvents.WARDEN_SONIC_CHARGE, 1.4f, 0.8f);
+                            sound(sp, from, Sounds.CERO_CHARGE.get(), 1.4f, Sounds.near(0.8f));
                         }
                         return true;
                     }
@@ -648,14 +651,14 @@ public final class Ace {
                     if (ray[0] == null) {
                         mouth.finish();
                         ray[0] = Conjured.make(w, Conjured.Kind.BEAM, from, 0, null, 48, 1.15f, null).painted(color, 0xFFFFFF, far);
-                        sound(sp, from, SoundEvents.WARDEN_SONIC_BOOM, 3, 0.6f);
+                        sound(sp, from, Sounds.CERO.get(), 3, Sounds.near(0.6f));
                     }
                     ray[0].setPos(from);
                     ray[0].point(look, Math.max(1, far));
                     if (t % 4 == 0) {
                         hit(sp, Foes.around(sp, from.lerp(end, 0.5), far / 2 + 4).stream().filter(e -> e.getBoundingBox().inflate(1.6).clip(from, end).isPresent() || e.getBoundingBox().inflate(1.6).contains(from)).toList(), OTHER / 10 * power);
                         w.sendParticles(Spark.glow(color, 3), end.x, end.y, end.z, 16, 0.8, 0.8, 0.8, 0.2);
-                        sound(sp, end, SoundEvents.GENERIC_EXPLODE, 0.8f, 1.2f);
+                        sound(sp, end, Sounds.BLAST.get(), 0.8f, Sounds.near(1.2f));
                     }
                     return t < 58;
                 };
@@ -678,7 +681,7 @@ public final class Ace {
                         to[0] = goal(sp);
                         beam(w, hand, to[0], 12, 0.5f, color);
                         Conjured.streak(w, hand.add(0, -1, 0), to[0], color, 0xFFFFFF);
-                        sound(sp, hand, SoundEvents.TRIDENT_THROW, 2, 0.4f);
+                        sound(sp, hand, Sounds.WAVE.get(), 2, Sounds.near(0.4f));
                     }
                     if (t == 26) {
                         beam(w, to[0].add(0, 30, 0), to[0], 30, 2.6f, color);
@@ -698,7 +701,7 @@ public final class Ace {
                 yield t -> {
                     if (t == 2) {
                         seen.forEach(e -> Conjured.make(w, Conjured.Kind.MARK, Arts.floor(w, e.position(), 12).add(0, 0.05, 0), 0, null, 30, Math.max(1.4f, e.getBbWidth()), null).painted(color, 0xFFFFFF, 0));
-                        sound(sp, sp.position(), SoundEvents.BELL_BLOCK, 2, 0.6f);
+                        sound(sp, sp.position(), Sounds.GONG.get(), 2, Sounds.near(0.6f));
                     }
                     if (t == 32) {
                         seen.removeIf(e -> !e.isAlive() || e.level() != w);
@@ -717,7 +720,7 @@ public final class Ace {
                 yield t -> {
                     if (t < 30 && t % 6 == 0) {
                         ripple(w, sp.position(), 14 - t * 0.4, color); // it all comes back in first
-                        sound(sp, sp.position(), SoundEvents.NOTE_BLOCK_HAT.value(), 2, 0.6f + t * 0.03f);
+                        sound(sp, sp.position(), Sounds.CLOCK.get(), 2, Sounds.near(0.6f + t * 0.03f));
                     }
                     if (t == 32) {
                         Vec3 mid = sp.position();
@@ -758,8 +761,7 @@ public final class Ace {
     }
 
     private static void boom(ServerPlayer sp, Vec3 at) {
-        sound(sp, at, SoundEvents.GENERIC_EXPLODE, 3, 0.5f);
-        sound(sp, at, SoundEvents.TRIDENT_THUNDER, 2.5f, 0.7f);
+        sound(sp, at, Sounds.LAST_BLOW.get(), 1.6f, 1);
     }
 
     private static void ripple(ServerLevel w, Vec3 at, double r, int color) {
@@ -828,7 +830,7 @@ public final class Ace {
         if (tag(sp).getBoolean(RESTING) && !on(sp) && PlayerSoulApi.cooldown(sp, ACE) <= 0) {
             tag(sp).remove(RESTING);
             sp.displayClientMessage(Component.translatable("ace.ssbleach.ready", Component.keybind("key.ssbleach.ace")).withStyle(ChatFormatting.GOLD), true);
-            sp.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 0.7f);
+            sp.playNotifySound(Sounds.MOONLIGHT.get(), SoundSource.PLAYERS, 1.5f, Sounds.near(0.7f));
         }
     }
 }

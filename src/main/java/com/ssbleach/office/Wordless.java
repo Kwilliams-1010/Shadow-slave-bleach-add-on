@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.transform.TransformationDefinition;
 import com.shadowslavemod.soul.Rank;
 import com.ssbleach.captain.Captains;
@@ -60,7 +61,7 @@ final class Wordless extends Calling {
             case 0 -> {
                 SlashWaves.launch(new SlashWave(sp, new SlashWave.Shape(2.1, 22, 2.4, 0.7), 11 * power(sp), 0x16161C, 0xFFFFFF, Wordless::blank));
                 sound(sp, mid, SoundEvents.BOOK_PAGE_TURN, 2, 0.6f);
-                sound(sp, mid, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.7f);
+                sound(sp, mid, Sounds.SLASH_HEAVY.get(), 1, Sounds.near(0.7f));
             }
             case 1 -> {
                 if (!FlashStep.dash(sp, 16)) {
@@ -126,7 +127,7 @@ final class Wordless extends Calling {
                 lasting(sp, "stop", t -> {
                     if (t == 40) {
                         ripple(sp, mid, 16);
-                        sound(sp, mid, SoundEvents.WARDEN_SONIC_BOOM, 1.4f, 0.6f);
+                        sound(sp, mid, Sounds.CERO.get(), 1.4f, Sounds.near(0.6f));
                         who.stream().filter(LivingEntity::isAlive).limit(16).forEach(e -> {
                             Vec3 m = middle(e);
                             line(sp, m.add(-2.4, 1.2, 0), m.add(2.4, -1.2, 0), 9, 0.14f);

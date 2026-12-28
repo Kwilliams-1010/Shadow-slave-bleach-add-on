@@ -1,5 +1,6 @@
 package com.ssbleach.office;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ability.AbilityApi;
 import com.shadowslavemod.api.ability.AbilityDefinition;
 import com.shadowslavemod.api.aspect.AspectDefinition;
@@ -80,7 +81,7 @@ public abstract class Calling implements AspectPassive {
                 .onStart(sp -> {
                     com.ssbleach.zanpakuto.Scenes.aspect(sp, id.getPath());
                     begins(sp);
-                    sound(sp, sp.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 0.9f);
+                    sound(sp, sp.position(), Sounds.SHIKAI.get(), 1.4f, 0.9f);
                     dust(sp, sp.position().add(0, 1, 0), 90, 1.4, 2.4f);
                     ripple(sp, sp.position(), 7);
                     Captains.title(sp, bankai.getPath());

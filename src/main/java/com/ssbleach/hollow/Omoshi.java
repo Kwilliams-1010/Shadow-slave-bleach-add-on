@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.shadowslavemod.api.ShadowSlaveApi;
 import com.shadowslavemod.lore.LoreBooks;
 import com.ssbleach.SsBleach;
@@ -273,7 +274,7 @@ public final class Omoshi extends Fighter {
         } else if (heavyRest <= 0) {
             heavyRest = 460;
             tell("entity.ssbleach.omoshi.heavy");
-            playSound(SoundEvents.WARDEN_SONIC_CHARGE, 5, 0.5f);
+            playSound(Sounds.CERO_CHARGE.get(), 5, Sounds.near(0.5f));
             begin(Move.HEAVY);
         } else if (far > 13.5 && rainRest <= 0 || rainRest <= -260) {
             rainRest = 200;
@@ -302,7 +303,7 @@ public final class Omoshi extends Fighter {
             Conjured.make(sl, Conjured.Kind.MARK, at, 0, null, 9, 2.9f, null).painted(EMBER, HOT, 0);
         }
         if (ticks == SLAM_HIT) {
-            playSound(SoundEvents.GENERIC_EXPLODE, 4, 0.5f);
+            playSound(Sounds.BLAST.get(), 4, Sounds.near(0.5f));
             playSound(SoundEvents.ANVIL_LAND, 4, 0.4f);
             dust(sl, at, 40, 3);
             sl.sendParticles(Spark.glow(EMBER, 2.4f), at.x, at.y + 0.3, at.z, 40, 1.4, 0.2, 1.4, 0.25);
@@ -350,7 +351,7 @@ public final class Omoshi extends Fighter {
             face(t.position(), 6);
         }
         if (ticks == SWEEP_FROM) {
-            playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 5, 0.3f);
+            playSound(Sounds.SLASH_HEAVY.get(), 5, Sounds.near(0.3f));
         }
         if (ticks > SWEEP_FROM && ticks <= SWEEP_TO) {
             float side = side() == 0 ? 1 : -1, a = swing(ticks) * side, b = swing(ticks - 1) * side;
@@ -428,11 +429,11 @@ public final class Omoshi extends Fighter {
                 }
             }
             if (ticks % 10 == 0) {
-                playSound(SoundEvents.WARDEN_HEARTBEAT, 5, 0.4f + ticks * 0.004f);
+                playSound(Sounds.HEARTBEAT.get(), 5, Sounds.near(0.4f + ticks * 0.004f));
             }
         }
         if (ticks == HEAVY_TO) {
-            playSound(SoundEvents.WARDEN_SONIC_BOOM, 5, 0.5f);
+            playSound(Sounds.CERO.get(), 5, Sounds.near(0.5f));
             Conjured.make(sl, Conjured.Kind.RIPPLE, position().add(0, 0.1, 0), 0, null, 16, 15, null).painted(EMBER, HOT, 1);
             sl.sendParticles(Spark.glow(HOT, 4), heart.x, heart.y, heart.z, 50, 1.5, 1.5, 1.5, 0.5);
             near(position(), 14).stream().filter(e -> !behind(sl, e)).forEach(e -> strike(e, 1.6f, 2.2, 0.6));
@@ -452,8 +453,8 @@ public final class Omoshi extends Fighter {
     private void toll(ServerLevel sl) {
         for (int k : TOLLS) {
             if (ticks == k) {
-                playSound(SoundEvents.BELL_BLOCK, 6, 0.3f);
-                playSound(SoundEvents.GENERIC_EXPLODE, 4, 0.6f);
+                playSound(Sounds.GONG.get(), 6, Sounds.near(0.3f));
+                playSound(Sounds.BLAST.get(), 4, Sounds.near(0.6f));
                 near(position().add(forward().scale(7)), 3.4).forEach(e -> strike(e, 1, 1.2, 0.5));
                 Conjured ring = Conjured.make(sl, Conjured.Kind.TREMOR, position().add(0, 0.06, 0), 0, null, 56, 1, null).painted(EMBER, HOT, 4);
                 waves.add(new Wave(tickCount, ring, new HashSet<>()));

@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.court.CourtOfZero;
 import com.ssbleach.fx.Spark;
 import net.minecraft.core.BlockPos;
@@ -92,7 +93,7 @@ public final class Countsworn extends Fighter {
                     face(t.position(), 14);
                 }
                 if (ticks == SWEEP_HIT) { // all the way round the front
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.6f);
+                    playSound(Sounds.SLASH_HEAVY.get(), 1.6f, Sounds.near(0.6f));
                     Vec3 f = forward();
                     near(position(), 4).stream().filter(e -> e.position().subtract(position()).multiply(1, 0, 1).normalize().dot(f) > -0.25 && Math.abs(e.getY() - getY()) < 2.6).forEach(e -> strike(e, 0.85f, 0.6, 0.15));
                     for (int i = -6; i <= 6; i++) {
@@ -114,7 +115,7 @@ public final class Countsworn extends Fighter {
                     setDeltaMovement(f.x, getDeltaMovement().y, f.z);
                 }
                 if (ticks == THRUST_HIT) {
-                    playSound(SoundEvents.TRIDENT_RIPTIDE_1, 1.2f, 1.3f);
+                    playSound(Sounds.WAVE.get(), 1.2f, Sounds.near(1.3f));
                     Vec3 f = forward(), from = position().add(0, 1.3, 0);
                     java.util.Set<LivingEntity> hit = new java.util.HashSet<>();
                     for (double k = 1; k <= 4.6; k += 0.9) {
@@ -136,7 +137,7 @@ public final class Countsworn extends Fighter {
                 }
                 gather(sl, palm(), ticks / (float) GATHER, GOLD, 0.5f);
                 if (ticks >= GATHER) {
-                    playSound(SoundEvents.BLAZE_SHOOT, 1.6f, 0.8f);
+                    playSound(Sounds.FIRE.get(), 1.6f, Sounds.near(0.8f));
                     go(Move.FIRE);
                 }
             }
@@ -202,7 +203,7 @@ public final class Countsworn extends Fighter {
             parryRest = 40;
             Vec3 p = position().add(forward().scale(0.9)).add(0, 1.5, 0);
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, p.x, p.y, p.z, 12, 0.2, 0.3, 0.2, 0.25);
-            playSound(SoundEvents.SHIELD_BLOCK, 1.2f, 1.2f);
+            playSound(Sounds.CLASH.get(), 1.2f, Sounds.near(1.2f));
             go(Move.PARRY);
             return super.hurt(s, amount * THROUGH);
         }

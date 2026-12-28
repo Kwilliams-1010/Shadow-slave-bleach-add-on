@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -122,9 +123,38 @@ public class Hollow extends Monster {
             Vec3 c = mask().getCenter();
             sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), c.x, c.y, c.z, 14, 0.25, 0.25, 0.25, 0.05);
             sl.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 8, 0.3, 0.3, 0.3, 0.2);
-            playSound(SoundEvents.BONE_BLOCK_BREAK, 1, 0.8f + 0.1f * (maskHits++ % 4));
+            playSound(Sounds.MASK_CRACK.get(), 1, 0.85f + 0.1f * (maskHits++ % 4));
         }
         return hurt;
+    }
+
+    private Vec3 stood;
+
+    private boolean boss() {
+        var id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(getType());
+        return id != null && com.ssbleach.zanpakuto.Scenes.bosses().contains(id.getPath());
+    }
+
+    /** A boss that's knocked out of the world climbs back to where it last stood, or it would fall for ever with its name still up. */
+    @Override
+    protected void onBelowWorld() {
+        if (!boss() || level().isClientSide || isDeadOrDying()) {
+            super.onBelowWorld();
+        } else if (stood == null) {
+            discard();
+        } else {
+            setDeltaMovement(Vec3.ZERO);
+            fallDistance = 0;
+            teleportTo(stood.x, stood.y + 0.1, stood.z);
+        }
+    }
+
+    @Override
+    public void baseTick() {
+        super.baseTick();
+        if (!level().isClientSide && (stood == null && getY() > level().getMinBuildHeight() || tickCount % 10 == 0 && onGround()) && boss()) { // some of them never touch the ground
+            stood = position();
+        }
     }
 
     @Override
@@ -142,17 +172,17 @@ public class Hollow extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.RAVAGER_AMBIENT;
+        return Sounds.HOLLOW_VOICE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource s) {
-        return SoundEvents.RAVAGER_HURT;
+        return Sounds.HOLLOW_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.HOGLIN_DEATH;
+        return Sounds.HOLLOW_DEATH.get();
     }
 
     @Override

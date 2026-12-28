@@ -264,4 +264,27 @@ final class SquadTest {
             check("and a mission can be given up", !SquadProbe.active(sp), "");
         });
     }
+
+    /** Bosses don't fall for ever. */
+    static void fallen() {
+        for (String who : com.ssbleach.zanpakuto.Scenes.bosses()) {
+            Mob[] m = new Mob[1];
+            step(25, () -> {
+                fresh();
+                m[0] = (Mob) net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(com.ssbleach.SsBleach.id(who)).create(level);
+                m[0].moveTo(20.5, 200, 0.5, 0, 0);
+                level.addFreshEntity(m[0]);
+            });
+            step(6, () -> m[0].setPos(20.5, level.getMinBuildHeight() - 70, 0.5));
+            step(2, () -> {
+                check(who + " climbs back into the world", m[0].isAlive() && m[0].getY() > 150, m[0].position());
+                m[0].discard();
+                m[0] = (Mob) m[0].getType().create(level);
+                m[0].moveTo(20.5, level.getMinBuildHeight() - 70, 0.5, 0, 0);
+                level.addFreshEntity(m[0]);
+            });
+            step(6, () -> { });
+            step(2, () -> check(who + " that never stood anywhere is gone", m[0].isRemoved(), m[0].position()));
+        }
+    }
 }

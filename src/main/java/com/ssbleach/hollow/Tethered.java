@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Conjured;
 import com.ssbleach.fx.Spark;
 import com.ssbleach.plummet.Plummet;
@@ -148,7 +149,7 @@ public final class Tethered extends Fighter {
                     face(t.position(), 10);
                 }
                 if (ticks == SWING_FROM) {
-                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.4f);
+                    playSound(Sounds.SLASH_HEAVY.get(), 1.6f, Sounds.near(0.4f));
                 }
                 if (ticks >= SWING_FROM && ticks <= SWING_TO) { // once all the way round
                     double a = Math.toRadians(yBodyRot) - 1.4 + (ticks - SWING_FROM) / (double) (SWING_TO - SWING_FROM) * Math.PI * 2;
@@ -173,7 +174,7 @@ public final class Tethered extends Fighter {
                 }
                 if (ticks >= FALLEN) {
                     setHealth(getMaxHealth() * 0.55f);
-                    playSound(SoundEvents.WARDEN_HEARTBEAT, 2, 0.7f);
+                    playSound(Sounds.HEARTBEAT.get(), 2, Sounds.near(0.7f));
                     begin(Move.RISING);
                 }
             }
@@ -230,7 +231,7 @@ public final class Tethered extends Fighter {
         if (ticks == FLING_LET_GO) {
             Vec3 from = hand(), aim = t != null ? t.getBoundingBox().getCenter() : from.add(forward());
             Vec3 dir = aim.subtract(from).normalize();
-            playSound(SoundEvents.TRIDENT_THROW, 1.6f, 0.5f);
+            playSound(Sounds.WAVE.get(), 1.6f, Sounds.near(0.5f));
             weight = Conjured.make(sl, Conjured.Kind.SINKER, from, 0, this, 200, 0.62f, k -> isAlive()).painted(EMBER, 0, 1);
             weight.setDeltaMovement(dir.scale(1.05));
         }

@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Spark;
 import com.ssbleach.watch.LongWatch;
 import com.ssbleach.watch.Shaft;
@@ -178,7 +179,7 @@ public final class Wakeful extends Fighter {
         } else if (!rooted && sees && far < 5 && slipRest <= 0 && onGround()) {
             slipRest = 70;
             springBack(t, 1.15);
-            playSound(SoundEvents.PHANTOM_FLAP, 1, 1.6f);
+            playSound(Sounds.GALE.get(), 1, Sounds.near(1.6f));
             go(Move.SLIP);
         } else if (sees && far > 5 && far < 22 && fanRest <= 0) {
             getNavigation().stop();

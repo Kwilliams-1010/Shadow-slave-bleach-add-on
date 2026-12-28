@@ -1,5 +1,6 @@
 package com.ssbleach.hollow;
 
+import com.ssbleach.fx.Sounds;
 import com.ssbleach.fx.Conjured;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -94,7 +95,7 @@ public final class MenosGrande extends Fighter {
                 } else if (ceroRest <= 0 && far > 6 && far < REACH - 4 && getSensing().hasLineOfSight(t)) {
                     getNavigation().stop();
                     aim = t.getBoundingBox().getCenter().subtract(mouth()).normalize();
-                    playSound(SoundEvents.WARDEN_SONIC_CHARGE, 4, 0.6f);
+                    playSound(Sounds.CERO_CHARGE.get(), 4, Sounds.near(0.6f));
                     go(Move.GATHER);
                 } else if (far > 3.4) {
                     if (tickCount % 10 == 0) {
@@ -111,7 +112,7 @@ public final class MenosGrande extends Fighter {
                 }
                 gather(sl, mouth(), ticks / (float) GATHER, RED, 1.3f);
                 if (ticks >= GATHER) {
-                    playSound(SoundEvents.WARDEN_SONIC_BOOM, 5, 0.6f);
+                    playSound(Sounds.CERO.get(), 5, Sounds.near(0.6f));
                     go(Move.FIRE);
                 }
             }
@@ -138,7 +139,7 @@ public final class MenosGrande extends Fighter {
                 }
                 if (ticks == STAMP_HIT) {
                     dust(sl, position(), 90, 4.6);
-                    playSound(SoundEvents.GENERIC_EXPLODE, 2, 0.5f);
+                    playSound(Sounds.BLAST.get(), 2, Sounds.near(0.5f));
                     near(position(), 5).stream().filter(e -> e.onGround() || e.getY() - getY() < 1.2).forEach(e -> strike(e, 1, 0.8, 0.6));
                 }
                 if (ticks >= STAMP) {
@@ -184,17 +185,17 @@ public final class MenosGrande extends Fighter {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WARDEN_AMBIENT;
+        return Sounds.GIANT_VOICE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource s) {
-        return SoundEvents.WARDEN_HURT;
+        return Sounds.HOLLOW_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WARDEN_DEATH;
+        return Sounds.GIANT_VOICE.get();
     }
 
     @Override
