@@ -104,6 +104,101 @@ final class KindShots {
         return FOES.stream().filter(e -> e.getHealth() < 999.5f).count();
     }
 
+    private static void aces() {
+        server(1, sp -> {
+            sp.serverLevel().setWeatherParameters(20000, 0, false, false);
+            sp.serverLevel().setDayTime(3000);
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+        });
+        int[] blow = {56, 40, 34, 30, 32, 50, 54, 50};
+        Kin[] kin = {Kin.HOLLOW, Kin.UNMASKED, Kin.WAKEFUL, Kin.KEEPSAKER, Kin.BEARER};
+        int[] end = {34, 29, 36, 36, 50};
+        String some = System.getProperty("ssbleach.part", "").substring(3);
+        for (int i = 0; i < 13; i++) {
+            if (!some.isEmpty() && !some.contains((char) ('a' + i) + "")) {
+                continue;
+            }
+            boolean blade = i < 8;
+            Kin k = blade ? Kin.REAPER : kin[i - 8];
+            Element e = Element.values()[blade ? i : (i * 3) % 8];
+            var m = com.ssbleach.zanpakuto.Manifest.values()[i % 4];
+            String n = blade ? "true_" + e.name().toLowerCase(Locale.ROOT) : k.id();
+            float[] v = new float[4];
+            server(4, sp -> {
+                com.ssbleach.combat.Ongoing.stop(sp, null);
+                sp.removeAllEffects();
+                KinProbe.become(sp, k);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeFor(sp, e, m));
+                stage(sp, 0);
+                sp.setHealth(sp.getMaxHealth());
+                DevAccess.aceRested(sp);
+                DevAccess.restBankai(sp);
+            });
+            server(8, sp -> say(n + " can be used", com.ssbleach.zanpakuto.Ace.use(sp) && com.ssbleach.zanpakuto.Ace.on(sp), com.ssbleach.zanpakuto.Ace.title(sp).getString()));
+            server(1, sp -> sp.swing(InteractionHand.MAIN_HAND, true));
+            shot(21, n + "_a");
+            server(1, sp -> sp.swing(InteractionHand.MAIN_HAND, true));
+            server(38, sp -> {
+                v[0] = had - total();
+                say(n + (k == Kin.KEEPSAKER ? " slows them" : " hurts by itself"), k == Kin.KEEPSAKER ? FOES.get(0).hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) : v[0] > 5, v[0]);
+                if (k == Kin.KEEPSAKER) {
+                    v[2] = sp.getHealth();
+                    sp.invulnerableTime = 0;
+                    sp.hurt(sp.damageSources().mobAttack(FOES.get(0)), 10);
+                    say(n + " takes less", v[2] - sp.getHealth() < 5, v[2] - sp.getHealth());
+                    sp.setHealth(sp.getMaxHealth());
+                }
+                if (k == Kin.WAKEFUL) {
+                    say(n + " can fly", sp.getAbilities().mayfly, "");
+                }
+                v[1] = total();
+                say(n + " last blow goes", com.ssbleach.zanpakuto.Ace.use(sp), "");
+            });
+            boolean front = k == Kin.HOLLOW;
+            client(1, mc -> mc.options.setCameraType(front ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK));
+            shot(blade ? blow[i] : end[i - 8], n + "_b");
+            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            server(60, sp -> {
+                say(n + " last blow hurts", v[1] - total() > 100, v[1] - total() + " on " + struck());
+                say(n + " is over, and they're tired", !com.ssbleach.zanpakuto.Ace.on(sp) && !com.ssbleach.zanpakuto.Release.inBankai(sp) && !sp.getAbilities().mayfly && sp.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) && DevAccess.released(sp.getMainHandItem()) < 2, "");
+                say(n + " can't be used again yet", !com.ssbleach.zanpakuto.Ace.use(sp), PlayerSoulApi.cooldown(sp, com.ssbleach.zanpakuto.Ace.ACE));
+            });
+        }
+        server(2, sp -> { // cornered
+            KinProbe.become(sp, Kin.REAPER);
+            sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeFor(sp, Element.FLAME, com.ssbleach.zanpakuto.Manifest.GROUND));
+            stage(sp, 0);
+            DevAccess.aceRested(sp);
+            sp.setHealth(sp.getMaxHealth() * 0.2f);
+            PlayerSoulApi.setEssence(sp, 0);
+        });
+        server(4, sp -> say("cornered, it's free and brings them back", com.ssbleach.zanpakuto.Ace.use(sp) && sp.getHealth() >= sp.getMaxHealth() * 0.49f, sp.getHealth() + " of " + sp.getMaxHealth()));
+        server(20, sp -> com.ssbleach.combat.Ongoing.stop(sp, null));
+        server(5, sp -> com.ssbleach.zanpakuto.Scenes.want(sp, true));
+        for (Kin k : new Kin[] {Kin.REAPER, Kin.HOLLOW, Kin.KEEPSAKER, Kin.WAKEFUL}) {
+            server(4, sp -> {
+                com.ssbleach.combat.Ongoing.stop(sp, null);
+                sp.removeAllEffects();
+                KinProbe.become(sp, k);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeFor(sp, Element.values()[k.ordinal() + 1], com.ssbleach.zanpakuto.Manifest.CROWN));
+                stage(sp, 0);
+                DevAccess.aceRested(sp);
+            });
+            int l = com.ssbleach.zanpakuto.Rarity.AGELESS.scene;
+            film("ace_" + k.id(), l, sp -> say(k + " goes, with a scene", com.ssbleach.zanpakuto.Ace.use(sp) && com.ssbleach.zanpakuto.Scenes.in(sp), ""));
+            server(1, sp -> com.ssbleach.combat.Ongoing.stop(sp, null));
+        }
+        for (Kin k : new Kin[] {Kin.REAPER, Kin.BEARER, Kin.UNMASKED, Kin.WAKEFUL, Kin.KEEPSAKER, Kin.HOLLOW}) {
+            server(6, sp -> {
+                KinProbe.become(sp, k);
+                com.ssbleach.kin.Kindred.open(sp);
+            });
+            shot(14, "sheet_" + k.id());
+            client(2, mc -> mc.setScreen(null));
+        }
+        server(1, sp -> com.ssbleach.zanpakuto.Scenes.want(sp, false));
+    }
+
     private static void plan() {
         server(40, sp -> {
             sp.server.overworld().getChunk(900 >> 4, 900 >> 4);
@@ -133,6 +228,11 @@ final class KindShots {
             SsBleach.LOG.info("[real] with no blade, 50 damage gives back {} of {}", sp.getHealth() - own, had - total());
         });
         String only = System.getProperty("ssbleach.part", "");
+        if (only.startsWith("ace")) {
+            aces();
+            client(10, Minecraft::stop);
+            return;
+        }
         Style[] news = {Style.LASH, Style.SWARM, Style.ECHO, Style.FALL};
         int[] look = {3, 7, 11, 17}, art = {6, 9, 9, 40, 14, 9, 11, 9};
         if (!only.equals("films")) {

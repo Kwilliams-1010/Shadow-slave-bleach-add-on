@@ -31,7 +31,7 @@ public final class Release {
     public static final int SHIKAI_COST = 20, SHIKAI_COOLDOWN = 100;
     public static final int BANKAI_COST = 60, BANKAI_TICKS = 400, BANKAI_COOLDOWN = 2400;
     static final double BANKAI_SIZE = 1.75;
-    static final float BANKAI_DAMAGE = 1.5f;
+    static final float BANKAI_DAMAGE = 1.5f, TRUE_DAMAGE = 2.25f;
     private static final ResourceLocation SHIKAI = SsBleach.id("own_shikai"), BANKAI = SsBleach.id("own_bankai");
     static final String BANKAI_UNTIL = "own_bankai_until", BANKAI_FROM = "own_bankai_from";
     private static final String SHIKAI_UNTIL = "own_shikai_until";
@@ -74,7 +74,7 @@ public final class Release {
 
     /** How hard anything the blade does hits. */
     static float power(ServerPlayer sp) {
-        return Power.scale(sp) * (inBankai(sp) ? BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f) * Bond.power(sp.getMainHandItem());
+        return Power.scale(sp) * (inBankai(sp) ? Ace.real(sp) ? TRUE_DAMAGE : BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f) * Bond.power(sp.getMainHandItem());
     }
 
     static boolean shikai(ServerPlayer sp, Zanpakuto z) {
@@ -218,6 +218,9 @@ public final class Release {
     }
 
     static boolean bankai(ServerPlayer sp, Zanpakuto z) {
+        if (Ace.real(sp)) {
+            return Ace.finish(sp);
+        }
         if (inBankai(sp)) { // asked for again, it gives everything it has left
             return Arts.last(sp, z);
         }
@@ -247,6 +250,24 @@ public final class Release {
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
         sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.7f);
         sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name() + ": ").append(Component.translatable(Manifest.key(z))).withStyle(s -> s.withColor(z.color())), true);
+    }
+
+    /** Everything the blade has. It takes the place of whatever Bankai there was. */
+    static void unbind(ServerPlayer sp, Zanpakuto z, int ticks) {
+        long now = sp.server.overworld().getGameTime();
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, now + ticks);
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_FROM, now);
+        turn(sp, z);
+        Manifest.open(sp, z);
+    }
+
+    /** And it's a sword again. An ordinary Bankai needs a while after that. */
+    static void bind(ServerPlayer sp, int rest) {
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, 0);
+        PlayerSoulApi.setCooldown(sp, BANKAI, Math.max(rest, PlayerSoulApi.cooldown(sp, BANKAI)));
+        if (ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp)) {
+            ZanpakutoItem.show(sp, sp.getMainHandItem());
+        }
     }
 
     static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {

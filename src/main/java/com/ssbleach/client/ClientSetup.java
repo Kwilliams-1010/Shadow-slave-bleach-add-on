@@ -101,6 +101,17 @@ public final class ClientSetup {
                 return 0xFFFFFF;
             }
             Design d = Design.of(z);
+            if (ZanpakutoItem.released(s) >= 3) { // black steel, and everything that was ever engraved in it burning
+                return switch (part) {
+                    case BladeModels.STEEL -> FastColor.ARGB32.lerp(0.16f, 0xFF2B2A34, 0xFF000000 | z.color()) & 0xFFFFFF;
+                    case BladeModels.TEMPER, BladeModels.INLAY -> FastColor.ARGB32.lerp(0.35f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
+                    case BladeModels.FITTINGS -> d.fittings();
+                    case BladeModels.WRAP -> 0x18161E;
+                    case BladeModels.SHINE -> dim(gleam(s, z.color(), 0xFFFFFF), 0.95f);
+                    case BladeModels.SHEEN -> dim(gleam(s, z.color(), d.inlay()), shine(s, 0.3f, 0.5f));
+                    default -> 0xFFFFFF;
+                };
+            }
             return switch (part) {
                 // The steel takes about half of the colour; the temper line takes all of it.
                 case BladeModels.STEEL -> FastColor.ARGB32.lerp(0.48f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;

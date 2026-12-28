@@ -110,7 +110,7 @@ final class BladeModels {
      */
     private record Hold(float shikai, float bankai, float lift, boolean over) {
         float size(int out) {
-            return out == 2 ? bankai : out == 1 ? shikai : 1;
+            return out >= 3 ? bankai * 1.14f : out == 2 ? bankai : out == 1 ? shikai : 1;
         }
     }
 
@@ -127,7 +127,7 @@ final class BladeModels {
             return 1;
         }
         Design d = Design.of(z);
-        int form = ZanpakutoItem.form(s), out = Math.min(2, ZanpakutoItem.released(s));
+        int form = ZanpakutoItem.form(s), out = Math.min(3, ZanpakutoItem.released(s));
         Hold h = form == ZanpakutoItem.BOW_FORM ? BOW : form != ZanpakutoItem.BLADE_FORM ? CLAW : out == 0 ? SEALED : HOLDS[z.style().ordinal() * 2 + d.arm()];
         return d.size() * h.size(out);
     }
@@ -144,9 +144,9 @@ final class BladeModels {
         List<Layer> out = new ArrayList<>();
         Spot[] spots = SPOTS[l.style.ordinal() * 2 + l.arm];
         // in the hand it stands where the sword's grip was, leaning the way the sword did
-        Matrix4f all = icon ? new Matrix4f() : place(GRIP_X, GRIP_Y, LEAN, l.out == 2 ? 1.42f : 1.08f, FIST_X / 32, 1 - FIST_Y / 32);
-        for (int i = l.out == 2 ? 1 : 0; i >= 0; i--) {
-            Spot s = i == 0 && l.out == 2 ? new Spot(spots[0].u, spots[0].turn, spots[0].size * 1.25f) : spots[i];
+        Matrix4f all = icon ? new Matrix4f() : place(GRIP_X, GRIP_Y, LEAN, l.out >= 2 ? 1.42f : 1.08f, FIST_X / 32, 1 - FIST_Y / 32);
+        for (int i = l.out >= 2 ? 1 : 0; i >= 0; i--) {
+            Spot s = i == 0 && l.out >= 2 ? new Spot(spots[0].u, spots[0].turn, spots[0].size * (l.out == 3 ? 1.5f : 1.25f)) : spots[i];
             out.addAll(moved(gather(models, ornament(l.element, icon), icon), new Matrix4f(all).mul(s.on(FIST_X, FIST_Y)), icon));
         }
         String a = p + arm(l);
@@ -163,7 +163,7 @@ final class BladeModels {
         List<Layer> out = new ArrayList<>();
         if (l.out > 0) {
             boolean bow = f.equals("bow");
-            boolean big = l.out == 2;
+            boolean big = l.out >= 2;
             List<Layer> orn = gather(models, ornament(l.element, icon), icon);
             if (bow) {
                 out.addAll(moved(orn, place(8.6f / 32, 1 - 8.6f / 32, 90, big ? 0.95f : 0.66f, 0.5f, 0.5f), icon));
@@ -267,7 +267,7 @@ final class BladeModels {
                         return blank;
                     }
                     Design d = Design.of(z);
-                    int form = ZanpakutoItem.form(s), out = Math.min(2, ZanpakutoItem.released(s));
+                    int form = ZanpakutoItem.form(s), out = Math.min(3, ZanpakutoItem.released(s));
                     BakedModel m = parts(z, d, form, out);
                     if (form == ZanpakutoItem.BOW_FORM) {
                         return new Held(m, BOW, d.size() * BOW.size(out), 8.6f / 32, 1 - 8.6f / 32);

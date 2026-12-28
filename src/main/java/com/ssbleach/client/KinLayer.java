@@ -56,11 +56,22 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         return soft((r * 255 / m) << 16 | (g * 255 / m) << 8 | b * 255 / m, 0.8f);
     }
 
+    /** What they look like with nothing held back. */
+    private static int all(int kin, int look) {
+        return switch (Kin.at(kin)) {
+            case HOLLOW -> 3;
+            case UNMASKED -> 3;
+            case KEEPSAKER -> 2;
+            case WAKEFUL, BEARER -> 1;
+            default -> look;
+        };
+    }
+
     /** Everything somebody of this kin has on, all of it following from their own blade. */
     static List<Piece> pieces(int[] k) {
         List<Piece> out = new ArrayList<>();
-        boolean bankai = (k[1] & Kindred.BANKAI) != 0;
-        int look = k[1] & 15, eyes = bright(k[4]), own = soft(k[4], 0.82f);
+        boolean bankai = (k[1] & Kindred.BANKAI) != 0, ace = (k[1] & Kindred.ACE) != 0;
+        int look = ace ? all(k[0], k[1] & 15) : k[1] & 15, eyes = bright(k[4]), own = soft(k[4], ace ? 0.5f : 0.82f);
         String style = STYLES[Math.floorMod(k[3], 4)], element = ELEMENTS[Math.floorMod(k[2], 8)];
         float crest = 0;
         boolean back = bankai;
@@ -109,6 +120,10 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
                 }
             }
             default -> back = false;
+        }
+        if (ace) { // all of it at once, and more of it
+            crest = crest == 0 ? 1 : 1.3f;
+            back = true;
         }
         if (crest > 0) {
             out.add(new Piece("crest_" + element, own, eyes, crest));
@@ -165,7 +180,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             follow(m, "body", body.body);
             follow(m, "right_arm", body.rightArm);
             follow(m, "left_arm", body.leftArm);
-            if (p.size < 1) { // smaller, but still sitting on the head
+            if (p.size != 1) { // smaller, but still sitting on the head
                 Bone h = m.bone("head");
                 h.scale = p.size;
                 h.y -= 6 * (1 - p.size);

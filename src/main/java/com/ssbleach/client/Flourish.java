@@ -230,6 +230,92 @@ final class Flourish {
         }
     }
 
+    // ---- the last thing somebody has
+
+    /** By kin: the picture, how many to a side, the shortest and the longest, how wide, how high the fan starts and ends (degrees), how fast it beats. */
+    private record Wing(String picture, int n, float near, float far, float wide, float from, float to, float beat) {
+    }
+
+    private static final Wing[] WINGS = {null, new Wing("fx/shard", 5, 1.1f, 2.0f, 0.17f, 70, -6, 0.05f), new Wing("fx/fang", 5, 0.9f, 2.2f, 0.36f, 72, -14, 0.11f), new Wing("fx/lance", 4, 1.2f, 2.3f, 0.22f, 58, -8, 0.06f),
+            new Wing("fx/feather", 9, 0.8f, 2.3f, 0.24f, 58, -34, 0.08f), null, new Wing("fx/shard", 6, 1.1f, 2.2f, 0.18f, 74, -22, 0.05f)};
+
+    private static void panel(PoseStack pose, MultiBufferSource b, String picture, float w, float from, float to, int rgb, int core, float a, boolean flip) {
+        for (int pass = 0; pass < 3; pass++) { // a body first, so that it shows against a bright sky, and then its light
+            VertexConsumer out = pen(b, picture, pass == 0 ? Fine.Mode.SHEER : Fine.Mode.LIGHT);
+            int c = pass == 0 ? rgb : core;
+            float k = a * (pass == 0 ? 0.9f : core == 0xFFFFFF ? 0.5f : 0.26f), z = pass == 0 ? 0 : pass == 1 ? 0.014f : -0.014f, x = flip ? -w : w;
+            even(pose, out, -x, from, z, 0, 1, c, k);
+            even(pose, out, x, from, z, 1, 1, c, k);
+            even(pose, out, x, to, z, 1, 0, c, k);
+            even(pose, out, -x, to, z, 0, 0, c, k);
+        }
+    }
+
+    /** Lit the same whichever way it's turned. */
+    private static void even(PoseStack pose, VertexConsumer out, float x, float y, float z, float u, float v, int rgb, float a) {
+        out.vertex(pose.last().pose(), x, y, z).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (Mth.clamp(a, 0, 1) * 255)).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(0, 1, 0).endVertex();
+    }
+
+    /** Wings of blades, of claws, of lances or of feathers, or a clock with nobody in front of it. The pose stands where they do. */
+    static void aura(Conjured e, net.minecraft.world.entity.LivingEntity who, float age, float partial, PoseStack pose, MultiBufferSource b) {
+        Minecraft mc = Minecraft.getInstance();
+        int rgb = e.edge(), kin = Mth.clamp(Math.round(e.tall()), 0, WINGS.length - 1);
+        float left = e.life() - age, k = out(age / 16) * Mth.clamp(left / 8, 0, 1);
+        ground(pose, b, "fx/seal_plain", Fine.Mode.LIGHT, 2.3f * k, 0.06f, age * 0.03f, rgb, 0.55f * k);
+        ground(pose, b, "fx/soft", Fine.Mode.LIGHT, 2.9f * k, 0.05f, 0, rgb, 0.4f * k);
+        if (who == mc.player && mc.options.getCameraType().isFirstPerson() && !SceneView.running()) {
+            return;
+        }
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot)));
+        pose.translate(0, who.getBbHeight() * (who.isCrouching() ? 0.62f : 0.74f), -0.34f);
+        Wing g = WINGS[kin];
+        boolean blades = kin == 1 || kin == 6;
+        float seen = who == mc.player && !SceneView.running() ? 0.6f : 1; // their own mustn't hide what they're fighting
+        if (g == null) { // hours, going the wrong way
+            for (int i = 0; i < 2; i++) {
+                float r = (i == 0 ? 1.55f : 0.95f) * k;
+                pose.pushPose();
+                pose.translate(0, 0.28f, -0.16f - 0.14f * i);
+                pose.mulPose(Axis.ZP.rotation(age * (i == 0 ? 0.012f : -0.045f)));
+                panel(pose, b, "fx/clock", r, -r, r, rgb, 0xFFFFFF, 0.9f * k, i == 1);
+                pose.popPose();
+            }
+            for (int i = 0; i < 9; i++) { // and what's been put away in it
+                float a = Mth.TWO_PI * i / 9 - age * 0.02f, r = 2.05f * k;
+                pose.pushPose();
+                pose.translate(Mth.cos(a) * r, 0.28f + Mth.sin(a) * r, -0.2f + 0.1f * Mth.sin(age * 0.09f + i));
+                pose.mulPose(Axis.ZP.rotation(a - Mth.HALF_PI));
+                panel(pose, b, "fx/shard", 0.16f * k, -0.32f, 0.42f, rgb, 0xFFFFFF, 0.9f * k, false);
+                pose.popPose();
+            }
+        } else {
+            boolean air = !who.onGround();
+            float beat = Mth.sin(age * g.beat * (air ? 2.2f : 1)) * (air ? 13 : 5);
+            for (int side = -1; side <= 1; side += 2) {
+                for (int i = 0; i < g.n; i++) {
+                    float t = i / (g.n - 1f), up = Mth.lerp(t, g.from, g.to) + beat * (1 - 0.5f * t) + 2 * Mth.sin(age * 0.09f + i * 1.3f), l = Mth.lerp(Mth.sin((0.12f + 0.62f * (1 - t)) * Mth.PI), g.near, g.far) * k, gap = 0.3f + 0.05f * Mth.sin(age * 0.07f + i);
+                    pose.pushPose();
+                    pose.translate(side * 0.12f, 0, -0.012f * i);
+                    pose.mulPose(Axis.YP.rotationDegrees(side * 38)); // swept back
+                    pose.mulPose(Axis.ZP.rotationDegrees(side * (up - 90)));
+                    panel(pose, b, g.picture, g.wide * (0.7f + 0.3f * k), gap, gap + l, blades ? dark(rgb) : i % 2 == 0 ? rgb : pale(rgb), blades ? rgb : 0xFFFFFF, k * seen * (blades ? 1.15f : 1), side < 0);
+                    pose.popPose();
+                }
+            }
+        }
+        facing(pose, b, "fx/soft", 0, 0.2f, -0.3f, 1.9f * k, 0, rgb, 0.34f * k);
+        pose.popPose();
+    }
+
+    private static int dark(int rgb) {
+        return net.minecraft.util.FastColor.ARGB32.lerp(0.22f, 0xFF17151E, 0xFF000000 | rgb) & 0xFFFFFF;
+    }
+
+    private static int pale(int rgb) {
+        return net.minecraft.util.FastColor.ARGB32.lerp(0.35f, 0xFF000000 | rgb, 0xFFFFFFFF) & 0xFFFFFF;
+    }
+
     static void felt(Conjured e, float power) {
         jolt(e, 0, 0, power);
     }
@@ -348,7 +434,7 @@ final class Flourish {
             }
             int loose = ZanpakutoItem.released(p.getMainHandItem());
             boolean mine = p == mc.player && mc.options.getCameraType().isFirstPerson();
-            float a = Mth.sin(t * Mth.PI) * (loose == 0 ? 0.42f : loose == 1 ? 0.8f : 1) * (mine ? 0.6f : 1), r = (loose == 2 ? 2.7f : loose == 1 ? 2.2f : 1.8f) * (0.55f + 0.45f * BladeModels.size(p.getMainHandItem()));
+            float a = Mth.sin(t * Mth.PI) * (loose == 0 ? 0.42f : loose == 1 ? 0.8f : 1) * (mine ? 0.6f : 1), r = (loose >= 2 ? 2.7f : loose == 1 ? 2.2f : 1.8f) * (0.55f + 0.45f * BladeModels.size(p.getMainHandItem()));
             int way = (p.tickCount - (int) (t * 6)) / 7 % 2 == 0 ? 1 : -1;
             pose.pushPose();
             pose.translate(Mth.lerp(e.getPartialTick(), p.xOld, p.getX()) - eye.x, Mth.lerp(e.getPartialTick(), p.yOld, p.getY()) - eye.y + p.getBbHeight() * (mine ? 0.62f : 0.66f), Mth.lerp(e.getPartialTick(), p.zOld, p.getZ()) - eye.z);

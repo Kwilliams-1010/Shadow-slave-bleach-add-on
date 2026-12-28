@@ -218,6 +218,15 @@ public final class Kindred {
         sync(sp);
     }
 
+    /** A Maskbearer lets the rest of themselves have it as well. */
+    public static void lend(ServerPlayer sp, int ticks) {
+        if (of(sp) == Kin.BEARER) {
+            CompoundTag t = tag(sp);
+            t.putLong("mask", Math.max(t.getLong("mask"), now(sp) + ticks));
+            t.putLong("mask_rest", Math.max(t.getLong("mask_rest"), now(sp) + ticks + MASK_REST / 2));
+        }
+    }
+
     // ---- deeds
 
     static void did(ServerPlayer sp, Kin who, int n, int by) {
@@ -467,13 +476,13 @@ public final class Kindred {
     static void refresh(ServerPlayer sp) {
         Kin k = of(sp);
         int st = stage(sp);
-        boolean hollow = k == Kin.HOLLOW, hard = k == Kin.UNMASKED, loose = released(sp), mask = masked(sp), whole = k == Kin.KEEPSAKER && formed(sp), coat = k == Kin.REAPER && com.ssbleach.zanpakuto.Release.inBankai(sp);
+        boolean hollow = k == Kin.HOLLOW, hard = k == Kin.UNMASKED, loose = released(sp), mask = masked(sp), ace = com.ssbleach.zanpakuto.Ace.on(sp), whole = k == Kin.KEEPSAKER && formed(sp), coat = k == Kin.REAPER && com.ssbleach.zanpakuto.Release.inBankai(sp);
         set(sp, Attributes.MAX_HEALTH, hollow ? st == 1 ? -4 : st == 2 ? 2 : 6 : 0, Operation.ADDITION);
         set(sp, Attributes.ATTACK_DAMAGE, hollow ? st : 0, Operation.ADDITION);
-        set(sp, Attributes.MOVEMENT_SPEED, hollow ? 0.04 * st : loose || mask ? 0.12 : coat || k == Kin.WAKEFUL && formed(sp) ? 0.1 : 0, Operation.MULTIPLY_BASE);
-        set(sp, Attributes.ARMOR, hard ? loose ? 9 : 4 : whole ? 5 : coat ? 4 : 0, Operation.ADDITION);
-        set(sp, Attributes.ARMOR_TOUGHNESS, hard ? loose ? 5 : 2 : whole || coat ? 2 : 0, Operation.ADDITION);
-        set(sp, Attributes.KNOCKBACK_RESISTANCE, loose ? 0.4 : 0, Operation.ADDITION);
+        set(sp, Attributes.MOVEMENT_SPEED, (hollow ? 0.04 * st : loose || mask ? 0.12 : coat || k == Kin.WAKEFUL && formed(sp) ? 0.1 : 0) + (ace ? 0.2 : 0), Operation.MULTIPLY_BASE);
+        set(sp, Attributes.ARMOR, (hard ? loose ? 9 : 4 : whole ? 5 : coat ? 4 : 0) + (ace ? hard ? 12 : 6 : 0), Operation.ADDITION);
+        set(sp, Attributes.ARMOR_TOUGHNESS, (hard ? loose ? 5 : 2 : whole || coat ? 2 : 0) + (ace ? 4 : 0), Operation.ADDITION);
+        set(sp, Attributes.KNOCKBACK_RESISTANCE, ace ? hard ? 1 : 0.6 : loose ? 0.4 : 0, Operation.ADDITION);
         if (sp.getHealth() > sp.getMaxHealth()) {
             sp.setHealth(sp.getMaxHealth());
         }
@@ -486,11 +495,13 @@ public final class Kindred {
 
     /** What to draw: a Hollow's stage, or 1 for an open mask or a keepsake that's awake. */
     static int look(ServerPlayer sp) {
-        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0);
+        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0) + (com.ssbleach.zanpakuto.Ace.on(sp) ? ACE : 0);
     }
 
     /** Added to a look while their own Bankai lasts. */
     public static final int BANKAI = 16;
+    /** The same, while they use the last thing they have. */
+    public static final int ACE = 32;
 
     private static int shape(ServerPlayer sp) {
         return switch (of(sp)) {

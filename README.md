@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 1.8.2, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 1.9.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -72,6 +72,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `zanpakuto/Arts.java`: what a blade can do besides Shikai: element arts, weapon arts, every fourth cut and the last act of a Bankai. Their shapes (`art_*`) are sculpted by `tools/shapes.py`.
 - `zanpakuto/Bond.java`: the zanpakutō as a Memory: how it gets into the Soul Sea, and what its levels are worth.
 - `office/`: the nine Aspects of the town's trades. `Calling.java` is what they share, `Offices.java` lists them, and each has its own file with its damage, costs and cooldowns. Their words are in `tools/offices.py`.
+- `zanpakuto/Ace.java`: everybody's ultimate, true Bankai included; its words are in `tools/ace.py`.
 - `kin/`: the five races. `Kin.java` lists them and their deeds, `Kindred.java` has what each is worth, the powers and the choosing, and `Keepsake.java` has the Keepsaker's item. What they wear is drawn by `client/KinLayer.java`. `Inside.java` is the Still Water, where a Hollow breaks its mask and a Reaper becomes a Maskbearer, and `Within.java` is who they meet there. Their art, text, quests and books are written by `tools/kin.py`. What makes each player's form their own (four masks, eight crests, eight pairs of wings) is sculpted by `tools/shapes.py`, and the weapons a blade turns into are drawn by `tools/arms.py`; `client/KinLayer.java` and `client/BladeModels.java` put them together from the blade's element, style and colours.
 - `palace/`: the Falling Palace. `Skyhold.java` is its drawing, `Palace.java` has the way up, the door, the posts and the keepers, `Trials.java` runs the five trials, and `Voice.java` has what Toi takes and what the keepers give. Its pictures, bodies, text and quests are written by `tools/palace.py`.
 - `hollow/Might.java`: how tough each boss is, and how much each extra player adds.

@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "9";
+    private static final String VERSION = "10";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -65,6 +65,9 @@ public final class Net {
     }
 
     private record GoWithin() {
+    }
+
+    private record UseAce() {
     }
 
     private record UseArt(boolean weapon) {
@@ -200,6 +203,15 @@ public final class Net {
     }
 
     private static void registerScenes() {
+        CHANNEL.registerMessage(14, UseAce.class, (m, b) -> { }, b -> new UseAce(), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null && from.isAlive()) {
+                    com.ssbleach.zanpakuto.Ace.use(from);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(11, Scene.class, (m, b) -> {
             b.writeVarInt(m.who);
             b.writeVarInt(m.on);
@@ -241,6 +253,10 @@ public final class Net {
 
     public static void skipScene() {
         CHANNEL.sendToServer(new SkipScene());
+    }
+
+    public static void useAce() {
+        CHANNEL.sendToServer(new UseAce());
     }
 
     public static void useArt(boolean weapon) {

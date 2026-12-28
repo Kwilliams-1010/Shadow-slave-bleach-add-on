@@ -231,6 +231,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 pose.popPose();
             }
             case CREST -> on(e, partial, pose, who -> crest(e, (LivingEntity) who, age, partial, pose, buffers));
+            case AURA -> on(e, partial, pose, who -> Flourish.aura(e, (LivingEntity) who, age, partial, pose, buffers));
             case GREAT_SWORD -> {
                 float k = presence(e, age, 12);
                 pose.translate(0, -e.size() * (0.24f + 0.85f * (1 - k)), 0); // buried to the guard

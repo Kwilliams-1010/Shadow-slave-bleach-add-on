@@ -84,14 +84,14 @@ public final class ZanpakutoItem extends SwordItem {
         return s.hasTag() ? s.getTag().getInt(FORM) : BLADE_FORM;
     }
 
-    /** 0 while it's asleep, 1 in Shikai, 2 in Bankai. */
+    /** 0 while it's asleep, 1 in Shikai, 2 in Bankai, 3 in its true one. */
     public static int released(ItemStack s) {
         return s.hasTag() ? s.getTag().getInt(OUT) : 0;
     }
 
     /** Lets the blade show what it is right now. */
     static void show(ServerPlayer sp, ItemStack s) {
-        int out = Release.inBankai(sp) ? 2 : Release.inShikai(sp) ? 1 : 0;
+        int out = Ace.real(sp) ? 3 : Release.inBankai(sp) ? 2 : Release.inShikai(sp) ? 1 : 0;
         if (released(s) != out) {
             s.getTag().putInt(OUT, out);
         }
@@ -358,6 +358,9 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable("zanpakuto.ssbleach.bankai").append(until(ch, Ladder.BANKAI)).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         out.add(Component.literal("  ").append(Component.translatable(Manifest.key(z))).append(": ").append(Component.translatable(Manifest.key(z) + ".desc")).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         out.add(Component.translatable("art.ssbleach.line.last", Component.translatable(Arts.lastKey(z))).append(until(ch, Ladder.LAST_ACT)).withStyle(steps >= 3 && ch >= Ladder.LAST_ACT ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        if (ch >= Ladder.ACE && level != null) {
+            out.add(Component.translatable("zanpakuto.ssbleach.true", Component.keybind("key.ssbleach.ace"), Component.translatable(Ace.trueKey(z))).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
         if (form(s) != BLADE_FORM) {
             out.add(Component.translatable(form(s) == BOW_FORM ? "zanpakuto.ssbleach.form.bow" : "zanpakuto.ssbleach.form.claw", (int) ARROW).withStyle(ChatFormatting.BLUE));
         }

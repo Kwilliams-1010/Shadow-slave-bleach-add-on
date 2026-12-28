@@ -36,7 +36,7 @@ public final class Scenes {
     private static final String OFF = "scenes_off";
 
     /** How it's filmed: client/SceneView.java has the camera for each. The first four are {@link Manifest}'s. */
-    public static final int RELEASE = 4, RISES = 5, CIRCLED = 6, FAR = 7;
+    public static final int RELEASE = 4, RISES = 5, CIRCLED = 6, FAR = 7, ACE = 8;
     private static final String RARE_ONLY = "scenes_rare", SEEN = "saw_";
 
     /**
@@ -50,7 +50,7 @@ public final class Scenes {
      */
     private record Act(int length, int shots, Element way, int art, int seal, int color, Entity on, String name, String meaning, String phrase, String tag, int tagColor) {
         boolean boss() {
-            return shots >= RISES;
+            return shots >= RISES && shots <= FAR;
         }
 
         int pale() {
@@ -143,6 +143,12 @@ public final class Scenes {
         return begin(sp, of(sp, z, 56, RELEASE, z.meaning(), "scene.ssbleach.shikai", 0xFFFFFF), true, () -> {
             then.run();
         });
+    }
+
+    /** The last thing they have. {@code way} is null for somebody without a blade. */
+    static boolean ace(ServerPlayer sp, Element way, int color, String name, String meaning, String phrase, String tag, Runnable then) {
+        Element w = way == null ? Element.MOON : way;
+        return begin(sp, new Act(Rarity.AGELESS.scene, ACE, w, w.ordinal(), way == null ? 8 : w.ordinal(), color, sp, name, meaning, phrase, tag, 0xFFE9B0), true, then);
     }
 
     /** The moment it's named. */

@@ -12,7 +12,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** Five pictures in a row. Pick one, read about it, and then make up your mind. Afterwards it shows what you are and your three deeds. */
 public final class KinScreen extends Screen {
-    private static final int CARD = 56, GAP = 6;
+    private static final int CARD = 40, GAP = 10, WIDE = 328;
     private final int is, hint, way;
     private final boolean may, own;
     private final int[] deeds;
@@ -45,7 +45,7 @@ public final class KinScreen extends Screen {
 
     @Override
     protected void init() {
-        wide = Math.min(width - 12, 5 * CARD + 4 * GAP + 24);
+        wide = Math.min(width - 12, WIDE);
         high = Math.min(height - 8, 238);
         left = (width - wide) / 2;
         top = (height - high) / 2;
@@ -130,6 +130,7 @@ public final class KinScreen extends Screen {
         y = text(g, Component.translatable(k.key() + (own && at == place(is) ? ".own" : ".desc")), y + 12, 0xD8DCE4) + 3;
         y = text(g, Component.translatable(k.key() + ".always"), y, 0x9FD8A8) + 2;
         y = text(g, Component.translatable(k.key() + ".power", ClientKin.KEY.getTranslatedKeyMessage()), y, 0xFFD890) + 3;
+        y = text(g, Component.translatable("ace.ssbleach.sheet", ClientKin.ACE.getTranslatedKeyMessage(), Component.translatable("ace.ssbleach." + k.id())), y, 0xE0B8FF) + 3;
         if (at == place(is)) {
             for (int n = 0; n < 3; n++) {
                 boolean done = deeds[n] >= k.needs(n);

@@ -118,7 +118,8 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace
+L.update(ace.TEXT)
 L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT); L.update(kin.TEXT); L.update(offices.TEXT); L.update(story.TEXT)
 dump("lang/en_us.json", L)
 
@@ -140,6 +141,7 @@ dump("guide/en_us.json", {"chapters": [
  ]},
  story.CHAPTER,
  kin.CHAPTER,
+ ace.CHAPTER,
  town.CHAPTER,
  world.CHAPTER,
  forest.CHAPTER,

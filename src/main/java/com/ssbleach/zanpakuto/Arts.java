@@ -70,7 +70,7 @@ public final class Arts {
 
     /** How many chapters of the story each of them waits for. */
     static int after(ResourceLocation what) {
-        return what.equals(ART) ? Ladder.ART : what.equals(WEAPON) ? Ladder.WEAPON_ART : what.equals(LAST) ? Ladder.LAST_ACT : 0;
+        return what.equals(ART) ? Ladder.ART : what.equals(WEAPON) ? Ladder.WEAPON_ART : what.equals(LAST) ? Ladder.LAST_ACT : what.equals(Ace.ACE) ? Ladder.ACE : 0;
     }
 
     // ---- the key
@@ -127,19 +127,19 @@ public final class Arts {
 
     // ---- small things they all need
 
-    private static void say(ServerPlayer sp, String key) {
+    static void say(ServerPlayer sp, String key) {
         sp.displayClientMessage(Component.translatable(key), true);
     }
 
-    private static void sound(ServerLevel w, Vec3 at, SoundEvent s, float loud, float pitch) {
+    static void sound(ServerLevel w, Vec3 at, SoundEvent s, float loud, float pitch) {
         w.playSound(null, at.x, at.y, at.z, s, SoundSource.PLAYERS, loud, pitch);
     }
 
-    private static Conjured show(ServerPlayer sp, Zanpakuto z, int which, int how, Vec3 at, int life, double size) {
+    static Conjured show(ServerPlayer sp, Zanpakuto z, int which, int how, Vec3 at, int life, double size) {
         return Conjured.make(sp.serverLevel(), Conjured.Kind.ART, at, sp.getRandom().nextFloat() * 360, null, life, (float) size, null).art(which, how, pale(z), which == Element.FLAME.ordinal() ? 0xFFD98A : 0xFFFFFF);
     }
 
-    private static Conjured show(ServerPlayer sp, Zanpakuto z, Vec3 at, int life, double size) {
+    static Conjured show(ServerPlayer sp, Zanpakuto z, Vec3 at, int life, double size) {
         return show(sp, z, z.element().ordinal(), Conjured.RISE, at, life, size);
     }
 
@@ -148,15 +148,15 @@ public final class Arts {
         return net.minecraft.util.FastColor.ARGB32.lerp(0.15f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
     }
 
-    private static void mark(ServerPlayer sp, Zanpakuto z, Vec3 at, int life, double r) {
+    static void mark(ServerPlayer sp, Zanpakuto z, Vec3 at, int life, double r) {
         Conjured.make(sp.serverLevel(), Conjured.Kind.MARK, at.add(0, 0.05, 0), 0, null, life, (float) r, null).painted(z.color(), 0xFFFFFF, 0);
     }
 
-    private static void ripple(ServerPlayer sp, Zanpakuto z, Vec3 at, double r) {
+    static void ripple(ServerPlayer sp, Zanpakuto z, Vec3 at, double r) {
         Conjured.make(sp.serverLevel(), Conjured.Kind.RIPPLE, at.add(0, 0.1, 0), 0, null, 14, (float) r, null).painted(z.color(), 0xFFFFFF, 1);
     }
 
-    private static void dust(ServerPlayer sp, Zanpakuto z, Vec3 at, int n, double wide, float size) {
+    static void dust(ServerPlayer sp, Zanpakuto z, Vec3 at, int n, double wide, float size) {
         sp.serverLevel().sendParticles(Spark.glow(z.color(), size), at.x, at.y, at.z, n, wide, wide * 0.6, wide, 0.05);
     }
 
@@ -213,7 +213,7 @@ public final class Arts {
         return Foes.around(sp, sp.position(), r).stream().filter(sp::hasLineOfSight).sorted(Comparator.comparingDouble(e -> e.distanceToSqr(sp))).limit(most).toList();
     }
 
-    private static double give(LivingEntity e) {
+    static double give(LivingEntity e) {
         return 1 - Mth.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
     }
 
@@ -231,7 +231,7 @@ public final class Arts {
     }
 
     /** Hits everyone given and says how much it took off them altogether. */
-    private static float strike(ServerPlayer sp, Zanpakuto z, List<LivingEntity> who, float damage) {
+    static float strike(ServerPlayer sp, Zanpakuto z, List<LivingEntity> who, float damage) {
         float had = 0, has = 0;
         for (LivingEntity e : who) {
             had += e.getHealth();
@@ -435,7 +435,7 @@ public final class Arts {
         }
     }
 
-    private static void bolt(ServerPlayer sp, Zanpakuto z, LivingEntity e, float damage, double size) {
+    static void bolt(ServerPlayer sp, Zanpakuto z, LivingEntity e, float damage, double size) {
         Vec3 p = floor(sp.serverLevel(), e.position(), 8);
         show(sp, z, Element.STORM.ordinal(), Conjured.STRIKE, p, 11, 1.25 * size);
         dust(sp, z, p.add(0, 0.6, 0), 18, 0.6, 2.2f);

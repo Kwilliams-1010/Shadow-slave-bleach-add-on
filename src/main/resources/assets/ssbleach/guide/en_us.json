@@ -414,6 +414,121 @@
       ]
     },
     {
+      "id": "ssbleach_ace",
+      "title": "The Last Thing You Have",
+      "icon": "minecraft:nether_star",
+      "entries": [
+        {
+          "title": "An Ace",
+          "lines": [
+            "Everybody has one thing they don't show. For a **Reaper** or a **Maskbearer** it's their blade's **True Bankai**. Every other race has one of its own.",
+            "",
+            "- Press **\\** (backslash) to use it. You can change the key in Controls.",
+            "- You need to be **Supreme** and to have beaten **Omoshi** in the Plummet.",
+            "- It costs 80 essence and lasts **25 seconds**. Then it rests for **12 minutes**, or 9 once your three deeds are done.",
+            "- **Press the key again** to end it with one **last blow**. You can't do that in the first few seconds."
+          ]
+        },
+        {
+          "title": "When You're Losing",
+          "lines": [
+            "It's worth more the closer you are to the end. **Below 35% of your health** it costs nothing, brings you back to half, and hits a fifth harder for as long as it lasts.",
+            "",
+            "It also clears away weakness, slowness, blindness, poison and wither.",
+            "",
+            "**Afterwards you pay for it:** you're weak and slow for 15 seconds, and an ordinary Bankai has to rest for a minute first. Make sure it's over by then."
+          ]
+        },
+        {
+          "title": "True Bankai",
+          "lines": [
+            "Your blade turns to **black steel**, wings of blades open behind you, and everything it does hits more than twice as hard as when it's asleep (an ordinary Bankai is half again). You need your own zanpakutō in your hand.",
+            "",
+            "What your Bankai brings grows as well:",
+            "",
+            "- **Ground:** much wider",
+            "- **Host:** fourteen copies, twice as fast",
+            "- **Giant:** bigger, and it falls twice as often",
+            "- **Crown:** three cuts with every swing",
+            "",
+            "A **Maskbearer** has their mask on the whole time, for nothing.",
+            "",
+            "Sneak and right-click also gives the last blow while it lasts."
+          ]
+        },
+        {
+          "title": "True Bankai: Names",
+          "lines": [
+            "Which one is yours follows from your blade. Hold your cursor over it to see.",
+            "",
+            "- **Ground:** Nobody's Summer (flame), The Acre Without End (ice), Where Thunder Sleeps (storm), The Lid Off the World (wind), House With No Morning (shadow), Court of the Second Moon (moon), The Garden Eats First (blood), All the Kingdoms Under Here (stone).",
+            "- **Host:** Fourteen Torches, One Hand (flame), Fourteen Winters in a Row (ice), Fourteen Rods and No Roof (storm), The Whole Flock (wind), The Ravens Come Home (shadow), Every Lantern on the Water (moon), Fourteen Debts Come Due (blood), The Pillars Walk (stone).",
+            "- **Giant:** The Furnace Kneels to Nobody (flame), The Glacier Arrives (ice), The Nail That Holds the Sky (storm), There Were Never Any Clouds (wind), Noon, Cancelled (shadow), The Crescent Finishes Falling (moon), The Last Word of a Long Sentence (blood), Mountain, Put Down (stone).",
+            "- **Crown:** I Am What Burns (flame), The Quiet Under the Frost (ice), Every Bone a Rod (storm), Nothing Holds Me Down (wind), The Dark Wears Me (shadow), The Tide Has My Name (moon), Heart, With Nothing Over It (blood), What the Mountain Is Made Of (stone)."
+          ]
+        },
+        {
+          "title": "Last Blows",
+          "lines": [
+            "One for each element.",
+            "",
+            "- **Flame: Put the Sun Down.** A small sun gathers over your enemy, and then it lands.",
+            "- **Ice: Hold Still.** Everything around you freezes solid for three seconds, and then breaks.",
+            "- **Storm: All of It at Once.** Lightning finds everybody near you, up to nine times each.",
+            "- **Wind: Let Go.** Everybody goes up, and then everybody comes down.",
+            "- **Shadow: Lights Out.** Ten cuts in the dark. Anything ordinary that's nearly gone, is gone.",
+            "- **Moon: It Was Always There.** The moon comes down, and you and your friends are healed completely.",
+            "- **Blood: Everybody Pays.** It draws blood from everyone around you, three times, and heals you with it.",
+            "- **Stone: Nobody Leaves.** A ring of stones closes, and a mountain lands inside it."
+          ]
+        },
+        {
+          "title": "Hollow: The Hunger, Whole",
+          "lines": [
+            "It was never full. It was only polite.",
+            "",
+            "- **While it lasts:** half again as much damage, and a tenth of it heals you. Every swing sends out claws, and your roar drags enemies in. **Each enemy you defeat gives you 2 more seconds**, up to 20.",
+            "- **Last blow, Say Grace:** a beam from your mouth, as long as a street. It follows where you look.",
+            "- You also have 6 more armor, and you're a fifth faster.",
+            "- It goes with your ordinary Bankai, if you want both at once."
+          ]
+        },
+        {
+          "title": "Unmasked: Unfolded, All the Way",
+          "lines": [
+            "There was a second fold.",
+            "",
+            "- **While it lasts:** half again as much damage, 12 more armor, and nothing pushes you. You heal slowly, and **lances fall on the three nearest enemies** every second.",
+            "- **Last blow, The Long Lance:** one lance, thrown where you look, and a pillar of light where it lands.",
+            "- You're also a fifth faster.",
+            "- It goes with your ordinary Bankai, if you want both at once."
+          ]
+        },
+        {
+          "title": "Wakeful: Every Eye Open",
+          "lines": [
+            "Morning is a thing you can do to somebody.",
+            "",
+            "- **While it lasts:** half again as much damage. **You can fly**, your essence comes back by itself, and arrows of light find up to four enemies at a time without being drawn.",
+            "- **Last blow, Good Morning:** everybody within 30 blocks is marked, and then the light comes down on all of them.",
+            "- You also have 6 more armor, and you're a fifth faster.",
+            "- It goes with your ordinary Bankai, if you want both at once."
+          ]
+        },
+        {
+          "title": "Keepsaker: Everything I Ever Kept",
+          "lines": [
+            "None of it was ever lost.",
+            "",
+            "- **While it lasts:** half again as much damage. Enemies and arrows near you **slow to a crawl**, you take 60% less damage, and all of it is remembered.",
+            "- **Last blow, Here, This Is Yours:** everything they did to you, given back twice over, all at once.",
+            "- You also have 6 more armor, and you're a fifth faster.",
+            "- It goes with your ordinary Bankai, if you want both at once."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_seireitei",
       "title": "The Seireitei",
       "icon": "ssbleach:hell_butterfly",

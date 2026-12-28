@@ -17,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientKin {
     static final KeyMapping KEY = new KeyMapping("key.ssbleach.kin_power", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.ssbleach");
     static final KeyMapping ART = new KeyMapping("key.ssbleach.art", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.ssbleach");
+    static final KeyMapping ACE = new KeyMapping("key.ssbleach.ace", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_BACKSLASH, "key.categories.ssbleach");
     static final KeyMapping SHEET = new KeyMapping("key.ssbleach.kin_sheet", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.ssbleach");
     /** Kin, how they look now, and what their blade makes of them: element, style and three colours. */
     private static final Map<UUID, int[]> SEEN = new HashMap<>();
@@ -29,6 +30,7 @@ public final class ClientKin {
         e.register(KEY);
         e.register(SHEET);
         e.register(ART);
+        e.register(ACE);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent t) -> {
             Minecraft mc = Minecraft.getInstance();
             if (t.phase != TickEvent.Phase.END || mc.player == null) {
@@ -50,6 +52,9 @@ public final class ClientKin {
             }
             while (ART.consumeClick()) {
                 Net.useArt(mc.player.isShiftKeyDown());
+            }
+            while (ACE.consumeClick()) {
+                Net.useAce();
             }
             while (SHEET.consumeClick()) {
                 mc.player.connection.sendCommand("ssbleach race");

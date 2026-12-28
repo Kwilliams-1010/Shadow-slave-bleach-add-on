@@ -437,6 +437,7 @@ public final class SelfTest {
         ladder();
         rare();
         kinds();
+        aces();
         bosses();
         races();
         desert(server);
@@ -1533,6 +1534,76 @@ public final class SelfTest {
         });
     }
 
+    /** What everybody keeps until they need it. */
+    private static void aces() {
+        var kins = new com.ssbleach.kin.Kin[] {com.ssbleach.kin.Kin.REAPER, com.ssbleach.kin.Kin.HOLLOW, com.ssbleach.kin.Kin.UNMASKED, com.ssbleach.kin.Kin.WAKEFUL, com.ssbleach.kin.Kin.KEEPSAKER, com.ssbleach.kin.Kin.BEARER};
+        step(2, () -> {
+            fresh();
+            DevAccess.scenes(false);
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.REAPER);
+            sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeFor(sp, com.ssbleach.zanpakuto.Element.ICE, com.ssbleach.zanpakuto.Manifest.HOST));
+            DevAccess.release(sp, 0);
+            PlayerSoulApi.setEssence(sp, 500);
+            DevAccess.aceRested(sp);
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            com.ssbleach.realm.Ladder.grant(sp, 7);
+            check("an ultimate waits for Supreme", !com.ssbleach.zanpakuto.Ace.use(sp), "");
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            var done = com.ssbleach.realm.Realms.kept(sp).getCompound("ssbleach");
+            boolean had = done.getBoolean("omoshi");
+            done.remove("omoshi"); // as if they'd never been down there
+            com.ssbleach.realm.Ladder.grant(sp, 0);
+            check("and for the story", !com.ssbleach.zanpakuto.Ace.use(sp), com.ssbleach.realm.Ladder.chapter(sp));
+            if (had) {
+                done.putBoolean("omoshi", true);
+            }
+            com.ssbleach.realm.Ladder.grant(sp, 7);
+        });
+        for (var k : kins) {
+            float[] v = new float[3];
+            step(60, () -> {
+                fresh();
+                com.ssbleach.kin.KinProbe.become(sp, k);
+                a = golem(4, 0);
+                DevAccess.release(sp, 0);
+                DevAccess.aceRested(sp);
+                PlayerSoulApi.setEssence(sp, 500);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, DevAccess.bladeFor(sp, com.ssbleach.zanpakuto.Element.ICE, com.ssbleach.zanpakuto.Manifest.HOST));
+                check(k + " has an ultimate", com.ssbleach.zanpakuto.Ace.use(sp) && com.ssbleach.zanpakuto.Ace.on(sp), "");
+                boolean blade = k == com.ssbleach.kin.Kin.REAPER || k == com.ssbleach.kin.Kin.BEARER;
+                check(k + (blade ? "'s is a true Bankai" : "'s is their own"), com.ssbleach.zanpakuto.Ace.real(sp) == blade && DevAccess.released(sp.getMainHandItem()) == (blade ? 3 : 0) && com.ssbleach.zanpakuto.Release.inBankai(sp) == blade, DevAccess.released(sp.getMainHandItem()));
+                if (k == com.ssbleach.kin.Kin.BEARER) {
+                    check("with the mask on", com.ssbleach.kin.Kindred.masked(sp), "");
+                }
+                if (k == com.ssbleach.kin.Kin.WAKEFUL) {
+                    check("with wings that work", sp.getAbilities().mayfly, "");
+                }
+            });
+            step(105, () -> check(k + "'s ends in one last blow", com.ssbleach.zanpakuto.Ace.use(sp), ""));
+            step(1, () -> {
+                check(k + " is worn out afterwards", !com.ssbleach.zanpakuto.Ace.on(sp) && !com.ssbleach.zanpakuto.Release.inBankai(sp) && sp.hasEffect(MobEffects.WEAKNESS) && !sp.getAbilities().mayfly, "");
+                check(k + " has to wait for the next", !com.ssbleach.zanpakuto.Ace.use(sp) && PlayerSoulApi.cooldown(sp, com.ssbleach.zanpakuto.Ace.ACE) > 9000, PlayerSoulApi.cooldown(sp, com.ssbleach.zanpakuto.Ace.ACE));
+            });
+        }
+        step(1, () -> {
+            fresh();
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.HOLLOW);
+            DevAccess.aceRested(sp);
+            PlayerSoulApi.setEssence(sp, 0);
+            sp.setHealth(sp.getMaxHealth() * 0.2f);
+            check("cornered, it's free and brings them halfway back", com.ssbleach.zanpakuto.Ace.use(sp) && sp.getHealth() >= sp.getMaxHealth() * 0.49f, sp.getHealth() + " of " + sp.getMaxHealth());
+            com.ssbleach.combat.Ongoing.stop(sp, null);
+            check("it's over when it's stopped", !com.ssbleach.zanpakuto.Ace.on(sp), "");
+            sp.removeAllEffects();
+            DevAccess.aceRested(sp);
+            DevAccess.restBankai(sp);
+            DevAccess.release(sp, 0);
+            com.ssbleach.kin.KinProbe.forget(sp);
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            sp.getInventory().clearContent();
+        });
+    }
+
     private static void check2(boolean ok) {
         if (!ok) {
             check("a blade's rarity never changes", false, "");
@@ -1836,7 +1907,7 @@ public final class SelfTest {
             check("nobody has a power without a race", !com.ssbleach.kin.Kindred.power(sp), "");
             check("somebody with a blade can choose", com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.HOLLOW.ordinal()) && com.ssbleach.kin.Kindred.of(sp) == com.ssbleach.kin.Kin.HOLLOW, com.ssbleach.kin.Kindred.of(sp));
             check("but only once", !com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.REAPER.ordinal()), "");
-            check("a new Hollow is weaker", sp.getMaxHealth() == plain - 4, sp.getMaxHealth());
+            check("a new Hollow is weaker", Math.abs(sp.getMaxHealth() - plain + 4) < 0.01f, sp.getMaxHealth());
             sp.getInventory().add(new ItemStack(ModItems.UNWRITTEN_NAME.get()));
             com.ssbleach.kin.Kindred.again(sp);
             check("choosing the same again costs nothing", !com.ssbleach.kin.Kindred.choose(sp, com.ssbleach.kin.Kin.HOLLOW.ordinal()) && sp.getInventory().contains(new ItemStack(ModItems.UNWRITTEN_NAME.get())), "");

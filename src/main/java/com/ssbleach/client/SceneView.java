@@ -35,7 +35,7 @@ import net.minecraftforge.event.TickEvent;
 public final class SceneView {
     private record Scene(int who, int on, int length, int shots, int color, float yaw, String name, String meaning, String phrase, String tag, int tagColor, long from) {
         boolean boss() {
-            return shots >= Scenes.RISES;
+            return shots >= Scenes.RISES && shots <= Scenes.FAR;
         }
 
         /** 0 to 1. */
@@ -111,7 +111,7 @@ public final class SceneView {
         }
         name = word(name);
         meaning = word(meaning);
-        int comma = shots >= Scenes.RISES ? name.indexOf(", ") : -1;
+        int comma = shots >= Scenes.RISES && shots <= Scenes.FAR ? name.indexOf(", ") : -1;
         if (comma > 0) { // "Somebody, Who Does Something"
             meaning = name.substring(comma + 2);
             name = name.substring(0, comma);
@@ -291,6 +291,28 @@ public final class SceneView {
                 off = spot(s.yaw, flip * Mth.lerp(k, -52, -34), Mth.lerp(k, 3.0f, 5.2f), Mth.lerp(k, 0.8f, 1.5f));
                 to = new Vec3(0, 1.25, 0);
                 fov = Mth.lerp(k, 80, 68);
+            }
+        } else if (s.shots == Scenes.ACE) {
+            if (t < 0.2f) { // the eyes, and nothing else
+                float k = ease(0, 0.2f, t);
+                off = spot(s.yaw, flip * Mth.lerp(k, 34, 8), Mth.lerp(k, 1.35f, 0.95f), 1.68f);
+                to = new Vec3(0, 1.62, 0);
+                fov = 42;
+            } else if (t < peak) { // up and round, faster and faster
+                float k = (t - 0.2f) / (peak - 0.2f), q = k * k;
+                off = spot(s.yaw, flip * Mth.lerp(q, 40, 540), Mth.lerp(k, 3.0f, 6.4f), Mth.lerp(k, 0.3f, 4.8f));
+                to = new Vec3(0, Mth.lerp(k, 1.0f, 1.7f), 0);
+                fov = Mth.lerp(k, 62, 80);
+            } else if (t < 0.84f) { // from the ground, looking up at all of it
+                float k = ease(peak, 0.84f, t);
+                off = spot(s.yaw, flip * Mth.lerp(k, -10, -22), Mth.lerp(k, 3.4f, 5.6f), Mth.lerp(k, 0.35f, 0.7f));
+                to = new Vec3(0, Mth.lerp(k, 1.9f, 1.6f), 0);
+                fov = Mth.lerp(k, 92, 76);
+            } else { // and from behind, at whoever is about to find out
+                float k = ease(0.84f, 1, t);
+                off = spot(s.yaw, 180 - flip * Mth.lerp(k, 34, 18), Mth.lerp(k, 5.4f, 4.4f), Mth.lerp(k, 2.6f, 2.2f));
+                to = new Vec3(0, 1.5, 0).add(spot(s.yaw, 0, 1.5, 0));
+                fov = 72;
             }
         } else if (t < 0.26f) {
             float k = ease(0, 0.26f, t);

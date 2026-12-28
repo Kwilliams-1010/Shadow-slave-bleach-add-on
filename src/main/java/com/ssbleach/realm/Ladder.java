@@ -42,7 +42,7 @@ public final class Ladder {
     /** What ends each chapter, in order. A tier of the blade opens with each. */
     public static final List<String> CHAPTERS = List.of("fisher", "king", "zero", "meridian", "omoshi", "vouched", "toi");
     /** How many chapters the blade's own powers wait for. */
-    public static final int ART = 1, WEAPON_ART = 2, BANKAI = 3, LAST_ACT = 4;
+    public static final int ART = 1, WEAPON_ART = 2, BANKAI = 3, LAST_ACT = 4, ACE = 5;
     private static final String GRANTED = "ssbleach_chapter";
 
     /**

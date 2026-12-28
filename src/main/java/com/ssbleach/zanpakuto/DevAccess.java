@@ -167,6 +167,10 @@ public final class DevAccess {
         return ZanpakutoItem.of(s);
     }
 
+    public static void aceRested(ServerPlayer sp) {
+        com.shadowslavemod.api.soul.PlayerSoulApi.setCooldown(sp, Ace.ACE, 0);
+    }
+
     public static boolean manifests(ServerPlayer sp) {
         return com.ssbleach.combat.Ongoing.running(sp, Manifest.WORK);
     }

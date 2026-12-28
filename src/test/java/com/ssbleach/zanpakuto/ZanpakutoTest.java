@@ -104,6 +104,7 @@ class ZanpakutoTest {
         assertEquals(32, kinds.size(), kinds.toString());
         kinds.forEach((k, n) -> {
             assertTrue(words.contains('"' + k + '"'), k);
+            assertTrue(words.contains('"' + k.replace("bankai.", "true.") + '"'), k);
             assertTrue(n > 80, k + " " + n);
         });
     }

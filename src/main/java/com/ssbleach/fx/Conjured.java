@@ -25,11 +25,11 @@ import net.minecraftforge.network.NetworkHooks;
 /** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
 public final class Conjured extends Entity {
     public enum Kind {
-        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST;
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST, AURA;
 
         /** Follows whoever it is on. */
         boolean follows() {
-            return this == CASE || this == FLOWER || this == WINGS || this == FLAME_RING || this == EMBERS || this == BLADE_FIRE || this == RODS || this == HALO || this == HOST || this == GIANT || this == CREST;
+            return this == CASE || this == FLOWER || this == WINGS || this == FLAME_RING || this == EMBERS || this == BLADE_FIRE || this == RODS || this == HALO || this == HOST || this == GIANT || this == CREST || this == AURA;
         }
     }
 
@@ -94,7 +94,7 @@ public final class Conjured extends Entity {
 
     public boolean waits() {
         return edge() == UNPAINTED && switch (kind()) {
-            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST -> true;
+            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST, AURA -> true;
             default -> false;
         };
     }
@@ -149,6 +149,11 @@ public final class Conjured extends Entity {
         entityData.set(TURN, (float) Mth.atan2(dir.x, dir.z));
         entityData.set(TILT, (float) Math.asin(Mth.clamp(dir.y, -1, 1)));
         entityData.set(TALL, length);
+    }
+
+    /** Bigger, or smaller, while it's there. */
+    public void setSize(float s) {
+        entityData.set(SIZE, s);
     }
 
     public void setTall(float t) {
@@ -289,6 +294,7 @@ public final class Conjured extends Entity {
             case DRAGON -> 9;
             case GIANT, CLEAVE -> size() * 1.6f + 3;
             case ART -> size() * 7 + 2;
+            case ORB, AURA -> size() * 3 + 5;
             case BEAM, SHAFT, SPOT, CHAIN, TREMOR, STREAK, SEAL -> tall() + size() + 2;
             case FLAMES, EMBERS, EMBERS_STILL, RIPPLE, COFFIN -> size() + tall() + 2;
             default -> 4;

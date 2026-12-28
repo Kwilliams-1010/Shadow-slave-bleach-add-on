@@ -2,6 +2,21 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 1.9.0 (2026-12-27): The last thing you have
+
+- **A new key (backslash): your ultimate.** Needs Supreme and Omoshi beaten. It costs 80 essence, lasts 25 seconds and rests for 12 minutes, or 9 once your race's three deeds are done.
+- **True Bankai** for Reapers and Maskbearers. The blade turns to black steel, hits harder than in Bankai, and its Ground, Host, Giant or Crown grows. 32 names, one for each kind of Bankai.
+- **One for every other race:**
+  - Hollow, *The Hunger, Whole*: claws fly from every swing, and each kill makes it last longer.
+  - Unmasked, *Unfolded, All the Way*: much more armor, and lances fall on enemies.
+  - Wakeful, *Every Eye Open*: flight, and arrows of light that aim themselves.
+  - Keepsaker, *Everything I Ever Kept*: enemies slow to a crawl, and what they do to you is saved up.
+- **Last blows:** press the key again to end it with one huge attack. There are eight for True Bankai, by element, and one for each other race.
+- **An ace in the hole:** below 35% health it's free, brings you back to half, and hits a fifth harder.
+- **It has a price:** you're weak and slow for 15 seconds afterwards.
+- Wings of blades, claws, lances or feathers, a clock for Keepsakers, and a new cutscene.
+- A handbook chapter, "The Last Thing You Have".
+
 ## 1.8.2 (2026-12-27): Real metal
 
 - **Metal that reflects.** Blades, guards, fittings and released weapons mirror the sky, the horizon and the ground, and the shine moves as you or the weapon turns. Engravings stand out and catch the light.
