@@ -136,15 +136,13 @@ public final class ZanpakutoItem extends SwordItem {
         }
     }
 
-    /** A quick tap releases it like any other blade. Held, it's a bow. */
+    /** A tap is nothing. Held, it's a bow. */
     @Override
     public void releaseUsing(ItemStack s, Level level, net.minecraft.world.entity.LivingEntity who, int left) {
         Zanpakuto z = of(s);
         if (who instanceof ServerPlayer sp && z != null && form(s) == BOW_FORM && ownedBy(s, sp)) {
             int drawn = 72000 - left;
-            if (drawn < 5) {
-                Release.shikai(sp, z);
-            } else {
+            if (drawn >= 5) {
                 shoot(sp, s, z, drawn);
             }
         }
@@ -281,19 +279,14 @@ public final class ZanpakutoItem extends SwordItem {
         if (z == null || hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.pass(s);
         }
-        if (form(s) == BOW_FORM && !player.isShiftKeyDown() && ownedBy(s, player)) {
+        if (form(s) == BOW_FORM && ownedBy(s, player)) {
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(s);
         }
-        if (player instanceof ServerPlayer sp) {
-            if (!ownedBy(s, sp)) {
-                sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.not_yours"), true);
-                return InteractionResultHolder.fail(s);
-            }
-            boolean done = sp.isShiftKeyDown() ? Release.bankai(sp, z) : Release.shikai(sp, z);
-            return done ? InteractionResultHolder.success(s) : InteractionResultHolder.fail(s);
+        if (player instanceof ServerPlayer sp && !ownedBy(s, sp)) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.not_yours"), true);
         }
-        return InteractionResultHolder.consume(s);
+        return InteractionResultHolder.pass(s); // everything it does has a key of its own: see Moves
     }
 
     @Override
@@ -364,14 +357,21 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable("zanpakuto.ssbleach.shikai", Component.translatable(z.style().key() + ".desc")).withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.element().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.trait().key() + ".desc").withStyle(ChatFormatting.BLUE));
-        Component key = Component.keybind("key.ssbleach.art");
         int steps = s.getTag().getInt(STEPS), ch = s.getTag().getInt(CHAPTER);
         out.add(Component.translatable("art.ssbleach.fourth", Component.translatable(Arts.elementKey(z) + ".fourth")).withStyle(ChatFormatting.BLUE));
-        out.add(Component.translatable("art.ssbleach.line", key, Component.translatable(Arts.elementKey(z))).append(until(ch, Ladder.ART)).withStyle(steps >= 1 && ch >= Ladder.ART ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        out.add(Component.translatable("art.ssbleach.line.sneak", key, Component.translatable(Arts.weaponKey(s, z))).append(until(ch, Ladder.WEAPON_ART)).withStyle(steps >= 2 && ch >= Ladder.WEAPON_ART ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        out.add(Component.translatable("zanpakuto.ssbleach.bankai").append(until(ch, Ladder.BANKAI)).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        out.add(Component.literal("  ").append(Component.translatable(Manifest.key(z))).append(": ").append(Component.translatable(Manifest.key(z) + ".desc")).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        out.add(Component.translatable("art.ssbleach.line.last", Component.translatable(Arts.lastKey(z))).append(until(ch, Ladder.LAST_ACT)).withStyle(steps >= 3 && ch >= Ladder.LAST_ACT ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+        for (int set = 0; set < 3; set++) {
+            Component how = set == 0 ? Component.translatable("move.ssbleach.state.0") : Component.translatable("move.ssbleach.tip", Component.translatable("move.ssbleach.state." + set), Component.keybind(set == 1 ? "key.ssbleach.shikai" : "key.ssbleach.bankai"));
+            out.add(how.copy().withStyle(Style.EMPTY.withColor(z.color())));
+            if (set == 2) {
+                out.add(Component.literal("  ").append(Component.translatable(Manifest.key(z))).append(": ").append(Component.translatable(Manifest.key(z) + ".desc")).withStyle(steps >= 3 && ch >= Ladder.BANKAI ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+            }
+            int i = 0;
+            for (Moves.Move m : Moves.set(set)) {
+                boolean open = steps >= m.rank().ordinal() - com.shadowslavemod.soul.Rank.SLEEPER.ordinal() && ch >= m.after();
+                out.add(Component.literal("  " + (i + 1) + "  ").append(Component.translatable(Moves.key(s, z, set, i, false))).append(until(ch, m.after())).withStyle(open ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+                i++;
+            }
+        }
         if (ch >= Ladder.ACE && level != null) {
             out.add(Component.translatable("zanpakuto.ssbleach.true", Component.keybind("key.ssbleach.ace"), Component.translatable(Ace.trueKey(z))).withStyle(ChatFormatting.LIGHT_PURPLE));
         }

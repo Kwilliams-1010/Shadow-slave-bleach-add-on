@@ -26,7 +26,30 @@ public final class DevAccess {
     }
 
     public static boolean use(ServerPlayer sp) {
+        if (!Release.inShikai(sp) && !Release.inBankai(sp)) {
+            com.shadowslavemod.api.soul.PlayerSoulApi.setCooldown(sp, Release.OPEN, 0);
+            if (!Release.toggle(sp) || Scenes.in(sp)) {
+                return Scenes.in(sp);
+            }
+        }
         return Release.shikai(sp, ZanpakutoItem.of(sp.getMainHandItem()));
+    }
+
+    public static boolean toggle(ServerPlayer sp) {
+        com.shadowslavemod.api.soul.PlayerSoulApi.setCooldown(sp, Release.OPEN, 0);
+        return Release.toggle(sp);
+    }
+
+    public static boolean guarding(ServerPlayer sp) {
+        return Moves.guarding(sp);
+    }
+
+    public static void restMoves(ServerPlayer sp) {
+        for (int s = 0; s < 3; s++) {
+            for (var m : Moves.set(s)) {
+                com.shadowslavemod.api.soul.PlayerSoulApi.setCooldown(sp, m.where(), 0);
+            }
+        }
     }
 
     public static boolean enter(ServerPlayer sp, net.minecraft.world.entity.Mob m) {
@@ -184,7 +207,7 @@ public final class DevAccess {
 
     public static boolean last(ServerPlayer sp) {
         com.shadowslavemod.api.soul.PlayerSoulApi.addonData(sp, com.ssbleach.SsBleach.ID).putLong("own_bankai_from", 0);
-        return Release.bankai(sp, ZanpakutoItem.of(sp.getMainHandItem()));
+        return Release.inBankai(sp) && Moves.use(sp, 4);
     }
 
     public static void restBankai(ServerPlayer sp) {

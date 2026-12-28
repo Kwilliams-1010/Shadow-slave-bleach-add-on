@@ -291,6 +291,9 @@ final class KindShots {
             if (seen) {
                 shot(8, n + "_a");
             }
+            if (m == com.ssbleach.zanpakuto.Manifest.GIANT || m == com.ssbleach.zanpakuto.Manifest.HOST) {
+                server(1, sp -> com.ssbleach.zanpakuto.Moves.use(sp, 0));
+            }
             if (m == com.ssbleach.zanpakuto.Manifest.CROWN) {
                 for (int k = 0; k < 4; k++) {
                     server(12, sp -> sp.swing(InteractionHand.MAIN_HAND, true));

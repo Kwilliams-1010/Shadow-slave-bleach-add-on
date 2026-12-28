@@ -36,11 +36,18 @@ public enum Manifest {
     /** All of it goes into the wielder. */
     CROWN;
 
+    /** What each of them has out at the moment, for when they give it an order. */
+    private static final class Out {
+        Vec3 mid, go;
+        int have, held;
+    }
+
+    private static final java.util.Map<java.util.UUID, Out> OUT = new java.util.HashMap<>();
     static final String WORK = "manifest";
     static final int COPIES = 7;
     private static final double REACH = 10, HOST_SEES = 16, GIANT_SEES = 14, GIANT_HITS = 3.6;
     /** Damage before power: a second on the ground, for each copy, each fall of the giant, each cut that flies off. */
-    static final float GROUND_HIT = 2.4f, COPY_HIT = 3.2f, GIANT_HIT = 13, CUT_HIT = 5;
+    static final float GROUND_HIT = 1.6f, COPY_HIT = 3.4f, GIANT_HIT = 17, CUT_HIT = 5;
 
     public static Manifest of(Zanpakuto z) {
         long h = (z.name().hashCode() ^ 0x5bd1e995L) * 0xD6E8FEB86659FD93L;
@@ -88,16 +95,162 @@ public enum Manifest {
         return Ace.real(sp) ? REACH * 1.6 : REACH;
     }
 
+    // ---- what it can be told to do
+
+    /** @param which the first or the second order this kind of Bankai takes */
+    static boolean order(ServerPlayer sp, Zanpakuto z, int which, double size, float power) {
+        ServerLevel w = sp.serverLevel();
+        Out o = OUT.get(sp.getUUID());
+        if (o == null || !Ongoing.running(sp, WORK)) { // it was lost on the way through a door
+            open(sp, z);
+            o = OUT.get(sp.getUUID());
+        }
+        Out out = o;
+        String name = "order " + which;
+        int how = z.element() == Element.STORM ? Conjured.STRIKE : z.element() == Element.WIND ? Conjured.SPIN : Conjured.RISE;
+        switch (of(z).name() + "_" + which) {
+            case "GROUND_0" -> { // all of it, from the middle outwards
+                Vec3 mid = out.mid;
+                double r = reach(sp);
+                java.util.Set<java.util.UUID> met = new java.util.HashSet<>();
+                Ongoing.start(sp, name, t -> {
+                    if (t % 5 == 0) {
+                        double far = r * (t / 5 + 1) / 4;
+                        int n = 4 + t / 5 * 3;
+                        for (int i = 0; i < n; i++) {
+                            double a = i * Math.PI * 2 / n + t;
+                            Arts.show(sp, z, z.element().ordinal(), how, Arts.floor(w, mid.add(Math.cos(a) * far * 0.85, 0, Math.sin(a) * far * 0.85), 6), how == Conjured.STRIKE ? 11 : 22, 0.9 + 0.12 * t / 5);
+                        }
+                        List<LivingEntity> who = Foes.around(sp, mid, far + 0.8).stream().filter(e -> met.add(e.getUUID())).toList();
+                        Release.hit(sp, z, who, 15 * power);
+                        who.forEach(e -> Arts.shove(e, new Vec3(0, 0.6, 0)));
+                        sound(sp, mid, Sounds.BLAST.get(), 1, Sounds.near(0.6f + 0.01f * t));
+                    }
+                    return t < 15;
+                }, () -> { });
+            }
+            case "GROUND_1" -> { // somewhere else is yours now
+                Vec3 p = Arts.aim(sp, 26);
+                out.go = p;
+                sound(sp, p, Sounds.WARD.get(), 1.2f, Sounds.near(0.7f));
+                Ongoing.start(sp, name, t -> {
+                    List<LivingEntity> who = Foes.around(sp, p, reach(sp));
+                    who.forEach(e -> Arts.shove(e, p.subtract(e.position()).multiply(1, 0, 1).scale(0.075).add(0, 0.03, 0)));
+                    if (t == 16) {
+                        Release.hit(sp, z, who, 11 * power);
+                        Arts.ripple(sp, z, p, 6);
+                    }
+                    return t < 16;
+                }, () -> { });
+            }
+            case "HOST_0" -> { // all of you: that one
+                LivingEntity at = Arts.target(sp, 28);
+                if (at == null) {
+                    at = Arts.nearest(sp, HOST_SEES, 1).stream().findFirst().orElse(null);
+                }
+                if (at == null || out.have < 1) {
+                    Arts.say(sp, at == null ? "art.ssbleach.nobody" : "move.ssbleach.host.away");
+                    return false;
+                }
+                LivingEntity to = at;
+                int n = out.have;
+                out.have = 0;
+                Ongoing.start(sp, name, t -> {
+                    double a = Math.toRadians(sp.getYRot() + 90 + 180.0 * t / Math.max(1, n - 1));
+                    fly(sp, z, sp.position().add(-Math.sin(a) * 1.9, 1.7 + Math.sin(Math.PI * t / Math.max(1, n - 1)), Math.cos(a) * 1.9), to, COPY_HIT * 1.15f * power, 1.1f);
+                    return t < n - 1;
+                }, () -> { });
+            }
+            case "HOST_1" -> { // round me, and fast
+                out.held = 70;
+                double r = 4.6 * size;
+                int n = Ace.real(sp) ? COPIES * 2 : COPIES;
+                Conjured[] all = new Conjured[n];
+                for (int i = 0; i < n; i++) {
+                    all[i] = Conjured.make(w, Conjured.Kind.THROWN, sp.position().add(0, 1, 0), 0, sp, 70, 1.15f, null).painted(z.color(), 0xFFFFFF, 1);
+                }
+                Ongoing.start(sp, name, t -> {
+                    double far = r * 0.8 * Math.min(1, 0.3 + t / 10.0);
+                    for (int i = 0; i < n; i++) {
+                        double a = t * 0.42 + i * Math.PI * 2 / n;
+                        all[i].setPos(sp.getX() + Math.cos(a) * far, sp.getY() + 1 + 0.25 * Math.sin(t * 0.2 + i), sp.getZ() + Math.sin(a) * far);
+                        all[i].point(new Vec3(-Math.sin(a) + 0.45 * Math.cos(a), 0, Math.cos(a) + 0.45 * Math.sin(a)).normalize(), 1);
+                    }
+                    if (t % 8 == 4) {
+                        List<LivingEntity> who = Foes.around(sp, sp.position(), r);
+                        Release.hit(sp, z, who, 4.2f * power);
+                        who.forEach(e -> Arts.shove(e, Arts.flat(e.position().subtract(sp.position())).scale(0.35)));
+                        sound(sp, sp.position(), Sounds.SLASH.get(), 0.8f, Sounds.near(1.5f));
+                    }
+                    for (var p : w.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, sp.getBoundingBox().inflate(r), p -> p.getOwner() != sp)) {
+                        p.setDeltaMovement(Arts.flat(p.position().subtract(sp.position())).scale(0.8)); // nothing gets through
+                        p.hurtMarked = true;
+                    }
+                    return t < 66;
+                }, () -> {
+                    for (Conjured c : all) {
+                        c.discard();
+                    }
+                });
+            }
+            case "GIANT_0" -> { // there
+                out.held = 24;
+                fall(sp, z, Arts.aim(sp, 28));
+            }
+            case "GIANT_1" -> { // and everything in front of me
+                out.held = 24;
+                for (int m = -1; m <= 1; m++) {
+                    SlashWaves.launch(new SlashWave(sp, level(sp).yRot((float) Math.toRadians(20 * m)), new SlashWave.Shape(1.3, 19 * size, 4 * size, 1.7), 13 * power, z.color(), 0xFFFFFF, e -> Release.touch(sp, e, z)));
+                }
+                List<LivingEntity> who = Arts.front(sp, 9 * size, 80);
+                Release.hit(sp, z, who, 9 * power);
+                who.forEach(e -> Arts.shove(e, Arts.flat(e.position().subtract(sp.position())).scale(1.1).add(0, 0.35, 0)));
+                sound(sp, sp.position(), Sounds.SLASH_HEAVY.get(), 1.5f, Sounds.near(0.5f));
+            }
+            case "CROWN_0" -> { // one cut, and the rest of the world in the way of it
+                SlashWaves.launch(new SlashWave(sp, level(sp), new SlashWave.Shape(1.9, 30 * size, 4.4 * size, 2.4), 21 * power, z.color(), 0xFFFFFF, e -> Release.touch(sp, e, z)));
+                sound(sp, sp.position(), Sounds.SLASH_HEAVY.get(), 1.5f, Sounds.near(0.6f));
+                sound(sp, sp.position(), Sounds.WAVE.get(), 1.2f, Sounds.near(0.6f));
+            }
+            default -> { // through them
+                Vec3 from = sp.position();
+                if (!com.ssbleach.combat.FlashStep.dash(sp, 16)) {
+                    Arts.say(sp, "ability.ssbleach.flash_step.blocked");
+                    return false;
+                }
+                Vec3 to = sp.position();
+                Release.hit(sp, z, Moves.crossed(sp, from, to, 2.4), 15 * power);
+                for (double k = 0; k <= from.distanceTo(to); k += 2.6) {
+                    Arts.show(sp, z, z.element().ordinal(), how, Arts.floor(w, from.lerp(to, k / Math.max(1, from.distanceTo(to))), 4), how == Conjured.STRIKE ? 11 : 18, 0.6);
+                }
+                double r = 5 * size;
+                Arts.ripple(sp, z, to, r);
+                List<LivingEntity> near = Foes.around(sp, to, r);
+                Release.hit(sp, z, near, 9 * power);
+                near.forEach(e -> Arts.shove(e, Arts.flat(e.position().subtract(to)).scale(0.9).add(0, 0.35, 0)));
+                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 2, false, false));
+                sound(sp, to, Sounds.BLAST.get(), 1.1f, Sounds.near(0.8f));
+            }
+        }
+        return true;
+    }
+
     // ---- the ground
 
     private static void ground(ServerPlayer sp, Zanpakuto z) {
         ServerLevel w = sp.serverLevel();
         Vec3[] mid = {Arts.floor(w, sp.position(), 6)};
+        Out o = new Out();
+        o.mid = mid[0];
+        OUT.put(sp.getUUID(), o);
         List<Conjured>[] laid = new List[] {lay(sp, z, mid[0])};
         Ongoing.start(sp, WORK, t -> {
-            if (sp.position().multiply(1, 0, 1).distanceTo(mid[0].multiply(1, 0, 1)) > reach(sp) + 4 || Math.abs(sp.getY() - mid[0].y) > 9) { // it goes where they go, but not at once
+            if (o.go != null || o.held < t && (sp.position().multiply(1, 0, 1).distanceTo(mid[0].multiply(1, 0, 1)) > reach(sp) + 4 || Math.abs(sp.getY() - mid[0].y) > 9)) { // it goes where they go, but not at once
                 laid[0].forEach(Conjured::finish);
-                mid[0] = Arts.floor(w, sp.position(), 6);
+                mid[0] = o.go != null ? o.go : Arts.floor(w, sp.position(), 6);
+                o.held = o.go != null ? t + 160 : 0; // sent somewhere, it stays there a while
+                o.go = null;
+                o.mid = mid[0];
                 laid[0] = lay(sp, z, mid[0]);
             }
             if (t % 20 == 10 && !busy(sp)) {
@@ -167,23 +320,26 @@ public enum Manifest {
         boolean real = Ace.real(sp);
         int copies = real ? COPIES * 2 : COPIES;
         Conjured ring = Conjured.make(sp.serverLevel(), Conjured.Kind.HOST, sp.position(), 0, sp, life(sp), 1, null).painted(z.color(), 0xFFFFFF, copies);
-        int[] have = {copies};
+        Out o = new Out();
+        o.have = copies;
+        OUT.put(sp.getUUID(), o);
         Ongoing.start(sp, WORK, t -> {
-            if (!busy(sp) && t % (real ? 5 : 10) == 0 && have[0] > 0) {
-                LivingEntity at = Arts.target(sp, HOST_SEES);
+            o.held = Math.max(0, o.held - 1);
+            if (!busy(sp) && o.held == 0 && t % (real ? 5 : 20) == 0 && o.have > 0) { // left alone, they only see to whoever comes close
+                LivingEntity at = real ? Arts.target(sp, HOST_SEES) : null;
                 if (at == null) {
-                    at = Arts.nearest(sp, HOST_SEES, 1).stream().findFirst().orElse(null);
+                    at = Arts.nearest(sp, real ? HOST_SEES : 6, 1).stream().findFirst().orElse(null);
                 }
                 if (at != null) {
-                    double a = (sp.tickCount * 4 + have[0] * 51) * Math.PI / 180;
+                    double a = (sp.tickCount * 4 + o.have * 51) * Math.PI / 180;
                     fly(sp, z, sp.position().add(Math.cos(a) * 1.7, 1.9, Math.sin(a) * 1.7), at, COPY_HIT * Release.power(sp), 1);
-                    have[0]--;
+                    o.have--;
                 }
             }
-            if (t % (real ? 7 : 14) == (real ? 3 : 7)) { // and they come back
-                have[0] = Math.min(copies, have[0] + 1);
+            if (o.held == 0 && t % (real ? 5 : 10) == 3) { // and they come back
+                o.have = Math.min(copies, o.have + 1);
             }
-            ring.setTall(have[0]);
+            ring.setTall(o.held > 0 ? 0 : o.have);
             return lasts(sp, t);
         }, ring::finish);
     }
@@ -222,11 +378,17 @@ public enum Manifest {
         ServerLevel w = sp.serverLevel();
         Conjured idle = Conjured.make(w, Conjured.Kind.GIANT, sp.position(), 0, sp, life(sp), Ace.real(sp) ? 7.4f : 5.2f, null).painted(z.color(), 0xFFFFFF, 1);
         int[] next = {10};
+        Out o = new Out();
+        OUT.put(sp.getUUID(), o);
         Ongoing.start(sp, WORK, t -> {
-            if (t == next[0] - 10) {
+            if (o.held > 0) {
+                o.held--;
+                idle.setTall(0);
+                next[0] = Math.max(next[0], t + 14);
+            } else if (t >= next[0] - 10) {
                 idle.setTall(1); // back over their shoulder
             }
-            if (t >= next[0] && !busy(sp)) {
+            if (Ace.real(sp) && t >= next[0] && !busy(sp)) { // only a true one does anything without being told
                 LivingEntity at = Arts.target(sp, GIANT_SEES);
                 if (at == null) {
                     at = Arts.nearest(sp, GIANT_SEES, 1).stream().findFirst().orElse(null);
@@ -234,20 +396,20 @@ public enum Manifest {
                 if (at == null) {
                     next[0] = t + 5;
                 } else {
-                    next[0] = t + (Ace.real(sp) ? 26 : 50);
+                    next[0] = t + 34;
                     idle.setTall(0);
-                    fall(sp, z, at);
+                    fall(sp, z, Arts.floor(w, at.position(), 8));
                 }
             }
             return lasts(sp, t);
         }, idle::finish);
     }
 
-    private static void fall(ServerPlayer sp, Zanpakuto z, LivingEntity on) {
+    private static void fall(ServerPlayer sp, Zanpakuto z, Vec3 p) {
         ServerLevel w = sp.serverLevel();
         boolean real = Ace.real(sp);
         double r = real ? GIANT_HITS * 1.5 : GIANT_HITS;
-        Vec3 p = Arts.floor(w, on.position(), 8), from = Arts.flat(p.subtract(sp.position()));
+        Vec3 from = Arts.flat(p.subtract(sp.position()));
         Conjured.make(w, Conjured.Kind.CLEAVE, p, (float) Math.toDegrees(Math.atan2(-from.x, from.z)), sp, 24, real ? 9 : 6.4f, null).painted(z.color(), 0xFFFFFF, 1);
         Conjured.make(w, Conjured.Kind.MARK, p.add(0, 0.05, 0), 0, null, 9, (float) r, null).painted(z.color(), 0xFFFFFF, 0);
         Ongoing.start(sp, "giant falls", t -> {
@@ -286,7 +448,7 @@ public enum Manifest {
     }
 
     /** Looking at someone's feet shouldn't bury the cut in the ground. */
-    private static Vec3 level(ServerPlayer sp) {
+    static Vec3 level(ServerPlayer sp) {
         Vec3 look = sp.getLookAngle();
         return sp.onGround() && look.y < 0 && look.y > -0.6 ? new Vec3(look.x, Math.max(look.y, -0.06), look.z) : look;
     }

@@ -32,6 +32,7 @@ minecraft {
                 if (project.hasProperty('road')) { property 'ssbleach.road', 'true' }
                 if (project.hasProperty('squads')) { property 'ssbleach.squads', 'true' }
                 if (project.hasProperty('spells')) { property 'ssbleach.squads', 'true'; property 'ssbleach.spells', 'true' }
+                if (project.hasProperty('moves')) { property 'ssbleach.squads', 'true'; property 'ssbleach.moves', 'true' }
                 if (project.hasProperty('masks')) { property 'ssbleach.squads', 'true'; property 'ssbleach.masks', 'true' }
                 if (project.hasProperty('sounds')) { property 'ssbleach.sounds', 'true' }
                 if (project.hasProperty('kinds')) { property 'ssbleach.kinds', 'true'; property 'ssbleach.part', project.property('kinds').toString() }
@@ -56,6 +57,7 @@ minecraft {
                 workingDirectory project.file('run-selftest')
                 property 'ssbleach.selftest', 'true'
                 if (project.hasProperty('balance')) { property 'ssbleach.balance', 'true' }
+                if (project.hasProperty('moves')) { property 'ssbleach.moves', 'true' }
                 if (project.hasProperty('squads')) { property 'ssbleach.squads', 'true' }
             }
         }
@@ -89,7 +91,7 @@ tasks.named('processResources') {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
-    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*', 'com/ssbleach/palace/PalaceProbe*', 'com/ssbleach/kin/KinProbe*', 'com/ssbleach/squad/SquadProbe*', 'com/ssbleach/magic/SpellProbe*', 'com/ssbleach/client/SpellHudProbe*'
+    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*', 'com/ssbleach/palace/PalaceProbe*', 'com/ssbleach/kin/KinProbe*', 'com/ssbleach/squad/SquadProbe*', 'com/ssbleach/magic/SpellProbe*', 'com/ssbleach/client/SpellHudProbe*', 'com/ssbleach/client/MoveHudProbe*'
     manifest { attributes('Implementation-Title': 'ssbleach', 'Implementation-Version': version) }
     finalizedBy 'reobfJar'
 }

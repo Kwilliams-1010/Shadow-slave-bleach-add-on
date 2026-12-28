@@ -13,6 +13,8 @@ import com.ssbleach.seireitei.Townsfolk;
 import com.ssbleach.squad.Squad;
 import com.ssbleach.squad.SquadProbe;
 import com.ssbleach.squad.Squads;
+import com.ssbleach.zanpakuto.Element;
+import com.ssbleach.zanpakuto.Style;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -199,6 +201,162 @@ final class SquadShots {
 
     private static CameraType side(float yaw) {
         return CameraType.THIRD_PERSON_FRONT;
+    }
+
+    private static final int[] DIGITS = {49, 50, 51, 52, 53};
+
+    /** A key goes down and comes up, with the one that has to be held with it. */
+    private static void tap(int wait, int glfw, boolean hold) {
+        client(wait, mc -> {
+            com.ssbleach.client.MoveHudProbe.hold(hold);
+            com.ssbleach.client.MoveHudProbe.tap(glfw);
+        });
+    }
+
+    private static void husks(ServerPlayer sp) {
+        com.ssbleach.combat.Ongoing.stop(sp, null);
+        sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, sp.getBoundingBox().inflate(60), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+        int y = sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900);
+        sp.connection.teleport(900.5, y, 900.5, 0, 14);
+        sp.removeAllEffects();
+        com.ssbleach.zanpakuto.DevAccess.restMoves(sp);
+        com.ssbleach.zanpakuto.DevAccess.restBankai(sp);
+        com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
+        PlayerSoulApi.setEssence(sp, 5000);
+        sp.setHealth(sp.getMaxHealth());
+        for (double[] p : new double[][]{{0, 3.4}, {-2.4, 7}, {2.4, 7}, {-1, 11}, {3.6, 6}}) {
+            var h = net.minecraft.world.entity.EntityType.HUSK.create(sp.serverLevel());
+            h.goalSelector.removeAllGoals(g -> true);
+            h.targetSelector.removeAllGoals(g -> true);
+            h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(640);
+            h.setHealth(640);
+            h.moveTo(900.5 + p[0], y, 900.5 + p[1], 180, 0);
+            sp.serverLevel().addFreshEntity(h);
+        }
+    }
+
+    private static void one(String n, int state, int slot, int first, int second, java.util.function.Function<ServerPlayer, net.minecraft.world.item.ItemStack> blade) {
+        server(24, sp -> {
+            sp.setItemInHand(InteractionHand.MAIN_HAND, blade.apply(sp));
+            husks(sp);
+            com.ssbleach.magic.SpellProbe.rest(sp);
+        });
+        client(4, mc -> com.ssbleach.client.MoveHudProbe.hold(false));
+        if (state > 0) {
+            tap(8, state == 1 ? 96 : 89, false);
+            server(6, sp -> say(n + ": the key releases it", com.ssbleach.zanpakuto.Moves.state(sp) == state, com.ssbleach.zanpakuto.Moves.state(sp)));
+        }
+        client(12, mc -> com.ssbleach.client.MoveHudProbe.hold(true));
+        tap(2, DIGITS[slot], true);
+        shot(first, "move_" + n + "_a");
+        shot(second, "move_" + n + "_b");
+        client(1, mc -> com.ssbleach.client.MoveHudProbe.hold(false));
+        server(30, sp -> {
+            var all = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(40)).stream().map(h -> Math.round(640 - h.getHealth())).toList();
+            say(n + " works", n.equals("guard") || all.stream().mapToInt(i -> i).sum() > 5, all);
+        });
+    }
+
+    private static void moves() {
+        server(1, sp -> {
+            var w = sp.server.overworld();
+            w.getChunk(56, 56);
+            w.setDayTime(3000);
+            w.setWeatherParameters(100000, 0, false, false);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.setInvulnerable(true);
+            sp.getInventory().clearContent();
+            PlayerSoulApi.setAspect(sp, null);
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            Ladder.grant(sp, 7);
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.REAPER);
+            com.ssbleach.zanpakuto.Scenes.want(sp, false);
+            com.ssbleach.zanpakuto.DevAccess.scenes(false);
+            sp.teleportTo(w, 900.5, w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, 14);
+        });
+        client(100, mc -> {
+            mc.setScreen(null);
+            mc.gui.getChat().clearMessages(true);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            com.ssbleach.client.MoveHudProbe.mode(false);
+            for (var k : mc.options.keyMappings) { // the pack leaves these two alone, and Shadow Slave by itself doesn't
+                int c = k.getKey().getValue();
+                if ((c == 89 || c == 74) && !k.getName().startsWith("key.ssbleach")) {
+                    SsBleach.LOG.info("[real] also on that key: {}", k.getName());
+                    k.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
+                }
+            }
+            net.minecraft.client.KeyMapping.resetMapping();
+        });
+        one("step", 0, 0, 2, 4, sp -> com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.ICE, Style.FANG, 0));
+        one("guard", 0, 1, 2, 4, sp -> com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.ICE, Style.FANG, 0));
+        server(20, sp -> { // and a real blow on a real person
+            husks(sp);
+            sp.setInvulnerable(false);
+        });
+        client(8, mc -> com.ssbleach.client.MoveHudProbe.hold(true));
+        tap(2, DIGITS[1], true);
+        server(4, sp -> {
+            var h = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(5)).get(0);
+            float had = sp.getHealth();
+            h.doHurtTarget(sp);
+            say("a turned blade stops it", sp.getHealth() == had, had + " -> " + sp.getHealth());
+        });
+        server(6, sp -> {
+            var h = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(9)).stream().min(java.util.Comparator.comparingDouble(net.minecraft.world.entity.monster.Husk::getHealth)).orElseThrow();
+            say("and gives one back", h.getHealth() < 640, h.getHealth());
+            h.removeAllEffects(); // it was too weak to matter
+            sp.invulnerableTime = 0;
+            float had = sp.getHealth();
+            h.doHurtTarget(sp);
+            say("without it, it hurts", sp.getHealth() < had, had + " -> " + sp.getHealth());
+            sp.setInvulnerable(true);
+        });
+        client(1, mc -> com.ssbleach.client.MoveHudProbe.hold(false));
+        client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        int[][] second = {{8, 8}, {6, 30}, {12, 16}, {4, 6}, {10, 8}, {12, 6}, {4, 10}, {4, 8}};
+        for (Element e : Element.values()) {
+            one("second_" + e.name().toLowerCase(java.util.Locale.ROOT), 1, 3, second[e.ordinal()][0], second[e.ordinal()][1], sp -> com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, e, Style.values()[e.ordinal()], 0));
+        }
+        int[][] kind = {{8, 8}, {10, 14}, {6, 6}, {10, 20}, {7, 6}, {4, 4}, {3, 4}, {2, 5}};
+        var kinds = com.ssbleach.zanpakuto.Manifest.values();
+        for (int i = 0; i < 8; i++) {
+            var m = kinds[i / 2];
+            int slot = i % 2;
+            Element e = Element.values()[(i * 3 + 1) % 8];
+            one(m.name().toLowerCase(java.util.Locale.ROOT) + "_" + slot, 2, slot, kind[i][0], kind[i][1], sp -> com.ssbleach.zanpakuto.DevAccess.bladeFor(sp, e, m));
+        }
+        int[][] deep = {{8, 8}, {14, 12}, {12, 10}, {8, 30}, {4, 5}, {3, 4}, {4, 6}, {12, 14}, {8, 20}, {20, 32}, {8, 14}, {12, 30}, {3, 4}, {3, 5}, {6, 10}, {12, 12}};
+        for (int i = 0; i < 16; i++) {
+            Element e = Element.values()[i / 2];
+            int slot = 2 + i % 2;
+            one("deep_" + e.name().toLowerCase(java.util.Locale.ROOT) + "_" + i % 2, 2, slot, deep[i][0], deep[i][1], sp -> com.ssbleach.zanpakuto.DevAccess.bladeFor(sp, e, kinds[(e.ordinal() + 1) % 4]));
+        }
+        // the switch, and what the numbers do when nothing is held
+        server(10, sp -> com.ssbleach.magic.SpellProbe.learn(sp, com.ssbleach.magic.Spell.NEEDLE));
+        tap(10, 74, false);
+        client(4, mc -> say("the switch means spells", com.ssbleach.client.MoveHudProbe.spells(), ""));
+        client(2, mc -> com.ssbleach.client.MoveHudProbe.hold(true));
+        shot(12, "move_spells");
+        server(1, sp -> say("and the same key says one", com.ssbleach.magic.Spells.saying(sp), ""));
+        client(4, mc -> com.ssbleach.client.MoveHudProbe.hold(false));
+        tap(10, 74, false);
+        client(4, mc -> say("and back again", !com.ssbleach.client.MoveHudProbe.spells(), ""));
+        tap(4, 51, false);
+        client(6, mc -> {
+            say("alone, a number is a number", mc.player.getInventory().selected == 2, mc.player.getInventory().selected);
+            mc.player.getInventory().selected = 0;
+        });
+        server(6, sp -> {
+            sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeFor(sp, Element.FLAME, com.ssbleach.zanpakuto.Manifest.GIANT));
+        });
+        client(6, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        client(10, mc -> {
+            var s = mc.player.getMainHandItem();
+            s.getTooltipLines(mc.player, net.minecraft.world.item.TooltipFlag.NORMAL).forEach(c -> SsBleach.LOG.info("[real] tip {}", c.getString()));
+            mc.setScreen(null);
+        });
+        client(10, Minecraft::stop);
     }
 
     private static void spells() {
@@ -429,7 +587,9 @@ final class SquadShots {
 
     @SuppressWarnings("unchecked")
     static void tick(Minecraft mc, int t) {
-        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.spells")) {
+        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.moves")) {
+            moves();
+        } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.spells")) {
             spells();
         } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.masks")) {
             masks();

@@ -7,7 +7,8 @@ public final class SpellHudProbe {
     }
 
     public static void hold(boolean down) {
-        SpellHud.KEY.setDown(down);
+        MoveHud.spells = true;
+        ClientKin.ART.setDown(down);
     }
 
     private SpellHudProbe() {

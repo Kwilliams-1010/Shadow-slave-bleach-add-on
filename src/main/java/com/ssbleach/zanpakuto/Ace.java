@@ -332,6 +332,10 @@ public final class Ace {
 
     // ---- the last blow
 
+    static boolean ending(ServerPlayer sp) {
+        return Ongoing.running(sp, FINAL);
+    }
+
     static boolean finish(ServerPlayer sp) {
         if (Scenes.in(sp) || Ongoing.running(sp, FINAL) || now(sp) - tag(sp).getLong(FROM) < LEAST) {
             return false;
@@ -768,7 +772,7 @@ public final class Ace {
         Conjured.make(w, Conjured.Kind.RIPPLE, at.add(0, 0.1, 0), 0, null, 16, (float) r, null).painted(color, 0xFFFFFF, 1);
     }
 
-    private static void beam(ServerLevel w, Vec3 from, Vec3 to, int life, float wide, int color) {
+    static void beam(ServerLevel w, Vec3 from, Vec3 to, int life, float wide, int color) {
         Vec3 d = to.subtract(from);
         Conjured.make(w, Conjured.Kind.BEAM, from, 0, null, life, wide, null).painted(color, 0xFFFFFF, 1).point(d.normalize(), (float) d.length());
     }

@@ -30,14 +30,16 @@ import net.minecraft.world.phys.Vec3;
 /** Shikai and Bankai of the players' own blades. */
 public final class Release {
     public static final int SHIKAI_COST = 20, SHIKAI_COOLDOWN = 100;
-    public static final int BANKAI_COST = 60, BANKAI_TICKS = 400, BANKAI_COOLDOWN = 2400;
+    public static final int BANKAI_COST = 60, BANKAI_TICKS = 600, BANKAI_COOLDOWN = 2400;
     static final double BANKAI_SIZE = 1.75;
     static final float BANKAI_DAMAGE = 1.5f, TRUE_DAMAGE = 2.25f;
     private static final ResourceLocation SHIKAI = SsBleach.id("own_shikai"), BANKAI = SsBleach.id("own_bankai");
     static final String BANKAI_UNTIL = "own_bankai_until", BANKAI_FROM = "own_bankai_from";
     private static final String SHIKAI_UNTIL = "own_shikai_until";
-    /** How long the blade keeps its Shikai shape after each use. */
-    public static final int SHIKAI_SHOWN = 600;
+    /** Waking it. After that it's awake until it's told otherwise. */
+    public static final int OPEN_COST = 10, OPEN_REST = 20;
+    private static final long FOR_GOOD = Long.MAX_VALUE / 4;
+    static final ResourceLocation OPEN = SsBleach.id("own_release");
 
     private Release() {
     }
@@ -78,17 +80,63 @@ public final class Release {
         return Power.scale(sp) * (inBankai(sp) ? Ace.real(sp) ? TRUE_DAMAGE : BANKAI_DAMAGE : 1f) * (ZanpakutoItem.finished(sp.getMainHandItem()) ? com.ssbleach.palace.Voice.FINISHED : 1f) * Bond.power(sp.getMainHandItem());
     }
 
-    static boolean shikai(ServerPlayer sp, Zanpakuto z) {
-        if (!ready(sp, SHIKAI, Rank.SLEEPER, shikaiCost(z))) {
+    /** The key for it: awake if it was asleep, and asleep if it was awake. It stays that way until it's asked again. */
+    static boolean toggle(ServerPlayer sp) {
+        Zanpakuto z = Moves.held(sp);
+        if (z == null || Scenes.in(sp)) {
+            return false;
+        }
+        if (inBankai(sp)) {
+            say(sp, "zanpakuto.ssbleach.in_bankai");
+            return false;
+        }
+        if (inShikai(sp)) {
+            sleep(sp);
+            PlayerSoulApi.setCooldown(sp, OPEN, OPEN_REST);
+            say(sp, "zanpakuto.ssbleach.asleep");
+            sp.serverLevel().playSound(null, sp.blockPosition(), Sounds.DRAW_STEEL.get(), SoundSource.PLAYERS, 0.7f, 0.8f);
+            return true;
+        }
+        if (!ready(sp, OPEN, Rank.SLEEPER, 0, OPEN_COST)) {
             return false;
         }
         // the first time a blade is ever released, everybody stops to look
         String met = "met_" + z.name();
-        if (!com.ssbleach.realm.Realms.kept(sp).getBoolean(met) && Scenes.first(sp, z, () -> perform(sp, z))) {
+        if (!com.ssbleach.realm.Realms.kept(sp).getBoolean(met) && Scenes.first(sp, z, () -> wake(sp, z))) {
             com.ssbleach.realm.Realms.kept(sp).putBoolean(met, true);
             return true;
         }
-        return perform(sp, z);
+        return wake(sp, z);
+    }
+
+    private static boolean wake(ServerPlayer sp, Zanpakuto z) {
+        PlayerSoulApi.spend(sp, OPEN_COST, OPEN);
+        PlayerSoulApi.setCooldown(sp, OPEN, OPEN_REST);
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(SHIKAI_UNTIL, FOR_GOOD);
+        turn(sp, z);
+        com.ssbleach.fx.Conjured.seal(sp.serverLevel(), sp.position(), 3, z.element().ordinal(), z.color(), 0xFFFFFF, 2, 26);
+        sp.displayClientMessage(Component.literal(z.phrase() + "!").withStyle(s -> s.withColor(z.color())), true);
+        return true;
+    }
+
+    /** Back to a plain sword, whatever it was. */
+    static void sleep(ServerPlayer sp) {
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(SHIKAI_UNTIL, 0);
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_UNTIL, 0);
+        if (ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp)) {
+            ZanpakutoItem.show(sp, sp.getMainHandItem());
+        }
+    }
+
+    /** The key for Bankai. */
+    static boolean call(ServerPlayer sp) {
+        Zanpakuto z = Moves.held(sp);
+        return z != null && bankai(sp, z);
+    }
+
+    /** The first move of a blade that's awake: whatever its style does. */
+    static boolean shikai(ServerPlayer sp, Zanpakuto z) {
+        return ready(sp, SHIKAI, Rank.SLEEPER, shikaiCost(z)) && perform(sp, z);
     }
 
     private static boolean perform(ServerPlayer sp, Zanpakuto z) {
@@ -205,25 +253,23 @@ public final class Release {
             }
         }
         PlayerSoulApi.spend(sp, shikaiCost(z), SHIKAI);
-        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(SHIKAI_UNTIL, sp.server.overworld().getGameTime() + SHIKAI_SHOWN);
+        PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(SHIKAI_UNTIL, FOR_GOOD);
         turn(sp, z);
         if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
             com.ssbleach.palace.Voice.used(sp, SHIKAI);
         }
         int rest = bankai ? SHIKAI_COOLDOWN / 2 : SHIKAI_COOLDOWN;
         PlayerSoulApi.setCooldown(sp, SHIKAI, rest);
-        sp.getCooldowns().addCooldown(sp.getMainHandItem().getItem(), rest);
+        sp.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.SLASH_HEAVY.get(), SoundSource.PLAYERS, 1f, Sounds.near(0.8f));
-        sp.displayClientMessage(Component.literal(z.phrase() + "!").withStyle(s -> s.withColor(z.color())), true);
+        sp.displayClientMessage(Component.translatable(z.style().key()).withStyle(s -> s.withColor(z.color())), true);
         return true;
     }
 
     static boolean bankai(ServerPlayer sp, Zanpakuto z) {
-        if (Ace.real(sp)) {
-            return Ace.finish(sp);
-        }
-        if (inBankai(sp)) { // asked for again, it gives everything it has left
-            return Arts.last(sp, z);
+        if (inBankai(sp)) { // ending it is a move of its own
+            say(sp, "zanpakuto.ssbleach.in_bankai");
+            return false;
         }
         if (!ready(sp, BANKAI, Rank.TRANSCENDENT, BANKAI_COST)) {
             return false;
@@ -274,6 +320,10 @@ public final class Release {
     }
 
     static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, float cost) {
+        return ready(sp, what, rank, what.equals(BANKAI) ? Ladder.BANKAI : Arts.after(what), cost);
+    }
+
+    static boolean ready(ServerPlayer sp, ResourceLocation what, Rank rank, int after, float cost) {
         if (com.ssbleach.palace.Voice.blocks(sp, what)) {
             return false;
         }
@@ -281,7 +331,6 @@ public final class Release {
             sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.rank", Component.translatable(rank.translationKey())), true);
             return false;
         }
-        int after = what.equals(BANKAI) ? Ladder.BANKAI : Arts.after(what);
         if (!sp.isCreative() && Ladder.chapter(sp) < after) {
             sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.story", Ladder.deed(after)), true);
             return false;

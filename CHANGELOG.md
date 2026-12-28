@@ -2,6 +2,19 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.5.0 (2026-12-28): Every blade, its own keys
+
+- **No more sneaking and right-clicking.** Shikai is **`**, Bankai is **Y**, and moves are **Left Alt + 1 to 5**. Right-click only draws a bow.
+- **J switches** Left Alt between sword moves and spells. Each move can also have a key of its own in Controls.
+- **A list on the left of the screen** shows your moves, their keys and when each is ready again.
+- **34 new moves.** Every blade now has 11, where it had 4 and a last act:
+  - **Sealed:** First Step, a dash that cuts, and Turned Blade, which stops a hit and gives one back.
+  - **Shikai:** a second element art for each of the eight elements.
+  - **Bankai:** five moves of its own. Two follow from its kind, two from its element, and the fifth is its last act.
+- **Bankai is reworked.** It lasts 30 seconds, up from 20. The giant blade falls where you tell it, the copies fly at whoever you choose, and the ground bursts or moves when you say so. In a True Bankai they still fight by themselves as well.
+- **Shikai stays on** until you turn it off. It used to go back to sleep after 30 seconds.
+- New handbook pages for the keys and every move, and the sword's own description lists all of its moves.
+
 ## 2.4.0 (2026-12-28): Say it properly
 
 - **Fourteen spells**, in three ways: six for breaking, six for binding and two for mending. Any race, Aspect or weapon can use them.

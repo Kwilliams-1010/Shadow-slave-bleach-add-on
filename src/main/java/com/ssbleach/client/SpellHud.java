@@ -1,12 +1,10 @@
 package com.ssbleach.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.ssbleach.SsBleach;
 import com.ssbleach.magic.Spell;
 import com.ssbleach.net.Net;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,16 +14,13 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.lwjgl.glfw.GLFW;
 
 /** Hold the key and the words come, one after another; let go and it happens. Scroll while it's held to choose another. */
 @Mod.EventBusSubscriber(modid = SsBleach.ID, value = Dist.CLIENT)
 public final class SpellHud {
-    static final KeyMapping KEY = new KeyMapping("key.ssbleach.spell", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.ssbleach");
     private static int[] casts = new int[0], rests = new int[0];
     private static long heard;
     private static Spell picked;
@@ -83,7 +78,7 @@ public final class SpellHud {
             }
             return;
         }
-        boolean down = KEY.isDown() && mc.screen == null && mc.isWindowActive() && mc.player.isAlive() && !SceneView.running();
+        boolean down = MoveHud.spells && ClientKin.ART.isDown() && mc.screen == null && mc.isWindowActive() && mc.player.isAlive() && !SceneView.running();
         if (down && !held) {
             List<Spell> k = known();
             if (k.isEmpty()) {

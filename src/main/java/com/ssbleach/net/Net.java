@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "12";
+    private static final String VERSION = "13";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -70,7 +70,11 @@ public final class Net {
     private record UseAce() {
     }
 
-    private record UseArt(boolean weapon) {
+    /** A move, or one of the two releases: see Moves. */
+    private record Press(int what) {
+    }
+
+    private record Look(long[] v) {
     }
 
     private record ShowKin(java.util.UUID who, int is, int look, int[] paint) {
@@ -241,11 +245,15 @@ public final class Net {
     }
 
     private static void registerWithin() {
-        CHANNEL.registerMessage(10, UseArt.class, (m, b) -> b.writeBoolean(m.weapon), b -> new UseArt(b.readBoolean()), (m, ctx) -> {
+        CHANNEL.registerMessage(19, Look.class, (m, b) -> b.writeLongArray(m.v), b -> new Look(b.readLongArray(null, 32)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.MoveHud.look(m.v)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(10, Press.class, (m, b) -> b.writeVarInt(m.what), b -> new Press(b.readVarInt()), (m, ctx) -> {
             ServerPlayer from = ctx.get().getSender();
             ctx.get().enqueueWork(() -> {
-                if (from != null && from.isAlive()) {
-                    com.ssbleach.zanpakuto.Arts.use(from, m.weapon);
+                if (from != null) {
+                    com.ssbleach.zanpakuto.Moves.press(from, m.what);
                 }
             });
             ctx.get().setPacketHandled(true);
@@ -321,8 +329,12 @@ public final class Net {
         CHANNEL.sendToServer(new UseAce());
     }
 
-    public static void useArt(boolean weapon) {
-        CHANNEL.sendToServer(new UseArt(weapon));
+    public static void press(int what) {
+        CHANNEL.sendToServer(new Press(what));
+    }
+
+    public static void moves(ServerPlayer sp, long[] look) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new Look(look));
     }
 
     public static void goWithin() {

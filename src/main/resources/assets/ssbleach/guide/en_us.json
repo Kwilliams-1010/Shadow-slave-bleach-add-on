@@ -30,8 +30,14 @@
         {
           "title": "Using It",
           "lines": [
-            "- **Right-click:** Shikai, 20 essence. You need to be Dormant or higher.",
-            "- **Sneak and right-click:** Bankai, 60 essence. For 20 seconds your Shikai is far bigger, stronger and quicker to return, and your blade does something of its own as well (see **Kinds of Bankai**). You need to be Transcendent and to have beaten Kazoe.",
+            "Everything your zanpakutō does has a key. You can change them all in Controls, under Shadow Slave: Bleach.",
+            "",
+            "- **`** (left of 1): **Shikai**, on or off. 10 essence. You need to be Dormant or higher. It stays released until you press it again.",
+            "- **Y:** **Bankai**, 60 essence, for 30 seconds. You need to be Transcendent and to have beaten Kazoe.",
+            "- **Hold Left Alt and press 1 to 5:** its moves. The list on the left of your screen shows them, and when each is ready again.",
+            "- **J:** switches Left Alt between **sword moves** and **spells**.",
+            "",
+            "Your blade has different moves asleep, in Shikai and in Bankai. If you'd rather not hold Left Alt, Controls has a key for each move as well.",
             "",
             "It gets sharper each time you rank up. It comes back to you when you die, and **/ssbleach zanpakuto** calls it back if you lose it."
           ]
@@ -83,11 +89,11 @@
         {
           "title": "Kinds of Bankai",
           "lines": [
-            "Besides making you stronger, a Bankai brings something of its own. Which one follows from your blade's name. Hold your cursor over your blade to see yours.",
+            "Besides making you stronger, a Bankai brings something of its own, and you tell it what to do: see **Moves: Bankai**. Which one is yours follows from your blade's name. Hold your cursor over your blade to see yours.",
             "",
             "- **Ground:** the ground around you belongs to the blade, and hurts whoever stands on it.",
-            "- **Host:** seven copies of your blade circle you and fly at your enemies.",
-            "- **Giant:** a blade as tall as a house stands behind you and falls on your enemies.",
+            "- **Host:** seven copies of your blade circle you, cut whoever comes close, and fly where you send them.",
+            "- **Giant:** a blade as tall as a house stands behind you and falls where you tell it to.",
             "- **Crown:** all of it goes into you, and every swing sends a cut flying.",
             "",
             "With eight elements, that makes thirty-two:"
@@ -111,7 +117,7 @@
         {
           "title": "Bankai: Host",
           "lines": [
-            "Seven copies of your blade circle you and fly at your enemies.",
+            "Seven copies of your blade circle you, cut whoever comes close, and fly where you send them.",
             "",
             "- **Seven Torches** (flame): each sets fire.",
             "- **Seven Winters** (ice): each slows.",
@@ -126,7 +132,7 @@
         {
           "title": "Bankai: Giant",
           "lines": [
-            "A blade as tall as a house stands behind you and falls on your enemies.",
+            "A blade as tall as a house stands behind you and falls where you tell it to.",
             "",
             "- **The Furnace Bearer** (flame): the ground burns where it lands.",
             "- **Glacier's Edge** (ice): ice stands where it lands.",
@@ -169,22 +175,74 @@
           ]
         },
         {
-          "title": "Arts",
+          "title": "Moves: Sealed",
           "lines": [
-            "A blade has more to say once it's awake. **Release it first** (right-click for Shikai): it stays released for 30 seconds, and everything here works until then, or for as long as Bankai lasts.",
+            "It's a sword before it's anything else. These two work from the start.",
             "",
-            "- **Every 4th hit** does something extra, depending on its element.",
-            "- **Element art** (the **`** key, left of 1; Awakened, after Grand Fisher; 30 essence, 10 seconds)",
-            "- **Weapon art** (sneak and **`**; Ascended, after Shirotsuno; 25 essence, 12 seconds)",
-            "- **Last act** (sneak and right-click again during Bankai; Transcendent, after Meridian; 40 essence). It's the strongest thing your blade can do, and it uses up what's left of your Bankai.",
+            "- **1. First Step:** a short dash that cuts whoever you go through.",
+            "- **2. Turned Blade:** for a moment, one hit from the front does nothing, and whoever swung it gets one back. If it works, it's ready again much sooner."
+          ]
+        },
+        {
+          "title": "Moves: Shikai",
+          "lines": [
+            "Press **`** first. Then hold Left Alt:",
             "",
-            "In Bankai, arts are half as big again, hit harder and come back twice as fast. You can change the key in Controls. Hold your cursor over your zanpakutō to see which ones are yours."
+            "- **1. Its style.** See **Kinds of Shikai**. 20 essence, 5 seconds.",
+            "- **2. Element art.** Awakened, after Grand Fisher. 30 essence, 10 seconds.",
+            "- **3. Weapon art.** Ascended, after Shirotsuno. 25 essence, 12 seconds.",
+            "- **4. Second element art.** Ascended, after Grand Fisher. 25 essence, 11 seconds.",
+            "",
+            "**Every 4th hit** with it also does something extra, depending on its element.",
+            "",
+            "The second element arts:",
+            "",
+            "- **Flame: Bellows**, you breathe fire for a second, wherever you look.",
+            "- **Ice: Cold Company**, for 6 seconds, whoever stands near you is slowed and hurt, and you take less damage.",
+            "- **Storm: Loose Spark**, a ball of lightning drifts off and strikes whoever it passes.",
+            "- **Wind: Up and Over**, you throw everybody back and jump over them. You don't take fall damage.",
+            "- **Shadow: Long Shadow**, your shadow runs along the ground and holds whoever it touches for 2 seconds.",
+            "- **Moon: Low Moon**, a small moon falls where you look, and you heal 4 health.",
+            "- **Blood: Red Thread**, ties you to one enemy for 4 seconds. It drains them and feeds you.",
+            "- **Stone: Thrown Hill**, a boulder that breaks on the first thing it meets."
+          ]
+        },
+        {
+          "title": "Moves: Bankai",
+          "lines": [
+            "In Bankai your blade has five moves that it doesn't have at any other time.",
+            "",
+            "- **1 and 2** follow from your **kind** of Bankai.",
+            "- **3 and 4** follow from your **element**. The 4th comes after Meridian.",
+            "- **5** is its **last act**, after Meridian. It's the strongest thing your blade can do, and it uses up what's left of your Bankai. 40 essence.",
+            "",
+            "1 to 4 cost 12 to 20 essence and come back in 2 to 8 seconds, so use them all.",
+            "",
+            "- **Ground:** **Everything Under You**, the whole ground bursts, from the middle outwards. **Mine Now**, your ground moves to where you look, pulls everybody to its middle, and stays there for a while.",
+            "- **Host:** **All of You, That One**, every copy flies at one enemy. **Nothing Gets In**, the copies race round you for 3 seconds. They cut whoever is close and stop arrows.",
+            "- **Giant:** **Right There**, the great blade falls where you look. **Clear the Table**, it sweeps across everything in front of you.",
+            "- **Crown:** **One Long Cut**, a huge flying cut that goes 30 blocks. **Straight Through**, you dash 16 blocks through everybody, and it bursts where you stop."
+          ]
+        },
+        {
+          "title": "Bankai Moves by Element",
+          "lines": [
+            "Moves 3 and 4.",
+            "",
+            "- **Flame:** **Walking Fire**, a wall of fire rolls away from you. **Small Sun**, a sun that you drop where you look.",
+            "- **Ice:** **Hard Rain**, ten spears of ice fall where you look. **Nobody Moves**, everybody within 9 blocks freezes for 2 seconds, then it breaks.",
+            "- **Storm:** **Down the Line**, lightning that jumps from enemy to enemy, up to 10. **Be the Bolt**, you turn into lightning and land where you look. It strikes where you were, too.",
+            "- **Wind:** **Five Ways at Once**, five flying cuts, side by side. **Nothing Under You**, everybody near you goes up, and then comes down very fast.",
+            "- **Shadow:** **Many Hands**, hands come out of the ground and hold up to 7 enemies. **The Floor Gives Way**, a dark pit where you look pulls everybody in, then closes.",
+            "- **Moon:** **Three Crescents**, three moons fly out and come back, and cut both ways. **Room in the Light**, for 6 seconds, a ring of light heals you and your friends and hurts everybody else.",
+            "- **Blood:** **What You Owe Me**, takes health from everybody within 13 blocks and gives you some of it. **Long Red Line**, a spear of blood that goes through everything in its way. It costs 8% of your health.",
+            "- **Stone:** **The Ground Has Hands**, stone strikes up to 6 enemies from below, one after another. **Three Hills**, three boulders fall where you look."
           ]
         },
         {
           "title": "Arts by Element",
           "lines": [
-            "Which art you get, what every 4th hit does, and your last act.",
+            "Move 2 in Shikai, what every 4th hit does, and move 5 in Bankai.",
             "",
             "- **Flame:** **Pyre**, a pillar of fire where you look. It hits, then burns for 3 seconds. 4th hit: a burst of fire around whoever you hit. Last act: **Last Bonfire**, three rings of fire, each wider than the last.",
             "- **Ice:** **Frozen Road**, spikes of ice run along the ground in front of you and hold whoever they hit. 4th hit: ice holds them for a moment. Last act: **Winter Stays**, everything within 14 blocks freezes, then shatters.",
@@ -199,7 +257,7 @@
         {
           "title": "Arts by Weapon",
           "lines": [
-            "Your blade turns into one of its style's two weapons, and each has its own art. If the smith in the Seireitei cuts its design anew, it can turn into the other one.",
+            "Your blade turns into one of its style's two weapons, and each has its own art: move 3 in Shikai. If the smith in the Seireitei cuts its design anew, it can turn into the other one.",
             "",
             "- **Split blade:** **Twin Bite**, two flying slashes at once.",
             "- **Glaive:** **Full Circle**, a sweep all the way round that throws enemies back.",
@@ -328,7 +386,7 @@
           "lines": [
             "The archers of the Long Watch, who swore not to sleep.",
             "",
-            "- **Always:** your zanpakutō is a **bow**. Hold right-click to draw it, for 4 essence a shot. Its element works on arrows. **Tap** right-click for Shikai, and **sneak** for Bankai.",
+            "- **Always:** your zanpakutō is a **bow**. Hold right-click to draw it, for 4 essence a shot. Its element works on arrows.",
             "- Your essence slowly comes back by itself.",
             "- **Hollows do 15% more damage to you.** Keep your distance.",
             "- **Gather** (30 seconds): a quarter of your essence back over 5 seconds, and you run faster.",
@@ -471,13 +529,13 @@
             "What your Bankai brings grows as well:",
             "",
             "- **Ground:** much wider",
-            "- **Host:** fourteen copies, twice as fast",
-            "- **Giant:** bigger, and it falls twice as often",
+            "- **Host:** fourteen copies, and they don't wait to be told",
+            "- **Giant:** bigger, and it falls by itself as well",
             "- **Crown:** three cuts with every swing",
             "",
             "A **Maskbearer** has their mask on the whole time, for nothing.",
             "",
-            "Sneak and right-click also gives the last blow while it lasts."
+            "It has all five of your Bankai's moves, bigger and quicker, and what it brings fights by itself as well. Move 5 is the last blow."
           ]
         },
         {
@@ -696,7 +754,7 @@
         {
           "title": "How to Say One",
           "lines": [
-            "**Hold Left Alt.** The words appear, one after another. **Let go** and it happens.",
+            "Press **J** to switch from your sword to your spells. Then **hold Left Alt.** The words appear, one after another. **Let go** and it happens.",
             "",
             "- Let go early and it only half works. Say all of it and it works in full.",
             "- **Scroll** while you're holding it to choose another spell.",

@@ -1,12 +1,12 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.4.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.5.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What's in it
 
-- **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you.
+- **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you. Each blade has 11 moves: 2 sealed, 4 in Shikai and 5 in Bankai.
 - **Fourteen Aspects**, five of them captains and fighters you'll recognise.
 - **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
 - **Masks** that grow as you get used to them, until they stay on for good.
@@ -14,6 +14,20 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 - **Squads and missions**: six squads, new missions every day, and seats up to captain.
 - **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses.
 - **Original music and sounds**, cutscenes, quests, lore and a handbook inside Shadow Slave's own.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| **`** (left of 1) | Shikai, on or off |
+| **Y** | Bankai |
+| **Hold Left Alt + 1 to 5** | Sword moves |
+| **J** | Switch Left Alt between sword moves and spells |
+| **Hold Left Alt** (after J) | Say a spell; scroll to choose |
+| **Z** | Your race's power |
+| **\** | True Bankai, or your race's own ultimate |
+
+All of them can be changed in Controls, and each move can have a key of its own there. Shadow Slave on its own also uses Y and J, so if you play without the Open Beta pack's settings, change one or the other.
 
 ## Install
 

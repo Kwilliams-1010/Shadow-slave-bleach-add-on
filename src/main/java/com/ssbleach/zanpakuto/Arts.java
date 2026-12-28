@@ -430,7 +430,7 @@ public final class Arts {
     }
 
     /** Never the last of it. */
-    private static void pay(ServerPlayer sp, float share) {
+    static void pay(ServerPlayer sp, float share) {
         if (!sp.isCreative()) {
             sp.setHealth(Math.max(1, sp.getHealth() - sp.getMaxHealth() * share));
         }
@@ -1141,6 +1141,10 @@ public final class Arts {
     /** Once for each thing a blade learns. */
     static void teach(ServerPlayer sp, Zanpakuto z, ItemStack s) {
         var t = PlayerSoulApi.addonData(sp, SsBleach.ID);
+        if (!t.getBoolean("own_keys_told")) {
+            t.putBoolean("own_keys_told", true);
+            sp.sendSystemMessage(Component.translatable("zanpakuto.ssbleach.keys", Component.keybind("key.ssbleach.shikai"), Component.keybind("key.ssbleach.bankai"), Component.keybind("key.ssbleach.art"), Component.keybind("key.ssbleach.switch")).withStyle(net.minecraft.ChatFormatting.AQUA));
+        }
         int ch = Ladder.chapter(sp);
         int now = PlayerSoulApi.rank(sp).atLeast(Rank.TRANSCENDENT) && ch >= Ladder.LAST_ACT ? 3 : PlayerSoulApi.rank(sp).atLeast(WEAPON_RANK) && ch >= Ladder.WEAPON_ART ? 2 : PlayerSoulApi.rank(sp).atLeast(ART_RANK) && ch >= Ladder.ART ? 1 : 0, was = t.getInt("own_taught");
         if (now > was) {

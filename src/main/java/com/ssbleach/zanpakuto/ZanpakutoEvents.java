@@ -158,6 +158,9 @@ public final class ZanpakutoEvents {
     public static void onTick(TickEvent.PlayerTickEvent e) {
         if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && sp.isAlive()) {
             Bond.hold(sp);
+            if (sp.tickCount % 4 == 0) {
+                Moves.tell(sp);
+            }
             if (sp.tickCount % 60 == 31) {
                 Bond.settle(sp);
             }
@@ -187,6 +190,7 @@ public final class ZanpakutoEvents {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp && !e.isEndConquered()) {
+            Release.sleep(sp);
             recall(sp);
         }
     }
