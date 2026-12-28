@@ -56,8 +56,7 @@ public final class Kindred {
     public static final int RELEASE = 400, READY = 200;
     /** A Reaper's own blade, and one blow after Stillness; a released Unmasked; how much more a Hollow hurts a Wakeful; rest left once all three deeds are done. */
     public static final float OWN = 1.1f, STILL = 1.5f, LOOSED = 1.25f, FRAIL = 1.15f, MASTERY = 0.75f;
-    /** A Maskbearer's mask: ticks at first, more for every ten enemies, the most it can be, its rest, and what it costs. */
-    public static final int MASK = 300, LONGER = 20, MASK_MOST = 600, MASK_REST = 1200;
+    /** A Maskbearer's mask: what it costs, and what it does. How long it stays on is {@link Mastery}'s business. */
     static final float MASK_COST = 35, MASK_HITS = 1.3f, MASK_TAKES = 0.85f, MASK_HEALS = 0.06f;
     /** Broke their own mask, and faced themselves. Both are for good. */
     static final String BROKE = "broke", FACED = "faced";
@@ -148,7 +147,7 @@ public final class Kindred {
 
     /** Opens the choice, if they still have one to make; otherwise what they are and how far they've come. */
     public static void open(ServerPlayer sp) {
-        int[] d = {deed(sp, 0), deed(sp, 1), deed(sp, 2)};
+        int[] m = Mastery.numbers(sp), d = {deed(sp, 0), deed(sp, 1), deed(sp, 2), m[0], m[1], m[2]};
         Net.openKin(sp, of(sp).ordinal(), Kin.named(tag(sp).getString("hint")).ordinal(), may(sp), d, Inside.way(sp), own(sp));
     }
 
@@ -224,7 +223,7 @@ public final class Kindred {
         if (of(sp) == Kin.BEARER) {
             CompoundTag t = tag(sp);
             t.putLong("mask", Math.max(t.getLong("mask"), now(sp) + ticks));
-            t.putLong("mask_rest", Math.max(t.getLong("mask_rest"), now(sp) + ticks + MASK_REST / 2));
+            t.putLong("mask_rest", Math.max(t.getLong("mask_rest"), now(sp) + ticks + Mastery.rests(sp) / 2));
         }
     }
 
@@ -366,16 +365,18 @@ public final class Kindred {
     private static boolean mask(ServerPlayer sp) {
         CompoundTag t = tag(sp);
         if (masked(sp)) {
-            long left = t.getLong("mask") - now(sp);
+            int rest = Mastery.rests(sp);
+            long left = Math.min(Mastery.lasts(sp), t.getLong("mask") - now(sp));
             t.remove("mask");
-            t.putLong("mask_rest", now(sp) + MASK_REST - left * (MASK_REST / 2) / MASK);
+            t.putLong("mask_rest", now(sp) + rest - left * (rest / 2) / Mastery.lasts(sp));
             sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1, 0.8f);
             refresh(sp);
             sync(sp);
             return true;
         }
         long left = t.getLong("mask_rest") - now(sp);
-        if (left > 0) {
+        boolean ever = Mastery.forever(sp);
+        if (left > 0 && !ever) {
             sp.displayClientMessage(Component.translatable("kin.ssbleach.bearer.resting", (left + 19) / 20), true);
             return false;
         }
@@ -383,15 +384,16 @@ public final class Kindred {
             sp.displayClientMessage(Component.translatable("kin.ssbleach.bearer.one"), true);
             return false;
         }
-        if (!sp.isCreative()) {
+        if (!sp.isCreative() && !ever) {
             if (PlayerSoulApi.essence(sp) < MASK_COST) {
                 sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.essence", (int) MASK_COST), true);
                 return false;
             }
             PlayerSoulApi.setEssence(sp, PlayerSoulApi.essence(sp) - MASK_COST);
         }
-        t.putLong("mask", now(sp) + maskTime(sp));
-        t.putLong("mask_rest", now(sp) + maskTime(sp) + Math.round(MASK_REST * (master(sp) ? MASTERY : 1)));
+        t.putLong("mask", Mastery.until(sp, now(sp)));
+        t.putLong("mask_rest", ever ? 0 : now(sp) + Mastery.lasts(sp) + Math.round(Mastery.rests(sp) * (master(sp) ? MASTERY : 1)));
+        Mastery.tell(sp);
         did(sp, Kin.BEARER, 0, 1);
         ServerLevel w = sp.serverLevel();
         w.sendParticles(Spark.glow(0x101018, 3.2f), sp.getX(), sp.getEyeY(), sp.getZ(), 40, 0.35, 0.35, 0.35, 0.08);
@@ -405,9 +407,18 @@ public final class Kindred {
         return true;
     }
 
-    /** It gets easier to wear. */
-    public static int maskTime(Player p) {
-        return Math.min(MASK_MOST, MASK + LONGER * (tag(p).getInt("mask_kills") / 10));
+    /** It's theirs now: if it's on, it stays on. */
+    static void stay(ServerPlayer sp) {
+        if (masked(sp)) {
+            tag(sp).putLong("mask", Mastery.EVER);
+            tag(sp).remove("mask_rest");
+        }
+    }
+
+    static void loosen(ServerPlayer sp) {
+        if (masked(sp)) {
+            tag(sp).putLong("mask", Math.min(tag(sp).getLong("mask"), now(sp) + Mastery.lasts(sp)));
+        }
     }
 
     /** Stand quite still for a moment. The next blow with your own blade lands half again as hard. */
@@ -496,13 +507,17 @@ public final class Kindred {
 
     /** What to draw: a Hollow's stage, or 1 for an open mask or a keepsake that's awake. */
     static int look(ServerPlayer sp) {
-        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0) + (com.ssbleach.zanpakuto.Ace.on(sp) ? ACE : 0);
+        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0) + (com.ssbleach.zanpakuto.Ace.on(sp) ? ACE : 0) + (com.ssbleach.ichigo.HollowState.masked(sp) ? FACE : 0) + PART * Mastery.part(sp);
     }
 
     /** Added to a look while their own Bankai lasts. */
     public static final int BANKAI = 16;
     /** The same, while they use the last thing they have. */
     public static final int ACE = 32;
+    /** And while Ichigo's Hollow Mask is on, whatever else they are. */
+    public static final int FACE = 64;
+    /** How much of it has grown: this many times {@link Mastery#part}. */
+    public static final int PART = 128;
 
     private static int shape(ServerPlayer sp) {
         return switch (of(sp)) {
@@ -523,7 +538,7 @@ public final class Kindred {
             return;
         }
         if (sp.tickCount % 5 == 0) {
-            int seen = of(sp).ordinal() * 100 + look(sp);
+            int seen = of(sp).ordinal() * 1000 + look(sp);
             if (seen != tag(sp).getInt("seen")) { // grew up, sealed itself again, or put the keepsake away
                 tag(sp).putInt("seen", seen);
                 refresh(sp);
@@ -560,7 +575,9 @@ public final class Kindred {
                 mask(sp);
             } else if (m <= 0) { // it slides off by itself, and that's tiring
                 t.remove("mask");
-                sp.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0, false, false, true));
+                if (Mastery.level(sp) < 5) {
+                    sp.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0, false, false, true));
+                }
                 sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1, 0.7f);
                 refresh(sp);
                 sync(sp);
@@ -648,7 +665,6 @@ public final class Kindred {
             }
             case BEARER -> {
                 if (masked(sp)) {
-                    tag(sp).putInt("mask_kills", tag(sp).getInt("mask_kills") + 1);
                     did(sp, Kin.BEARER, 1, 1);
                     did(sp, Kin.BEARER, 2, boss(dead) ? 1 : 0);
                 }
@@ -692,7 +708,9 @@ public final class Kindred {
         if (e.getEntity() instanceof ServerPlayer sp) {
             if (!e.isEndConquered()) {
                 tag(sp).remove("released");
-                tag(sp).remove("mask");
+                if (!Mastery.forever(sp)) {
+                    tag(sp).remove("mask");
+                }
                 tag(sp).remove("form");
             }
             refresh(sp);

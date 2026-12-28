@@ -52,8 +52,9 @@ public final class IchigoPassive implements AspectPassive {
     @Override
     public void tickSecond(ServerPlayer sp) {
         // The mask eats a point of health a second, but it never kills.
-        if (sp.isAlive() && HollowState.masked(sp) && sp.getHealth() > 2f) {
-            sp.setHealth(Math.max(2f, sp.getHealth() - 1f));
+        float eats = com.ssbleach.kin.Mastery.eats(sp); // and less, the better they know each other
+        if (sp.isAlive() && eats > 0 && HollowState.masked(sp) && sp.getHealth() > 2f) {
+            sp.setHealth(Math.max(2f, sp.getHealth() - eats));
         }
     }
 

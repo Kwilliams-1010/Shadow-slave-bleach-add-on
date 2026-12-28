@@ -31,6 +31,7 @@ minecraft {
                 if (project.hasProperty('offices')) { property 'ssbleach.offices', 'true' }
                 if (project.hasProperty('road')) { property 'ssbleach.road', 'true' }
                 if (project.hasProperty('squads')) { property 'ssbleach.squads', 'true' }
+                if (project.hasProperty('masks')) { property 'ssbleach.squads', 'true'; property 'ssbleach.masks', 'true' }
                 if (project.hasProperty('sounds')) { property 'ssbleach.sounds', 'true' }
                 if (project.hasProperty('kinds')) { property 'ssbleach.kinds', 'true'; property 'ssbleach.part', project.property('kinds').toString() }
                 if (project.hasProperty('gallery')) { property 'ssbleach.gallery', 'true'; if (project.findProperty('gallery') == 'sizes') { property 'ssbleach.sizes', 'true' } }

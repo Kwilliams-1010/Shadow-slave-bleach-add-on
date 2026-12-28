@@ -76,7 +76,11 @@ def mix(a, b, t): return a + (np.asarray(b, float) - a) * np.asarray(t)[..., Non
 def build(fig, paint, lo, hi, step, tris, size, out, name):
     import xatlas, fast_simplification
     from skimage.measure import marching_cubes
-    ax = [np.arange(l, h, step) for l, h in zip(lo, hi)]; g = np.stack(np.meshgrid(*ax, indexing="ij"), -1); v = fig.dist(g.reshape(-1, 3)).reshape(g.shape[:3])
+    ax = [np.arange(l, h, step) for l, h in zip(lo, hi)]; g = np.stack(np.meshgrid(*ax, indexing="ij"), -1)
+    if step < 0.12:                                                                          # fine work: look everywhere roughly, and closely only near the surface
+        k = 3; c = [np.append(a[::k], a[::k][-1] + step * k) for a in ax]; cg = np.stack(np.meshgrid(*c, indexing="ij"), -1); rough = np.concatenate([fig.dist(q) for q in np.array_split(cg.reshape(-1, 3), 8)]).reshape(cg.shape[:3])
+        v = ndimage.map_coordinates(rough, np.stack(np.meshgrid(*[np.arange(len(a)) / k for a in ax], indexing="ij")), order=1); near = np.abs(v) < 0.42; v[near] = np.concatenate([fig.dist(q) for q in np.array_split(g[near], 8)])
+    else: v = fig.dist(g.reshape(-1, 3)).reshape(g.shape[:3])
     vs, fs, _, _ = marching_cubes(v, 0, spacing=(step,) * 3); vs += A(*lo)
     lab, n = ndimage.label(v < 0); hi_v = vs.copy()
     if getattr(fig, "tidy", False):                                                          # thin edges leave crumbs behind: keep only real pieces
@@ -99,7 +103,7 @@ def build(fig, paint, lo, hi, step, tris, size, out, name):
     for h in (0.7, 1.6, 3.4): ao -= np.clip(h - fig.dist(p + nh * h), 0, h) / h * 0.3                          # corners are darker
     s, h, gl = fig.groups(p); kind = np.argmin([s, h, gl], axis=0); edge = np.abs(s - h)
     c, glow, *more = paint(p, nh, kind, edge); light = 0.62 + 0.38 * np.clip(ao, 0, 1) + 0.16 * np.einsum("ij,ij->i", nh - nlow, np.broadcast_to(A(-0.3, 0.85, -0.45), nh.shape)); c = np.where((kind == 2)[:, None] & (not getattr(fig, 'matte', False)), c, c * np.clip(ao, 0.15, 1)[:, None] ** 0.8 * np.clip(light, 0.3, 1.25)[:, None])
-    img = np.zeros((size, size, 3)); img[hit] = np.clip(c, 0, 255); em = np.zeros((size, size, 3)); em[hit] = np.clip(glow, 0, 255)
+    img = np.zeros((size, size, 3)); img[hit] = 255 * (np.clip(c, 0, 255) / 255) ** getattr(fig, "lift", 1); em = np.zeros((size, size, 3)); em[hit] = np.clip(glow, 0, 255)
     i = ndimage.distance_transform_edt(~hit, return_distances=False, return_indices=True); img, em = img[i[0], i[1]], em[i[0], i[1]]           # no seams at the edges of the pieces
     os.makedirs(out + "textures/entity", exist_ok=True); os.makedirs(out + "meshes", exist_ok=True)
     cv2.imwrite(out + f"textures/entity/{name}.png", img[..., ::-1].astype(np.uint8))

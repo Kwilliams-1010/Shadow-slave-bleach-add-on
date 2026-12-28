@@ -136,6 +136,9 @@ public final class KinScreen extends Screen {
                 boolean done = deeds[n] >= k.needs(n);
                 y = text(g, Component.translatable("kin.ssbleach.progress", Component.translatable(k.key() + ".deed." + (n + 1)), deeds[n], k.needs(n)), y, done ? 0xFFD27A : 0x9AA4B4);
             }
+            if (k == Kin.BEARER && deeds.length > 5) { // how used to it they are
+                text(g, com.ssbleach.kin.Mastery.line(deeds[3], deeds[4], deeds[5]), y + 2, 0xFFBE5C);
+            }
         }
         super.render(g, mx, my, partial);
     }

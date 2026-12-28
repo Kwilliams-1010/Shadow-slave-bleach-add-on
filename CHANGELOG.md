@@ -2,6 +2,18 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.2.0 (2026-12-27): Your own face
+
+- **Mask mastery.** The more you wear your mask, the longer it stays on. There are seven levels, from 15 seconds up to **for good**, after two hours of wearing it.
+  - Every second with it on counts. Each enemy you defeat with it on is worth 5 more seconds, and a great Hollow is worth a minute.
+  - It rests for less time at every level. From level 5 you're no longer weak when it runs out.
+  - At level 7 it costs nothing, never rests, and stays on when you die or log out. Take it off and put it on whenever you like.
+  - A Maskbearer's mask and Ichigo's Hollow Mask share the same mastery. The Hollow Mask also eats less of your health at each level, and in the end none.
+  - `/ssbleach mask` shows how far you are. So does `/ssbleach race`, for a Maskbearer.
+- **The mask grows with your mastery:** a piece over one eye at levels 1 and 2, half a mask at 3 and 4, and your whole face from level 5.
+- **New masks, in thin, realistic bone.** They cover your face and nothing else, and none of your own face shows through: the sockets are black, with burning eyes. There are four faces, by your blade's style, each with its own mouth: long fangs, locked teeth, slanted vents, or one that opens the other way. They have angry brows, claw gouges across one eye, dried blood, stains, pores and hairline cracks. All 16 were sculpted again, and 16 half-grown ones are new. The gold on a Maskbearer's is a thin mended seam now.
+- **Ichigo's Hollow Mask can be seen.** Before, it was only particles. Using it again takes it off, and it rests from then.
+
 ## 2.1.0 (2026-12-27): Something to hear
 
 - **Ten pieces of original music.** Every boss has its own: Grand Fisher, Shirotsuno, Kazoe, Meridian, Omoshi and Toi. There's also one for missions with a fight in them, one for your inner Hollow, a quiet one for the Seireitei and a lonely one for the White Desert. Boss music starts with the health bar, goes round without a break, and fades out when the fight is over. The Music slider controls it all.

@@ -197,9 +197,101 @@ final class SquadShots {
         client(20, Minecraft::stop);
     }
 
+    private static CameraType side(float yaw) {
+        return CameraType.THIRD_PERSON_FRONT;
+    }
+
+    private static void masks() {
+        server(1, sp -> {
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.setInvulnerable(true);
+            sp.getInventory().clearContent();
+            sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.realBlade(sp));
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.BEARER);
+            com.ssbleach.kin.KinProbe.mask(sp, 3);
+            com.ssbleach.kin.KinProbe.maskRested(sp);
+            PlayerSoulApi.setEssence(sp, 200);
+            sp.setShiftKeyDown(true);
+            say("mask on", com.ssbleach.kin.Kindred.power(sp), "");
+            sp.setShiftKeyDown(false);
+        });
+        client(60, mc -> {
+            mc.setScreen(null);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        shot(8, "mask_on");
+        client(1, mc -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(30);
+        });
+        for (int i = 0; i < 6; i++) {
+            var st = com.ssbleach.zanpakuto.Style.values()[i < 4 ? i : 0];
+            int lvl = i < 4 ? 7 : i == 4 ? 3 : 1;
+            for (int side = 0; side < 2; side++) {
+                float yaw = side * 60;
+                server(4, sp -> {
+                    com.ssbleach.kin.KinProbe.mask(sp, lvl);
+                    sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.values()[st.ordinal() * 2 % 8], st, 0));
+                    com.ssbleach.kin.Kindred.changed(sp);
+                    sp.connection.teleport(0.5, 64.5, 50.5, 180 + yaw, 6);
+                    sp.setYHeadRot(180 + yaw);
+                });
+                client(12, mc -> { });
+                client(1, mc -> mc.options.setCameraType(side(yaw)));
+                shot(3, "face" + lvl + "_" + st.name().toLowerCase(java.util.Locale.ROOT) + (yaw > 0 ? 1 : 0));
+            }
+        }
+        server(4, sp -> {
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.REAPER);
+            com.ssbleach.kin.KinProbe.mask(sp, 5);
+            sp.connection.teleport(0.5, 64.5, 50.5, 180, 6);
+            PlayerSoulApi.setAspect(sp, com.ssbleach.ichigo.Ichigo.ASPECT);
+            PlayerSoulApi.setEssence(sp, 500);
+            PlayerSoulApi.setSlotCooldown(sp, 3, 0);
+            com.shadowslavemod.aspect.Abilities.tryUse(sp, 3);
+        });
+        client(20, mc -> say("the Hollow Mask can be seen", com.ssbleach.ichigo.HollowState.masked(mc.getSingleplayerServer().getPlayerList().getPlayers().get(0)), ""));
+        shot(4, "face_ichigo");
+        server(4, sp -> {
+            com.shadowslavemod.aspect.Abilities.tryUse(sp, 3);
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.BEARER);
+            com.ssbleach.kin.KinProbe.mask(sp, 3);
+            com.ssbleach.kin.KinProbe.maskRested(sp);
+            PlayerSoulApi.setEssence(sp, 200);
+            sp.setShiftKeyDown(true);
+            com.ssbleach.kin.Kindred.power(sp);
+            sp.setShiftKeyDown(false);
+        });
+        client(1, mc -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+        });
+        server(2, com.ssbleach.kin.Kindred::open);
+        shot(20, "mask_sheet");
+        client(2, mc -> mc.setScreen(null));
+        server(2, sp -> com.ssbleach.kin.KinProbe.wear(sp, 100000));
+        shot(12, "mask_ever");
+        server(2, com.ssbleach.kin.Kindred::open);
+        shot(20, "mask_sheet_ever");
+        client(2, mc -> mc.setScreen(null));
+        server(2, sp -> sp.kill());
+        client(40, mc -> {
+            if (mc.player.isDeadOrDying()) {
+                mc.player.respawn();
+                mc.setScreen(null);
+            }
+        });
+        server(60, sp -> say("it's still on after dying", sp.isAlive() && com.ssbleach.kin.Kindred.masked(sp), sp.getHealth()));
+        shot(20, "mask_after");
+        client(10, Minecraft::stop);
+    }
+
     @SuppressWarnings("unchecked")
     static void tick(Minecraft mc, int t) {
-        if (STEPS.isEmpty()) {
+        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.masks")) {
+            masks();
+        } else if (STEPS.isEmpty()) {
             plan();
         }
         var server = mc.getSingleplayerServer();

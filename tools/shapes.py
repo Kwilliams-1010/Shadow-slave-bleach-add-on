@@ -18,9 +18,29 @@ def paint(seed, glow=(255, 255, 255)):
             T = {BONE: R((176, 160, 138), (255, 249, 234), 0.46 + 0.45 * up + 0.10 * gr), DARK: R((22, 26, 34), (84, 98, 112), 0.22 + 0.5 * up + 0.14 * gr), GOLD: R((120, 74, 26), (255, 226, 150), up), SILVER: R((96, 104, 130), (246, 250, 255), up), PALE: R((186, 188, 200), (255, 255, 255), 0.30 + 0.62 * up + 0.16 * gr), LINE: R((196, 196, 206), (255, 255, 255), up)}
             c = np.zeros_like(p); g = np.zeros_like(p)
             for k, q in T.items(): m = (kind == 1) & (s == k); c[m] = q[m]
-            b = (kind == 1) & (s == BONE); c[b] = mix(c, (92, 84, 78), 0.5 * crack)[b]; m = kind == 2; c[m] = 255; g[m] = glow; return c, g
+            for k in (BONE, TOOTH):
+                b = (kind == 1) & (s == k)
+                if b.any(): c[b] = bone(f, p[b], n[b], seed, k == TOOTH)
+            c[(kind == 1) & (s == VOID)] = (5, 4, 7); m = kind == 2; c[m] = 255; g[m] = glow; return c, g
         return go
     return paints
+def bone(f, p, n, seed, tooth=False):
+    """Old bone: ivory where it's been handled, brown where nobody could reach, with pores, a grain, and cracks as fine as hairs."""
+    big, mid, fine = noise3(p, 3.2, seed + 11, 2), noise3(p * A(1, 0.45, 1), 0.8, seed + 12, 3), noise3(p, 0.22, seed + 13, 2); low = np.clip(1 - f.dist(p + n * 0.42) / 0.42, 0, 1); out = np.clip(-(f.dist(p - n * 0.10) + 0.10) / 0.10 + 0.5, 0, 1)
+    c = R((232, 214, 178), (255, 247, 226), 0.58 + 0.26 * n[:, 1] + 0.22 * big + 0.12 * mid) if not tooth else R((214, 194, 150), (255, 250, 236), 0.70 + 0.2 * mid + 0.2 * n[:, 1])
+    c = mix(c, (150, 112, 66), np.clip(0.26 * smooth(0.25, 1.0, big + 0.5 * mid), 0, 0.3) * (0.5 if tooth else 1)); c = mix(c, (74, 48, 32), 0.80 * smooth(0.10, 0.75, low))                                                                  # stains, and what's settled in the hollows
+    c = c * (1 + 0.045 * noise3(p * A(2.4, 0.35, 2.4), 0.5, seed + 14, 2) + 0.035 * fine)[:, None]
+    if not tooth:
+        pore = smooth(1.15, 1.7, noise3(p, 0.17, seed + 15, 1) + 0.35 * big); c = mix(c, (112, 82, 52), 0.62 * pore)
+        for k, (sc, wd, dark) in enumerate(((2.5, 0.040, 0.85), (1.2, 0.026, 0.34))): v = np.abs(noise3(p, sc, 77 if k == 0 else seed + 16, 2)); where = smooth(-0.2, 0.5, noise3(p, 3.4, 81, 1)) if k == 0 else smooth(0.35, 0.9, noise3(p, 1.7, seed + 17, 1)); c = mix(c, (58, 40, 26), dark * (1 - smooth(0.0, wd, v)) * where)
+    if getattr(f, "eye", None):
+        x, y = p[:, 0], p[:, 1]; ex, ey = f.eye; run = noise3(p * A(3.2, 0.16, 3.2), 0.9, seed + 21, 2); far = lambda top, L: smooth(top - L, top - 0.15 * L, y) * (y < top + 0.3); front = p[:, 2] < -4.2; drip = far(ey - 0.5, 3.0) * np.exp(-((np.abs(x) - ex) / 0.85) ** 2) * smooth(-0.05, 0.55, run)
+        if f.bite or f.eye[1] == 28.4: drip = np.maximum(drip, 0.9 * far(24.7, 1.7) * np.exp(-(x / 2.3) ** 2) * smooth(0.0, 0.6, run))
+        c = mix(c, (74, 12, 10), 0.90 * drip * front); g_ = gouge(p) * (0.4 if tooth else 1); c = mix(c, (48, 10, 9), 0.88 * g_); c = mix(c, (34, 26, 24), 0.55 * smooth(0.35, 1.1, smooth(31.0, 32.6, y) + smooth(3.7, 4.8, np.abs(x)) * 0.8 + 0.45 * big))
+    if getattr(f, "bite", None) and not tooth:
+        c = mix(c, (26, 9, 8), 0.94 * f.bite(p)[1])
+        if f.long: c = mix(c, (34, 23, 16), 0.85 * (1 - smooth(0.02, 0.16, np.min([q(p) for q in f.long], axis=0))))     # the shadow under a fang
+    return np.clip(c * 1.10, 0, 255)
 def slab(a, ra, b, rb, n, k):
     """A cone squeezed flat along n: a blade, a feather, a splinter."""
     a, b, n = A(*a), A(*b), unit(A(*n)); ab = b - a; L2 = ab @ ab; n = unit(n - (n @ ab) / L2 * ab)      # always straight across
@@ -44,53 +64,109 @@ def block(c, half, turn=(0, 0, 0), r=0.18):
 zig = lambda f, bone, pts, r, what=PALE: [f.wear(bone, slab(pts[i], r[i], pts[i + 1], r[i + 1], (0.1, 0.1, 1), 0.6), what) for i in range(len(pts) - 1)]
 
 # ---- masks: which face, by style
-def visage(f, style, low, back=1.0, bone="head", gap=True):
-    """One of four faces, from the brow down to {low}."""
-    plate = both(minus(shell(1.05), shell(0.18)), lambda p: np.maximum(p[:, 2] + back, low + 0.32 * np.sin(2.3 * p[:, 0] + 0.6) + 0.15 * np.sin(5.1 * p[:, 0]) - p[:, 1])); f.wear(bone, plate, BONE); full = low < 26
+MOUTH = {"fang": "fang", "ward": "ward"}                                                                          # the other two haven't got one
+def bite(kind):
+    """Teeth that are shut, and turned down at the corners: how far each part stands out, and how dark it is between them."""
+    W, up, dn, sp = {"fang": (2.65, 0.84, 0.80, 0.80), "ward": (2.75, 0.95, 0.90, 0.80)}[kind]; amp = {"fang": 0.48, "ward": 0.50}[kind]; line = lambda x: 24.98 - 0.075 * x * x
+    def go(p):
+        x, y = p[:, 0], p[:, 1]; v = y - line(x); zz = amp * (1 - 0.4 * np.abs(x) / W) * 0.6366 * np.arcsin(np.cos(2 * math.pi * x / sp)); c = np.ones(len(p)); fade = 1 - 0.35 * np.abs(x) / W; ins = smooth(W + 0.10, W - 0.12, np.abs(x)) * smooth(up * fade + 0.14, up * fade - 0.10, v) * smooth(-dn * fade - 0.14, -dn * fade + 0.10, v)
+        shut = np.exp(-((v + zz) / 0.125) ** 2); root = np.where(v + zz > 0, np.abs(np.sin(math.pi * (x / sp))), np.abs(np.cos(math.pi * (x / sp)))); gap = 0.75 * (1 - smooth(0.0, 0.20, root)) * smooth(0.0, 0.3, np.abs(v + zz)); return ins * (0.06 - 0.26 * shut - 0.10 * gap) + 0.07 * np.exp(-((v - up * fade - 0.2) / 0.2) ** 2) * c * (np.abs(x) < W), ins * np.clip(np.maximum(gap, 1.1 * shut), 0, 1)
+    return go, line
+def gouge(p):
+    """Something had three claws, and missed the eye. Mostly."""
+    out = np.zeros(len(p))
+    for k, (x0, L) in enumerate(((0.75, 0.86), (1.65, 1.0), (2.55, 0.80))):
+        a, b = A(x0 + 0.1, 28.9 + 3.0 * L), A(x0 + 1.05, 28.6 - 3.3 * L); d = b - a; u = ((p[:, :2] - a) @ d) / (d @ d); c = p[:, :2] - a - u[:, None] * d + A(0.10, 0) * np.sin(3.0 * u + k)[:, None]
+        out = np.maximum(out, np.exp(-(np.hypot(c[:, 0], c[:, 1]) / (0.03 + 0.10 * np.sqrt(np.clip(4 * u * (1 - u), 0, 1)))) ** 2) * (u > 0) * (u < 1))
+    return out * (p[:, 2] < -3)
+def features(style, mouth=None):
+    """The bone under a face: how far it stands off the head, everywhere. Brow, cheeks, nose and jaw go out; sockets and temples go in."""
+    ey, ew = {"fang": (28.55, 1.35), "bloom": (28.4, 1.2), "step": (28.5, 1.7), "ward": (28.4, 1.5)}[style]; ex = 2.25 if style == "step" else 2.0; tilt = {"fang": 0.36, "step": 0.24, "bloom": 0.26, "ward": 0.30}[style]; g = lambda u, w: np.exp(-(u / w) ** 2)
+    def h(p):
+        x, y = p[:, 0], p[:, 1]; ax = np.abs(x); f = smooth(-1.2, -3.4, p[:, 2]); yy = y - tilt * (ax - ex)
+        o = 0.52 * (1 - np.clip(x / 4.4, -1, 1) ** 2) * smooth(33.5, 29.5, y)                                                     # a face is round, and a head here isn't
+        o += 0.78 * g(yy - ey - 1.25, 0.40) * g(ax - ex, 1.6) - 0.20 * g(yy - ey - 2.3, 0.6) * g(ax - ex, 1.6)                 # brow
+        o -= 0.50 * g(np.hypot((ax - ex) / ew, (yy - ey) / 0.95), 0.95)                                                       # sockets
+        o += 0.46 * g(x, 0.50) * smooth(26.7, 27.6, y) * smooth(30.2, 29.0, y) - 0.10 * g(ax - 0.95, 0.3) * g(y - 28.0, 0.9)        # the bridge of the nose
+        o += 0.50 * g(ax - 3.15, 0.80) * g(y - 26.75 - 0.25 * (ax - 3), 0.50) - 0.50 * g(ax - 3.0, 0.75) * g(y - 25.4, 0.75)       # cheekbones, and the hollows below them
+        o += 0.34 * g(y - 25.4, 0.75) * g(x, 2.0) - 0.22 * g(ax - 4.2, 0.6) * g(y - 30.2, 1.2) + 0.12 * g(x, 0.35) * smooth(30.4, 32.0, y)
+        o += 0.30 * g(x, 1.15) * g(y - 23.75, 0.55) - 0.16 * g(x, 1.5) * g(y - 24.35, 0.22) * (1 if not mouth else 0) + 0.26 * g(ax - 3.45, 0.55) * g(y - 24.35, 0.70)          # chin, and the corners of the jaw
+        if mouth: o += bite(mouth)[0](p)[0]
+        elif style == "bloom": o += 0.16 * g(np.abs(x) - 0.45, 0.28) * smooth(26.6, 26.0, y)
+        o -= 0.17 * gouge(p); n = np.abs(noise3(p, 2.5, 77, 2)); w = smooth(-0.2, 0.5, noise3(p, 3.4, 81, 1)); return o * f + 0.045 * noise3(p, 0.9, 78, 2) - 0.10 * (1 - smooth(0, 0.05, n)) * w
+    return h, ex, ey, tilt
+THIN = 0.24
+down = lambda s: (lambda p: s(np.column_stack([p[:, 0], np.maximum(p[:, 1], 26.0), p[:, 2]])))                       # straight down past the chin, not under it
+def plate(style, off=0.0, thin=THIN, mouth=None):
+    """A sheet of bone that follows all of that."""
+    h, *_ = features(style, mouth); s0 = down(shell(0))
+    def f(p): q = np.full(len(p), 9.0); d = s0(p); near = d < 2.6; q[near] = 0; o = 0.95 + off + h(p[near]); q[near] = np.maximum(d[near] - o, o - thin - d[near]) * 0.72; q[~near] = d[~near] - 1.6; return q
+    return f
+def behind(low, back):
+    """What's behind the holes: nothing. Nobody's own face shows through a mask."""
+    s0 = down(shell(0)); return lambda p: np.maximum.reduce([s0(p) - 0.70, 0.53 - s0(p), p[:, 2] + back + 0.12, low - p[:, 1], p[:, 1] - 31.7, np.abs(p[:, 0]) - 4.25])
+TOOTH, VOID = 8, 9
+def visage(f, style, low, back=1.0, bone="head", mouth=None):
+    """One of four faces, from the brow down to {low}: thin bone, chipped along its edges."""
+    cut = lambda g, only: f.cut(both(g, lambda p: p[:, 2] + 4.74), only)                                        # holes in the bone, not in what's behind it
+    f.lift = 0.80; _, ex, ey, tilt = features(style); full = low < 26; rag = lambda p, s: 0.22 * noise3(p, 1.3, s, 2) + 0.10 * noise3(p, 0.45, s + 3, 1)
+    mouth = (mouth or MOUTH.get(style)) if full else None; f.bite = bite(mouth)[0] if mouth else None; f.eye = (ex, ey); f.long = []
+    f.wear(bone, both(plate(style, mouth=mouth), lambda p: np.maximum.reduce([p[:, 2] + back + 0.5 * rag(p, 90), np.abs(p[:, 0]) - 4.62 + 0.10 * np.clip(27.6 - p[:, 1], 0, 3.4) + 0.9 * np.clip(24.1 - p[:, 1], 0, 2) + 0.6 * rag(p, 94), low - p[:, 1] + (0.5 if full else 1) * rag(p, 91) + (0.042 * p[:, 0] ** 2 if full else 0), p[:, 1] - 32.15 + 0.035 * p[:, 0] ** 2 + 1.0 * rag(p, 92)])), BONE); f.wear(bone, behind(23.7 if full else low + 0.3, back), VOID)
     for m in (1, -1):
-        if style == "fang":                                                                                       # slanted, all teeth
-            f.cut(ball((2.05 * m, 28.6, -5.2), (1.35, 0.55, 1.6), (0, 0, 18 * m)), "horn"); f.light(bone, ball((2.05 * m, 28.6, -4.55), (1.0, 0.36, 0.42), (0, 0, 18 * m))); f.wear(bone, ball((2.2 * m, 29.9, -5.0), (2.0, 0.42, 0.9), (0, 0, 20 * m)), LINE)
-            for k in range(3): f.cut(cone(((2.7 + 0.5 * k) * m, 27.3 - 0.3 * k, -5.3), 0.13, ((1.6 + 0.7 * k) * m, 25.1 - 0.3 * k, -5.3), 0.05), "horn")
-        elif style == "bloom":                                                                                    # round eyes, and petals opening round the rim
-            f.cut(ball((2.0 * m, 28.4, -5.2), (1.05, 1.05, 1.6)), "horn"); f.light(bone, ball((2.0 * m, 28.4, -4.6), (0.62, 0.62, 0.42))); f.wear(bone, lambda p, m=m: torus((2.0 * m, 28.4, -5.0), 1.35, 0.26)(p), LINE)
-            for k in range(4): a = math.radians(12 + 27 * k); f.wear(bone, slab((3.6 * m * math.cos(a) + 0.4 * m, 28.6 + 3.0 * math.sin(a), -4.3), 1.05, (7.2 * m * math.cos(a) + 0.4 * m, 28.6 + 6.6 * math.sin(a), -6.0), 0.3, (0, 0.2, 1), 0.28), BONE if k % 2 else LINE)
-        elif style == "step":                                                                                     # one long slit, laid back
-            f.wear(bone, slab((4.7 * m, 29.0, -2.6), 1.1, (7.0 * m, 30.6, 4.4), 0.08, (1 * m, 0, -0.3), 0.4), LINE)
-            f.cut(cone((0.9 * m, 28.1, -5.4), 0.72, (4.0 * m, 28.9, -5.3), 0.4), "horn"); f.light(bone, cone((1.0 * m, 28.12, -4.75), 0.46, (3.7 * m, 28.85, -4.7), 0.26)); f.cut(cone((2.6 * m, 26.9, -5.3), 0.12, (4.4 * m, 27.4, -5.3), 0.05), "horn")
-        else:                                                                                                     # barred, like a gate
-            f.wear(bone, block((2.2 * m, 30.2, -5.05), (2.3, 0.62, 0.62), (0, 0, -4 * m)), LINE); f.cut(block((2.1 * m, 28.4, -5.2), (1.45, 0.85, 1.3)), "horn"); f.light(bone, block((2.1 * m, 28.4, -4.5), (1.3, 0.62, 0.3)))
-            for k in range(3): f.wear(bone, cone(((1.1 + 1.0 * k) * m, 29.8, -5.2), 0.24, ((1.1 + 1.0 * k) * m, max(low + 0.6, 24.4), -5.25), 0.24), LINE)
-    if style in ("fang", "step"): f.wear(bone, both(ball((0, 29.6, -5.1), (0.5, 2.7 if style == "fang" else 3.2, 0.95)), below(32.7)), LINE)
-    if style == "step" and full: f.wear(bone, slab((0, 27.6, -4.9), 1.25, (0, 24.6, -7.4), 0.12, (1, 0, 0), 0.75), BONE)
-    if style == "ward": f.wear(bone, block((0, 30.9, -4.95), (0.7, 1.3, 0.7)), LINE)
-    if style == "bloom": f.wear(bone, ball((0, 31.2, -4.9), (0.8, 0.8, 0.55)), LINE)
+        dg = math.degrees(math.atan(tilt)) * m
+        if style == "fang":
+            cut(ball((ex * m, ey, -5.0), (1.42, 0.66, 2.4), (0, 0, dg + 5 * m)), "horn"); f.light(bone, ball((ex * m, ey, -4.68), (1.02, 0.25, 0.30), (0, 0, dg + 5 * m)))
+        elif style == "bloom":
+            cut(ball((ex * m, ey, -5.0), (1.30, 0.82, 2.4), (0, 0, dg + 6 * m)), "horn"); f.light(bone, ball((ex * m * 0.96, ey - 0.04, -4.68), (0.36, 0.36, 0.30)))
+        elif style == "step":
+            cut(cone((1.0 * m, ey - 0.36, -5.0), 0.50, (4.0 * m, ey + 0.50, -5.0), 0.24), "horn"); cut(cone((1.0 * m, ey - 0.36, -6.2), 0.50, (4.0 * m, ey + 0.50, -6.2), 0.24), "horn"); f.light(bone, cone((1.2 * m, ey - 0.25, -4.72), 0.22, (3.7 * m, ey + 0.32, -4.72), 0.08))
+        else:
+            cut(block((ex * m, ey, -5.2), (1.36, 0.70, 2.0), (0, 0, dg + 3 * m), 0.30), "horn"); f.light(bone, block((ex * m, ey, -4.68), (1.02, 0.24, 0.24), (0, 0, dg + 3 * m)))
+        if full or low < 26.9: cut(slab((0.30 * m, 27.15, -5.6), 0.13, (0.42 * m, 26.45, -5.6), 0.30, (0, 0, 1), 4.0), "horn")                                      # the nose: two openings, close together
+        cut(ball((3.1 * m, 30.05 + 0.2, -5.0), (0.10, 0.10, 2.0)), "horn"); cut(ball((3.0 * m, 26.15, -5.0), (0.12, 0.12, 2.0)), "horn")                                        # where the nerves went through
+    if full and style == "bloom" and not mouth: cut(lambda p: 0.7 * np.maximum.reduce([np.abs(p[:, 0] - 0.24 * 0.6366 * np.arcsin(np.sin(2 * math.pi * p[:, 1] / 0.56))) - 0.19 * np.sqrt(np.clip((26.2 - p[:, 1]) * (p[:, 1] - 23.4) / 1.96, 0, 1)), p[:, 1] - 26.2, 23.4 - p[:, 1]]), "horn")      # it opens the other way
+    if full and style == "step" and not mouth:                                                                     # nothing to bite with: only somewhere for the breath to go
+        for m in (1, -1):
+            for k in range(3): cut(slab(((0.50 + 0.58 * k) * m, 25.80 - 0.26 * k, -5.6), 0.13, ((0.86 + 0.74 * k) * m, 24.60 - 0.12 * k, -5.6), 0.05, (0, 0, 1), 6.0), "horn")
+    if mouth == "fang":
+        line = bite("fang")[1]; z = lambda x, y: -4.0 - 0.95 - float(features(style, mouth)[0](A((x, y, -4.9)))[0])
+        for m in (1, -1):                                                                                         # two long ones, over the rest
+            x = 1.50; y0, y1 = line(x) + 0.74, line(x) - 1.50; zz = min(z(x * m, y0), z(x * m, y1), z(x * m, line(x) + 0.35)) - 0.10; mid = (x * m * 0.99, line(x) - 0.05, zz - 0.16)
+            for q in (slab((x * m, y0, zz + 0.16), 0.22, mid, 0.28, (0, 0, 1), 0.8), slab(mid, 0.28, (x * m * 0.95, y1, zz + 0.02), 0.03, (0, 0, 1), 0.8)): f.wear(bone, q, TOOTH); f.long.append(q)
+BACK, LOW = 3.45, 23.2                                                                                                      # only the face: nothing goes round the head
 def hollow_mask(style, stage):
-    f = fig(); low = {1: 27.0 if style != "ward" else 26.6, 2: 24.0}[stage]; visage(f, style, low, 2.2 if stage == 1 else 1.0)
-    if stage == 2 and style != "step":
-        f.wear("head", both(both(ball((0, 25.0, -3.9), (3.5, 1.8, 1.9)), below(25.6)), above(23.0)), BONE)
-        n = {"fang": 7, "bloom": 5, "ward": 0}[style]
-        for i in range(n): x = -2.7 + 5.4 * i / max(1, n - 1); f.wear("head", cone((x, 26.1, -5.15), 0.30, (x * 0.96, (24.2 if i % 2 and style == "fang" else 24.9), -5.4), 0.07), LINE)
+    f = fig(); low = {1: 27.0 if style != "ward" else 26.6, 2: LOW}[stage]; visage(f, style, low, BACK)
     return f
 def bearer_mask(style):
-    """The same four faces, whole again: a dark lower half, and gold where it broke."""
-    f = fig(); visage(f, style, 25.2, 0.7); jaw = lambda p: 0.6 * shell(0.95)(p) + 0.4 * ball((0, 26.6, -2.0), (4.5, 5.0, 4.75))(p)
-    f.wear("head", both(both(minus(jaw, shell(0.2)), lambda p: p[:, 2] + 0.8), below(25.3)), DARK); skin = shell(1.05); way = {"fang": 1, "bloom": -1, "step": 0.6, "ward": -0.6}[style]
-    seam = lambda y: way * (1.5 * np.sin(0.55 * (y - 22)) + (y - 28) * 0.18); on = lambda p: np.abs(np.minimum(skin(p), jaw(p) + 0.05) - 0.10) - 0.24; front = lambda p: p[:, 2] + 2.6
-    f.wear("head", both(both(lambda p: np.maximum(np.abs(p[:, 0] - seam(p[:, 1])) - 0.26, on(p)), front), above(22.4)), GOLD)
-    for y, x1, dy in ((30.9, 3.1 * way, 0.7), (26.6, -3.2 * way, -0.7)):
-        x0 = float(seam(np.array(y))); lo, hi = min(x0, x1), max(x0, x1); f.wear("head", both(lambda p, y=y, x0=x0, x1=x1, dy=dy, lo=lo, hi=hi: np.maximum.reduce([np.abs(p[:, 1] - y - dy * (p[:, 0] - x0) / (x1 - x0)) - 0.2, lo - p[:, 0], p[:, 0] - hi, on(p)]), front), GOLD)
+    """The same four faces, whole again, and gold where it broke."""
+    f = fig(); visage(f, style, LOW, BACK); way = {"fang": 1, "bloom": -1, "step": 0.6, "ward": -0.6}[style]; over = plate(style, 0.05, 0.16, MOUTH.get(style))
+    seam = lambda y: way * (1.5 * np.sin(0.55 * (y - 22)) + (y - 28) * 0.18) + 0.16 * np.sin(3.1 * y) + 0.07 * np.sin(8.3 * y + 1); front = lambda p: np.maximum(p[:, 2] + BACK + 0.15, 27.3 - p[:, 1])
+    f.wear("head", both(both(lambda p: np.maximum(np.abs(p[:, 0] - seam(p[:, 1])) - 0.11, over(p)), front), below(32.2)), GOLD)
+    for y, x1, dy in ((30.9, 3.1 * way, 0.7), (29.6, -1.9 * way, 0.5)):
+        x0 = float(seam(np.array(y))); lo, hi = min(x0, x1), max(x0, x1); f.wear("head", both(lambda p, y=y, x0=x0, x1=x1, dy=dy, lo=lo, hi=hi: np.maximum.reduce([np.abs(p[:, 1] - y - dy * (p[:, 0] - x0) / (x1 - x0) - 0.09 * np.sin(5 * p[:, 0])) - 0.085, lo - p[:, 0], p[:, 0] - hi, over(p)]), front), GOLD)
     return f
+def broken(f, keep):
+    """Only as much of it as that. What's behind the holes stops a little sooner, so that it's never seen past the edge."""
+    inner = lambda p: keep(p) * -1 + 0.24; cut = [inner if w == VOID else (lambda p: -keep(p)) for _, w in f.of]; f.hard = [(b, minus_(g, c)) for (b, g), c in zip(f.hard, cut)]; f.of = [(minus_(g, c), w) for (g, w), c in zip(f.of, cut)]
+    f.glow = [(b, minus_(g, inner)) for b, g in f.glow if min(minus_(g, inner)(np.random.default_rng(1).uniform((-6, 22, -7), (6, 34, 3), (60000, 3)))) < 0]; return f
+minus_ = lambda g, c: (lambda p: np.maximum(g(p), c(p)))
+def part(make, how, flip=1):
+    """A mask that hasn't grown yet: half of it, or a piece over one eye."""
+    def go():
+        w = lambda v, a, s: a * np.sin(1.7 * v + s) + 0.5 * a * np.sin(4.3 * v + 1 + s)
+        half = lambda p: flip * p[:, 0] + 0.25 + w(p[:, 1], 0.28, 0.4)
+        bit = lambda p: np.minimum.reduce([flip * p[:, 0] - 0.35 + w(p[:, 1], 0.22, 2.0), p[:, 1] - 26.9 + 0.20 * flip * p[:, 0] + w(p[:, 0], 0.22, 1.0)])
+        return broken(make(), half if how == "half" else bit)
+    return go
 def piece(style):
     """What an Unmasked kept: a different part of the face for each."""
-    f = fig(); f2 = fig(); visage(f, {"fang": "fang", "bloom": "bloom", "step": "step", "ward": "ward"}[style], 24.0 if style in ("bloom",) else 26.6, -2.0 if style != "bloom" else 0.4)
-    if style == "bloom": f.wear("head", both(both(ball((0, 25.0, -3.9), (3.5, 1.8, 1.9)), below(25.6)), above(23.0)), BONE); [f.wear("head", cone((x, 26.0, -5.15), 0.3, (x, 24.9, -5.4), 0.07), LINE) for x in (0.6, 1.9)]
+    f = fig(); f2 = fig(); visage(f, style, LOW if style in ("bloom",) else 26.6, BACK, mouth="fang" if style == "bloom" else None)
     wave = lambda v, a: a * np.sin(1.8 * v) + 0.5 * a * np.sin(4.7 * v + 1)
     keep = {"fang": lambda p: 0.7 + wave(p[:, 1], 0.5) - p[:, 0],                                                # the left half
             "bloom": lambda p: np.maximum(p[:, 1] - 27.0 - wave(p[:, 0], 0.4) - 0.55 * p[:, 0], -2.4 + wave(p[:, 1], 0.3) - p[:, 0]),      # the jaw and one cheek
             "step": lambda p: 29.2 + wave(p[:, 0], 0.3) - 0.42 * p[:, 0] - p[:, 1] - 0.9,                          # a strip across the brow and one eye
             "ward": lambda p: p[:, 0] + 0.6 + wave(p[:, 1], 0.45)}[style]                                         # the right half
-    f.hard = [(b, both(g, keep)) for b, g in f.hard]; f.of = [(both(g, keep), w) for g, w in f.of]; f.glow = [(b, both(g, keep)) for b, g in f.glow if min(both(g, keep)(np.random.default_rng(1).uniform((-6, 22, -7), (6, 34, 3), (60000, 3)))) < 0]
-    return f
+    return broken(f, lambda p: -keep(p))
 
 # ---- crests: what the element grows from the head
 def crest(e):
@@ -298,10 +374,11 @@ def art(e):
         f.wear(B, lambda p: np.maximum.reduce([np.hypot(p[:, 0], p[:, 1] - 16) - 12.4 - 2.6 * np.abs(np.sin(4 * np.arctan2(p[:, 1] - 16, p[:, 0]) + 0.05 * np.hypot(p[:, 0], p[:, 1] - 16))), 9.2 - np.hypot(p[:, 0], p[:, 1] - 16), np.abs(p[:, 2]) - 1.3 * np.clip((15.4 - np.hypot(p[:, 0], p[:, 1] - 16)) / 5, 0.15, 1)]), PALE); f.light(B, lambda p: torus((0, 16, 0), 10.3, 0.55)(p) - 0.9)
     return f
 
-HEAD = ((-9, 21.5, -8.5), (9, 38, 4)); CREST = ((-13.5, 20, -8), (13.5, 45.5, 16)); WIDE = ((-25, 0, -7), (25, 42, 14)); BODY = ((-13, 0.5, -9), (13, 42, 9)); GROW = ((-12.5, 5, -7), (12.5, 29, 21.5))
+FACE = ((-7.2, 21.2, -7.2), (7.0, 35.2, -2.6)); HEAD = ((-9, 21.5, -8.5), (9, 38, 4)); CREST = ((-13.5, 20, -8), (13.5, 45.5, 16)); WIDE = ((-25, 0, -7), (25, 42, 14)); BODY = ((-13, 0.5, -9), (13, 42, 9)); GROW = ((-12.5, 5, -7), (12.5, 29, 21.5))
 ALL = {}
 for s in STYLES:
-    ALL[f"mask_{s}_1"] = (lambda s=s: hollow_mask(s, 1), HEAD, 0.16, 6000, 768); ALL[f"mask_{s}_2"] = (lambda s=s: hollow_mask(s, 2), HEAD, 0.16, 8000, 768); ALL[f"bearer_{s}"] = (lambda s=s: bearer_mask(s), HEAD, 0.16, 9000, 768); ALL[f"piece_{s}"] = (lambda s=s: piece(s), HEAD, 0.16, 5000, 768)
+    ALL[f"mask_{s}_1"] = (lambda s=s: hollow_mask(s, 1), FACE, 0.09, 13000, 1024); ALL[f"mask_{s}_2"] = (lambda s=s: hollow_mask(s, 2), FACE, 0.09, 18000, 1024); ALL[f"bearer_{s}"] = (lambda s=s: bearer_mask(s), FACE, 0.09, 20000, 1024); ALL[f"piece_{s}"] = (lambda s=s: piece(s), FACE, 0.09, 11000, 1024)
+    for how, tris in (("half", 11000), ("bit", 7000)): ALL[f"bearer_{s}_{how}"] = (part(lambda s=s: bearer_mask(s), how), FACE, 0.09, tris, 768); ALL[f"mask_{s}_2_{how}"] = (part(lambda s=s: hollow_mask(s, 2), how), FACE, 0.09, tris, 768)
 for e in ELEMENTS: ALL[f"crest_{e}"] = (lambda e=e: crest(e), CREST, 0.2, 6000, 512); ALL[f"back_{e}"] = (lambda e=e: back(e), WIDE, 0.2 if e in ("wind", "flame", "blood") else 0.24, 11000 if e == "wind" else 9000, 768)
 for e, box, tris in (("flame", ((-14, -3, -14), (14, 50, 14)), 9000), ("ice", ((-16, -3, -16), (16, 38, 16)), 7000), ("storm", ((-16, -2, -16), (16, 101, 16)), 6000), ("wind", ((-20, -3, -20), (20, 50, 20)), 10000), ("shadow", ((-17, -3, -17), (17, 38, 17)), 8000), ("moon", ((-17, -1, -4), (17, 33, 4)), 5000), ("blood", ((-24, -3, -24), (24, 25, 24)), 11000), ("stone", ((-15, -4, -15), (15, 42, 15)), 6000), ("ring", ((-17, -1, -4), (17, 33, 4)), 6000), ("lantern", ((-10, -3, -10), (10, 40, 10)), 7000), ("grave", ((-16, -3, -12), (16, 27, 12)), 7000), ("kite", ((-16, -18, -5), (16, 33, 5)), 7000), ("bell", ((-14, 0, -14), (14, 37, 14)), 9000), ("scales", ((-24, -2, -10), (24, 40, 10)), 9000), ("page", ((-22, -5, -22), (22, 48, 22)), 9000)): ALL[f"art_{e}"] = (lambda e=e: art(e), box, 0.3 if e in ("storm", "wind", "blood", "page") else 0.25, tris, 1024)
 for r in ("reaper", "wakeful", "keepsaker"): ALL[f"form_{r}"] = (lambda r=r: form(r), BODY, 0.18, 12000, 1024)

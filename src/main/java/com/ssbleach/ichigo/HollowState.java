@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Ichigo's timers. They live with the soul, so logging out doesn't clear a seal. */
 public final class HollowState {
-    public static final int MASK_TICKS = 300;
     public static final int SEAL_TICKS = 1200;
     public static final int TAKEOVER_TICKS = 80;
     public static final int TAKEOVER_REST = 1200;
@@ -27,7 +26,20 @@ public final class HollowState {
     }
 
     static void wearMask(ServerPlayer sp) {
-        data(sp).putLong(MASK, now(sp) + MASK_TICKS);
+        data(sp).putLong(MASK, com.ssbleach.kin.Mastery.until(sp, now(sp)));
+    }
+
+    /** It's theirs now: if it's on, it stays on. */
+    public static void stay(ServerPlayer sp) {
+        if (masked(sp)) {
+            data(sp).putLong(MASK, com.ssbleach.kin.Mastery.EVER);
+        }
+    }
+
+    public static void loosen(ServerPlayer sp) {
+        if (masked(sp)) {
+            data(sp).putLong(MASK, Math.min(data(sp).getLong(MASK), now(sp) + com.ssbleach.kin.Mastery.lasts(sp)));
+        }
     }
 
     static void removeMask(ServerPlayer sp) {

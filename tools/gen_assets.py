@@ -25,7 +25,7 @@ A = {
  "getsuga_tensho": ("Getsuga Tenshō", "Press to gather, press again to release (or wait for the full charge). A flying crescent cuts through every enemy in its path. The longer the charge, the wider, farther and harder it cuts."),
  "flash_step": ("Flash Step", "Cross up to 10 blocks in an instant, wherever you look. It never passes through walls. In Bankai it's ready again almost at once."),
  "reiatsu": ("Reiatsu", "Let your spiritual pressure fall on everything within 8 blocks: enemies are hurt, slowed and weakened for 5 seconds. Weak ones are crushed."),
- "hollow_mask": ("Hollow Mask", "For 15 seconds you deal 50% more damage and heal from what you deal, but the mask eats 1 health a second. It never takes your last heart."),
+ "hollow_mask": ("Hollow Mask", "You deal 50% more damage and heal from what you deal, but the mask eats 1 health a second. It never takes your last heart. It lasts 15 seconds at first: the more you wear it, the longer it stays on and the less it eats. Use it again to take it off."),
  "final_getsuga": ("Final Getsuga", "Stand and gather everything, then let go: one enormous slash. It ends your Bankai and seals every ability for 60 seconds."),
 }
 for k, (n, d) in A.items():
@@ -154,7 +154,7 @@ dump("guide/en_us.json", {"chapters": [
  palace.CHAPTER,
  offices.CHAPTER,
  {"id": "ssbleach_blades", "title": "The Five Blades", "icon": "ssbleach:zangetsu", "entries": [
-  entry("Ichigo", "A rare Aspect: fast, with heavy slashes from far away.", "", "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.", "2. **Flash Step** (Awakened): dash where you look.", "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.", "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health.", "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."),
+  entry("Ichigo", "A rare Aspect: fast, with heavy slashes from far away.", "", "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.", "2. **Flash Step** (Awakened): dash where you look.", "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.", "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health. The more you wear it, the longer it lasts and the less it eats.", "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."),
   entry("Ichigo: The Hollow Within", "His flaw. Below a quarter of your health, the Hollow can take over for 4 seconds. You hit harder, but no ability answers.", "", "Heal early, or save Flash Step for before you get that low."),
   entry("Zangetsu", "A Memory that comes with the Asauchi, and sometimes drops from Shadow Stalkers. While you hold it, a full Getsuga charge takes 1 second instead of 1.5."),
   *captains.BLADES,

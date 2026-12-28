@@ -47,6 +47,14 @@ public final class KinProbe {
         Kindred.tag(sp).remove("form_rest");
     }
 
+    public static void mask(ServerPlayer sp, int level) {
+        Mastery.set(sp, level);
+    }
+
+    public static void wear(ServerPlayer sp, int seconds) {
+        Mastery.add(sp, seconds);
+    }
+
     public static void maskRested(ServerPlayer sp) {
         Kindred.tag(sp).remove("mask_rest");
     }

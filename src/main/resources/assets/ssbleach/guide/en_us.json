@@ -399,8 +399,31 @@
             "- At half health it puts its mask on. It gets faster, and its blows heal it.",
             "- When it kneels, **stop**. Hold out your hand with right-click. If you strike it, it gets up again.",
             "- A **Maskbearer** keeps everything a Reaper has, with any Aspect.",
-            "- **Sneak and press Z** for your mask (35 essence, a minute's rest): 30% more damage, healing from your hits, 15% less damage taken, and speed. It lasts 15 seconds, and a second longer for every 10 enemies you defeat with it on, up to 30.",
+            "- **Sneak and press Z** for your mask (35 essence, a minute's rest): 30% more damage, healing from your hits, 15% less damage taken, and speed. It lasts 15 seconds at first. The more you wear it, the longer it stays on: see **Mask Mastery**.",
             "- If it runs out by itself, you're weak for 4 seconds. Take it off early and it's ready sooner."
+          ]
+        },
+        {
+          "title": "Mask Mastery",
+          "lines": [
+            "**The more you wear your mask, the longer it stays on.** After two hours of wearing it, it never has to come off.",
+            "",
+            "**It grows, too:** a piece over one eye at levels 1 and 2, half a mask at 3 and 4, and your whole face from level 5.",
+            "",
+            "1. **A Borrowed Face:** 15 seconds",
+            "2. **It Sits Better** (2 minutes worn): 30 seconds",
+            "3. **It Knows You** (6 minutes): 1 minute",
+            "4. **It Answers** (15 minutes): 2 minutes",
+            "5. **You Forget It's On** (35 minutes): 5 minutes, and no more weakness when it runs out",
+            "6. **It Forgets It Isn't You** (70 minutes): 10 minutes",
+            "7. **Your Own Face** (2 hours): **for good**. No cost, no rest, and it stays on when you die or log out. Take it off and put it on whenever you like.",
+            "",
+            "- Every second with it on counts, and it grows a little between levels too.",
+            "- **Fighting is faster:** each enemy you defeat with it on is worth 5 more seconds, and a great Hollow is worth a minute.",
+            "- It rests for less time at every level.",
+            "- Ichigo's **Hollow Mask** counts towards the same mastery and lasts just as long. It eats less of your health at each level, and in the end none. Use it again to take it off.",
+            "",
+            "See how far you are with **/ssbleach mask**, or **/ssbleach race** if you're a Maskbearer."
           ]
         },
         {
@@ -1359,7 +1382,7 @@
             "1. **Getsuga Tenshō** (Dormant): press to charge, press again to release a flying slash.",
             "2. **Flash Step** (Awakened): dash where you look.",
             "3. **Reiatsu** (Ascended): slow, weaken and hurt everything near you.",
-            "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health.",
+            "4. **Hollow Mask** (Transcendent): more damage and healing, but it eats your health. The more you wear it, the longer it lasts and the less it eats.",
             "5. **Final Getsuga** (Supreme): one huge slash, then 60 seconds without abilities."
           ]
         },

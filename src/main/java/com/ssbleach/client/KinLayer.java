@@ -74,6 +74,9 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         int look = ace ? all(k[0], k[1] & 15) : k[1] & 15, eyes = bright(k[4]), own = soft(k[4], ace ? 0.5f : 0.82f);
         String style = STYLES[Math.floorMod(k[3], 4)], element = ELEMENTS[Math.floorMod(k[2], 8)];
         float crest = 0;
+        int part = ace ? 0 : Math.min(2, k[1] / Kindred.PART);
+        String much = part == 0 ? "" : part == 1 ? "_half" : "_bit"; // a mask grows as its owner gets used to it
+        float grown = part == 0 ? 1 : part == 1 ? 0.72f : 0.45f;
         boolean back = bankai;
         switch (Kin.at(k[0])) {
             case HOLLOW -> {
@@ -96,8 +99,8 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
                 }
             }
             case BEARER -> {
-                out.add(new Piece("bearer_" + style, WHITE, eyes, look == 1 ? 1 : Piece.HIP));
-                crest = look == 1 ? 1 : 0;
+                out.add(new Piece("bearer_" + style + much, WHITE, eyes, look == 1 ? 1 : Piece.HIP));
+                crest = look == 1 ? grown : 0;
             }
             case REAPER -> {
                 if (bankai) {
@@ -120,6 +123,10 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
                 }
             }
             default -> back = false;
+        }
+        if ((k[1] & Kindred.FACE) != 0 && Kin.at(k[0]) != Kin.HOLLOW) { // Ichigo's goes over whatever's there
+            out.removeIf(p -> p.mesh().startsWith("piece_") || p.mesh().startsWith("bearer_"));
+            out.add(new Piece("mask_" + style + "_2" + much, WHITE, 0xFFC23A, 1));
         }
         if (ace) { // all of it at once, and more of it
             crest = crest == 0 ? 1 : 1.3f;

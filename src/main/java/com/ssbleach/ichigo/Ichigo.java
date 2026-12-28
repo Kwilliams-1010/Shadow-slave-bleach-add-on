@@ -42,6 +42,7 @@ public final class Ichigo {
     public static final ResourceLocation FLASH_STEP = SsBleach.id("flash_step");
     public static final ResourceLocation REIATSU = SsBleach.id("reiatsu");
     public static final ResourceLocation HOLLOW_MASK = SsBleach.id("hollow_mask");
+    public static final int MASK_SLOT = 3;
     public static final ResourceLocation FINAL_GETSUGA = SsBleach.id("final_getsuga");
     public static final ResourceLocation BANKAI = SsBleach.id("tensa_zangetsu");
     public static final ResourceLocation ZANGETSU = SsBleach.id("zangetsu");
@@ -78,7 +79,7 @@ public final class Ichigo {
                 .onStart(Ichigo::bankaiStart).onTick(Ichigo::bankaiTick).build()));
 
         note(AspectRegistryApi.register(AspectDefinition.builder(ASPECT).rank(Rank.SUPREME).weight(2).rare(true)
-                .ability(0, GETSUGA).ability(1, FLASH_STEP).ability(2, REIATSU).ability(3, HOLLOW_MASK).ability(4, FINAL_GETSUGA)
+                .ability(0, GETSUGA).ability(1, FLASH_STEP).ability(2, REIATSU).ability(MASK_SLOT, HOLLOW_MASK).ability(4, FINAL_GETSUGA)
                 .passive(new IchigoPassive()).transformation(BANKAI).build()));
 
         note(MemoryApi.register(MemoryDefinition.builder(ZANGETSU).item(ZANGETSU).rarity("epic").color(BLUE)
@@ -147,8 +148,14 @@ public final class Ichigo {
 
     private static boolean hollowMask(AbilityContext c) {
         ServerPlayer sp = c.player();
+        if (HollowState.masked(sp)) { // off again, and that costs nothing
+            HollowState.removeMask(sp);
+            say(sp, "mask.ssbleach.off");
+            sound(sp, SoundEvents.ARMOR_EQUIP_LEATHER, 1, 0.8f);
+            return false;
+        }
         HollowState.wearMask(sp);
-        say(sp, "ability.ssbleach.hollow_mask.on");
+        com.ssbleach.kin.Mastery.tell(sp);
         sound(sp, Sounds.MASK_ON.get(), 1, 1);
         return true;
     }

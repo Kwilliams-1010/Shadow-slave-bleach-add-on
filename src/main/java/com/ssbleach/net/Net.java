@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "10";
+    private static final String VERSION = "11";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -145,7 +145,7 @@ public final class Net {
             b.writeVarIntArray(m.deeds);
             b.writeVarInt(m.way);
             b.writeBoolean(m.own);
-        }, b -> new OpenKin(b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarIntArray(3), b.readVarInt(), b.readBoolean()), (m, ctx) -> {
+        }, b -> new OpenKin(b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarIntArray(6), b.readVarInt(), b.readBoolean()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClientKin.open(m.is, m.hint, m.may, m.deeds, m.way, m.own)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
