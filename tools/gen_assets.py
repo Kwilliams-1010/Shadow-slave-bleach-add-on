@@ -117,8 +117,8 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion
-L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT)
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study
+L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT); L.update(study.TEXT)
 import sfx; L.update(sfx.TEXT)                                                   # the sounds themselves: tools/sfx.py and tools/music.py, run by hand
 L.update(ace.TEXT); L.update(moves.TEXT)
 L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT); L.update(kin.TEXT); L.update(offices.TEXT); L.update(story.TEXT)
@@ -135,6 +135,7 @@ dump("guide/en_us.json", {"chapters": [
   entry("Kinds of Shikai", "Each blade is released in one of eight ways, and turns into one of two weapons.", "", *[f"- **{L[Z+'style.'+s]}:** {L[Z+'style.'+s+'.desc']}." for s in ("fang","bloom","step","ward","lash","swarm","echo","fall")], "", "Every one has a twin: Fang and Lash, Bloom and Swarm, Step and Echo, Ward and Fall. For 16 Reishi Dust, **Old Tetsu** in the Seireitei can teach your blade its twin instead, and back again. Nothing else about it changes."),
   entry("Kinds of Bankai", "Besides making you stronger, a Bankai brings something of its own, and you tell it what to do: see **Moves: Bankai**. Which one is yours follows from your blade's name. Hold your cursor over your blade to see yours.", "", *[f"- **{t_}:** {d}." for t_, d in (("Ground", MANIFEST["ground"][0]), ("Host", MANIFEST["host"][0]), ("Giant", MANIFEST["giant"][0]), ("Crown", MANIFEST["crown"][0]))], "", "With eight elements, that makes thirty-two:"),
   *[entry(f"Bankai: {t_}", d[0].upper() + d[1:] + ".", "", *[f"- **{n}** ({e}): {m}." for e, (n, m) in all_.items()]) for t_, (d, all_) in (("Ground", MANIFEST["ground"]), ("Host", MANIFEST["host"]), ("Giant", MANIFEST["giant"]), ("Crown", MANIFEST["crown"]))],
+  study.ENTRY,
   entry("Scenes", "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.", "", "- your blade's **naming**, and the first time you release it", "- every **Bankai**: your blade's, and that of all fourteen Aspects", "- the first time you meet each of the six **bosses**", "", "- **Sneak** or **jump:** skip it", "- **/ssbleach scenes off**, **on** or **rare:** never, always, or only for rare blades and everything that isn't a blade's Bankai", "- **/ssbleach scenes again:** see first releases and bosses once more", "- **/ssbleach scenes play:** watch yours. It gives no Bankai, and anything that hits you ends it"),
   *moves.BOOK,
   entry("Arts by Element", "Move 2 in Shikai, what every 4th hit does, and move 5 in Bankai.", "", *[f"- **{k.capitalize()}:** **{n}**, {d}. 4th hit: {four}. Last act: **{ln}**, {ld}." for k, (n, d, four, ln, ld) in ARTS.items()]),

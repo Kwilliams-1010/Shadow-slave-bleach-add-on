@@ -41,7 +41,7 @@ public final class Kazoe extends Fighter {
 
     public static final int SLASH_ONE = 11, SLASH_TWO = 21, SLASH = 34, NEEDLES_FROM = 16, NEEDLES_EVERY = 4, RAIN = 30, STEP = 12, BEAT = 11, COUNT = 10 * BEAT, ZERO = 14, SPENT = 80, TURN = 90, DYING = 60;
     /** Worn out, everything hurts it this much more. */
-    static final float SPENT_BONUS = 1.4f, HEALS = 0.25f, BREAKS = 0.045f;
+    static final float SPENT_BONUS = 1.4f, HEALS = 0.25f, BREAKS = 0.033f;
     static final double REACH = 34;
     private static final int GOLD = 0xFFCE70, WHITE = 0xFFF6DC;
 
@@ -60,7 +60,7 @@ public final class Kazoe extends Fighter {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 820).add(Attributes.ATTACK_DAMAGE, 23).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 12);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 820).add(Attributes.ATTACK_DAMAGE, 30).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 12);
     }
 
     @Override
@@ -450,7 +450,7 @@ public final class Kazoe extends Fighter {
         float was = getHealth();
         boolean hurt = super.hurt(s, Might.felt(this, s, Might.KAZOE) * (state() == Move.SPENT ? amount * SPENT_BONUS : amount));
         if (hurt) {
-            broke += Math.max(0, was - getHealth());
+            broke += Math.max(0, was - getHealth()) / Study.lately(); // whoever hits that hard, has: what it makes of them doesn't come into it
             if (s.getEntity() instanceof ServerPlayer p) {
                 fighters.add(p.getUUID());
             }

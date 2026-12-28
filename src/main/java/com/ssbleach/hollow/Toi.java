@@ -88,7 +88,7 @@ public final class Toi extends Fighter {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1024).add(Attributes.ATTACK_DAMAGE, 36).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 14).add(Attributes.ARMOR_TOUGHNESS, 8);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1024).add(Attributes.ATTACK_DAMAGE, 46).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 14).add(Attributes.ARMOR_TOUGHNESS, 8);
     }
 
     @Override

@@ -34,6 +34,7 @@ minecraft {
                 if (project.hasProperty('spells')) { property 'ssbleach.squads', 'true'; property 'ssbleach.spells', 'true' }
                 if (project.hasProperty('moves')) { property 'ssbleach.squads', 'true'; property 'ssbleach.moves', 'true' }
                 if (project.hasProperty('invasion')) { property 'ssbleach.squads', 'true'; property 'ssbleach.invasion', 'true' }
+                if (project.hasProperty('study')) { property 'ssbleach.squads', 'true'; property 'ssbleach.study', 'true' }
                 if (project.hasProperty('masks')) { property 'ssbleach.squads', 'true'; property 'ssbleach.masks', 'true' }
                 if (project.hasProperty('sounds')) { property 'ssbleach.sounds', 'true' }
                 if (project.hasProperty('kinds')) { property 'ssbleach.kinds', 'true'; property 'ssbleach.part', project.property('kinds').toString() }
@@ -60,6 +61,7 @@ minecraft {
                 if (project.hasProperty('balance')) { property 'ssbleach.balance', 'true' }
                 if (project.hasProperty('moves')) { property 'ssbleach.moves', 'true' }
                 if (project.hasProperty('invasion')) { property 'ssbleach.invasion', 'true' }
+                if (project.hasProperty('study')) { property 'ssbleach.study', 'true' }
                 if (project.hasProperty('squads')) { property 'ssbleach.squads', 'true' }
             }
         }
@@ -93,7 +95,7 @@ tasks.named('processResources') {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
-    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*', 'com/ssbleach/palace/PalaceProbe*', 'com/ssbleach/kin/KinProbe*', 'com/ssbleach/squad/SquadProbe*', 'com/ssbleach/magic/SpellProbe*', 'com/ssbleach/client/SpellHudProbe*', 'com/ssbleach/client/MoveHudProbe*', 'com/ssbleach/invasion/InvasionProbe*'
+    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*', 'com/ssbleach/palace/PalaceProbe*', 'com/ssbleach/kin/KinProbe*', 'com/ssbleach/squad/SquadProbe*', 'com/ssbleach/magic/SpellProbe*', 'com/ssbleach/client/SpellHudProbe*', 'com/ssbleach/client/MoveHudProbe*', 'com/ssbleach/invasion/InvasionProbe*', 'com/ssbleach/hollow/StudyProbe*'
     manifest { attributes('Implementation-Title': 'ssbleach', 'Implementation-Version': version) }
     finalizedBy 'reobfJar'
 }

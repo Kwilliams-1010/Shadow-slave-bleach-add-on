@@ -233,12 +233,19 @@ public final class Spells {
         return sp.getEyePosition().add(sp.getLookAngle().scale(0.9)).add(Vec3.directionFromRotation(0, sp.getYRot() + 90).scale(0.35)).add(0, -0.35, 0);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onHurt(LivingDamageEvent e) {
-        if (!e.isCanceled() && e.getEntity() instanceof ServerPlayer sp && saying(sp) && e.getAmount() >= sp.getMaxHealth() * BREAKS) {
+    /** They're made to lose their place. */
+    public static void hush(ServerPlayer sp) {
+        if (saying(sp)) {
             stop(sp);
             say(sp, "broken");
             Net.hush(sp);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onHurt(LivingDamageEvent e) {
+        if (!e.isCanceled() && e.getEntity() instanceof ServerPlayer sp && saying(sp) && e.getAmount() >= sp.getMaxHealth() * BREAKS) {
+            hush(sp);
         }
     }
 

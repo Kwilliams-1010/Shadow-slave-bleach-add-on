@@ -191,6 +191,12 @@ public final class SelfTest {
             check("rank set", PlayerSoulApi.setRank(sp, Rank.SUPREME), PlayerSoulApi.rank(sp));
             check("Aspect set", PlayerSoulApi.setAspect(sp, Ichigo.ASPECT), PlayerSoulApi.aspect(sp));
         });
+        if (Boolean.getBoolean("ssbleach.study")) {
+            StudyTest.plan();
+            bosses();
+            court(server);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.invasion")) {
             InvasionTest.plan();
             return;
@@ -458,6 +464,7 @@ public final class SelfTest {
         SpellTest.plan();
         MoveTest.plan();
         InvasionTest.plan();
+        StudyTest.plan();
         ladder();
         rare();
         kinds();
@@ -1397,7 +1404,7 @@ public final class SelfTest {
             for (var type : List.of(com.ssbleach.hollow.ModEntities.GRAND_FISHER.get(), com.ssbleach.hollow.ModEntities.SHIROTSUNO.get(), com.ssbleach.hollow.ModEntities.KAZOE.get(), com.ssbleach.hollow.ModEntities.MERIDIAN.get(), com.ssbleach.hollow.ModEntities.OMOSHI.get(), com.ssbleach.hollow.ModEntities.TOI.get())) {
                 Mob m = (Mob) type.create(level);
                 m.moveTo(AT.getX() + 8, AT.getY(), AT.getZ(), 0, 0);
-                float tough = new float[] {2, 2.2f, 2.4f, 2.5f, 2.6f, 2.8f}[List.of("grand_fisher", "shirotsuno", "kazoe", "meridian", "omoshi", "toi").indexOf(EntityType.getKey(type).getPath())];
+                float tough = new float[] {2.7f, 3, 3.3f, 3.4f, 3.6f, 3.9f}[List.of("grand_fisher", "shirotsuno", "kazoe", "meridian", "omoshi", "toi").indexOf(EntityType.getKey(type).getPath())];
                 float felt = com.ssbleach.hollow.Might.felt(m, sp.damageSources().playerAttack(sp), tough);
                 check(EntityType.getKey(type).getPath() + " is harder than the last", felt < last && Math.abs(felt * tough - 1) < 0.01, felt);
                 check("and nothing saves it from /kill", com.ssbleach.hollow.Might.felt(m, level.damageSources().genericKill(), tough) == 1, "");

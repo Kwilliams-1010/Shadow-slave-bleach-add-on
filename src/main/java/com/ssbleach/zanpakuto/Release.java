@@ -350,7 +350,7 @@ public final class Release {
     static void hit(ServerPlayer sp, Zanpakuto z, List<LivingEntity> targets, float damage) {
         for (LivingEntity e : targets) {
             e.invulnerableTime = 0;
-            if (e.hurt(sp.damageSources().playerAttack(sp), damage)) {
+            if (com.ssbleach.hollow.Study.as(com.ssbleach.hollow.Study.Way.MOVES, () -> e.hurt(sp.damageSources().playerAttack(sp), damage))) {
                 touch(sp, e, z);
             }
         }
@@ -362,7 +362,7 @@ public final class Release {
             case FLAME -> e.setSecondsOnFire(4);
             case ICE -> give(sp, e, MobEffects.MOVEMENT_SLOWDOWN, 80, 1);
             case STORM -> Foes.around(sp, e.position(), 5).stream().filter(o -> o != e).findFirst().ifPresent(o -> {
-                o.hurt(sp.damageSources().indirectMagic(sp, sp), 4 * Power.scale(sp));
+                com.ssbleach.hollow.Study.as(com.ssbleach.hollow.Study.Way.MOVES, () -> o.hurt(sp.damageSources().indirectMagic(sp, sp), 4 * Power.scale(sp)));
                 Vec3 a = e.getBoundingBox().getCenter(), b = o.getBoundingBox().getCenter();
                 for (int i = 0; i <= 8; i++) {
                     Vec3 p = a.lerp(b, i / 8.0);

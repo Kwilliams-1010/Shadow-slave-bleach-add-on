@@ -203,6 +203,87 @@ final class SquadShots {
         return CameraType.THIRD_PERSON_FRONT;
     }
 
+    private static void study() {
+        com.ssbleach.hollow.Hollow[] boss = new com.ssbleach.hollow.Hollow[1];
+        server(1, sp -> {
+            var w = sp.server.overworld();
+            w.getChunk(56, 56);
+            w.setWeatherParameters(100000, 0, false, false);
+            w.setDayTime(4000);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.setInvulnerable(false);
+            sp.getInventory().clearContent();
+            PlayerSoulApi.setAspect(sp, null);
+            PlayerSoulApi.setRank(sp, Rank.DIVINE);
+            Ladder.grant(sp, 7);
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.REAPER);
+            com.ssbleach.zanpakuto.DevAccess.scenes(false);
+            com.ssbleach.zanpakuto.Scenes.want(sp, false);
+            sp.teleportTo(w, 900.5, w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, 6);
+            sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.STORM, Style.FANG, 0));
+        });
+        client(100, mc -> {
+            mc.setScreen(null);
+            mc.gui.getChat().clearMessages(true);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        });
+        for (var w : com.ssbleach.hollow.Study.Way.values()) {
+            String n = w.name().toLowerCase(java.util.Locale.ROOT);
+            float[] had = new float[1];
+            server(6, sp -> {
+                sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, sp.getBoundingBox().inflate(60), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+                sp.connection.teleport(900.5, sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, 10);
+                sp.setHealth(sp.getMaxHealth());
+                sp.removeAllEffects();
+                boss[0] = com.ssbleach.hollow.ModEntities.SHIROTSUNO.get().create(sp.serverLevel());
+                boss[0].setNoAi(true);
+                boss[0].moveTo(900.5, sp.getY(), 907.5, 180, 0);
+                sp.serverLevel().addFreshEntity(boss[0]);
+            });
+            server(10, sp -> {
+                for (int i = 0; i < 14; i++) {
+                    com.ssbleach.hollow.StudyProbe.teach(boss[0], sp, w, 0.02f);
+                }
+                had[0] = sp.getHealth();
+            });
+            shot(w == com.ssbleach.hollow.Study.Way.HEALING ? 6 : 22, "study_" + n + "_tell");
+            shot(12, "study_" + n + "_hit");
+            server(20, sp -> say(n + " is answered", w == com.ssbleach.hollow.Study.Way.HEALING || sp.getHealth() < had[0], had[0] + " -> " + sp.getHealth() + " of " + sp.getMaxHealth()));
+        }
+        // a real fight, as well as a machine can have one: how long do they last, and what do they do to somebody?
+        for (int kind = 0; kind < 3; kind++) {
+            int k = kind;
+            long[] t = new long[2];
+            float[] f = new float[3];
+            server(20, sp -> {
+                sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, sp.getBoundingBox().inflate(60), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 0);
+                boss[0] = com.ssbleach.hollow.ModEntities.SHIROTSUNO.get().create(sp.serverLevel());
+                boss[0].setNoAi(true);
+                boss[0].moveTo(900.5, sp.getY(), 904.5, 180, 0);
+                sp.serverLevel().addFreshEntity(boss[0]);
+                t[0] = sp.serverLevel().getGameTime();
+                f[0] = 0;
+            });
+            for (int i = 0; i < 60; i++) {
+                int turn = i;
+                server(8, sp -> {
+                    if (boss[0] == null || !boss[0].isAlive() || boss[0].isDeadOrDying()) {
+                        t[1] = t[1] == 0 ? sp.serverLevel().getGameTime() : t[1];
+                        return;
+                    }
+                    sp.setHealth(sp.getMaxHealth());
+                    PlayerSoulApi.setEssence(sp, 5000);
+                    boss[0].invulnerableTime = 0;
+                    var way = k == 0 ? com.ssbleach.hollow.Study.Way.MOVES : com.ssbleach.hollow.Study.Way.values()[turn % 3];
+                    com.ssbleach.hollow.Study.as(way, () -> boss[0].hurt(sp.damageSources().playerAttack(sp), k == 2 ? 200 : 60));
+                });
+            }
+            server(2, sp -> SsBleach.LOG.info("[real] sixty blows of {} {}: {} of {} left, after {} ticks", k == 2 ? 200 : 60, k == 0 ? "all alike" : "taking turns", boss[0].getHealth(), boss[0].getMaxHealth(), (t[1] == 0 ? sp.serverLevel().getGameTime() : t[1]) - t[0]));
+        }
+        client(10, Minecraft::stop);
+    }
+
     private static void invasion() {
         server(1, sp -> {
             var w = sp.server.overworld();
@@ -659,7 +740,9 @@ final class SquadShots {
 
     @SuppressWarnings("unchecked")
     static void tick(Minecraft mc, int t) {
-        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.invasion")) {
+        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.study")) {
+            study();
+        } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.invasion")) {
             invasion();
         } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.moves")) {
             moves();

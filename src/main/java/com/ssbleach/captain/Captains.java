@@ -100,7 +100,7 @@ public final class Captains {
     /** Hits as the player, and isn't swallowed by the pause after another hit. */
     static boolean hit(ServerPlayer sp, LivingEntity e, float damage) {
         e.invulnerableTime = 0;
-        return e.hurt(sp.damageSources().playerAttack(sp), damage);
+        return com.ssbleach.hollow.Study.as(com.ssbleach.hollow.Study.Way.POWERS, () -> e.hurt(sp.damageSources().playerAttack(sp), damage));
     }
 
     static List<LivingEntity> enemies(ServerPlayer sp, Vec3 at, double r) {

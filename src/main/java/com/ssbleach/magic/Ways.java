@@ -63,7 +63,7 @@ final class Ways {
 
     private static boolean hit(ServerPlayer sp, LivingEntity e, float damage) {
         e.invulnerableTime = 0;
-        return e.hurt(sp.damageSources().indirectMagic(sp, sp), damage);
+        return com.ssbleach.hollow.Study.as(com.ssbleach.hollow.Study.Way.SPELLS, () -> e.hurt(sp.damageSources().indirectMagic(sp, sp), damage));
     }
 
     private static Vec3 middle(LivingEntity e) {

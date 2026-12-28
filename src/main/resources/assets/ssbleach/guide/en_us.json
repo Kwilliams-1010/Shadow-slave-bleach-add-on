@@ -160,6 +160,31 @@
           ]
         },
         {
+          "title": "Bosses Learn",
+          "lines": [
+            "All six bosses change to fit whoever is fighting them.",
+            "",
+            "**What you're wearing.** The more armor, protection and health you have, the harder they hit you. Good armor still helps, only not as much as it says.",
+            "",
+            "**How hard you hit.** If you do a great deal of damage very quickly, they take less of it. You'll still win sooner than a weaker player, but not in ten seconds.",
+            "",
+            "**How you fight.** They learn it. Each of these counts by itself:",
+            "",
+            "- swinging your weapon",
+            "- sword moves",
+            "- spells",
+            "- arrows",
+            "- Aspect and race powers",
+            "- letting others fight for you",
+            "",
+            "The more of a boss's health you take with one of them, the less it does, down to **half**. Once a boss has read you it tells you so, and it starts to **answer**: a colored ring on the ground, and a second later something lands in it. Step out.",
+            "",
+            "**Do something else and it forgets.** Two or three ways, turn and turn about, and it never catches up.",
+            "",
+            "If you heal a great deal, its blows leave wounds, and you heal about half as much for a few seconds after each."
+          ]
+        },
+        {
           "title": "Scenes",
           "lines": [
             "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.",

@@ -128,7 +128,7 @@ public final class SlashWave {
                 continue;
             }
             e.invulnerableTime = 0;
-            if (e.hurt(owner.damageSources().playerAttack(owner), damage)) {
+            if (com.ssbleach.hollow.Study.as(com.ssbleach.zanpakuto.ZanpakutoItem.ownedBy(owner.getMainHandItem(), owner) ? com.ssbleach.hollow.Study.Way.MOVES : com.ssbleach.hollow.Study.Way.POWERS, () -> e.hurt(owner.damageSources().playerAttack(owner), damage))) {
                 onHit.accept(e);
             }
         }

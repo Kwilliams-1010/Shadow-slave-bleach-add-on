@@ -38,7 +38,7 @@ public final class Shaft {
                 AABB box = e.getBoundingBox().inflate(0.3);
                 if (box.contains(at) || box.clip(at, end).isPresent()) {
                     hit.add(e.getUUID());
-                    e.hurt(owner instanceof net.minecraft.world.entity.player.Player p ? sl.damageSources().playerAttack(p) : sl.damageSources().mobProjectile(k, owner), damage);
+                    com.ssbleach.hollow.Study.as(com.ssbleach.hollow.Study.Way.SHOTS, () -> e.hurt(owner instanceof net.minecraft.world.entity.player.Player p ? sl.damageSources().playerAttack(p) : sl.damageSources().mobProjectile(k, owner), damage));
                     then.accept(e);
                     Vec3 p = e.getBoundingBox().getCenter();
                     sl.sendParticles(Spark.glow(color, 1.8f), p.x, p.y, p.z, 8, 0.2, 0.3, 0.2, 0.06);

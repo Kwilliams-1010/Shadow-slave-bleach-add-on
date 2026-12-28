@@ -62,7 +62,7 @@ public final class Meridian extends Fighter {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 980).add(Attributes.ATTACK_DAMAGE, 26).add(Attributes.MOVEMENT_SPEED, 0.33).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 13);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 980).add(Attributes.ATTACK_DAMAGE, 34).add(Attributes.MOVEMENT_SPEED, 0.33).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 13);
     }
 
     @Override

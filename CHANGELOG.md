@@ -2,6 +2,15 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.7.0 (2026-12-28): They're paying attention
+
+- **All six bosses are tougher and hit harder:** about 35 to 40% more health, and 28 to 31% more damage.
+- **They fit whoever is fighting them.** The more armor, protection and health you have, the harder they hit you, up to 1.9 times. Somebody who does far too much damage has some of it taken away, and no single blow can take off a huge part of their health.
+- **They learn how you fight.** Swinging, sword moves, spells, arrows, powers and letting others fight for you each count by themselves. Lean on one and it does less and less, down to half. Do something else and they forget.
+- **They answer it.** Once a boss has read you, a colored ring shows where its answer will land: it throws back whoever crowds it, strikes archers, breaks off spells, and takes essence from those who live by their moves and powers.
+- If you heal a great deal, their blows leave wounds that heal slowly for a few seconds.
+- A handbook page explains it all.
+
 ## 2.6.0 (2026-12-28): The sky opens
 
 - **Invasions.** On some nights a tear opens in the sky over you in the Overworld, and Hollows come through in four or five waves. You get a bell and 30 seconds.

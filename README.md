@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.6.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.7.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -13,7 +13,7 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 - **Spells**: 14 to learn and say out loud.
 - **Squads and missions**: six squads, new missions every day, and seats up to captain.
 - **Invasions**: some nights the sky over the Overworld opens, and Hollows come through in waves.
-- **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses.
+- **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses that learn how you fight.
 - **Original music and sounds**, cutscenes, quests, lore and a handbook inside Shadow Slave's own.
 
 ## Keys

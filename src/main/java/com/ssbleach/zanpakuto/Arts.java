@@ -856,7 +856,7 @@ public final class Arts {
                     Ongoing.start(sp, "twice", t -> {
                         if (t == 6 && who.isAlive()) {
                             who.invulnerableTime = 0;
-                            who.hurt(sp.damageSources().indirectMagic(sp, sp), again);
+                            com.ssbleach.hollow.Study.as(com.ssbleach.hollow.Study.Way.MOVES, () -> who.hurt(sp.damageSources().indirectMagic(sp, sp), again));
                             dust(sp, z, who.getBoundingBox().getCenter(), 12, 0.4, 2);
                             sound(sp.serverLevel(), who.position(), Sounds.SLASH.get(), 0.8f, Sounds.near(1.7f));
                         }

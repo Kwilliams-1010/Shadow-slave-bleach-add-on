@@ -756,7 +756,7 @@ public final class Ace {
     private static void hit(ServerPlayer sp, List<LivingEntity> who, float damage) {
         for (LivingEntity e : List.copyOf(who)) {
             e.invulnerableTime = 0;
-            e.hurt(sp.damageSources().playerAttack(sp), damage);
+            com.ssbleach.hollow.Study.as(com.ssbleach.hollow.Study.Way.MOVES, () -> e.hurt(sp.damageSources().playerAttack(sp), damage));
         }
     }
 
