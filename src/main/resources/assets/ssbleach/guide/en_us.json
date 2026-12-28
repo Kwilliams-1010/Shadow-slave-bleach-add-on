@@ -812,6 +812,60 @@
       ]
     },
     {
+      "id": "ssbleach_invasions",
+      "title": "Invasions",
+      "icon": "ssbleach:rift_splinter",
+      "entries": [
+        {
+          "title": "When the Sky Opens",
+          "lines": [
+            "On some nights a **tear** opens in the sky over your head, and Hollows come through it. It only happens in the **Overworld**, after dark, once you have a zanpakutō of your own.",
+            "",
+            "- You get a bell and **30 seconds**.",
+            "- **Four or five waves** come through.",
+            "- The last wave has a **leader** with a name. It glows, and it keeps calling more until it's dead. Go for it first.",
+            "- They don't break blocks, and they only want people.",
+            "",
+            "It's about one night in ten at first, and a little likelier each quiet night. After one, you have at least three nights off. It leaves you alone while you're deep underground."
+          ]
+        },
+        {
+          "title": "What Comes",
+          "lines": [
+            "They get harder as you get further in the story, and with more people about.",
+            "",
+            "- **The Flood:** a great many small ones.",
+            "- **Wings:** nearly all of them fly.",
+            "- **The Hunt:** Adjuchas, and they've chosen somebody. From the second level.",
+            "- **The March:** Menos Grande, walking. From the third level."
+          ]
+        },
+        {
+          "title": "What You Get",
+          "lines": [
+            "Everyone who stood there for at least half of it is paid in full:",
+            "",
+            "- Mask Shards, Reishi Dust and experience",
+            "- **Rift Splinters**, which come from nowhere else",
+            "- honor, if you're in a squad",
+            "- something better, now and then",
+            "",
+            "**If you die, you can come back.** It only counts as lost when there's nobody there for half a minute."
+          ]
+        },
+        {
+          "title": "Bait and Pins",
+          "lines": [
+            "- **Hollow Bait** opens the sky right away, day or night. Craft it from four Mask Shards, two Reishi Dust and some rotten flesh, or buy it from Hachiro.",
+            "- **Sky Pin** keeps it shut: as long as you're carrying one, it won't open over you by itself. Make it in the Soul Forge from two Rift Splinters, an Intact Mask and two gold ingots.",
+            "- **Hachiro** takes Rift Splinters, too: one for 10 Reishi Dust, or six for a Grain of Zero.",
+            "",
+            "**/ssbleach invasion** says how many you've driven back. On a server, **/gamerule ssbleachInvasions false** turns them off, all but the bait."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_hueco",
       "title": "Hueco Mundo",
       "icon": "ssbleach:garganta_key",

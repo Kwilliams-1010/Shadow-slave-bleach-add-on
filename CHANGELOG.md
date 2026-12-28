@@ -2,6 +2,17 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.6.0 (2026-12-28): The sky opens
+
+- **Invasions.** On some nights a tear opens in the sky over you in the Overworld, and Hollows come through in four or five waves. You get a bell and 30 seconds.
+- **Four kinds:** The Flood (a great many small ones), Wings (they fly), The Hunt (Adjuchas) and The March (Menos Grande). The last two only come once you're further in the story.
+- **The last wave has a leader**, one of ten names. It keeps calling more Hollows until it's dead.
+- **Everyone who helps is paid in full:** Mask Shards, Reishi Dust, experience, squad honor and the new Rift Splinters.
+- **Hollow Bait** opens the sky whenever you like. **A Sky Pin** keeps it shut while you carry it. Hachiro sells bait and takes splinters.
+- They don't break blocks, and after one you have at least three nights off. `/gamerule ssbleachInvasions false` turns them off.
+- Glowing sparks fade when they pass right in front of your eyes.
+- New music, two quests, a handbook chapter and something to ask Captain Amane.
+
 ## 2.5.0 (2026-12-28): Every blade, its own keys
 
 - **No more sneaking and right-clicking.** Shikai is **`**, Bankai is **Y**, and moves are **Left Alt + 1 to 5**. Right-click only draws a bow.

@@ -110,6 +110,7 @@ public final class Talk {
                 out.add(ask(r, "next"));
                 out.add(new Option("patrol", Patrol.label(sp)));
                 out.add(ask(r, "squads"));
+                out.add(ask(r, "sky"));
                 out.add(ask(r, "place"));
                 out.add(ask(r, "spell"));
                 if (Realms.done(sp, "fisher")) {

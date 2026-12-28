@@ -25,7 +25,7 @@ import net.minecraftforge.network.NetworkHooks;
 /** Something a power brings into the world for a while: ice, a ring of swords, a dragon. It's never saved, and it cleans up after itself. */
 public final class Conjured extends Entity {
     public enum Kind {
-        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST, AURA;
+        PILLAR, CASE, FLOWER, WINGS, DRAGON, FROST, SWORD_RING, GREAT_SWORD, WAVE, BEAM, ORB, ANTLER, WEAK, FLAMES, FLAME_RING, EMBERS, EMBERS_STILL, BLADE_FIRE, RIPPLE, RODS, COFFIN, HALO, NEEDLE, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST, AURA, RIFT;
 
         /** Follows whoever it is on. */
         boolean follows() {
@@ -94,7 +94,7 @@ public final class Conjured extends Entity {
 
     public boolean waits() {
         return edge() == UNPAINTED && switch (kind()) {
-            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST, AURA -> true;
+            case WAVE, BEAM, ORB, ANTLER, FLAMES, FLAME_RING, RIPPLE, RODS, COFFIN, HALO, MARK, SHAFT, SPOT, SINKER, CHAIN, TREMOR, ART, SEAL, STREAK, HOST, THROWN, GIANT, CLEAVE, CREST, AURA, RIFT -> true;
             default -> false;
         };
     }
@@ -193,6 +193,11 @@ public final class Conjured extends Entity {
     /** Ends early, but still gets to melt or fade. */
     public void finish() {
         entityData.set(LIFE, Math.min(life(), tickCount + 8));
+    }
+
+    /** And this many ticks to do it in. */
+    public void finish(int in) {
+        entityData.set(LIFE, Math.min(life(), tickCount + in));
     }
 
     @Override
@@ -295,6 +300,7 @@ public final class Conjured extends Entity {
             case GIANT, CLEAVE -> size() * 1.6f + 3;
             case ART -> size() * 7 + 2;
             case ORB, AURA -> size() * 3 + 5;
+            case RIFT -> size() * 2 + 4;
             case BEAM, SHAFT, SPOT, CHAIN, TREMOR, STREAK, SEAL -> tall() + size() + 2;
             case FLAMES, EMBERS, EMBERS_STILL, RIPPLE, COFFIN -> size() + tall() + 2;
             default -> 4;
@@ -303,7 +309,7 @@ public final class Conjured extends Entity {
 
     @Override
     public boolean shouldRenderAtSqrDistance(double d) {
-        return d < 128 * 128;
+        return d < (kind() == Kind.RIFT ? 200 * 200 : 128 * 128);
     }
 
     @Override

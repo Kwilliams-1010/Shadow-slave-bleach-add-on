@@ -72,6 +72,9 @@ final class SparkParticle extends TextureSheetParticle {
             float t = (age + partial) / lifetime;
             alpha = 0.9f * (1 - t * t);
         }
+        if (kind == Spark.Kind.GLOW || kind == Spark.Kind.FLAME) { // right in front of somebody's eyes, one would be all they could see
+            alpha *= net.minecraft.util.Mth.clamp(((float) camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z)) - 0.7f) / 2.2f, 0, 1);
+        }
         super.render(out, camera, partial);
     }
 

@@ -135,7 +135,7 @@ public final class Squads {
         }
     }
 
-    static void give(ServerPlayer sp, Item item, int count) {
+    public static void give(ServerPlayer sp, Item item, int count) {
         for (int left = count; left > 0; left -= item.getMaxStackSize()) {
             ItemStack s = new ItemStack(item, Math.min(left, item.getMaxStackSize()));
             if (!sp.getInventory().add(s)) {
@@ -144,7 +144,7 @@ public final class Squads {
         }
     }
 
-    static void honour(ServerPlayer sp, int by) {
+    public static void honour(ServerPlayer sp, int by) {
         CompoundTag t = tag(sp);
         int was = honour(sp), is = was + by;
         t.putInt("honour", is);

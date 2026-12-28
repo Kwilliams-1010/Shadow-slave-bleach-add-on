@@ -23,7 +23,7 @@ import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 @Mod.EventBusSubscriber(modid = SsBleach.ID, value = Dist.CLIENT)
 public final class Tunes {
     /** Bars that mean a fight, and what's played for each. */
-    private static final Map<String, String> BARS = Map.of("entity.ssbleach.grand_fisher", "grand_fisher", "entity.ssbleach.shirotsuno", "shirotsuno", "entity.ssbleach.kazoe", "kazoe", "entity.ssbleach.meridian", "meridian", "entity.ssbleach.omoshi", "omoshi", "entity.ssbleach.toi", "toi", "squad.ssbleach.bar", "the_line", "squad.ssbleach.mark", "the_line");
+    private static final Map<String, String> BARS = Map.ofEntries(Map.entry("entity.ssbleach.grand_fisher", "grand_fisher"), Map.entry("entity.ssbleach.shirotsuno", "shirotsuno"), Map.entry("entity.ssbleach.kazoe", "kazoe"), Map.entry("entity.ssbleach.meridian", "meridian"), Map.entry("entity.ssbleach.omoshi", "omoshi"), Map.entry("entity.ssbleach.toi", "toi"), Map.entry("squad.ssbleach.bar", "the_line"), Map.entry("squad.ssbleach.mark", "the_line"), Map.entry("invasion.ssbleach.bar", "the_opening"), Map.entry("invasion.ssbleach.bar.leader", "the_opening"));
     private static Playing now;
     private static String name = "";
     private static int quiet;

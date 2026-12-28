@@ -1,0 +1,27 @@
+{
+  "type": "shadowslave:soul_forge",
+  "pattern": [
+    " RM",
+    " GR",
+    "G  "
+  ],
+  "key": {
+    "R": {
+      "item": "ssbleach:rift_splinter"
+    },
+    "M": {
+      "item": "ssbleach:intact_mask"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "fuel": {
+    "item": "shadowslave:fallen_soul_shard",
+    "count": 2
+  },
+  "result": {
+    "item": "ssbleach:sky_pin",
+    "count": 1
+  }
+}

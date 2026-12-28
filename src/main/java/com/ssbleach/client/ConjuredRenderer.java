@@ -121,6 +121,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 flat(pose, buffers, RING, r * 0.62f, 0.05f, -age * 0.03f, e.edge(), 0.7f * (1 - t));
                 Flourish.ground(pose, buffers, "fx/shock", Fine.Mode.LIGHT, r * 1.05f, 0.08f, 0, e.edge(), 0.9f * (1 - t));
             }
+            case RIFT -> Rift.draw(e, age, partial, pose, buffers, entityRenderDispatcher.camera.getPosition());
             case NEEDLE -> {
                 SkinnedMesh m = SkinnedMesh.get("needle");
                 if (m != null) {

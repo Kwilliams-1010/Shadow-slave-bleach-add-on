@@ -268,7 +268,10 @@ public final class Missions {
 
     /** Something better, now and then: the higher it was, the more often. */
     private static Item find(CompoundTag m, RandomSource r) {
-        int t = m.getInt("tier");
+        return find(m.getInt("tier"), r);
+    }
+
+    public static Item find(int t, RandomSource r) {
         if (r.nextFloat() > 0.3f + 0.12f * t) {
             return null;
         }
@@ -437,6 +440,11 @@ public final class Missions {
                 person.leave();
             }
         }
+    }
+
+    /** Something's going on near here already. */
+    public static boolean fighting(ServerLevel w, Vec3 p, double r) {
+        return FIGHTS.stream().anyMatch(f -> f.w == w && f.at.distanceToSqr(p) < r * r);
     }
 
     static Fight fight(ServerPlayer sp) {

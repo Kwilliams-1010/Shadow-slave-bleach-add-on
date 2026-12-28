@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9049,
+  "requires": [
+    "ssbleach:a_name"
+  ],
+  "min_rank": "sleeper",
+  "icon": "ssbleach:rift_splinter",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "invasion",
+      "text": "Drive back an invasion"
+    }
+  ],
+  "rewards": {
+    "coins": 100,
+    "items": [
+      {
+        "item": "ssbleach:hollow_bait",
+        "count": 2
+      }
+    ]
+  }
+}

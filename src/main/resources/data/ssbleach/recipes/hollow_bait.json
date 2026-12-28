@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ssbleach:mask_shard"
+    },
+    {
+      "item": "ssbleach:mask_shard"
+    },
+    {
+      "item": "ssbleach:mask_shard"
+    },
+    {
+      "item": "ssbleach:mask_shard"
+    },
+    {
+      "item": "ssbleach:reishi_dust"
+    },
+    {
+      "item": "ssbleach:reishi_dust"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    }
+  ],
+  "result": {
+    "item": "ssbleach:hollow_bait",
+    "count": 1
+  }
+}

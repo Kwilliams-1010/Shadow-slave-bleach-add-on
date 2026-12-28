@@ -53,6 +53,7 @@ public final class SsBleach {
             com.ssbleach.palace.Palace.register();
         });
         Net.register();
+        com.ssbleach.invasion.Invasions.register();
         HuecoMundo.nameForLore();
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientSetup.init(bus));
         if (Boolean.getBoolean("ssbleach.selftest")) {

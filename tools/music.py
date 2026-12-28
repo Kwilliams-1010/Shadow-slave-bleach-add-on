@@ -179,6 +179,24 @@ def within():
     drums(s, 0, 8, ["X.x.............", "X.x.......x....."], .8, 1.4); rock(s, 8, 16, .85, half=True); rock(s, 16, 32, .95); s.add(swell(2.2), 32 - 2.2 / s.b, 1, 0, .3)
     return s.mix(3.0, 4800, .165)
 
+def the_opening():
+    """The sky, coming open: a bell that shouldn't be up there, and then all of them at once."""
+    s = Song(138, 40); P = ['E2', 'E2', 'F2', 'E2', 'E2', 'G2', 'F2', 'D#2']; Q = [MIN, MIN, MAJ, MIN, MIN, DIM, MAJ, DIM]
+    call = "B5:3 C6:1 B5:2 F5:2 E5:4 -:4 B5:3 C6:1 D#6:2 C6:2 B5:8"; tune = "E5:2 F5:1 E5:1 B5:3 A5:1 C6:2 B5:1 A5:1 B5:4 E6:2 D6:1 C6:1 B5:2 G5:2 A5:1 G5:1 F5:2 D#5:4"
+    for b in range(40):
+        r, iv, part = P[b % 8], Q[b % 8], b // 8; n = chord(r, *iv)
+        if b % 2 == 0: s.add(bell('E3' if b % 4 == 0 else 'F3', 6, 1.2), b * 4, .50 if part in (0, 3) else .34, 0, .7)
+        s.add(bass(midi(r) - 12 if midi(r) > 40 else midi(r), 3.9 * s.b), b * 4, .5, 0, .05)
+        if part in (0, 3): pad(s, choir, [x + 12 for x in n[:4]], b * 4, 4, .8, v='oo' if part == 0 else 'ah')
+        if part in (1, 2, 4): ostinato(s, stab, b, [n[0] + 12, n[0] + 12, n[1] + 12, n[0] + 12, n[0] + 13, n[0] + 12, n[1] + 12, n[3] + 12], .5, .44, -.3)
+        if part in (1, 2, 4): riff(s, b, f"{r}.:.5 {r}.:.25 {r}.:.25 {r}:1 {r}.:.5 {r}.:.5 {r}:1" if b % 2 == 0 else f"{r}.:.5 {r}.:.25 {r}.:.25 {r}.:.5 {r}.:.5 {r}:2", 0, .86)
+        if part in (2, 4): pad(s, strings, [x + 12 for x in n[1:4]], b * 4, 4, .62); pad(s, choir, [x + 12 for x in n[1:4]], b * 4, 4, .72)
+    s.line(bell, call, 0, .55, .3, .8, hold=3); s.line(bell, call, 96, .5, -.3, .8, hold=3); s.line(shamisen, tune, 32, 1.15, .2, .3, hold=1.6)
+    s.line(strings, tune, 64, 1.0, .1, .4); s.line(lead, tune, 64, .55, -.15, .3); s.line(strings, tune, 128, 1.0, .1, .4); s.line(lead, tune, 128, .75, -.1, .3); s.line(choir, tune, 128, .7, 0, .5)
+    drums(s, 0, 8, ["X.......x.......", "X.......x...x.x."], .8, 1.5); drums(s, 8, 40, ["X..x..X.x..x..X."], .7, 1.3); rock(s, 8, 24, .9); rock(s, 32, 40, 1.0, ride=True)
+    for b in (8, 16, 32): s.add(swell(2.2), b * 4 - 2.2 / s.b, 1, 0, .3); s.add(crash(), b * 4, .5, .2, .4)
+    return s.mix(3.0, 5000, .168)
+
 def seireitei():
     """The safe town."""
     s = Song(72, 24); P = [('D3', (0, 7, 14)), ('B2', (0, 7, 15)), ('G2', (0, 7, 14)), ('A2', (0, 7, 14))]
@@ -203,7 +221,7 @@ def white_desert():
     s.line(flute, "A4:3 C5:1 B4:4", 28, .45, -.2, .9); s.line(flute, "E5:3 D5:1 A4:5", 60, .45, .2, .9); s.add(taiko(2.2, 2.5), 0, .5, 0, .9); s.add(taiko(2.2, 2.5), 48, .4, 0, .9)
     return s.mix(4.5, 3600, .085)
 
-SONGS = [grand_fisher, shirotsuno, kazoe, meridian, omoshi, toi, the_line, within, seireitei, white_desert]
+SONGS = [grand_fisher, shirotsuno, kazoe, meridian, omoshi, toi, the_line, within, seireitei, white_desert, the_opening]
 def write(path, x, q=4):
     os.makedirs(os.path.dirname(path), exist_ok=True); x = np.atleast_2d(x)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[0]), '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', str(q), path], input=x.T.astype('<f4').tobytes(), check=True)

@@ -191,6 +191,10 @@ public final class SelfTest {
             check("rank set", PlayerSoulApi.setRank(sp, Rank.SUPREME), PlayerSoulApi.rank(sp));
             check("Aspect set", PlayerSoulApi.setAspect(sp, Ichigo.ASPECT), PlayerSoulApi.aspect(sp));
         });
+        if (Boolean.getBoolean("ssbleach.invasion")) {
+            InvasionTest.plan();
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.moves")) {
             MoveTest.plan();
             kinds();
@@ -453,6 +457,7 @@ public final class SelfTest {
         MaskTest.plan();
         SpellTest.plan();
         MoveTest.plan();
+        InvasionTest.plan();
         ladder();
         rare();
         kinds();

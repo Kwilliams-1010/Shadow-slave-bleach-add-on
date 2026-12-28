@@ -70,6 +70,7 @@ public final class Sounds {
             music("toi"),
             music("the_line"),
             music("within"),
+            music("the_opening"),
             music("seireitei"),
             music("white_desert"));
 

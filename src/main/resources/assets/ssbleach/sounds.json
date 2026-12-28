@@ -630,5 +630,13 @@
     "stream": true
    }
   ]
+ },
+ "music.the_opening": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/the_opening",
+    "stream": true
+   }
+  ]
  }
 }

@@ -203,6 +203,78 @@ final class SquadShots {
         return CameraType.THIRD_PERSON_FRONT;
     }
 
+    private static void invasion() {
+        server(1, sp -> {
+            var w = sp.server.overworld();
+            w.getChunk(56, 56);
+            w.setWeatherParameters(100000, 0, false, false);
+            w.setDayTime(18000);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.setInvulnerable(true);
+            sp.getInventory().clearContent();
+            PlayerSoulApi.setAspect(sp, null);
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            Ladder.grant(sp, 7);
+            com.ssbleach.zanpakuto.DevAccess.scenes(false);
+            sp.teleportTo(w, 900.5, w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, -22);
+        });
+        client(100, mc -> {
+            mc.setScreen(null);
+            mc.gui.getChat().clearMessages(true);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        int[] hours = {18000, 13400, 18000, 23000};
+        for (int k = 0; k < com.ssbleach.invasion.InvasionProbe.kinds(); k++) {
+            int kind = k;
+            String n = com.ssbleach.invasion.InvasionProbe.name(k).toLowerCase(java.util.Locale.ROOT);
+            server(30, sp -> {
+                sp.serverLevel().setDayTime(hours[kind]);
+                // whoever looks at a hole in the sky stands a little way off from it
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, -22);
+                if (kind == 0) {
+                    sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.ICE, Style.FANG, 0));
+                }
+                say(n + " begins", com.ssbleach.invasion.InvasionProbe.start(sp, kind, 4, 130) == null, "");
+                sp.connection.teleport(900.5, sp.getY(), 874.5, 0, -18);
+            });
+            shot(16, "sky_" + n + "_title");
+            client(70, mc -> mc.options.hideGui = true);
+            shot(20, "sky_" + n + "_tear");
+            client(1, mc -> mc.options.hideGui = false);
+            server(50, sp -> say(n + " sends them", !com.ssbleach.invasion.InvasionProbe.foes().isEmpty(), com.ssbleach.invasion.InvasionProbe.foes().size()));
+            shot(3, "sky_" + n + "_wave");
+            client(1, mc -> say(n + " has its tune", com.ssbleach.client.Tunes.playing().equals("the_opening"), com.ssbleach.client.Tunes.playing()));
+            for (int i = 0; i < 4; i++) {
+                server(6, sp -> com.ssbleach.invasion.InvasionProbe.foes().forEach(net.minecraft.world.entity.Entity::discard));
+                server(6, sp -> com.ssbleach.invasion.InvasionProbe.hurry());
+            }
+            server(2, sp -> sp.connection.teleport(900.5, sp.getY(), 878.5, 0, -17));
+            client(1, mc -> mc.options.hideGui = true);
+            shot(18, "sky_" + n + "_last");
+            shot(24, "sky_" + n + "_last2");
+            client(1, mc -> mc.options.hideGui = false);
+            server(4, sp -> com.ssbleach.invasion.InvasionProbe.foes().forEach(net.minecraft.world.entity.Entity::discard));
+            shot(12, "sky_" + n + "_shut");
+            server(30, sp -> say(n + " is over", !com.ssbleach.invasion.InvasionProbe.on(), sp.getInventory().countItem(ModItems.RIFT_SPLINTER.get())));
+        }
+        server(10, sp -> {
+            sp.getInventory().clearContent();
+            int i = 0;
+            for (var x : List.of(ModItems.RIFT_SPLINTER.get(), ModItems.HOLLOW_BAIT.get(), ModItems.SKY_PIN.get())) {
+                sp.getInventory().setItem(i++, new ItemStack(x));
+            }
+            sp.serverLevel().setDayTime(6000);
+        });
+        for (int i = 0; i < 3; i++) {
+            int k = i;
+            client(4, mc -> mc.player.getInventory().selected = k);
+            shot(20, "sky_item_" + i);
+        }
+        client(4, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        shot(20, "sky_items");
+        client(10, Minecraft::stop);
+    }
+
     private static final int[] DIGITS = {49, 50, 51, 52, 53};
 
     /** A key goes down and comes up, with the one that has to be held with it. */
@@ -587,7 +659,9 @@ final class SquadShots {
 
     @SuppressWarnings("unchecked")
     static void tick(Minecraft mc, int t) {
-        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.moves")) {
+        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.invasion")) {
+            invasion();
+        } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.moves")) {
             moves();
         } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.spells")) {
             spells();
