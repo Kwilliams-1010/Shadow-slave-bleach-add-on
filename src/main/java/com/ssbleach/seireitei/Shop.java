@@ -43,6 +43,7 @@ final class Shop implements Merchant {
         sell(o, ModItems.INTACT_MASK.get(), 1, null, 0, dust, 16);
         sell(o, shard, 3, null, 0, Items.ENDER_PEARL, 1);
         sell(o, shard, 6, dust, 3, ModItems.HOLLOW_BAIT.get(), 1);
+        sell(o, shard, 12, dust, 8, ModItems.REMEMBERING_GLASS.get(), 1);
         sell(o, ModItems.RIFT_SPLINTER.get(), 1, null, 0, dust, 10);
         sell(o, ModItems.RIFT_SPLINTER.get(), 6, null, 0, ModItems.GRAIN_OF_ZERO.get(), 1);
         // The same things the town is built from

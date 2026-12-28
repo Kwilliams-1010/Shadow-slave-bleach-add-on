@@ -26,6 +26,6 @@ public final class Might {
         }
         long here = w.players().stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && p.distanceToSqr(boss) < NEAR * NEAR).count();
         int n = (int) Math.max(1, Math.min(MOST, here));
-        return Study.felt(boss, s, n) / (tough * (1 + FRIEND * (n - 1)));
+        return Study.felt(boss, s, n) / com.ssbleach.rematch.Rematches.more(Math.max(1, com.ssbleach.rematch.Rematches.level(boss))) / (tough * (1 + FRIEND * (n - 1)));
     }
 }

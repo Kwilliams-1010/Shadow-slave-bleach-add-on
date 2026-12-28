@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.7.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.8.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -13,6 +13,7 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 - **Spells**: 14 to learn and say out loud.
 - **Squads and missions**: six squads, new missions every day, and seats up to captain.
 - **Invasions**: some nights the sky over the Overworld opens, and Hollows come through in waves.
+- **Boss rematches**: use the Remembering Glass to fight any boss you've beaten again, at five levels, with new attacks and lasting bonuses.
 - **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses that learn how you fight.
 - **Original music and sounds**, cutscenes, quests, lore and a handbook inside Shadow Slave's own.
 
@@ -74,9 +75,11 @@ On a server, both the server and every player need the add-on.
     /ssbleach squad honor <player> <amount>
     /ssbleach invasion start [flood|wings|hunt|march] [1-4]
     /ssbleach invasion stop
+    /ssbleach rematch open    (every boss and level in the glass)
+    /ssbleach rematch start <boss> <1-5>
     /gamerule ssbleachInvasions false    (no invasions, except with bait)
 
-Anyone can use `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
+Anyone can use `/ssbleach rematch` (your best level and time against each boss), `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
 Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <place>`, `list` and `remove` to put their own signed books into the world.
 
 ## Build

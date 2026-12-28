@@ -128,6 +128,12 @@ public class Hollow extends Monster {
         return hurt;
     }
 
+    /** What's shown at the top of the screen, for those that have one. */
+    @javax.annotation.Nullable
+    public net.minecraft.server.level.ServerBossEvent bossBar() {
+        return null;
+    }
+
     private Vec3 stood;
 
     private boolean boss() {

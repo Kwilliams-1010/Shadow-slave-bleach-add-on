@@ -2,6 +2,17 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.8.0 (2026-12-28): Not how it went
+
+- **Boss rematches.** Right-click the Remembering Glass for a menu of the six bosses. Fight any you've beaten again, at five levels: As They Were, Clearer, Sharper, Unforgiving and Worse Than They Were. Beating one level opens the next.
+- **Each level is harder:** up to 120% more health and 72% more damage at the fifth. From the third on, bosses learn how you fight much faster.
+- **Twelve new attacks**, two for each boss, that they only use in rematches. All of them show on the ground first.
+- **You keep something for good** from each boss at level 3, worth twice as much at level 5: less damage when you're hurt, more damage, sword moves that come back sooner, speed, armor, and essence back from sword moves.
+- The first win at each level pays double, and the glass keeps your quickest time.
+- From level 2 on, if people fall three times in all, the boss leaves.
+- The first boss you beat now leaves you a glass, and Hachiro sells them for 12 Mask Shards and 8 Reishi Dust.
+- Boss bars show the level. Three quests and a handbook chapter.
+
 ## 2.7.0 (2026-12-28): They're paying attention
 
 - **All six bosses are tougher and hit harder:** about 35 to 40% more health, and 28 to 31% more damage.

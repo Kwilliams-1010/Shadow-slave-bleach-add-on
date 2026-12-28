@@ -134,6 +134,23 @@ public final class Study {
         return s.getDirectEntity() == p && swing != null && swing[1] == p.tickCount ? Way.BLADE : Way.POWERS;
     }
 
+    /** From the third level on, one that's remembered has seen all this before. */
+    private static boolean sharp(Mob m) {
+        return com.ssbleach.rematch.Rematches.level(m) >= 3;
+    }
+
+    /** Whether anybody has hurt it, or been hurt by it, in the last few seconds. */
+    public static boolean fighting(Mob m) {
+        Book b = BOOKS.get(m);
+        return b != null && b.last != 0 && m.level().getGameTime() - b.last < FRESH;
+    }
+
+    /** Whether this one had any part in it. */
+    public static boolean fought(Mob m, Player p) {
+        Book b = BOOKS.get(m);
+        return b != null && b.pages.containsKey(p.getUUID());
+    }
+
     // ---- what it does with that
 
     private static Page page(Book b, UUID who, long time) {
@@ -182,7 +199,7 @@ public final class Study {
 
     /** One person who is twice as strong as they should be still wins, and still sooner than anybody else; only not twice as soon. */
     private static float pace(Book b, Mob m, long time, float means, int here) {
-        float rate = b.lost * (float) Math.exp(-(time - b.since) / PACE) / PACE, should = m.getMaxHealth() / (means * 20) * here / (1 + Might.FRIEND * (here - 1));
+        float rate = b.lost * (float) Math.exp(-(time - b.since) / PACE) / PACE, should = m.getMaxHealth() / (means * 20 * com.ssbleach.rematch.Rematches.more(Math.max(1, com.ssbleach.rematch.Rematches.level(m)))) * here / (1 + Might.FRIEND * (here - 1));
         return rate <= should ? 1 : Math.max(LEAST, should / rate);
     }
 
@@ -240,7 +257,7 @@ public final class Study {
         ServerPlayer who = whose(e.getSource());
         if (who != null) {
             b.last = time;
-            learn(m, b, who, way(e.getSource()), took / m.getMaxHealth());
+            learn(m, b, who, way(e.getSource()), took / m.getMaxHealth() * (sharp(m) ? 1.4f : 1));
         }
     }
 
@@ -309,7 +326,7 @@ public final class Study {
         }
         Book b = BOOKS.get(m);
         long time = w.getGameTime();
-        if (time - b.last > FRESH || time - b.answered < EVERY) {
+        if (time - b.last > FRESH || time - b.answered < (sharp(m) ? EVERY * 3 / 5 : EVERY)) {
             return;
         }
         List<ServerPlayer> who = new ArrayList<>(w.players());

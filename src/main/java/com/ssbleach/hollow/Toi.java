@@ -530,7 +530,7 @@ public final class Toi extends Fighter {
         Realms.mark(p, "toi");
         Realms.kept(p).putInt("ssbleach_answer", n);
         if (first) {
-            give(p, new ItemStack(ModItems.REMEMBERING_GLASS.get()));
+            com.ssbleach.rematch.Rematches.glass(p, true);
         }
         p.sendSystemMessage(Component.translatable("entity.ssbleach.toi.beaten"));
         try {
@@ -579,6 +579,11 @@ public final class Toi extends Fighter {
     }
 
     @Override
+    public ServerBossEvent bossBar() {
+        return bar;
+    }
+
+    @Override
     public void die(DamageSource s) {
         if (level() instanceof ServerLevel sl && !s.is(DamageTypes.GENERIC_KILL) && !s.is(DamageTypes.FELL_OUT_OF_WORLD)) {
             setHealth(1);
@@ -591,6 +596,7 @@ public final class Toi extends Fighter {
             playSound(Sounds.GONG.get(), 5, Sounds.near(0.6f));
             say("entity.ssbleach.toi.kneels");
             begin(Move.KNEEL);
+            com.ssbleach.rematch.Rematches.beaten(this);
             return;
         }
         super.die(s);

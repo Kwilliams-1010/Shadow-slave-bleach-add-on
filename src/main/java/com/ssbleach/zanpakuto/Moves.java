@@ -117,6 +117,23 @@ public final class Moves {
 
     /** @return whether anything came of it */
     public static boolean use(ServerPlayer sp, int slot) {
+        int state = state(sp);
+        float had = PlayerSoulApi.essence(sp);
+        if (!doIt(sp, slot)) {
+            return false;
+        }
+        float sooner = com.ssbleach.rematch.Lessons.sooner(sp), back = com.ssbleach.rematch.Lessons.cheaper(sp);
+        if (sooner > 0) {
+            ResourceLocation what = SETS.get(state).get(slot).where();
+            PlayerSoulApi.setCooldown(sp, what, Math.round(PlayerSoulApi.cooldown(sp, what) * (1 - sooner)));
+        }
+        if (back > 0 && had > PlayerSoulApi.essence(sp)) {
+            PlayerSoulApi.giveEssence(sp, (had - PlayerSoulApi.essence(sp)) * back);
+        }
+        return true;
+    }
+
+    private static boolean doIt(ServerPlayer sp, int slot) {
         Zanpakuto z = held(sp);
         int state = state(sp);
         if (z == null || slot < 0 || slot >= SETS.get(state).size()) {

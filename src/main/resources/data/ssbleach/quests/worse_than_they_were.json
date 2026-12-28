@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9604,
+  "requires": [
+    "ssbleach:not_how_it_went"
+  ],
+  "min_rank": "supreme",
+  "icon": "ssbleach:remembering_glass",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "rematch_worst",
+      "text": "Win a rematch at level 5"
+    }
+  ],
+  "rewards": {
+    "coins": 1000,
+    "items": [
+      {
+        "item": "ssbleach:unwritten_name",
+        "count": 1
+      }
+    ]
+  }
+}

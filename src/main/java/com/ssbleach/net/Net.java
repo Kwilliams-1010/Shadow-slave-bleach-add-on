@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "13";
+    private static final String VERSION = "14";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -97,6 +97,12 @@ public final class Net {
     private record Hush() {
     }
 
+    private record OpenGlass(int[] v) {
+    }
+
+    private record Again(int boss, int level) {
+    }
+
     private record Say(int which) {
     }
 
@@ -104,6 +110,22 @@ public final class Net {
     }
 
     private static void registerSpells() {
+        CHANNEL.registerMessage(20, OpenGlass.class, (m, b) -> b.writeVarIntArray(m.v), b -> new OpenGlass(b.readVarIntArray(64)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.GlassScreen.open(m.v)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(21, Again.class, (m, b) -> {
+            b.writeVarInt(m.boss);
+            b.writeVarInt(m.level);
+        }, b -> new Again(b.readVarInt(), b.readVarInt()), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null) {
+                    com.ssbleach.rematch.Rematches.choose(from, m.boss, m.level);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(15, Known.class, (m, b) -> {
             b.writeVarIntArray(m.casts);
             b.writeVarIntArray(m.rests);
@@ -327,6 +349,14 @@ public final class Net {
 
     public static void useAce() {
         CHANNEL.sendToServer(new UseAce());
+    }
+
+    public static void glass(ServerPlayer sp, int[] look) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new OpenGlass(look));
+    }
+
+    public static void again(int boss, int level) {
+        CHANNEL.sendToServer(new Again(boss, level));
     }
 
     public static void press(int what) {

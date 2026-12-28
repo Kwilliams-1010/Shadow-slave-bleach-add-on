@@ -203,6 +203,155 @@ final class SquadShots {
         return CameraType.THIRD_PERSON_FRONT;
     }
 
+    private static com.ssbleach.hollow.Hollow boss(ServerPlayer sp) {
+        return sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Hollow.class, sp.getBoundingBox().inflate(90), m -> com.ssbleach.rematch.Rematches.level(m) > 0).stream().findFirst().orElse(null);
+    }
+
+    private static void sweep(ServerPlayer sp) {
+        com.ssbleach.rematch.RematchProbe.clear();
+        sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, sp.getBoundingBox().inflate(90), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+        sp.connection.teleport(900.5, sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, 24);
+        sp.setHealth(sp.getMaxHealth());
+        sp.removeAllEffects();
+    }
+
+    private static void rematch() {
+        server(1, sp -> {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true, (net.minecraftforge.event.entity.living.LivingAttackEvent e) -> {
+                if (e.getEntity() instanceof ServerPlayer q) {
+                    com.ssbleach.SsBleach.LOG.info("[trace] attack {} by {} cancelled {} health {} inv {}", e.getAmount(), e.getSource().getEntity(), e.isCanceled(), q.getHealth(), q.invulnerableTime);
+                }
+            });
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true, (net.minecraftforge.event.entity.living.LivingDamageEvent e) -> {
+                if (e.getEntity() instanceof ServerPlayer q) {
+                    com.ssbleach.SsBleach.LOG.info("[trace] damage {} cancelled {} health {}", e.getAmount(), e.isCanceled(), q.getHealth());
+                }
+            });
+            sweep(sp);
+            var w = sp.server.overworld();
+            w.getChunk(56, 56);
+            w.setWeatherParameters(100000, 0, false, false);
+            w.setDayTime(4000);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.setInvulnerable(false);
+            sp.getInventory().clearContent();
+            PlayerSoulApi.setAspect(sp, null);
+            PlayerSoulApi.setRank(sp, Rank.DIVINE);
+            Ladder.grant(sp, 7);
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.REAPER);
+            com.ssbleach.zanpakuto.DevAccess.scenes(false);
+            com.ssbleach.zanpakuto.Scenes.want(sp, false);
+            for (String b : com.ssbleach.zanpakuto.Scenes.bosses()) {
+                com.ssbleach.realm.Realms.kept(sp).putBoolean("saw_" + b, true);
+            }
+            var t = com.ssbleach.rematch.RematchProbe.tag(sp);
+            int[] best = {4, 2, 1, 3, 0, 0};
+            for (int k = 0; k < 6; k++) {
+                com.ssbleach.realm.Realms.mark(sp, com.ssbleach.item.RememberingGlass.ALL.get(k)[0]);
+                t.putInt("best_" + k, best[k]);
+                for (int i = 1; i <= best[k]; i++) {
+                    t.putInt("time_" + k + "_" + i, 2000 + 900 * i + 170 * k);
+                }
+            }
+            sp.teleportTo(w, 900.5, w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, 24);
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.REMEMBERING_GLASS.get()));
+        });
+        client(100, mc -> {
+            mc.setScreen(null);
+            mc.gui.getChat().clearMessages(true);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        server(4, sp -> {
+            for (var x : sp.serverLevel().getAllEntities()) {
+                if (x instanceof com.ssbleach.hollow.Hollow m && m.bossBar() != null) {
+                    com.ssbleach.SsBleach.LOG.info("[trace] left over {} level {} players {} removed {}", m, com.ssbleach.rematch.Rematches.level(m), m.bossBar().getPlayers().size(), m.getRemovalReason());
+                }
+            }
+        });
+        server(4, sp -> sp.getMainHandItem().use(sp.level(), sp, InteractionHand.MAIN_HAND));
+        shot(60, "again_menu");
+        client(2, mc -> {
+            say("the glass opens", mc.screen instanceof com.ssbleach.client.GlassScreen, mc.screen);
+            com.ssbleach.client.GlassProbe.pick(1, 3);
+        });
+        shot(12, "again_menu_king");
+        client(2, mc -> com.ssbleach.client.GlassProbe.pick(3, 4));
+        shot(12, "again_menu_meridian");
+        client(2, mc -> com.ssbleach.client.GlassProbe.pick(5, 1));
+        shot(12, "again_menu_toi");
+        client(2, mc -> com.ssbleach.client.GlassProbe.pick(4, 1));
+        shot(12, "again_menu_omoshi");
+        client(2, mc -> {
+            com.ssbleach.net.Net.again(0, 5);
+            mc.setScreen(null);
+        });
+        shot(24, "again_begins");
+        server(4, sp -> say("a click brings it", boss(sp) != null && com.ssbleach.rematch.Rematches.level(boss(sp)) == 5, boss(sp)));
+        client(1, mc -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.options.hideGui = true;
+        });
+        int[][] when = {{26, 24}, {4, 14}, {20, 12}, {24, 12}, {24, 22}, {20, 14}, {24, 12}, {20, 16}, {24, 20}, {24, 16}, {24, 24}, {24, 16}};
+        for (int i = 0; i < 12; i++) {
+            int k = i / 2, which = i % 2;
+            String n = com.ssbleach.item.RememberingGlass.ALL.get(k)[1] + "_" + which;
+            float[] had = new float[1];
+            server(10, SquadShots::sweep);
+            server(6, sp -> {
+                com.ssbleach.rematch.RematchProbe.start(sp, k, 4);
+                var b = boss(sp);
+                b.setNoAi(true);
+                b.moveTo(900.5, sp.getY(), 908.5, 180, 0);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 24);
+                had[0] = sp.getHealth();
+            });
+            server(20, sp -> say(n + " begins", com.ssbleach.rematch.RematchProbe.twist(boss(sp), which, 4), com.ssbleach.rematch.RematchProbe.waiting()));
+            shot(when[i][0], "again_" + n + "_a");
+            shot(when[i][1], "again_" + n + "_b");
+            server(60, sp -> say(n + " lands", which == 1 && k == 0 ? sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Hollow.class, sp.getBoundingBox().inflate(40)).size() > 1 : sp.getHealth() < had[0], had[0] + " -> " + sp.getHealth() + ", " + com.ssbleach.rematch.RematchProbe.waiting() + " left, at " + sp.position() + ", " + sp.getMaxHealth() + ", " + sp.getActiveEffects()));
+        }
+        // and one that's allowed to move: does it use them by itself, and what do three falls do?
+        server(10, SquadShots::sweep);
+        server(4, sp -> {
+            com.ssbleach.rematch.RematchProbe.start(sp, 1, 5);
+            boss(sp).hurt(sp.damageSources().playerAttack(sp), 20);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 2000, 9));
+        });
+        int[] most = new int[1];
+        for (int i = 0; i < 24; i++) {
+            server(10, sp -> {
+                most[0] = Math.max(most[0], com.ssbleach.rematch.RematchProbe.waiting());
+                if (sp.isAlive()) {
+                    sp.setHealth(sp.getMaxHealth());
+                }
+            });
+        }
+        server(2, sp -> {
+            say("it uses them by itself", most[0] > 0, most[0]);
+            for (int i = 0; i < 2; i++) {
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(sp, sp.damageSources().generic()));
+            }
+            say("two falls and it stays", boss(sp) != null && com.ssbleach.rematch.RematchProbe.falls(boss(sp)) == 1, "");
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(sp, sp.damageSources().generic()));
+            say("three and it's gone", boss(sp) == null, "");
+        });
+        // winning one, properly
+        server(10, SquadShots::sweep);
+        server(4, sp -> com.ssbleach.rematch.RematchProbe.start(sp, 1, 3));
+        for (int i = 0; i < 60; i++) {
+            server(1, sp -> {
+                var b = boss(sp);
+                if (b != null && b.isAlive()) {
+                    sp.setHealth(sp.getMaxHealth());
+                    b.invulnerableTime = 0;
+                    b.hurt(sp.damageSources().playerAttack(sp), 4000);
+                }
+            });
+        }
+        server(5, sp -> say("beaten, it counts", com.ssbleach.rematch.Rematches.best(sp, 1) == 3 && sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).getModifiers().stream().anyMatch(m -> m.getName().contains("king")), com.ssbleach.rematch.Rematches.best(sp, 1)));
+        client(10, Minecraft::stop);
+    }
+
     private static void study() {
         com.ssbleach.hollow.Hollow[] boss = new com.ssbleach.hollow.Hollow[1];
         server(1, sp -> {
@@ -740,7 +889,9 @@ final class SquadShots {
 
     @SuppressWarnings("unchecked")
     static void tick(Minecraft mc, int t) {
-        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.study")) {
+        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.rematch")) {
+            rematch();
+        } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.study")) {
             study();
         } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.invasion")) {
             invasion();

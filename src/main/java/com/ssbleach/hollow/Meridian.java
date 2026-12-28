@@ -393,6 +393,11 @@ public final class Meridian extends Fighter {
     }
 
     @Override
+    public ServerBossEvent bossBar() {
+        return bar;
+    }
+
+    @Override
     public void die(DamageSource s) {
         super.die(s);
         if (!(level() instanceof ServerLevel sl)) {

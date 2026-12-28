@@ -1,0 +1,35 @@
+"""Rematches: what's said, the quests and the guide. Rules: rematch/*.java. All original."""
+import json, os
+def entry(t, *lines): return {"title": t, "lines": list(lines)}
+K = "rematch.ssbleach."
+LEVELS = ["As They Were", "Clearer", "Sharper", "Unforgiving", "Worse Than They Were"]
+TWISTS = {"grand_fisher": (("Something Under the Sand", "It's under you. Keep moving!", "rings that follow you, one after another"), ("Little Fishers", "It has called its young.", "it calls small Hollows")),
+ "shirotsuno": (("Hoofbeats", "Hoofbeats. Get off the road!", "a line of blows straight at you"), ("Antlers", "The road branches. Watch both sides!", "a line that branches to both sides")),
+ "kazoe": (("The Long Hand", "The hand goes round. Go with it, or through it!", "a line of blows that goes round it once, like a clock"), ("Every Hour at Once", "Every hour at once. Stand between them, then move!", "six lines out from it, then six more between them")),
+ "meridian": (("Bars of Daylight", "Bars of daylight. Stand between them!", "five rows of light with room between"), ("The Night Closes", "It closes in. Get out through a gap!", "three rings that close in, and then the middle")),
+ "omoshi": (("Come Down Here", "It's pulling you in. Run!", "it pulls everybody close, and then it lands"), ("Loose Weights", "Look up. Keep moving!", "weights fall all round you")),
+ "toi": (("Where Will You Stand?", "Where will you stand? Get into the green light!", "everything is struck except two green circles"), ("Every Answer You've Given", "It turns, and it spreads. Watch the arms!", "three arms that wind outwards"))}
+LESSONS = {"grand_fisher": ("The Hook Lets Go", "you take %s%% less damage while you're under 40%% health", (10, 20)), "shirotsuno": ("A King's Manners", "you do %s%% more damage with whatever you hold", (4, 8)), "kazoe": ("Time to Spare", "sword moves are ready %s%% sooner", ("7.5", 15)),
+ "meridian": ("First Light", "you're %s%% faster", (4, 8)), "omoshi": ("Dead Weight", "you have %s more armor, and you're harder to push", (2, 4)), "toi": ("The Short Answer", "sword moves give back %s%% of what they cost", ("7.5", 15))}
+NAMES = {"grand_fisher": "Grand Fisher", "shirotsuno": "Shirotsuno", "kazoe": "Kazoe", "meridian": "Meridian", "omoshi": "Omoshi", "toi": "Toi"}
+TEXT = {"item.ssbleach.remembering_glass.desc": "Right-click to fight somebody you've beaten again, as hard as you like.", "item.ssbleach.remembering_glass.rests": "It needs a minute.",
+ K + "glass": "There's a hand mirror lying where it fell. Whoever is in it isn't you. (Right-click the Remembering Glass to fight a boss again.)", K + "shut": "Beat the one before", K + "fight": "Fight (%s essence)", K + "facts": "+%1$s%% health, +%2$s%% damage", K + "same": "Just as strong as you remember", K + "twist": "New: %s", K + "sharp": "It learns how you fight much faster", K + "keep": "For good: %s",
+ K + "falls": "If people fall %s times, it leaves.", K + "fell": "%1$s has fallen. %2$s more and it leaves.", K + "enough": "%1$s has fallen, and it has seen enough. The glass clears.", K + "won": "%1$s (%2$s): beaten in %3$s.", K + "won.first": "%1$s (%2$s): beaten for the first time, in %3$s. You're paid double.", K + "quicker": "That's your quickest yet.", K + "next": "The glass shows it again. It's a little different: %s.",
+ K + "lesson": "You keep something from it. %1$s: %2$s.", K + "lesson.more": "%1$s is worth twice as much now: %2$s."}
+for i, n in enumerate(LEVELS): TEXT[K + f"level.{i+1}"] = n
+for b, two in TWISTS.items():
+    for i, (n, say, _) in enumerate(two): TEXT[K + f"twist.{b}.{i}"] = n; TEXT[K + f"twist.{b}.{i}.say"] = say
+for b, (n, what, (a, c)) in LESSONS.items(): TEXT[K + "lesson." + b] = n; TEXT[K + f"lesson.{b}.1"] = (what % a).replace("%", "%%"); TEXT[K + f"lesson.{b}.2"] = (what % c).replace("%", "%%")
+F = lambda f, t: {"type": "flag", "tag": "ssbleach", "flag": f, "text": t}
+QUESTS = [("not_how_it_went", "Not How It Went", "Use the Remembering Glass, and beat somebody at the second level or higher.", "That isn't how it went. You'd have remembered.", "ascended", "ssbleach:remembering_glass", [F("rematch", "Win a rematch at level 2")], {"coins": 200, "items": [{"item": "ssbleach:reishi_dust", "count": 16}]}, "the_king", 9602),
+ ("the_whole_gallery", "The Whole Gallery", "Beat all six of them at the third level.", "Six of them in one small mirror, and none of them will look at you.", "sacred", "ssbleach:remembering_glass", [F("rematch_all", "Beat every boss at level 3")], {"coins": 1000, "items": [{"item": "ssbleach:grain_of_zero", "count": 3}]}, "not_how_it_went", 9603),
+ ("worse_than_they_were", "Worse Than They Were", "Beat anybody at the fifth level.", "They were never like that. You were only afraid of them.", "supreme", "ssbleach:remembering_glass", [F("rematch_worst", "Win a rematch at level 5")], {"coins": 1000, "items": [{"item": "ssbleach:unwritten_name", "count": 1}]}, "not_how_it_went", 9604)]
+for n, t, d, done, *_ in QUESTS: TEXT.update({f"quest.ssbleach.{n}.title": t, f"quest.ssbleach.{n}.desc": d, f"quest.ssbleach.{n}.done": done})
+CHAPTER = {"id": "ssbleach_rematches", "title": "Rematches", "icon": "ssbleach:remembering_glass", "entries": [
+  entry("The Remembering Glass", "The first boss you beat leaves a hand mirror behind. **Right-click it** in open ground and choose somebody you've beaten.", "", "Each of the six has **five levels**. Beat one and the next opens.", "", *[f"- **{i+1}. {n}**" + ["", ": 30% more health, 18% more damage and a new attack", ": 60% and 36%, and it learns how you fight much faster", ": 90% and 54%, and a second new attack", ": 120% and 72%, and it hardly stops, least of all near the end"][i] for i, n in enumerate(LEVELS)], "", "It costs 40 essence, and 10 more for each level. If you lose the glass, Hachiro sells them."),
+  entry("Rules", "- From the second level on, if people **fall three times** in all, it leaves.", "- Bring friends. Everyone who fights is paid, but you only move up from your own best level.", "- The first win at each level pays **double**.", "- The glass keeps your quickest time. **/ssbleach rematch** lists them."),
+  entry("What They Never Did", "Each has two attacks it only uses in the glass: the first from level 2, the other from level 4. All of them show on the ground first.", "", *[f"- **{NAMES[b]}:** **{a[0]}**, {a[2]}. **{c[0]}**, {c[2]}." for b, (a, c) in TWISTS.items()]),
+  entry("What You Keep", "Beat somebody at **level 3** and you keep something from them for good. At **level 5** it's worth twice as much.", "", *[f"- **{NAMES[b]}: {n}**, {w % a}." for b, (n, w, (a, c)) in LESSONS.items()])]}
+def build(res):
+    D = os.path.join(res, "data/ssbleach/quests")
+    for n, _, _, _, rank, icon, obj, rew, need, order in QUESTS: json.dump({"type": "story", "order": order, "requires": ["ssbleach:" + need], "min_rank": rank, "icon": icon, "objectives": obj, "rewards": rew}, open(os.path.join(D, n + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)

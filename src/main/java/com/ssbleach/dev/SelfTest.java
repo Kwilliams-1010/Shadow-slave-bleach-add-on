@@ -191,6 +191,10 @@ public final class SelfTest {
             check("rank set", PlayerSoulApi.setRank(sp, Rank.SUPREME), PlayerSoulApi.rank(sp));
             check("Aspect set", PlayerSoulApi.setAspect(sp, Ichigo.ASPECT), PlayerSoulApi.aspect(sp));
         });
+        if (Boolean.getBoolean("ssbleach.rematch")) {
+            RematchTest.plan();
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.study")) {
             StudyTest.plan();
             bosses();
@@ -465,6 +469,7 @@ public final class SelfTest {
         MoveTest.plan();
         InvasionTest.plan();
         StudyTest.plan();
+        RematchTest.plan();
         ladder();
         rare();
         kinds();

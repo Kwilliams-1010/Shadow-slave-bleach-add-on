@@ -32,74 +32,40 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Remembers everyone you've beaten. Sneak and use it to pick one, and use it to fight them again. */
+/** Remembers everyone you've beaten. See Rematches for what comes of that. */
 public final class RememberingGlass extends Item {
     public static final float COST = 40;
     public static final int REST = 1200;
     /** What each fight leaves on a player, and who it was. */
     public static final List<String[]> ALL = List.of(new String[] {"fisher", "grand_fisher"}, new String[] {"king", "shirotsuno"}, new String[] {"zero", "kazoe"}, new String[] {"meridian", "meridian"}, new String[] {"omoshi", "omoshi"}, new String[] {"toi", "toi"});
-    private static final String AT = "at";
-
     public RememberingGlass(Properties p) {
         super(p);
     }
 
-    private static Component name(int k) {
-        return Component.translatable("entity.ssbleach." + ALL.get(k)[1]);
-    }
-
-    private static int at(ItemStack s) {
-        return s.hasTag() ? Math.floorMod(s.getTag().getInt(AT), ALL.size()) : ALL.size() - 1;
-    }
-
-    /** The next one this player has beaten, going round. -1 if there's nobody. */
-    public static int next(Player p, int from) {
-        for (int i = 1; i <= ALL.size(); i++) {
-            int k = Math.floorMod(from + i, ALL.size());
-            if (Realms.done(p, ALL.get(k)[0])) {
-                return k;
-            }
-        }
-        return -1;
-    }
-
+    /** It opens, and shows everybody they've beaten. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack s = p.getItemInHand(hand);
-        if (!(p instanceof ServerPlayer sp)) {
-            return InteractionResultHolder.consume(s);
-        }
-        int k = at(s);
-        if (sp.isShiftKeyDown() || !Realms.done(sp, ALL.get(k)[0])) {
-            k = next(sp, k);
-            if (k < 0) {
+        if (p instanceof ServerPlayer sp) {
+            if (ALL.stream().noneMatch(a -> Realms.done(sp, a[0]))) {
                 sp.displayClientMessage(Component.translatable("item.ssbleach.remembering_glass.empty"), true);
                 return InteractionResultHolder.fail(s);
             }
-            s.getOrCreateTag().putInt(AT, k);
-            sp.displayClientMessage(Component.translatable("item.ssbleach.remembering_glass.shows", name(k)), true);
-            sp.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 0.8f + k * 0.1f);
-            return InteractionResultHolder.success(s);
+            com.ssbleach.net.Net.glass(sp, com.ssbleach.rematch.Rematches.look(sp));
         }
-        String no = refuses(sp, k);
-        if (no == null && !recall(sp, k)) {
-            no = "item.ssbleach.remembering_glass.busy";
-        }
-        if (no != null) {
-            sp.displayClientMessage(Component.translatable(no, (int) COST), true);
-            return InteractionResultHolder.fail(s);
-        }
-        if (!sp.isCreative()) {
-            PlayerSoulApi.setEssence(sp, PlayerSoulApi.essence(sp) - COST);
-        }
-        sp.getCooldowns().addCooldown(this, REST);
-        Vec3 at = sp.getEyePosition().add(sp.getLookAngle());
-        sp.serverLevel().sendParticles(Spark.glow(0xBFD4FF, 2), at.x, at.y, at.z, 30, 0.3, 0.3, 0.3, 0.08);
-        level.playSound(null, sp.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1, 0.5f);
-        return InteractionResultHolder.success(s);
+        return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
     }
 
-    private static String refuses(ServerPlayer sp, int k) {
+    /** It has done what it does, and needs a while. */
+    public static void broke(ServerPlayer sp) {
+        sp.getCooldowns().addCooldown(com.ssbleach.item.ModItems.REMEMBERING_GLASS.get(), REST);
+        Vec3 at = sp.getEyePosition().add(sp.getLookAngle());
+        sp.serverLevel().sendParticles(Spark.glow(0xBFD4FF, 2), at.x, at.y, at.z, 30, 0.3, 0.3, 0.3, 0.08);
+        sp.level().playSound(null, sp.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1, 0.5f);
+    }
+
+    /** What's in the way of it here, or null. */
+    public static String refuses(ServerPlayer sp, float cost) {
         ServerLevel w = sp.serverLevel();
         if (w.getDifficulty() == Difficulty.PEACEFUL) {
             return "item.ssbleach.remembering_glass.peaceful";
@@ -110,7 +76,7 @@ public final class RememberingGlass extends Item {
         if (w.dimension() == Palace.LEVEL && sp.position().distanceTo(Skyhold.THRONE) > 20) {
             return "item.ssbleach.remembering_glass.not_here"; // the king's room is the only one with space
         }
-        if (!sp.isCreative() && PlayerSoulApi.essence(sp) < COST) {
+        if (!sp.isCreative() && PlayerSoulApi.essence(sp) < cost) {
             return "item.ssbleach.remembering_glass.essence";
         }
         // they're big: it wants open ground round you
@@ -160,9 +126,6 @@ public final class RememberingGlass extends Item {
 
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
-        out.add(Component.translatable("item.ssbleach.remembering_glass.desc", (int) COST).withStyle(ChatFormatting.GRAY));
-        if (s.hasTag()) {
-            out.add(Component.translatable("item.ssbleach.remembering_glass.shows", name(at(s))).withStyle(ChatFormatting.GOLD));
-        }
+        out.add(Component.translatable("item.ssbleach.remembering_glass.desc").withStyle(ChatFormatting.GRAY));
     }
 }

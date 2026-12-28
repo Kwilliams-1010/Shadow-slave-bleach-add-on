@@ -891,6 +891,64 @@
       ]
     },
     {
+      "id": "ssbleach_rematches",
+      "title": "Rematches",
+      "icon": "ssbleach:remembering_glass",
+      "entries": [
+        {
+          "title": "The Remembering Glass",
+          "lines": [
+            "The first boss you beat leaves a hand mirror behind. **Right-click it** in open ground and choose somebody you've beaten.",
+            "",
+            "Each of the six has **five levels**. Beat one and the next opens.",
+            "",
+            "- **1. As They Were**",
+            "- **2. Clearer**: 30% more health, 18% more damage and a new attack",
+            "- **3. Sharper**: 60% and 36%, and it learns how you fight much faster",
+            "- **4. Unforgiving**: 90% and 54%, and a second new attack",
+            "- **5. Worse Than They Were**: 120% and 72%, and it hardly stops, least of all near the end",
+            "",
+            "It costs 40 essence, and 10 more for each level. If you lose the glass, Hachiro sells them."
+          ]
+        },
+        {
+          "title": "Rules",
+          "lines": [
+            "- From the second level on, if people **fall three times** in all, it leaves.",
+            "- Bring friends. Everyone who fights is paid, but you only move up from your own best level.",
+            "- The first win at each level pays **double**.",
+            "- The glass keeps your quickest time. **/ssbleach rematch** lists them."
+          ]
+        },
+        {
+          "title": "What They Never Did",
+          "lines": [
+            "Each has two attacks it only uses in the glass: the first from level 2, the other from level 4. All of them show on the ground first.",
+            "",
+            "- **Grand Fisher:** **Something Under the Sand**, rings that follow you, one after another. **Little Fishers**, it calls small Hollows.",
+            "- **Shirotsuno:** **Hoofbeats**, a line of blows straight at you. **Antlers**, a line that branches to both sides.",
+            "- **Kazoe:** **The Long Hand**, a line of blows that goes round it once, like a clock. **Every Hour at Once**, six lines out from it, then six more between them.",
+            "- **Meridian:** **Bars of Daylight**, five rows of light with room between. **The Night Closes**, three rings that close in, and then the middle.",
+            "- **Omoshi:** **Come Down Here**, it pulls everybody close, and then it lands. **Loose Weights**, weights fall all round you.",
+            "- **Toi:** **Where Will You Stand?**, everything is struck except two green circles. **Every Answer You've Given**, three arms that wind outwards."
+          ]
+        },
+        {
+          "title": "What You Keep",
+          "lines": [
+            "Beat somebody at **level 3** and you keep something from them for good. At **level 5** it's worth twice as much.",
+            "",
+            "- **Grand Fisher: The Hook Lets Go**, you take 10% less damage while you're under 40% health.",
+            "- **Shirotsuno: A King's Manners**, you do 4% more damage with whatever you hold.",
+            "- **Kazoe: Time to Spare**, sword moves are ready 7.5% sooner.",
+            "- **Meridian: First Light**, you're 4% faster.",
+            "- **Omoshi: Dead Weight**, you have 2 more armor, and you're harder to push.",
+            "- **Toi: The Short Answer**, sword moves give back 7.5% of what they cost."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ssbleach_hueco",
       "title": "Hueco Mundo",
       "icon": "ssbleach:garganta_key",
