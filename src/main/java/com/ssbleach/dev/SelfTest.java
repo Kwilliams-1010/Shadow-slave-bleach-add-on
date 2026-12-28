@@ -195,6 +195,7 @@ public final class SelfTest {
             SquadTest.plan();
             SquadTest.fallen();
             MaskTest.plan();
+            SpellTest.plan();
             return;
         }
         // Getsuga: full charge, pierces, misses what is out of its path
@@ -443,6 +444,7 @@ public final class SelfTest {
         SquadTest.plan();
         SquadTest.fallen();
         MaskTest.plan();
+        SpellTest.plan();
         ladder();
         rare();
         kinds();

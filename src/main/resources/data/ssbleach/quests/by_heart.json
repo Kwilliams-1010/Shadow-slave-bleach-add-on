@@ -1,0 +1,26 @@
+{
+  "type": "story",
+  "order": 9048,
+  "requires": [
+    "ssbleach:say_it_properly"
+  ],
+  "min_rank": "awakened",
+  "icon": "minecraft:enchanted_book",
+  "objectives": [
+    {
+      "type": "flag",
+      "tag": "ssbleach",
+      "flag": "by_heart",
+      "text": "Know a spell by heart"
+    }
+  ],
+  "rewards": {
+    "coins": 200,
+    "items": [
+      {
+        "item": "ssbleach:grain_of_zero",
+        "count": 1
+      }
+    ]
+  }
+}

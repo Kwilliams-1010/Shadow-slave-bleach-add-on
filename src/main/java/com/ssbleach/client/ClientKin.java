@@ -31,6 +31,7 @@ public final class ClientKin {
         e.register(SHEET);
         e.register(ART);
         e.register(ACE);
+        e.register(SpellHud.KEY);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent t) -> {
             Minecraft mc = Minecraft.getInstance();
             if (t.phase != TickEvent.Phase.END || mc.player == null) {

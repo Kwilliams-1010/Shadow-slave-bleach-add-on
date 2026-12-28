@@ -573,7 +573,7 @@
             "- **Captain Amane**, in the hall up the steps: advice, and a patrol you can do once a day.",
             "- **Old Tetsu**, at the smithy: tempers your zanpakutō, cuts it a new design, teaches it another release, mends your gear. His Soul Forge is free to use.",
             "- **Hachiro**, across from the smithy: trades for Mask Shards and Reishi Dust.",
-            "- **Fumi**, at the archive: talks about the lore you've read, and copies books for you.",
+            "- **Fumi**, at the archive: talks about the lore you've read, copies books for you, and teaches spells.",
             "- **Registrar Ume**, in the square inside the south gate: squads and missions.",
             "- **The Gate Guard**, by the round gate in the north-east: lets you run the **Seam**, and later takes you to the **Long Watch**."
           ]
@@ -684,6 +684,71 @@
             "**The exam** is six waves at the gate, and the last one brings something with a name. Pass it and you get a **Captain's Haori** with your squad's name on it, and everybody hears about it.",
             "",
             "As a captain, every 100 more honor brings a parcel: a Grain of Zero, Reishi Dust and Soul Candy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssbleach_spells",
+      "title": "Spells",
+      "icon": "minecraft:enchanted_book",
+      "entries": [
+        {
+          "title": "How to Say One",
+          "lines": [
+            "**Hold Left Alt.** The words appear, one after another. **Let go** and it happens.",
+            "",
+            "- Let go early and it only half works. Say all of it and it works in full.",
+            "- **Scroll** while you're holding it to choose another spell.",
+            "- You're slower while you're speaking, and a hard blow makes you lose your place.",
+            "- They work with any race, Aspect or weapon, even an empty hand.",
+            "",
+            "You can change the key in Controls."
+          ]
+        },
+        {
+          "title": "Learning Them",
+          "lines": [
+            "Ask **Fumi**, in the Seireitei's archive. The first one's free. The others cost Mask Shards and Reishi Dust, and each needs a rank.",
+            "",
+            "**They get better as you use them.** After 8, 25, 60 and 120 times they're quicker to say, cheaper, and stronger. At the last level you know it **by heart**: it works in full without being said at all. Muttering doesn't count.",
+            "",
+            "**/ssbleach spells** shows how well you know each one."
+          ]
+        },
+        {
+          "title": "Breaking",
+          "lines": [
+            "For things that ought to stop.",
+            "",
+            "- **No. 4, White Needle** (Dormant; 14 essence, 2.5 seconds): A thread of light, straight ahead, through everything in its way.",
+            "- **No. 11, Thrown Lantern** (Awakened; 26 essence, 6 seconds): A lantern that drifts towards whoever you're looking at, and bursts into flame when it gets there.",
+            "- **No. 33, Storm on a String** (Ascended; 38 essence, 10 seconds): Lightning that jumps from one enemy to the next, up to seven of them.",
+            "- **No. 57, Three Who Walk Away** (Transcendent; 46 essence, 13 seconds): Three whirlwinds set off in front of you, and take everybody they meet with them.",
+            "- **No. 74, Second Moon, Falling** (Supreme; 64 essence, 21 seconds): A moon comes down where you're looking. Then the other one does.",
+            "- **No. 96, The Long Night** (Sacred; 95 essence, 45 seconds): The dark opens where you're looking, drags everybody into the middle, and shuts."
+          ]
+        },
+        {
+          "title": "Binding",
+          "lines": [
+            "For things that ought to stay.",
+            "",
+            "- **No. 1, Stay** (Dormant; 14 essence, 6 seconds): A ring closes round one enemy and holds it where it is. Great ones only slow down.",
+            "- **No. 9, Nine Knots** (Awakened; 26 essence, 12 seconds): Ties up to six enemies together. Whatever you do to one of them, the rest feel a third of.",
+            "- **No. 21, Paper Wall** (Awakened; 24 essence, 13 seconds): Sheets of paper stand up in front of you. Nothing that's thrown or shot gets through, and nobody walks through either.",
+            "- **No. 44, The Chain Remembers** (Ascended; 30 essence, 10 seconds): A chain between you and an enemy, and it's short. It comes to you. If it's something great, you go to it.",
+            "- **No. 62, Five Pillars of the Court** (Transcendent; 48 essence, 18 seconds): Five pillars stand up in a ring where you're looking, and everybody inside is held there.",
+            "- **No. 80, The Shut Gate** (Supreme; 60 essence, 35 seconds): Closes a ring around you. Enemies are pushed out, shots stop at the edge, and friends inside are hurt barely half as much."
+          ]
+        },
+        {
+          "title": "Mending",
+          "lines": [
+            "For people who ought to be all right.",
+            "",
+            "- **No. 2, Warm Hands** (Dormant; 22 essence, 12 seconds): Heals a friend you're looking at, or you, if there isn't one.",
+            "- **No. 35, Borrowed Morning** (Transcendent; 60 essence, 30 seconds): Heals you and every friend nearby, takes away whatever's wrong with them, and leaves them a little extra."
           ]
         }
       ]

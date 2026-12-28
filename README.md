@@ -1,8 +1,19 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.3.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.4.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
+
+## What's in it
+
+- **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you.
+- **Fourteen Aspects**, five of them captains and fighters you'll recognise.
+- **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
+- **Masks** that grow as you get used to them, until they stay on for good.
+- **Spells**: 14 to learn and say out loud.
+- **Squads and missions**: six squads, new missions every day, and seats up to captain.
+- **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses.
+- **Original music and sounds**, cutscenes, quests, lore and a handbook inside Shadow Slave's own.
 
 ## Install
 
@@ -43,7 +54,11 @@ On a server, both the server and every player need the add-on.
     /ssbleach quiz
     /ssbleach story set <player> <0-7>    (count that many chapters as finished; 0 takes it back)
 
-Anyone can use `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
+    /ssbleach spells learn <spell|all>    (know a spell)
+    /ssbleach mask level <player> <1-7>    (how used to their mask they are)
+    /ssbleach squad honor <player> <amount>
+
+Anyone can use `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
 Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <place>`, `list` and `remove` to put their own signed books into the world.
 
 ## Build

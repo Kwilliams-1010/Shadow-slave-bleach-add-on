@@ -2,6 +2,17 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.4.0 (2026-12-28): Say it properly
+
+- **Fourteen spells**, in three ways: six for breaking, six for binding and two for mending. Any race, Aspect or weapon can use them.
+- **You say them.** Hold Left Alt and the words appear, one after another. Let go and it happens. Say all of it for the full effect, or let go early for half. Scroll while you hold it to choose another spell.
+- You're slower while you're speaking, and a hard blow makes you lose your place.
+- **Learn them from Fumi** in the Seireitei's archive. The first is free. The others cost Mask Shards and Reishi Dust, and each needs a rank.
+- **They get better with use:** quicker, cheaper and stronger, until you know one by heart and don't have to say it at all. `/ssbleach spells` shows how you're doing.
+- Some of them: *Storm on a String* jumps from enemy to enemy, *Nine Knots* makes a group share what you do to one of them, *The Chain Remembers* pulls you together, *The Shut Gate* keeps everybody out, and *The Long Night* drags them all into the dark and shuts it.
+- Six new sounds, two quests and a handbook chapter.
+- The black smoke round a mask no longer gets in its wearer's eyes.
+
 ## 2.3.0 (2026-12-27): It comes when it's needed
 
 - **Your mask comes by itself when you're badly hurt:** when you lose about a third of your health within ten seconds, or less than that if you're already low. It's free, but it still has to have rested. Ichigo's Hollow Mask does the same, from Transcendent. You can still put it on and take it off yourself.

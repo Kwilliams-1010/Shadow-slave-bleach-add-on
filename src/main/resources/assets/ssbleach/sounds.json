@@ -495,6 +495,62 @@
    }
   ]
  },
+ "chant": {
+  "subtitle": "subtitles.ssbleach.chant",
+  "sounds": [
+   {
+    "name": "ssbleach:chant"
+   }
+  ]
+ },
+ "spell_ready": {
+  "subtitle": "subtitles.ssbleach.spell_ready",
+  "sounds": [
+   {
+    "name": "ssbleach:spell_ready"
+   }
+  ]
+ },
+ "spell_cast": {
+  "subtitle": "subtitles.ssbleach.spell_cast",
+  "sounds": [
+   {
+    "name": "ssbleach:spell_cast1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "ssbleach:spell_cast2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "bind": {
+  "subtitle": "subtitles.ssbleach.bind",
+  "sounds": [
+   {
+    "name": "ssbleach:bind",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "ward": {
+  "subtitle": "subtitles.ssbleach.ward",
+  "sounds": [
+   {
+    "name": "ssbleach:ward",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "mend": {
+  "subtitle": "subtitles.ssbleach.mend",
+  "sounds": [
+   {
+    "name": "ssbleach:mend",
+    "attenuation_distance": 24
+   }
+  ]
+ },
  "music.grand_fisher": {
   "sounds": [
    {

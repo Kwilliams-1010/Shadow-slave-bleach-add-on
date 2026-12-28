@@ -53,6 +53,13 @@ public final class Sounds {
     public static final RegistryObject<SoundEvent> MISSION_DONE = of("mission_done", 24);
     public static final RegistryObject<SoundEvent> LEVEL_UP = of("level_up", 24);
 
+    public static final RegistryObject<SoundEvent> CHANT = of("chant", 24);
+    public static final RegistryObject<SoundEvent> SPELL_READY = of("spell_ready", 24);
+    public static final RegistryObject<SoundEvent> SPELL_CAST = of("spell_cast", 48);
+    public static final RegistryObject<SoundEvent> BIND = of("bind", 42);
+    public static final RegistryObject<SoundEvent> WARD = of("ward", 42);
+    public static final RegistryObject<SoundEvent> MEND = of("mend", 36);
+
     /** Ones that go round and round. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> MUSIC = java.util.Map.ofEntries(
             music("grand_fisher"),

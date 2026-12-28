@@ -133,6 +133,7 @@ public final class Talk {
                 out.add(ask(r, "blade"));
             }
             case ARCHIVIST -> {
+                out.add(ask(r, "spells"));
                 if (LENDS.stream().anyMatch(b -> LoreBooks.get(b) != null && !LoreBooks.hasSeen(sp, b))) {
                     out.add(ask(r, "reading"));
                 }
@@ -194,6 +195,10 @@ public final class Talk {
         Role r = who.role();
         if (r == Role.ARCHIVIST && id.startsWith("copy:")) {
             return copy(sp, ResourceLocation.tryParse(id.substring(5)));
+        }
+        if (r == Role.ARCHIVIST && (id.equals("spells") || id.startsWith("spells:"))) {
+            Page p = id.equals("spells") ? com.ssbleach.magic.Spells.shelf(sp, null) : com.ssbleach.magic.Spells.picked(sp, id.substring(7));
+            return p != null ? p : page(sp, r, line(r, "hello." + sp.getRandom().nextInt(GREETINGS)));
         }
         if (r == Role.CLERK) {
             return com.ssbleach.squad.Squads.picked(sp, id);

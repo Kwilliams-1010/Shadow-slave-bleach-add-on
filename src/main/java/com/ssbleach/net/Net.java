@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "11";
+    private static final String VERSION = "12";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -86,6 +86,67 @@ public final class Net {
     private record SkipScene() {
     }
 
+    /** What they know: how often each has been cast (or -1), and how long it still rests. */
+    private record Known(int[] casts, int[] rests) {
+    }
+
+    private record Hush() {
+    }
+
+    private record Say(int which) {
+    }
+
+    private record Said(boolean really) {
+    }
+
+    private static void registerSpells() {
+        CHANNEL.registerMessage(15, Known.class, (m, b) -> {
+            b.writeVarIntArray(m.casts);
+            b.writeVarIntArray(m.rests);
+        }, b -> new Known(b.readVarIntArray(64), b.readVarIntArray(64)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.SpellHud.know(m.casts, m.rests)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(16, Hush.class, (m, b) -> { }, b -> new Hush(), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.SpellHud.hush()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(17, Say.class, (m, b) -> b.writeVarInt(m.which), b -> new Say(b.readVarInt()), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null && !com.ssbleach.magic.Spells.begin(from, m.which)) {
+                    hush(from);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(18, Said.class, (m, b) -> b.writeBoolean(m.really), b -> new Said(b.readBoolean()), (m, ctx) -> {
+            ServerPlayer from = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (from != null) {
+                    com.ssbleach.magic.Spells.cast(from, m.really);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void spells(ServerPlayer sp, int[] casts, int[] rests) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new Known(casts, rests));
+    }
+
+    public static void hush(ServerPlayer sp) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new Hush());
+    }
+
+    public static void say(int which) {
+        CHANNEL.sendToServer(new Say(which));
+    }
+
+    public static void said(boolean really) {
+        CHANNEL.sendToServer(new Said(really));
+    }
+
     private Net() {
     }
 
@@ -94,6 +155,7 @@ public final class Net {
         registerKin();
         registerWithin();
         registerScenes();
+        registerSpells();
         CHANNEL.registerMessage(0, OpenQuiz.class, (m, b) -> { }, b -> new OpenQuiz(), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientQuiz::open));
             ctx.get().setPacketHandled(true);

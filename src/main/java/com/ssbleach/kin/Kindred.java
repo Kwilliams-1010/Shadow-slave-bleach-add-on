@@ -586,7 +586,11 @@ public final class Kindred {
                 refresh(sp);
                 sync(sp);
             } else {
-                sp.serverLevel().sendParticles(Spark.glow(0x101018, 0.7f), sp.getX(), sp.getY() + 1.3, sp.getZ(), 4, 0.3, 0.5, 0.3, 0.02);
+                for (ServerPlayer o : sp.serverLevel().players()) { // whoever wears it has it right in front of their eyes
+                    if (o != sp) {
+                        sp.serverLevel().sendParticles(o, Spark.glow(0x101018, 0.7f), false, sp.getX(), sp.getY() + 1.3, sp.getZ(), 4, 0.3, 0.5, 0.3, 0.02);
+                    }
+                }
             }
         }
         if (k == Kin.WAKEFUL) {

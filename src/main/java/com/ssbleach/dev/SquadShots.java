@@ -201,6 +201,85 @@ final class SquadShots {
         return CameraType.THIRD_PERSON_FRONT;
     }
 
+    private static void spells() {
+        server(1, sp -> {
+            sp.teleportTo(sp.server.getLevel(Seireitei.LEVEL), -28.5, 64, -12.5, 90, 4);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.setInvulnerable(true);
+            sp.getInventory().clearContent();
+            PlayerSoulApi.setAspect(sp, null);
+            com.ssbleach.magic.SpellProbe.forget(sp);
+            Ladder.grant(sp, 7);
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            sp.server.overworld().setDayTime(6000);
+        });
+        client(120, mc -> mc.setScreen(null));
+        server(2, sp -> {
+            Townsfolk who = sp.serverLevel().getEntitiesOfClass(Townsfolk.class, sp.getBoundingBox().inflate(12), e -> e.role() == Role.ARCHIVIST).stream().findFirst().orElse(null);
+            say("Fumi is in", who != null, who);
+            if (who != null) {
+                sp.connection.teleport(who.getX() + 2, who.getY(), who.getZ(), 90, 4);
+                who.interact(sp, InteractionHand.MAIN_HAND);
+            }
+        });
+        press(40, 0);
+        shot(170, "spell_shelf");
+        press(2, 0);
+        shot(170, "spell_about");
+        press(2, 0);
+        server(20, sp -> say("learned from her", com.ssbleach.magic.Spells.knows(sp, com.ssbleach.magic.Spell.NEEDLE), ""));
+        client(2, mc -> mc.setScreen(null));
+        server(5, sp -> {
+            PlayerSoulApi.setRank(sp, Rank.DIVINE);
+            for (var s : com.ssbleach.magic.Spell.values()) {
+                if (!com.ssbleach.magic.Spells.knows(sp, s)) {
+                    com.ssbleach.magic.SpellProbe.learn(sp, s);
+                }
+            }
+            var w = sp.server.overworld();
+            w.getChunk(56, 56);
+            w.setDayTime(3000);
+            sp.teleportTo(w, 900.5, w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, 12);
+        });
+        client(100, mc -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        int[][] when = {{1, 4}, {12, 14}, {4, 10}, {8, 14}, {13, 16}, {30, 27}, {8, 20}, {4, 20}, {10, 30}, {3, 8}, {14, 16}, {12, 30}, {3, 8}, {10, 20}};
+        for (var s : com.ssbleach.magic.Spell.values()) {
+            server(20, sp -> {
+                com.ssbleach.combat.Ongoing.stop(sp, null);
+                sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, sp.getBoundingBox().inflate(60), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+                sp.connection.teleport(900.5, sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, s.way == com.ssbleach.magic.Spell.Way.MENDING ? 24 : 12);
+                com.ssbleach.magic.SpellProbe.rest(sp);
+                PlayerSoulApi.setEssence(sp, 5000);
+                sp.setHealth(sp.getMaxHealth() * 0.4f);
+                if (s.way != com.ssbleach.magic.Spell.Way.MENDING) {
+                    for (double[] p : new double[][]{{0, 8}, {-2.4, 9.5}, {2.4, 9.5}, {-1, 12}, {3.6, 7}}) {
+                        var h = net.minecraft.world.entity.EntityType.HUSK.create(sp.serverLevel());
+                        h.goalSelector.removeAllGoals(g -> true);
+                        h.targetSelector.removeAllGoals(g -> true);
+                        h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(240);
+                        h.setHealth(240);
+                        h.moveTo(900.5 + p[0], sp.getY(), 900.5 + p[1], 180, 0);
+                        sp.serverLevel().addFreshEntity(h);
+                    }
+                }
+            });
+            client(12, mc -> {
+                com.ssbleach.client.SpellHudProbe.pick(s);
+                com.ssbleach.client.SpellHudProbe.hold(true);
+            });
+            shot(Math.round(s.chant * 0.6f), "spell_" + s.id() + "_say");
+            server(1, sp -> say(s.id() + " is being said", com.ssbleach.magic.Spells.saying(sp), ""));
+            client(Math.round(s.chant * 0.4f) + 6, mc -> com.ssbleach.client.SpellHudProbe.hold(false));
+            shot(when[s.ordinal()][0], "spell_" + s.id() + "_a");
+            shot(when[s.ordinal()][1], "spell_" + s.id() + "_b");
+            server(20, sp -> say(s.id() + " works", com.ssbleach.magic.SpellProbe.casts(sp, s) == 1, sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(40)).stream().map(h -> Math.round(240 - h.getHealth())).toList() + " " + Math.round(100 * sp.getHealth() / sp.getMaxHealth()) + "%"));
+        }
+        client(10, Minecraft::stop);
+    }
+
     private static void masks() {
         server(1, sp -> {
             sp.teleportTo(sp.server.getLevel(Seireitei.LEVEL), 0.5, 64, 50.5, 180, 6);
@@ -350,7 +429,9 @@ final class SquadShots {
 
     @SuppressWarnings("unchecked")
     static void tick(Minecraft mc, int t) {
-        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.masks")) {
+        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.spells")) {
+            spells();
+        } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.masks")) {
             masks();
         } else if (STEPS.isEmpty()) {
             plan();
