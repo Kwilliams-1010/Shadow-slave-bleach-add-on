@@ -16,7 +16,7 @@ LOOKS.update({
  "hitsugaya": (((150, 132, 96), (250, 246, 230)), ((22, 74, 88), (112, 184, 190)), ((112, 128, 140), (246, 252, 255)), ((18, 40, 54), (70, 118, 132))),
  "yamamoto": (((74, 72, 74), (206, 202, 198)), ((26, 22, 22), (92, 82, 78)), ((40, 38, 42), (150, 146, 150)), ((120, 26, 6), (255, 130, 40))),
  "aizen": (((96, 90, 128), (238, 234, 255)), ((58, 34, 104), (168, 128, 236)), ((140, 140, 158), (255, 255, 255)), ((28, 20, 56), (92, 70, 160))),
- "lamplighter": (((52, 34, 24), (156, 112, 76)), ((22, 30, 52), (84, 102, 146)), ((112, 72, 20), (255, 214, 122)), ((92, 40, 16), (226, 136, 62))),
+ "lamplighter": (((16, 16, 46), (88, 92, 172)), ((34, 28, 32), (126, 106, 104)), ((120, 88, 44), (255, 240, 196)), ((120, 34, 10), (255, 150, 62))),
  "gravekeeper": (((40, 52, 42), (130, 146, 118)), ((92, 94, 90), (202, 204, 192)), ((70, 62, 44), (186, 172, 126)), ((26, 28, 24), (78, 80, 66))),
  "kite_runner": (((206, 70, 74), (255, 172, 156)), ((226, 204, 164), (255, 250, 226)), ((60, 90, 120), (166, 208, 226)), ((130, 34, 54), (222, 100, 104))),
  "bell_ringer": (((104, 66, 26), (240, 192, 110)), ((42, 26, 60), (128, 96, 160)), ((56, 104, 90), (156, 214, 184)), ((30, 16, 30), (96, 60, 86))),
@@ -29,7 +29,7 @@ lines = lambda s, w, o=2, k=(1, 1, 1): (lambda p, q: 1 - smooth(0.0, w, np.abs(n
 specks = lambda s, lo: (lambda p, q: smooth(lo, lo + 0.2, noise3(p, s, q + 5, 1)))
 none = lambda p, q: np.zeros(len(p))
 SEAMS.update({"ichigo": (lines(1.9, 0.022, 3, (1.8, 0.4, 1.8)), (MAIN,), (255, 120, 120)), "byakuya": (none, (MAIN,), (255, 255, 255)), "hitsugaya": (specks(0.34, 1.35), (MAIN, SECOND), (255, 255, 255)), "yamamoto": (lines(1.6, 0.05), (SECOND,), (255, 170, 80)),
- "aizen": (lambda p, q: smooth(0.86, 0.99, np.sin(p[:, 0] * 0.9 + p[:, 1] * 0.55 + 2 * np.floor(noise3(p, 2.2, q + 5, 1) * 3))) * 0.8, (MAIN, SECOND), (255, 255, 255)), "lamplighter": (none, (MAIN,), (255, 220, 150)), "gravekeeper": (lines(2.4, 0.02), (SECOND,), (200, 255, 200)),
+ "aizen": (lambda p, q: smooth(0.86, 0.99, np.sin(p[:, 0] * 0.9 + p[:, 1] * 0.55 + 2 * np.floor(noise3(p, 2.2, q + 5, 1) * 3))) * 0.8, (MAIN, SECOND), (255, 255, 255)), "lamplighter": (specks(0.30, 1.30), (MAIN,), (255, 244, 214)), "gravekeeper": (lines(2.4, 0.02), (SECOND,), (200, 255, 200)),
  "kite_runner": (lambda p, q: 0.7 * (1 - smooth(0.02, 0.07, np.abs(np.mod(p[:, 0] + p[:, 1], 3.6) - 1.8))) , (SECOND,), (255, 255, 255)), "bell_ringer": (lambda p, q: 0.75 * (1 - smooth(0.03, 0.10, np.abs(np.mod(p[:, 1], 2.2) - 1.1))), (MAIN,), (255, 236, 170)), "thornwright": (lines(1.7, 0.03, 2, (1, 0.4, 1)), (MAIN,), (190, 255, 150)),
  "wirewalker": (none, (MAIN,), (255, 250, 150)), "tidewright": (lambda p, q: 0.7 * (1 - smooth(0.02, 0.10, np.abs(np.sin(p[:, 1] * 1.3 + 1.2 * np.sin(p[:, 0] * 0.9) + p[:, 2] * 0.4)))), (MAIN,), (220, 250, 255)), "weighmaster": (none, (MAIN,), (255, 240, 180)), "wordless": (none, (MAIN,), (255, 255, 255))})
 
@@ -109,23 +109,29 @@ def aizen():
         f.wear(side(m), both(minus(ball((6.5 * m, 23.6, 0), (3.3, 2.2, 3.3)), ball((5.9 * m, 22.4, 0), (2.7, 2.2, 2.7))), above(21.9)), SECOND); sleeve(f, m, 12.4, 18.2, 0.7, MAIN); f.wear("body", slab((0.9 * m, 13.8, -4.2), 0.9, (3.5 * m, 23.6, -3.8), 0.5, (0.3 * m, 0, 1), 0.3), METAL)
     for i in range(11): a = 60 + 24 * i; d = around(a, 1, 0.84); f.wear("body", slab(tuple(d * 5.0 + A(0, 23.2, 0)), 1.2, tuple(d * 6.6 + A(0, 28.4 + 2.2 * math.sin(math.radians(a - 90)) + 0.8 * (i % 2), 0)), 0.1, tuple(d), 0.2), (MAIN, SECOND)[i % 2])
     f.light("body", lambda p: (lambda q: np.maximum(np.abs(q[:, 0]) * 1.5 + np.abs(q[:, 1]) * 0.7 - 1.1, np.abs(q[:, 2]) - 0.4))(p - A(0, 19.6, -4.3))); return f
-def lantern(f, n, c, s=1.0, hang=True):
-    x, y, z = c; f.light(n, block(c, (0.95 * s, 1.35 * s, 0.95 * s), r=0.2 * s))
-    for u in (-1, 1):
-        for v in (-1, 1): f.wear(n, block((x + u * 1.08 * s, y, z + v * 1.08 * s), (0.2 * s, 1.5 * s, 0.2 * s), r=0.05), METAL)
-    f.wear(n, block((x, y - 1.6 * s, z), (1.4 * s, 0.28 * s, 1.4 * s), r=0.1), METAL); f.wear(n, block((x, y + 1.55 * s, z), (1.45 * s, 0.24 * s, 1.45 * s), r=0.1), METAL); f.wear(n, both(cone((x, y + 1.7 * s, z), 1.35 * s, (x, y + 2.9 * s, z), 0.2 * s), above(y + 1.6 * s)), METAL)
-    if hang: ring(f, n, (x, y + 3.2 * s, z), 0.55 * s, 0.17 * s, METAL, (0, 0, 0))
 def lamplighter():
-    """The Evening Round: a long coat with too many pockets, a short cape against the rain, and all the lamps still to be hung."""
-    f = fig(); coat(f); chest(f); belt(f, 13.0, SECOND, 0.8); skirts(f, 13.2, 1.6, 4.9, 7.4, 12, MAIN, wave=0.22, folds=6)
-    f.wear("body", cloth(24.6, 17.6, 5.4, 8.8, 26, 334, wave=0.35, folds=8, deep=0.84), SECOND); f.wear("body", cloth(24.4, 17.9, 5.0, 8.4, 27, 333, thick=0.16, wave=0.35, folds=8, deep=0.84), LINING); f.wear("body", both(cloth(24.6, 17.6, 5.55, 8.95, 26, 334, wave=0.35, folds=8, deep=0.84), below(18.3)), METAL)
-    collar(f, 27.8, 5.0, 6.8, MAIN, 40)
-    for y in (22.0, 19.6, 17.2, 14.8):
-        for m in (1, -1): f.wear("body", ball((1.55 * m, y, -4.35), (0.5, 0.5, 0.35)), METAL)
-    for m in (1, -1):
-        n = side(m); sleeve(f, m, 12.4, 16.0, 0.8, MAIN); arc = [(6.0 * m, 24.6, 0.6), (8.0 * m, 27.8, 0.8), (10.6 * m, 28.6, 0.6), (12.0 * m, 26.8, 0.2)]; tube(f, n, arc, (0.36, 0.30), METAL, 5); lantern(f, n, (12.0 * m, 22.4, 0.2), 1.12); f.wear(n, ball((6.3 * m, 24.4, 0), (2.7, 1.3, 2.8)), METAL)
-        lantern(f, "coat_l" if m > 0 else "coat_r", (6.9 * m, 8.6, -2.4), 0.74); lantern(f, "coat_l" if m > 0 else "coat_r", (7.4 * m, 7.4, 2.6), 0.66)
-    lantern(f, "coat_b", (0, 8.2, 7.4), 0.8); return f
+    """The Fallen Sky: a coat with the whole night in it, singed at the hem. One shoulder is a star that came down, and what it broke off hangs behind. (It belongs to the Starcaller, who used to be the Lamplighter.)"""
+    f = fig(); coat(f); chest(f); belt(f, 13.0, METAL, 0.7); burnt = lambda q: 1.2 * np.abs(np.sin(np.radians(q) * 6)) + 0.8 * np.sin(np.radians(q) * 15) ** 2; r = np.random.default_rng(11)
+    skirts(f, 13.2, 1.4, 5.0, 8.0, 16, MAIN, wave=0.3, folds=7, hem=burnt)
+    f.wear("body", cloth(25.0, 11.6, 5.6, 8.4, 96, 292, wave=0.4, folds=6, deep=0.8), MAIN); f.wear("body", cloth(24.8, 11.8, 5.1, 7.9, 97, 291, thick=0.16, wave=0.4, folds=6, deep=0.8), LINING)
+    for n, a0, a1 in (("coat_b", 124, 236), ("coat_r", 232, 292)): f.wear(n, cloth(12.4, 0.8, 8.3, 10.4, a0, a1, wave=0.6, folds=6, deep=0.8, hem=burnt), MAIN); f.wear(n, cloth(12.4, 1.4, 7.8, 9.9, a0, a1, thick=0.16, wave=0.6, folds=6, deep=0.8, hem=burnt), LINING)
+    collar(f, 28.4, 5.0, 7.0, MAIN, 46, hem=lambda a: 1.6 * np.sin(np.radians(a) / 2))
+    def stone(n, c, R, seed):
+        rock = lambda p: np.linalg.norm(p - A(*c), axis=1) - R - 0.17 * R * noise3(p, R * 0.75, seed, 3); crack = lambda p: 0.22 - 1.9 * np.abs(noise3(p, R * 0.62, seed + 7, 2))
+        f.wear(n, lambda p: np.maximum(rock(p), np.minimum(crack(p), rock(p) + 0.5)) * 0.75, SECOND); f.light(n, lambda p: (rock(p) + 0.30) * 0.75)
+    stone("left_arm", (7.4, 25.0, 0), 3.5, 21); stone("left_arm", (10.6, 22.6, -0.6), 1.7, 33); stone("left_arm", (8.6, 28.6, 0.8), 1.35, 45)
+    for k in range(5): a = -1.3 + 0.62 * k; d = A(0.55 + 0.35 * math.cos(a), 0.62, 0.8 * math.sin(a)); d /= np.linalg.norm(d); o = A(7.4, 25.0, 0) + d * 2.7; f.wear("left_arm", slab(tuple(o), 0.8, tuple(o + d * (4.0 + 1.1 * (k % 2))), 0.05, (0.3, 0, 1), 0.7), METAL)
+    shoulder(f, -1, 3, (METAL, MAIN), (3.9, 2.3, 3.7), 1.8, -14)
+    for m in (1, -1): sleeve(f, m, 12.4, 17.6, 0.8, MAIN); f.wear(side(m), minus(cone((6 * m, 13.5, 0), 3.0, (6 * m, 12.7, 0), 3.05), arm(m, 0.1, 12, 15)), METAL)
+    c = A(0, 25.4, 8.2)                                                                                          # the star it was, in pieces: eight points round nothing, one of them gone
+    for k in range(8):
+        if k == 5: continue
+        a = k * math.pi / 4 + math.pi / 2; L = 9.6 if k % 2 == 0 else 5.6; d = A(math.cos(a), math.sin(a), 0.12); o = c + d * (2.7 + 0.4 * (k % 3)); f.wear("body", slab(tuple(o), 0.5, tuple(o + d * L * 0.24), 1.35, (0, 0, 1), 0.7), METAL); f.wear("body", slab(tuple(o + d * L * 0.24), 1.35, tuple(o + d * L), 0.05, (0, 0, 1), 0.7), METAL)
+    f.light("body", ball(tuple(c), (1.5, 1.5, 0.9))); ring(f, "body", tuple(c), 2.35, 0.26, METAL); f.wear("body", cone((0, 20.5, 3.8), 0.5, tuple(c - A(0, 0.6, 0.6)), 0.4), METAL)
+    for k in range(4): a = k * math.pi / 2; d = A(math.cos(a), math.sin(a), 0); o = A(0.4, 21.0, -4.6); f.wear("body", slab(tuple(o), 0.62, tuple(o + d * (2.4 if k % 2 else 1.7)), 0.05, (0, 0, 1), 0.6), METAL)
+    f.light("body", ball((0.4, 21.0, -4.85), (0.55, 0.55, 0.4)))
+    for x, y in ((-1.9, 17.6), (1.6, 16.2), (-0.8, 14.8)): f.light("body", ball((x, y, -4.35), (0.3, 0.3, 0.25)))
+    return f
 def gravekeeper():
     """The One Who Stays: an oilskin that's stood in a lot of rain, a stone on each shoulder, and every key there is."""
     f = fig(); coat(f); chest(f); belt(f, 13.0, METAL, 0.9); skirts(f, 13.2, 0.8, 5.2, 8.0, 14, MAIN, wave=0.3, folds=5, hem=lambda q: 0.6 * np.sin(np.radians(q) * 11) ** 2); f.wear("body", cloth(24.8, 14.8, 5.6, 8.6, 38, 322, wave=0.25, folds=5, deep=0.82), MAIN); f.wear("body", cloth(24.6, 15.1, 5.2, 8.2, 39, 321, thick=0.16, wave=0.25, folds=5, deep=0.82), LINING)
@@ -251,7 +257,7 @@ def wordless():
     for i in range(15): a = 50 + 260 * i / 14; d = around(a, 5.3, 0.84); sheet("body", (d[0] * 1.35, 27.8 + 1.6 * math.sin(i * 2.1), d[2] * 1.35), 1.3, 5.4, (-14, 180 - a, r.uniform(-12, 12)), MAIN if i % 3 else LINING, 0.0)
     for y, w in ((21.8, 2.8), (19.8, 1.9), (17.8, 2.4)): f.wear("body", block((0.3 * (y - 19.8), y, -4.25), (w, 0.5, 0.35), r=0.08), SECOND)
     f.light("body", block((0, 15.6, -4.3), (0.9, 0.9, 0.3), r=0.1)); return f
-BOX = {"byakuya": ((-17, -0.5, -10), (17, 35, 12)), "yamamoto": ((-13.5, -0.5, -10), (13.5, 33, 10.5)), "aizen": ((-14.5, 0.5, -10), (14.5, 33, 10)), "lamplighter": ((-14.5, 0.5, -10), (14.5, 30.5, 10.5)), "gravekeeper": ((-13.5, -0.5, -10), (13.5, 34, 10)), "kite_runner": ((-17, 0.5, -10), (17, 36, 12)), "bell_ringer": ((-14.5, 0.5, -10), (14.5, 31, 10)),
+BOX = {"byakuya": ((-17, -0.5, -10), (17, 35, 12)), "yamamoto": ((-13.5, -0.5, -10), (13.5, 33, 10.5)), "aizen": ((-14.5, 0.5, -10), (14.5, 33, 10)), "lamplighter": ((-13.5, -0.5, -10), (14.5, 38.5, 12)), "gravekeeper": ((-13.5, -0.5, -10), (13.5, 34, 10)), "kite_runner": ((-17, 0.5, -10), (17, 36, 12)), "bell_ringer": ((-14.5, 0.5, -10), (14.5, 31, 10)),
  "thornwright": ((-13.5, 0.5, -10.5), (13.5, 32, 10.5)), "wirewalker": ((-15, 2, -9), (15, 34, 9)), "tidewright": ((-14, -0.5, -11), (15.5, 31.5, 11)), "weighmaster": ((-17, -0.5, -10), (17, 33, 10)), "wordless": ((-14.5, 0.5, -11), (14.5, 31, 11)), "hitsugaya": ((-13, 0.5, -11), (13, 29, 11)), "ichigo": ((-13, -0.5, -10), (13, 30, 10))}
 if __name__ == "__main__":
     for e in sys.argv[2:] or NAMES:

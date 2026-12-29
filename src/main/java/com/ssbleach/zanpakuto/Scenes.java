@@ -173,7 +173,7 @@ public final class Scenes {
     private static final Map<String, Role> ROLES = Map.ofEntries(
             Map.entry("ichigo", new Role(Element.SHADOW, 4, 8, 0xD02038, 3, "tensa_zangetsu")), Map.entry("byakuya", new Role(Element.BLOOD, 6, 8, 0xFFA8CC, 1, "senbonzakura_kageyoshi")),
             Map.entry("hitsugaya", new Role(Element.ICE, 1, 1, 0x9BE3FF, 2, "daiguren_hyorinmaru")), Map.entry("yamamoto", new Role(Element.FLAME, 0, 0, 0xFF7A2A, 0, "zanka_no_tachi")),
-            Map.entry("aizen", new Role(Element.MOON, 8, 8, 0xC9A8FF, 3, "hogyoku_form")), Map.entry("lamplighter", new Role(Element.FLAME, 9, 8, 0xFFC76A, 0, "lane_of_a_thousand_lamps")),
+            Map.entry("aizen", new Role(Element.MOON, 8, 8, 0xC9A8FF, 3, "hogyoku_form")), Map.entry("lamplighter", new Role(Element.FLAME, 15, 8, 0xFFC76A, 0, "lane_of_a_thousand_lamps")),
             Map.entry("gravekeeper", new Role(Element.STONE, 10, 8, 0xA9B7A0, 2, "the_yard_remembers")), Map.entry("kite_runner", new Role(Element.WIND, 11, 3, 0xFF8FA0, 1, "a_hundred_strings")),
             Map.entry("bell_ringer", new Role(Element.SHADOW, 12, 8, 0xE8C67A, 2, "one_note_forever")), Map.entry("thornwright", new Role(Element.BLOOD, 6, 6, 0xC2385C, 0, "the_house_that_grew")),
             Map.entry("wirewalker", new Role(Element.STORM, 2, 2, 0xF5E663, 1, "city_without_a_switch")), Map.entry("tidewright", new Role(Element.MOON, 5, 5, 0x8FC6FF, 0, "the_second_moon")),
@@ -327,7 +327,7 @@ public final class Scenes {
 
     private static void piece(ServerLevel level, Vec3 at, Act z, int how, int life, double size) {
         int light = z.art == Element.FLAME.ordinal() ? 0xFFD98A : 0xFFFFFF;
-        Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(z.art, how, z.pale(), light);
+        Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(z.art, z.art == 15 && how == Conjured.RISE ? Conjured.LAND : how, z.pale(), light); // stars don't grow, they fall
     }
 
     private static void sound(ServerPlayer sp, SoundEvent s, float loud, float pitch) {

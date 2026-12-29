@@ -173,11 +173,14 @@ final class OfficeShots {
             mc.options.hideGui = true;
         });
         // ---- the Aspects
-        int[][] when = {{12, 8, 40, 20, 50}, {5, 6, 30, 22, 40}, {5, 14, 7, 14, 30}, {5, 40, 5, 5, 26}, {8, 8, 25, 12, 38}, {4, 5, 24, 74, 40}, {6, 9, 30, 40, 40}, {10, 6, 8, 16, 30}, {5, 6, 40, 18, 36}};
+        int[][] when = {{15, 6, 40, 7, 63}, {5, 6, 30, 22, 40}, {5, 14, 7, 14, 30}, {5, 40, 5, 5, 26}, {8, 8, 25, 12, 38}, {4, 5, 24, 74, 40}, {6, 9, 30, 40, 40}, {10, 6, 8, 16, 30}, {5, 6, 40, 18, 36}};
         for (int k = 0; k < Offices.ALL.size(); k++) {
             Calling c = Offices.ALL.get(k);
             int[] at = when[k];
             String n = c.id.getPath();
+            if (!List.of("", "true", n).contains(System.getProperty("ssbleach.office", ""))) {
+                continue;
+            }
             server(1, sp -> {
                 PlayerSoulApi.setRank(sp, Rank.SUPREME);
                 say(n + " can be carried", PlayerSoulApi.setAspect(sp, c.id), PlayerSoulApi.aspect(sp));
@@ -213,8 +216,8 @@ final class OfficeShots {
                 PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
                 say(n + " Bankai", com.shadowslavemod.api.transform.TransformationApi.start(sp, c.bankai).toString(), com.shadowslavemod.api.transform.TransformationApi.current(sp));
             });
-            shot(66, n + "_bankai");
-            server(60, sp -> {
+            shot(128, n + "_bankai");
+            server(150, sp -> {
                 say(n + " Bankai hurts", OfficeShots.had - total() > 10, Math.round(OfficeShots.had - total()) + " on " + struck());
                 com.shadowslavemod.api.transform.TransformationApi.end(sp, "test");
             });

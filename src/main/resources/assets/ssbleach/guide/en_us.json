@@ -278,7 +278,7 @@
       "- **Hitsugaya:** **Hatsushimo** (First Frost), and every star drawing a circle",
       "- **Yamamoto:** **Yakeato** (What the Fire Left), and the mountain that started it",
       "- **Aizen:** **Kagami no Ma** (the Hall of Glass), all the way up",
-      "- **Lamplighter:** **Yoimawari** (the Evening Round), and every lamp let go",
+      "- **Starcaller:** **Ochita Sora** (the Fallen Sky), and stars that don't stop falling",
       "- **Gravekeeper:** **Nokoru Mono** (the One Who Stays), in the morning fog",
       "- **Kite Runner:** **Hyakubanme no Ito** (the Hundredth String), and a sky full of kites",
       "- **Bell Ringer:** **Shōrō** (the Bell Tower), and bells hung from nothing",
@@ -1479,7 +1479,7 @@
      "lines": [
       "This add-on has fourteen Aspects, two for each of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.",
       "",
-      "- **Dormant:** Lamplighter, Gravekeeper",
+      "- **Dormant:** Starcaller, Gravekeeper",
       "- **Awakened:** Kite Runner, Bell Ringer",
       "- **Ascended:** Thornwright, Wirewalker",
       "- **Transcendent:** Byakuya, Hitsugaya",
@@ -1499,22 +1499,22 @@
      ]
     },
     {
-     "title": "Lamplighter (Dormant)",
+     "title": "Starcaller (Dormant)",
      "lines": [
-      "Somebody has to do the lamps. You set them down, and the fire in them does what you ask.",
+      "You know every star by name. Say one, and it comes down.",
       "",
-      "1. **Hitomoshi** (Set a Lamp; Dormant): Puts down a lamp where you look. It hits as it lands, then burns enemies beside it for 7 seconds.",
-      "2. **Akari o Oe** (Follow the Light; Awakened): Takes you to one of your own lamps, up to 40 blocks away. It picks the one you look at, and gives you back a heart.",
-      "3. **Nukumori no Wa** (Warm Circle; Ascended): A warm ring for 7 seconds. It heals you and other players in it, and slows enemies.",
-      "4. **Kobore Abura** (Spilled Oil; Transcendent): Burning oil in front of you, as far as 9 blocks. It keeps burning whoever it touched.",
-      "5. **Zentō Tenka** (Every Lamp Lit; Supreme): Lamps go up around you in four rings, and then they all burst at once.",
+      "1. **Yobiboshi** (Call One Down; Dormant): A star falls where you look. It hits as it lands, then burns enemies beside it for 7 seconds.",
+      "2. **Hoshioi** (Chase the Star; Awakened): Takes you to one of your own fallen stars, up to 40 blocks away. It picks the one you look at, and gives you back a heart.",
+      "3. **Hoshi no Nukumori** (A Star's Warmth; Ascended): A small star lands beside you and stays warm for 7 seconds. It heals you and other players near it, and slows enemies.",
+      "4. **Moeru O** (Burning Tail; Transcendent): A star skims the ground in front of you, as far as 9 blocks. What it passes over stays alight.",
+      "5. **Ryūseiu** (Meteor Shower; Supreme): Stars fall around you in four rings, and then the biggest one comes down.",
       "",
-      "**Bankai, Sentō Kōji** (Lane of a Thousand Lamps; Transcendent):",
-      "- A lamp lights wherever you've just been",
-      "- Your lamps throw fire at enemies near them",
+      "**Bankai, Hoshifuru Yoru** (Night of Falling Stars; Transcendent):",
+      "- A star falls on somebody near you every 2 seconds",
+      "- Every star on the ground throws fire at enemies near it",
       "- 20% faster, 3 more attack damage and 6 more armor",
       "",
-      "**Flaw, Afraid of the Dark:** Where it's really dark, you deal 25% less damage. Your own lamps don't count as light, but your Bankai lifts this."
+      "**Flaw, No Sky Above:** With a roof over your head, you deal 15% less damage. Your Bankai lifts this."
      ]
     },
     {

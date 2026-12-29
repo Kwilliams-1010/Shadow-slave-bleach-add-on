@@ -23,7 +23,7 @@ public final class Offices {
     private static final BellRinger BELL = new BellRinger();
     private static final Thornwright THORN = new Thornwright();
     private static final Wirewalker WIRE = new Wirewalker();
-    public static final List<Calling> ALL = List.of(new Lamplighter(), new Gravekeeper(), new KiteRunner(), BELL, THORN, WIRE, new Tidewright(), new Weighmaster(), new Wordless());
+    public static final List<Calling> ALL = List.of(new Starcaller(), new Gravekeeper(), new KiteRunner(), BELL, THORN, WIRE, new Tidewright(), new Weighmaster(), new Wordless());
     /** Whom somebody swung their sword at, and when: their powers count as blows of the player too, and those aren't meant. */
     private static final Map<UUID, int[]> SWUNG = new HashMap<>();
 

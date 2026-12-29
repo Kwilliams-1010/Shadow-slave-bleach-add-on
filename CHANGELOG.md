@@ -2,6 +2,18 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.11.0 (2026-12-29): The Starcaller
+
+- **The Lamplighter is the Starcaller now.** No more lamps: they know every star by name, and it comes down when they say it.
+  - **Yobiboshi** (Call One Down): a star falls where you look, hits as it lands and lies there burning.
+  - **Hoshioi** (Chase the Star): takes you to one of your fallen stars.
+  - **Hoshi no Nukumori** (A Star's Warmth): a small star lands beside you, heals you and your friends, and slows enemies.
+  - **Moeru O** (Burning Tail): a star skims the ground in front of you and leaves it alight.
+  - **Ryūseiu** (Meteor Shower): four rings of stars, and then the biggest one.
+- **Its Bankai is Hoshifuru Yoru** (Night of Falling Stars): meteors that really cross the sky, a plain full of glowing craters, a new outfit, and a star landing on somebody every two seconds.
+- **Its Flaw is No Sky Above:** 15% less damage with a roof over your head. It was 25% less in the dark.
+- If you were a Lamplighter, you're a Starcaller. You don't have to do anything.
+
 ## 2.10.0 (2026-12-28): Fourteen more skies
 
 - **Every Aspect's Bankai has its own world and its own outfit now**, fourteen of each, all new designs: a sky that's cracked open for Ichigo, paper screens as tall as towers for Byakuya, star trails for Hitsugaya, a volcano for Yamamoto, a hall of mirrors for Aizen, and floating lamps, a foggy graveyard, kites, bells, an overgrown glass house, a city of live wires, a sea with two moons, a marble court and a blank page for the other nine.

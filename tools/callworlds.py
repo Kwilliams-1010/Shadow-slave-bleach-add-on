@@ -5,7 +5,7 @@ import numpy as np, cv2
 import domain as D
 from domain import W, H, LOW, G, A, Sky, save, glow, add, ridge, tile, cells, soft, petals, mix, smooth, noise3
 NAMES = ("ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless")
-GLYPHS = dict(zip(NAMES, "裂静霜灰鏡灯墓凧鐘棘線潮秤無"))
+GLYPHS = dict(zip(NAMES, "裂静霜灰鏡星墓凧鐘棘線潮秤無"))
 full = lambda s, c: np.broadcast_to(A(*c), (H, W, 3))
 hy = lambda el: (90 - el) / (90 - LOW) * H
 hx = lambda az: ((az % 360) / 360) * W
@@ -72,13 +72,21 @@ def town(s, seed, tall, step, slope=True):
             for j in range(int((h + 1) / 1.3)): r.random() < 0.38 and lit.poly([(a + 0.4 + 1.1 * i, j * 1.3 - 0.4), (a + 0.4 + 1.1 * i, j * 1.3 + 0.35), (a + 0.95 + 1.1 * i, j * 1.3 + 0.35), (a + 0.95 + 1.1 * i, j * 1.3 - 0.4)], r.uniform(0.4, 1))
         a += q * r.uniform(0.92, 1.0)
     return b.im, lit.im
-def lamplighter(s):
-    c = s.ramp((-20, (24, 18, 26)), (0, (150, 86, 62)), (7, (86, 56, 72)), (30, (34, 34, 66)), (90, (12, 14, 34))); c = add(c, (230, 230, 250), 0.7 * s.stars(900, 8)); n = s.n(0.4, 5, 4, (1, 3, 1)); c = mix(c, (120, 76, 76), 0.3 * smooth(0.1, 1.2, n) * smooth(50, 10, s.el)); r = np.random.default_rng(5); far, near, core = Ink(), Ink(), Ink()
-    for k in range(620): t = r.random() ** 0.8; az = r.normal(0, 5 + 46 * t) + 8 * math.sin(t * 7); el = 3 + 76 * t ** 1.1 + r.normal(0, 2); sz = 0.18 + 0.75 * t ** 1.5 * r.uniform(0.6, 1.2); (near if sz > 0.4 else far).dot(az, el, sz, r.uniform(0.5, 1)); core.dot(az, el - 0.2 * sz, sz * 0.5, 1)
-    for k in range(260): far.dot(r.uniform(-180, 180), r.uniform(2, 50), r.uniform(0.12, 0.3), r.uniform(0.3, 0.9))
-    a = np.clip(far.im + near.im, 0, 1); c = add(c, (255, 150, 60), 0.9 * blur(a, 14) + 0.5 * blur(a, 40)); c = mix(c, (255, 176, 84), a); c = mix(c, (255, 242, 196), blur(np.clip(core.im, 0, 1), 1.2))
-    for seed, tall, col in ((3, (2, 8), (58, 40, 52)), (4, (0.5, 5.5), (22, 16, 26))): b, l = town(s, seed, tall, (4, 9)); c = mix(c, col, np.clip(b, 0, 1)); c = mix(c, (255, 200, 110), 0.95 * np.clip(l, 0, 1)); c = add(c, (255, 150, 60), 0.6 * blur(l, 5))
-    c = mix(c, (22, 16, 26), smooth(-0.6, -1.2, s.el)); o = Ink(); [o.dot(r.uniform(-180, 180), r.uniform(8, 66), r.uniform(0.25, 0.8), r.uniform(0.6, 1)) for _ in range(150)]; g = np.clip(o.im + 1.1 * blur(o.im, 9), 0, 1); return c, mix(full(s, (255, 140, 50)), (255, 236, 180), np.clip(o.im, 0, 1)), g
+def lamplighter(s):                                                                                              # the Starcaller's, which used to be the Lamplighter's
+    c = s.ramp((-20, (30, 16, 30)), (0, (255, 150, 84)), (3, (206, 88, 86)), (11, (104, 48, 104)), (28, (40, 28, 88)), (58, (16, 16, 54)), (90, (8, 8, 32))); n = s.n(0.42, 5, 5, (1, 2.4, 1)); r, x, y = s.off(0, 74)
+    band = np.exp(-(np.abs(s.off(64, 28)[0] - 74 + 7 * s.n(0.5, 8, 4)) / 13) ** 2); c = add(c, (150, 120, 220), 0.42 * band * (0.6 + 0.5 * s.n(0.12, 9, 4)) * smooth(4, 24, s.el)); c = add(c, (240, 240, 255), 0.95 * s.stars(2400, 8)); c = add(c, (255, 250, 236), 0.8 * band * s.stars(2600, 18)); q = np.random.default_rng(5); im, hot, wide = Ink(), Ink(), Ink()
+    def fall(az, el0, el1, w, v):                                                                                # they all come out of one place, high up in front
+        P = [(az * t, 74 + (el1 - 74) * t) for t in np.linspace((74 - el0) / (74 - el1), 1, 26)]
+        for k in range(25): u = (k + 1) / 25; im.line(P[k], P[k + 1], max(1, w * u ** 1.4), v * u ** 1.6); hot.line(P[k], P[k + 1], max(1, 0.45 * w * u ** 1.4), v * u ** 3)
+        wide.dot(*P[-1], 0.09 * w, v)
+    for _ in range(46): az = q.uniform(-170, 170); e1 = q.uniform(12, 52); fall(az, min(70, e1 + q.uniform(8, 26)), e1, q.uniform(1.2, 5), q.uniform(0.3, 0.9))
+    for az, e1, w in ((-34, 15, 13), (24, 27, 10), (58, 9, 9), (-88, 20, 10), (112, 14, 11), (-140, 11, 9)): fall(az, min(68, e1 + 34), e1, w, 1.0)
+    a = np.clip(im.im, 0, 1); g = blur(a, 10); c = add(c, (255, 140, 60), 1.1 * g + 0.5 * blur(a, 30)); c = mix(c, (255, 190, 110), a); c = mix(c, (255, 252, 236), np.clip(hot.im, 0, 1)); d = np.clip(wide.im, 0, 1); c = add(c, (255, 200, 130), 2.2 * blur(d, 9) + 1.2 * blur(d, 24)); c = mix(c, (255, 255, 246), d); c = add(c, (255, 244, 220), 0.30 * glow(r, 7) + 0.16 * glow(r, 24))
+    c = mix(c, mix(full(s, (70, 34, 62)), (232, 110, 78), smooth(16, 0, s.el)), 0.45 * smooth(0.2, 1.2, n) * smooth(-1, 3, s.el) * smooth(26, 8, s.el))
+    for k, az in enumerate((-34, 18, 58, 101, -76, -128, 160)):                                                   # where some have landed already
+        h = (15, 7, 9, 12, 8, 13, 7)[k]; dx = np.abs((s.az - az + 180) % 360 - 180 + 1.2 * s.n(0.14, 60 + k, 3)); w = 1.0 + 0.36 * np.maximum(s.el, 0) * (0.35 + 0.65 * smooth(h * 0.4, h, s.el)); pl = smooth(w, w * 0.4, dx) * smooth(h * 1.12, h * 0.8, s.el); c = mix(c, mix(full(s, (255, 150, 70)), (74, 44, 66), smooth(0, h * 0.8, s.el)), 0.85 * pl); c = add(c, (255, 170, 80), 0.9 * np.exp(-(dx / 7) ** 2 - (np.maximum(s.el, 0) / 3.4) ** 2))
+    far = ridge(s, 21, -0.5, 5.0, 0.24); c = mix(c, (72, 34, 56), smooth(0.25, -0.2, s.el - far)); near = ridge(s, 31, -1.6, 4.2, 0.13); m = smooth(0.2, -0.2, s.el - near); c = mix(c, (24, 13, 26), m); c = add(c, (255, 128, 58), 0.75 * m * np.exp(-((s.el - near) / 0.35) ** 2)); c = mix(c, (24, 13, 26), smooth(-0.4, -1.2, s.el)); v = s.n(0.05, 71, 2)
+    o = smooth(0.3, 1.3, s.n(0.4, 51, 5, (1, 5, 1))) * smooth(1, 7, s.el) * smooth(34, 14, s.el); return c, mix(full(s, (96, 44, 84)), (246, 132, 92), smooth(14, 2, s.el)), 0.6 * o
 def gravekeeper(s):
     c = s.ramp((-20, (92, 108, 92)), (0, (206, 216, 192)), (9, (172, 188, 168)), (34, (118, 136, 128)), (90, (66, 82, 84))); c = c * (1 + 0.10 * s.n(0.5, 3, 5, (1, 2.4, 1)))[..., None]; r, x, y = s.off(0, 21); c = add(c, (244, 246, 214), 0.32 * glow(r, 24)); c = mix(c, (244, 246, 220), 0.85 * smooth(6.2, 5.6, r)); q = np.random.default_rng(12)
     for lay, (cnt, h, col) in enumerate(((60, 4.5, (158, 174, 154)), (40, 8, (112, 128, 112)), (22, 13, (52, 64, 56)))):
@@ -165,7 +173,12 @@ def hexes(nx=8, ny=10):
         for q in (-1, 0, 1): cx = (i + q + 0.5) * w + off; d = np.hypot((X - cx) / w, (Y - cy) / w); n = d < best; sec = np.where(n, best, np.minimum(sec, d)); idx = np.where(n, ((i + q).astype(int) % nx) + nx * (j % ny), idx); best = np.where(n, d, best)
     return (sec - best) * w, idx
 def g_aizen(): e, i = hexes(); r = np.random.default_rng(3); a, t = r.uniform(0, 6.28, 200)[i], r.uniform(0.2, 1, 200)[i]; g = 0.5 + 0.5 * np.sin((X * np.cos(a) + Y * np.sin(a)) * 2 * math.pi / G * 0 + a + 1.1 * tile(5, 6, 3)); c = mix(B((66, 52, 122)), (244, 240, 255), np.clip(0.15 + 0.5 * t + 0.35 * g * t, 0, 1)); c = c * (0.55 + 0.45 * smooth(2, 9, e))[..., None]; k = smooth(5, 1, e); return c, 0.93 + 0 * e, mix(B((168, 120, 255)), (255, 255, 255), k), np.clip(0.8 * k + 0.4 * soft(k, 9), 0, 1)
-def g_lamplighter(): e, i = hexes(14, 16); t = np.random.default_rng(6).uniform(0.7, 1.15, 400)[i]; d = smooth(0, 26, e + 5 * tile(40, 3, 2)); c = flat_((46, 38, 44), (134, 116, 112), 9, 20) * t[..., None] * (0.3 + 0.7 * d)[..., None]; wet = smooth(0.0, 0.8, tile(4, 11, 3)); hi = smooth(0.55, 1.0, d) * smooth(0.3, 1.3, tile(26, 13, 2)); return c, 0.96 + 0 * e, B((255, 176, 86)), np.clip(0.75 * wet * hi + 0.22 * wet, 0, 1)
+def g_lamplighter():                                                                                             # burnt ground, and holes in it that are still hot
+    n = tile(5, 3, 5); c = mix(B((26, 18, 26)), (112, 86, 88), np.clip(0.36 + 0.2 * n + 0.10 * tile(70, 9, 2), 0, 1)); e, i = cells(70, 14); c = c * (0.62 + 0.38 * smooth(0, 12, e))[..., None]; k = smooth(3.4, 0.6, e) * smooth(-0.3, 0.8, tile(4, 12, 3)); glow_ = k.copy(); r = np.random.default_rng(8)
+    for px, py, R in ((250, 300, 150), (760, 200, 92), (640, 720, 176), (150, 800, 84), (930, 560, 70), (420, 560, 58), (880, 930, 98), (400, 960, 50)):
+        dx, dy = (X - px + G / 2) % G - G / 2, (Y - py + G / 2) % G - G / 2; d = np.hypot(dx, dy) * (1 + 0.09 * tile(9, 30 + px, 2)); th = np.arctan2(dy, dx); inside = smooth(R, R * 0.86, d); rim = np.exp(-((d - R) / (R * 0.10)) ** 2); lit = 0.5 + 0.5 * np.cos(th + 2.3); rays = np.clip(np.sin(th * 13 + px) + 0.6 * np.sin(th * 29 + py), 0, 1.6) * smooth(R * 2.0, R * 1.02, d) * smooth(R * 0.96, R * 1.04, d)
+        c = mix(c, (168, 138, 130), 0.40 * rays); c = mix(c, mix(B((20, 12, 18)), (70, 44, 46), np.clip(d / R, 0, 1)), 0.9 * inside); c = mix(c, mix(B((70, 50, 54)), (212, 180, 164), lit), 0.85 * np.clip(rim, 0, 1)); core = np.exp(-(d / (R * 0.36)) ** 2); web = smooth(0.13, 0.0, np.abs(tile(16, 40 + px, 2))) * smooth(R * 0.92, R * 0.3, d); glow_ = np.maximum(glow_, np.clip(core + 0.9 * web, 0, 1)); c = mix(c, (255, 170, 90), 0.7 * core)
+    return c, 0.95 + 0 * n, mix(B((255, 116, 40)), (255, 240, 190), np.clip(glow_, 0, 1) ** 2), np.clip(0.85 * glow_ + 0.55 * soft(glow_, 12), 0, 1)
 def g_gravekeeper():
     n = tile(7, 4, 6); moss = smooth(-0.2, 0.5, tile(5, 6, 4)); c = mix(flat_((34, 30, 26), (104, 94, 80), 8, 9), mix(B((40, 58, 34)), (142, 164, 96), np.clip(0.45 + 0.25 * tile(60, 12, 3), 0, 1)), moss); r = np.random.default_rng(3); im = np.zeros((G, G), np.float32)
     for _ in range(24): x, y, q, a = int(r.uniform(0, G)), int(r.uniform(0, G)), r.uniform(14, 44), r.uniform(0, 180); [cv2.ellipse(im, (x + u * G, y + v * G), (int(q), int(q * 0.7)), a, 0, 360, 1.0, -1, cv2.LINE_AA) for u in (-1, 0, 1) for v in (-1, 0, 1)]
@@ -201,6 +214,10 @@ def g_wordless():
             y += h + 14
     fade = smooth(-0.7, 0.9, tile(4, 9, 3)) * smooth(-1.4, 0.2, tile(60, 11, 2)); c = mix(c, (24, 24, 30), 0.75 * im * fade); blot = smooth(1.35, 1.6, tile(6, 17, 3)); c = mix(c, (20, 20, 26), 0.85 * blot); return c, 0.95 + 0 * im, B((255, 255, 255)), 0.12 * smooth(0.6, 1.5, tile(5, 21, 2))
 
+def meteor(w=512, h=64):
+    """A falling star on its side, going right."""
+    y, x = np.mgrid[0:h, 0:w]; x, y = (x + 0.5) / w, (y + 0.5) / h * 2 - 1; t = np.clip(x / 0.94, 0, 1); body = np.exp(-(y / (0.04 + 0.30 * t ** 1.5)) ** 2) * t ** 1.8 * smooth(1.0, 0.94, x); core = np.exp(-(y / (0.02 + 0.12 * t ** 2)) ** 2) * t ** 4 * smooth(0.985, 0.94, x); head = np.exp(-((x - 0.93) / 0.022) ** 2 - (y / 0.30) ** 2)
+    return mix(np.broadcast_to(A(255, 132, 48), (h, w, 3)), (255, 252, 238), np.clip(1.3 * core + head, 0, 1)), np.clip(0.8 * body + core + head, 0, 1) * smooth(1, 0.8, np.abs(y))
 def mote(e, n=256):
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n * 2 - 1; r, th = np.hypot(x, y), np.arctan2(y, x); F = lambda c: np.broadcast_to(A(*c), (n, n, 3)); s_ = lambda d, w=0.02: smooth(w, -w, d); E = lambda a, b: np.hypot(x / a, y / b)
     if e == "ichigo": d = np.abs(x + 0.12 * np.sin(y * 5)) - 0.10 * (1 - y * y); return mix(F((214, 24, 44)), (255, 236, 230), s_(d + 0.05, 0.05)), np.clip(s_(d) * (np.abs(y) < 0.98) + 0.5 * np.exp(-(x / 0.22) ** 2 - (y / 0.7) ** 2), 0, 1)
@@ -208,7 +225,7 @@ def mote(e, n=256):
     if e == "hitsugaya": return F((248, 254, 255)), np.clip(np.exp(-(r / 0.38) ** 2) * 1.2, 0, 1)
     if e == "yamamoto": d = r - 0.55 - 0.16 * np.sin(th * 3 + 1) - 0.10 * np.sin(th * 7); return mix(mix(F((92, 88, 88)), (232, 228, 226), np.clip(0.5 - y, 0, 1)), (255, 130, 40), 0.8 * smooth(-0.14, 0.0, d)), s_(d, 0.03)
     if e == "aizen": d = np.maximum(np.abs(x) * 0.866 + np.abs(y) * 0.5, np.abs(y)) - 0.7; return mix(mix(F((120, 90, 214)), (250, 246, 255), np.clip(0.5 + 0.6 * np.sin((x + y) * 3), 0, 1)), (255, 255, 255), smooth(-0.08, -0.03, d)), 0.85 * s_(d)
-    if e == "lamplighter": d = np.maximum(np.abs(x) - 0.34 + 0.06 * y, np.abs(y) - 0.46); return mix(F((255, 140, 44)), (255, 246, 206), np.exp(-(r / 0.36) ** 2)), np.clip(s_(d, 0.04) + 0.6 * np.exp(-(r / 0.5) ** 2) * smooth(1, 0.7, r), 0, 1)
+    if e == "lamplighter": q = np.minimum(np.abs(x), np.abs(y)); return mix(F((255, 150, 60)), (255, 253, 236), np.exp(-(r / 0.22) ** 2)), np.clip(np.exp(-(r / 0.13) ** 2) + 0.9 * np.exp(-(q / 0.03) ** 2) * smooth(0.95, 0.05, r) ** 2 + 0.35 * np.exp(-(r / 0.42) ** 2), 0, 1)
     if e == "gravekeeper": w = 0.40 * np.sin(np.clip((x + 0.9) / 1.8, 0, 1) * math.pi) ** 0.8 * (1 + 0.14 * np.sin(x * 22)); m = y - 0.12 * np.sin(x * 3); return mix(F((74, 64, 40)), (176, 160, 96), np.clip(0.6 - 1.2 * np.abs(m), 0, 1)) * (1 - 0.4 * s_(np.abs(m) - 0.015))[..., None], s_(np.abs(m) - w)
     if e == "kite_runner": yy = y + 0.12; d = np.abs(x) / 0.6 + np.where(yy < 0, -yy / 0.6, yy / 0.95) - 1; q = (x * yy > 0); return np.where(q[..., None], F((226, 60, 70)), F((255, 240, 208))) * (1 - 0.5 * s_(np.minimum(np.abs(x), np.abs(yy)) - 0.025))[..., None], s_(d * 0.6)
     if e == "bell_ringer": return mix(F((255, 190, 90)), (255, 250, 220), smooth(0.05, 0, np.abs(r - 0.7))), np.clip(s_(np.abs(r - 0.7) - 0.03) + 0.6 * s_(np.abs(r - 0.42) - 0.02) + 0.3 * np.exp(-(np.abs(r - 0.7) / 0.12) ** 2), 0, 1)
@@ -221,5 +238,6 @@ if __name__ == "__main__":
     out = sys.argv[1] + "/assets/ssbleach/textures/domain/"; s = Sky(); want = sys.argv[2:] or NAMES
     for e in want:
         c, oc, oa = globals()[e](s); save(out + f"sky_{e}.png", c); save(out + f"over_{e}.png", oc, oa); c, a, lc, la = globals()["g_" + e](); save(out + f"ground_{e}.png", c, a); save(out + f"lines_{e}.png", lc, la); save(out + f"mote_{e}.png", *mote(e)); print(e, flush=True)
+    if "lamplighter" in want: save(out + "meteor.png", *meteor())
     F = os.environ.get("BRUSH")
     if F: D.GLYPHS = GLYPHS; D.glyphs(out, F)

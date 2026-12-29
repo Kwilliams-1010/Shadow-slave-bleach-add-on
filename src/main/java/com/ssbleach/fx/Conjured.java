@@ -118,8 +118,10 @@ public final class Conjured extends Entity {
     }
 
     /** The shapes of an ART, and how it comes: out of the ground, down from the sky, or spinning flat or upright. */
-    public static final String[] ARTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone", "ring", "lantern", "grave", "kite", "bell", "scales", "page"};
-    public static final int RISE = 0, FALL = 1, FLAT = 2, SPIN = 3, STRIKE = 4;
+    public static final String[] ARTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone", "ring", "lantern", "grave", "kite", "bell", "scales", "page", "star"};
+    public static final int RISE = 0, FALL = 1, FLAT = 2, SPIN = 3, STRIKE = 4, LAND = 5;
+    /** How many ticks a piece that LANDs is in the air. It comes down at a slant, and then it stays where it fell. */
+    public static final int LANDS = 12;
 
     /** @param which one of {@link #ARTS} */
     public Conjured art(int which, int how, int color, int light) {
@@ -298,7 +300,7 @@ public final class Conjured extends Entity {
             case FROST, SWORD_RING, GREAT_SWORD, WAVE -> size() + 6;
             case DRAGON -> 9;
             case GIANT, CLEAVE -> size() * 1.6f + 3;
-            case ART -> size() * 7 + 2;
+            case ART -> size() * 7 + (tilt() == LAND ? 24 : 2);
             case ORB, AURA -> size() * 3 + 5;
             case RIFT -> size() * 2 + 4;
             case BEAM, SHAFT, SPOT, CHAIN, TREMOR, STREAK, SEAL -> tall() + size() + 2;

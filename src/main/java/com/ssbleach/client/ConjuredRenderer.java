@@ -322,7 +322,8 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         if (m == null) {
             return;
         }
-        int how = (int) e.tilt(), rgb = e.edge(), core = e.core();
+        boolean star = name.equals("art_star"); // burnt black, with its own light only in the cracks
+        int how = (int) e.tilt(), rgb = star ? 0x6E5B60 : e.edge(), core = star ? 0xFFC470 : e.core();
         float s = e.size(), k = presence(e, age, how == Conjured.STRIKE ? 1.5f : 6), alpha = 1;
         pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, e.yRotO, e.getYRot())));
         if (e.edge() != 0xFFFFFFFF) {
@@ -333,6 +334,12 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 float t = Mth.clamp(age / Math.max(1, e.life() - 10f), 0, 1), up = 1 - t * t * t;
                 pose.translate(0, up * s * 9, 0);
                 s *= Mth.clamp(age / 5, 0, 1) * Mth.clamp((e.life() - age) / 6, 0, 1);
+            }
+            case Conjured.LAND -> {
+                float up = Math.max(0, 1 - age / Conjured.LANDS);
+                pose.translate(up * Flourish.OVER, up * Flourish.HIGH, 0);
+                pose.mulPose(Axis.ZP.rotationDegrees(up * 200));
+                s *= Mth.clamp(age / 2, 0, 1) * Mth.clamp((e.life() - age) / 8, 0, 1);
             }
             case Conjured.FLAT -> {
                 s *= k;
@@ -362,7 +369,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.popPose();
     }
 
-    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page");
+    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page", "art_star");
 
     private static void mesh(String name, PoseStack pose, MultiBufferSource buffers, int light, float alpha) {
         SkinnedMesh m = SkinnedMesh.get(name);

@@ -122,6 +122,20 @@ final class DomainTest {
                 fresh();
             });
         }
+        step(2, () -> { // the Starcaller, who was the Lamplighter
+            fresh();
+            var star = com.ssbleach.office.Offices.ALL.get(0);
+            check("whoever was a Lamplighter still has their Aspect", star.id.equals(com.ssbleach.SsBleach.id("lamplighter")) && PlayerSoulApi.setAspect(sp, star.id) && star.id.equals(PlayerSoulApi.aspect(sp)), PlayerSoulApi.aspect(sp));
+            var on = net.minecraft.world.entity.EntityType.PIG.create(sp.serverLevel());
+            var over = sp.blockPosition().above(6);
+            sp.serverLevel().setBlockAndUpdate(over, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            float open = star.onDealDamage(sp, on, sp.damageSources().playerAttack(sp), 100);
+            sp.serverLevel().setBlockAndUpdate(over, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            float under = star.onDealDamage(sp, on, sp.damageSources().playerAttack(sp), 100);
+            sp.serverLevel().setBlockAndUpdate(over, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            check("a roof costs them 15%", open == 100 && under == 85, open + " " + under);
+            PlayerSoulApi.setAspect(sp, null);
+        });
         step(1, () -> {
             try (var in = DomainTest.class.getResourceAsStream("/assets/ssbleach/lang/en_us.json")) {
                 var l = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();

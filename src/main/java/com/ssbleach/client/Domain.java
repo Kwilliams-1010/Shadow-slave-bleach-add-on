@@ -52,9 +52,9 @@ final class Domain {
     private static final float DOME = 100;
     /** What the sky does to the light on the land: it's multiplied by this. */
     private static final float[][] TINT = {{0.80f, 0.46f, 0.36f}, {0.86f, 0.97f, 1.0f}, {0.46f, 0.47f, 0.64f}, {0.94f, 1.0f, 0.94f}, {0.34f, 0.29f, 0.50f}, {0.42f, 0.50f, 0.80f}, {0.86f, 0.46f, 0.52f}, {0.98f, 0.84f, 0.62f},
-            {0.54f, 0.36f, 0.44f}, {0.98f, 0.85f, 0.90f}, {0.42f, 0.66f, 0.76f}, {0.74f, 0.66f, 0.62f}, {0.92f, 0.87f, 1.0f}, {0.62f, 0.47f, 0.44f}, {0.74f, 0.82f, 0.70f}, {1.0f, 0.86f, 0.80f}, {0.84f, 0.64f, 0.58f}, {0.68f, 0.86f, 0.56f}, {0.46f, 0.47f, 0.47f}, {0.42f, 0.66f, 0.84f}, {1.0f, 0.95f, 0.84f}, {1.0f, 1.0f, 0.97f}};
+            {0.54f, 0.36f, 0.44f}, {0.98f, 0.85f, 0.90f}, {0.42f, 0.66f, 0.76f}, {0.74f, 0.66f, 0.62f}, {0.92f, 0.87f, 1.0f}, {0.56f, 0.48f, 0.66f}, {0.74f, 0.82f, 0.70f}, {1.0f, 0.86f, 0.80f}, {0.84f, 0.64f, 0.58f}, {0.68f, 0.86f, 0.56f}, {0.46f, 0.47f, 0.47f}, {0.42f, 0.66f, 0.84f}, {1.0f, 0.95f, 0.84f}, {1.0f, 1.0f, 0.97f}};
     /** The far edge of it. */
-    private static final int[] FOG = {0xC8501C, 0xE2F0FA, 0x5C5A7C, 0xE6EED4, 0x1C1236, 0x46609E, 0xE4707A, 0xE8C78A, 0x2C1424, 0xE6C6C6, 0xB4D6DA, 0x9C7E6C, 0xF0EAFC, 0x4C3036, 0xC4CEB6, 0xF2CCB2, 0xBC7C58, 0x8C9C5C, 0x34322C, 0x3C84A0, 0xEAD8B8, 0xF6F3EB};
+    private static final int[] FOG = {0xC8501C, 0xE2F0FA, 0x5C5A7C, 0xE6EED4, 0x1C1236, 0x46609E, 0xE4707A, 0xE8C78A, 0x2C1424, 0xE6C6C6, 0xB4D6DA, 0x9C7E6C, 0xF0EAFC, 0x3A2440, 0xC4CEB6, 0xF2CCB2, 0xBC7C58, 0x8C9C5C, 0x34322C, 0x3C84A0, 0xEAD8B8, 0xF6F3EB};
     private static final float[] BRIGHT = {0.95f, 1, 0.9f, 1, 1, 0.95f, 0.92f, 0.95f, 0.95f, 0.92f, 0.95f, 0.9f, 0.92f, 1, 0.92f, 0.95f, 0.9f, 0.95f, 0.95f, 0.95f, 0.94f, 0.95f};
 
     private static final class State {
@@ -382,7 +382,48 @@ final class Domain {
             dome(pose, 1, 1, 1, a * show);
             pose.popPose();
         }
+        if (s.element == STARS) {
+            meteors(s, pose, a, age);
+        }
         done();
+    }
+
+    /** The one with falling stars in it. */
+    private static final int STARS = 13;
+
+    /** Stars that come down across the sky, each in its own time, out of one place high up in front. */
+    private static void meteors(State s, PoseStack pose, float a, float age) {
+        begin(picture("meteor"), true);
+        BufferBuilder o = Tesselator.getInstance().getBuilder();
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(-s.yaw));
+        Matrix4f m = pose.last().pose();
+        o.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        Vec3 from = way(0, 74);
+        for (int i = 0; i < 26; i++) {
+            boolean big = i % 9 == 0;
+            float wait = (big ? 90 : 34) + 40 * hash(i, 11), took = big ? 34 : 13 + 9 * hash(i, 12), run = age + wait * hash(i, 13);
+            int turn = (int) (run / wait);
+            float t = (run - turn * wait) / took;
+            if (t >= 1) {
+                continue;
+            }
+            int n = i * 31 + turn * 17;
+            Vec3 to = way((hash(n, 14) * 2 - 1) * (big ? 60 : 150), big ? 3 : -4 + 26 * hash(n, 15));
+            float head = 0.12f + 0.88f * t, tail = Math.max(0.05f, head - (big ? 0.42f : 0.30f) * Math.min(1, t * 3)), wide = big ? 2.6f : 0.7f + 0.7f * hash(n, 16);
+            Vec3 p = from.lerp(to, head).normalize().scale(DOME * 0.97), q = from.lerp(to, tail).normalize().scale(DOME * 0.97), side = p.subtract(q).cross(p).normalize().scale(wide);
+            float k = Mth.clamp(a * Math.min(1, t * 6) * Math.min(1, (1 - t) * 5), 0, 1);
+            Vec3[] at = {q.subtract(side), q.add(side), p.add(side), p.subtract(side)};
+            for (int c = 0; c < 4; c++) {
+                o.vertex(m, (float) at[c].x, (float) at[c].y, (float) at[c].z).uv(c < 2 ? 0 : 1, c == 0 || c == 3 ? 0 : 1).color(1, 1, 1, k).endVertex();
+            }
+        }
+        BufferUploader.drawWithShader(o.end());
+        pose.popPose();
+    }
+
+    private static Vec3 way(float az, float el) {
+        return Vec3.directionFromRotation(-el, -az);
     }
 
     /** The inside of a ball. The picture runs once round, and from straight up to 20 degrees under the horizon. */
@@ -462,7 +503,7 @@ final class Domain {
 
     /** How many, how big, how fast across, how fast up, how much they turn. */
     private static final float[][] AIR = {{90, 0.10f, 0.012f, 0.055f, 2}, {110, 0.10f, 0.014f, -0.035f, 2.5f}, {34, 0.26f, 0.0f, 0.02f, 0}, {70, 0.17f, 0.16f, 0.008f, 9}, {80, 0.15f, 0.004f, 0.010f, 0}, {46, 0.13f, 0.006f, 0.018f, 1}, {120, 0.12f, 0.035f, -0.030f, 6}, {46, 0.15f, 0.004f, 0.028f, 2},
-            {60, 0.13f, 0.006f, 0.07f, 1}, {38, 0.20f, 0.030f, -0.016f, 3}, {130, 0.07f, 0.010f, -0.022f, 0}, {110, 0.09f, 0.020f, -0.030f, 4}, {46, 0.15f, 0.004f, 0.014f, 3}, {44, 0.20f, 0.005f, 0.026f, 0}, {48, 0.14f, 0.040f, -0.026f, 5}, {30, 0.26f, 0.050f, 0.020f, 1.5f},
+            {60, 0.13f, 0.006f, 0.07f, 1}, {38, 0.20f, 0.030f, -0.016f, 3}, {130, 0.07f, 0.010f, -0.022f, 0}, {110, 0.09f, 0.020f, -0.030f, 4}, {46, 0.15f, 0.004f, 0.014f, 3}, {80, 0.10f, 0.022f, -0.05f, 1}, {48, 0.14f, 0.040f, -0.026f, 5}, {30, 0.26f, 0.050f, 0.020f, 1.5f},
             {34, 0.24f, 0.0f, 0.016f, 0}, {70, 0.14f, 0.026f, -0.022f, 5}, {60, 0.14f, 0.0f, 0.012f, 0}, {80, 0.11f, 0.006f, 0.045f, 0}, {40, 0.12f, 0.004f, -0.020f, 3}, {42, 0.19f, 0.030f, -0.012f, 4}};
 
     private static float hash(int i, int n) {

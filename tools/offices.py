@@ -3,15 +3,16 @@ import os
 from world import entry
 RANKS = ["Dormant", "Awakened", "Ascended", "Transcendent", "Supreme"]
 # id: name, rank, desc, flaw, flaw text, short flaw, path, [(ability, name, text)] * 5, (bankai, name, text, [guide lines])
+# The Starcaller was the Lamplighter until 2.11.0, and keeps its ids, so that nobody who has it loses it.
 ASPECTS = {
- "lamplighter": ("Lamplighter", "Dormant", "Somebody has to do the lamps. You set them down, and the fire in them does what you ask.",
-  "Afraid of the Dark", "Where it's really dark, you deal 25% less damage. Your own lamps don't count as light, but your Bankai lifts this.", "you deal less damage in the dark.", "Lamps that burn whoever stands by them, and carry you from one to the next. Weaker in the dark.",
-  [("set_a_lamp", "Set a Lamp", "Puts down a lamp where you look. It hits as it lands, then burns enemies beside it for 7 seconds."),
-   ("follow_the_light", "Follow the Light", "Takes you to one of your own lamps, up to 40 blocks away. It picks the one you look at, and gives you back a heart."),
-   ("warm_circle", "Warm Circle", "A warm ring for 7 seconds. It heals you and other players in it, and slows enemies."),
-   ("spilled_oil", "Spilled Oil", "Burning oil in front of you, as far as 9 blocks. It keeps burning whoever it touched."),
-   ("every_lamp_lit", "Every Lamp Lit", "Lamps go up around you in four rings, and then they all burst at once.")],
-  ("lane_of_a_thousand_lamps", "Lane of a Thousand Lamps", "A street of lamps follows you, and every one of them throws sparks.", ["A lamp lights wherever you've just been", "Your lamps throw fire at enemies near them", "20% faster, 3 more attack damage and 6 more armor"])),
+ "lamplighter": ("Starcaller", "Dormant", "You know every star by name. Say one, and it comes down.",
+  "No Sky Above", "With a roof over your head, you deal 15% less damage. Your Bankai lifts this.", "you deal less damage under a roof.", "Stars that fall where you look, burn where they land, and carry you from one to the next. Weaker under a roof.",
+  [("set_a_lamp", "Call One Down", "A star falls where you look. It hits as it lands, then burns enemies beside it for 7 seconds."),
+   ("follow_the_light", "Chase the Star", "Takes you to one of your own fallen stars, up to 40 blocks away. It picks the one you look at, and gives you back a heart."),
+   ("warm_circle", "A Star's Warmth", "A small star lands beside you and stays warm for 7 seconds. It heals you and other players near it, and slows enemies."),
+   ("spilled_oil", "Burning Tail", "A star skims the ground in front of you, as far as 9 blocks. What it passes over stays alight."),
+   ("every_lamp_lit", "Meteor Shower", "Stars fall around you in four rings, and then the biggest one comes down.")],
+  ("lane_of_a_thousand_lamps", "Night of Falling Stars", "They don't wait to be called any more.", ["A star falls on somebody near you every 2 seconds", "Every star on the ground throws fire at enemies near it", "20% faster, 3 more attack damage and 6 more armor"])),
  "gravekeeper": ("Gravekeeper", "Dormant", "You dig, and you wait. You're hard to move and hard to hurt, and they all come to you in the end.",
   "Never Seen One Run", "You're always 10% slower. In return you take 12% less damage.", "you're a little slower than everyone else.", "Slow and very hard to kill. Holds enemies in place and brings stones up under them.",
   [("spadeful", "Spadeful", "Throws earth in front of you. It hurts, blinds and slows."),
@@ -78,7 +79,7 @@ ASPECTS = {
   ("a_page_with_nothing_on_it", "A Page With Nothing on It", "It has no name of its own, so it keeps trying on others.", ["It borrows another element every second or so, and hits somebody with it", "30% faster, 20% faster swings, 7 more attack damage and 8 more armor"])),
 }
 OLD = {"Byakuya": "Transcendent", "Hitsugaya": "Transcendent", "Ichigo": "Supreme", "Yamamoto": "Sacred", "Aizen": "Divine"}
-TEXT = {"ability.ssbleach.follow_the_light.none": "None of your lamps are lit nearby.",
+TEXT = {"ability.ssbleach.follow_the_light.none": "None of your stars have fallen nearby.",
  "memory.ssbleach.relic_zanpakuto": "Your Zanpakutō", "memory.ssbleach.relic_zanpakuto.desc": "Your own blade, kept in your soul. Summon it when you need it. It grows as you use it, like any other Memory, and it can't be traded or broken up.",
  "zanpakuto.ssbleach.memory": "Your zanpakutō is a Memory now. Open your Soul Sea to summon it or put it away.",
  "zanpakuto.ssbleach.memory.full": "Your zanpakutō is a Memory now, but your soul has no room, so it's waiting in your vault. Until you make room and take it out, the sword stays a sword you carry.",
@@ -99,11 +100,20 @@ CHAPTER = {"id": "ssbleach_offices", "title": "Aspects by Rank", "icon": "ssblea
 ]}
 MEMORY = entry("A Memory of Your Own", "Once you're part of the Spell, your zanpakutō is one of your **Memories**. Open your **Soul Sea** to summon it or put it away. You don't have to carry it, you can't drop it, and nobody can take it.", "", "- **It levels up.** Defeat things with it in your hand, or feed it soul shards in the Soul Sea. At level 5 you can reforge it to the next tier, and there are eight. Each new tier has to be opened by a chapter of the story first: see **The Road**.", "- **Every level** gives it 0.6 more damage, and its Shikai, Bankai and arts hit 2% harder. Tiers count as five levels. It gains enchantments and small bonuses too, like any other Memory.", "- Everything it could do before, it still does.", "- It can't be traded or broken up.", "- It takes one Memory slot. If your soul is full, it waits in your vault, and you carry the sword as before until you make room.", "", "**/ssbleach zanpakuto** calls it too.")
 
-PICTURE = {"lamplighter": ("lantern", (255, 198, 90)), "gravekeeper": ("grave", (185, 196, 162)), "kite_runner": ("kite", (143, 220, 255)), "bell_ringer": ("bell", (232, 176, 106)), "thornwright": ("blood", (216, 50, 94)), "wirewalker": ("storm", (247, 226, 107)), "tidewright": ("moon", (196, 210, 255)), "weighmaster": ("scales", (234, 217, 160)), "wordless": ("page", (242, 241, 234))}
+def star(path):
+    """A star on its way down, for the one who calls them."""
+    import cv2, numpy as np
+    y, x = (np.mgrid[0:512, 0:512] + 0.5) / 512; a, b = 0.35, 0.65; px, py = x - a, y - b; along, across = (px - py) / 2 ** 0.5, (px + py) / 2 ** 0.5; t = np.clip(1 - along / 0.74, 0, 1) * (along > 0)
+    tail = np.exp(-(across / (0.014 + 0.105 * t ** 1.4)) ** 2) * t ** 0.8; core = np.exp(-(across / (0.008 + 0.045 * t ** 2)) ** 2) * t ** 1.6; r, th = np.hypot(px, py), np.arctan2(py, px)
+    edge = 0.115 + 0.16 * np.abs(np.cos(2 * th)) ** 7 + 0.05 * np.abs(np.sin(2 * th)) ** 7; body = np.clip((edge - r) * 90, 0, 1); lit = np.clip(1.1 - r / 0.26, 0, 1); halo = np.exp(-(r / 0.22) ** 2)
+    mix = lambda p, q, k: p + (np.array(q, float) - p) * np.clip(k, 0, 1)[..., None]; c = mix(np.full((512, 512, 3), (240.0, 116, 40)), (255, 214, 130), core); c = mix(c, (255, 200, 104), halo); c = mix(c, (255, 236, 176), body); c = mix(c, (255, 255, 250), body * lit); al = np.clip(np.maximum(np.maximum(0.95 * tail, core), np.maximum(body, 0.6 * halo)), 0, 1)
+    p = cv2.resize(np.dstack([c * al[..., None], al * 255]).astype(np.float32), (128, 128), interpolation=cv2.INTER_AREA); k = np.maximum(p[..., 3:] / 255, 1e-3); cv2.imwrite(path, np.dstack([np.clip(p[..., 2::-1] / k, 0, 255), p[..., 3]]).astype(np.uint8))
+PICTURE = {"lamplighter": ("star", (255, 198, 90)), "gravekeeper": ("grave", (185, 196, 162)), "kite_runner": ("kite", (143, 220, 255)), "bell_ringer": ("bell", (232, 176, 106)), "thornwright": ("blood", (216, 50, 94)), "wirewalker": ("storm", (247, 226, 107)), "tidewright": ("moon", (196, 210, 255)), "weighmaster": ("scales", (234, 217, 160)), "wordless": ("page", (242, 241, 234))}
 def icons(seen, out):
     """Little pictures of what each one is known for, cut out of the views of the sculpts that shapes.py leaves behind."""
     import cv2, numpy as np
     for k, (n, c) in PICTURE.items():
+        if n == "star": star(f"{out}/office_{k}.png"); continue
         im = cv2.imread(f"{seen}/art_{n}_24.png").astype(np.float32); there = np.any(im != 96, 2); lit = np.all(im >= 250, 2)
         rgb = np.where(lit[..., None], im, im * np.array(c[::-1], np.float32) / 255 * 1.12); a = there.astype(np.float32)
         ys, xs = np.nonzero(there); m = max(np.ptp(ys), np.ptp(xs)) / 2 * 1.06; cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2; M = np.float32([[128 / (2 * m), 0, 64 - cx * 64 / m], [0, 128 / (2 * m), 64 - cy * 64 / m]])

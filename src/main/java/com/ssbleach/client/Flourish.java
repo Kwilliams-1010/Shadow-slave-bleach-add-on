@@ -126,6 +126,9 @@ final class Flourish {
 
     // ---- what goes round the pieces that zanpakutō and offices conjure
 
+    /** Where a falling star starts from: this far to one side, and this high. */
+    static final float OVER = 9, HIGH = 21;
+
     /** Under and around, before the piece itself. The pose stands on the ground where the piece does. */
     static void round(Conjured e, float age, PoseStack pose, MultiBufferSource b) {
         int which = Math.floorMod((int) e.turn(), Conjured.ARTS.length), how = (int) e.tilt(), rgb = e.edge(), core = e.core();
@@ -153,6 +156,25 @@ final class Flourish {
                     impact(pose, b, (age - land) / 11, s * 1.2f, rgb, core, 1);
                 }
             }
+            case Conjured.LAND -> {
+                float land = Conjured.LANDS, t = age / land;
+                if (t < 1) {
+                    ground(pose, b, "fx/shock", Fine.Mode.LIGHT, s * (4.2f - 2.4f * t * t), 0.09f, turn, rgb, 0.8f * t);
+                    float up = 1 - t;
+                    pose.pushPose();
+                    pose.translate(up * OVER, up * HIGH + s * 0.4f, 0);
+                    facing(pose, b, "fx/soft", 0, 0, 0, s * 2.6f, 0, rgb, 0.7f);
+                    pose.mulPose(Axis.ZP.rotation(-(float) Math.atan2(OVER, HIGH)));
+                    burning(pose, b, s * 0.95f, 5 + s * 8, rgb);
+                    burning(pose, b, s * 0.45f, 3 + s * 5, core);
+                    pose.popPose();
+                } else {
+                    jolt(e, age, land, s);
+                    broken(pose, b, age - land, left, s * 1.1f, rgb, turn);
+                    impact(pose, b, (age - land) / 11, s * 1.3f, rgb, core, 1);
+                    facing(pose, b, "fx/soft", 0, s * 0.5f, 0, s * 1.5f, 0, rgb, (0.30f + 0.08f * Mth.sin(age * 0.3f)) * fade);
+                }
+            }
             case Conjured.STRIKE -> {
                 jolt(e, age, 0, s * 0.8f);
                 broken(pose, b, age * 1.6f, left, s * 0.8f, rgb, turn);
@@ -172,7 +194,7 @@ final class Flourish {
         }
         if (age < 1.5f && !e.sparked) {
             e.sparked = true;
-            sparks(e.level(), e.position(), s, which, rgb, how == Conjured.FALL || how == Conjured.FLAT ? 5 : 12 + (int) (s * 8));
+            sparks(e.level(), e.position(), s, which, rgb, how == Conjured.FALL || how == Conjured.FLAT || how == Conjured.LAND ? 5 : 12 + (int) (s * 8));
         }
     }
 
@@ -216,6 +238,18 @@ final class Flourish {
             }
         }
         pose.popPose();
+    }
+
+    /** What a falling star draws behind it. The pose points along it, up being the way it came. */
+    private static void burning(PoseStack pose, MultiBufferSource b, float w, float far, int rgb) {
+        VertexConsumer out = pen(b, "fx/trail", Fine.Mode.LIGHT);
+        for (int side = 0; side < 2; side++) {
+            float x = side == 0 ? w : 0, z = side == 0 ? 0 : w;
+            corner(pose, out, -x, -0.3f * w, -z, 0, 0, rgb, 1);
+            corner(pose, out, x, -0.3f * w, z, 0, 1, rgb, 1);
+            corner(pose, out, x, far, z, 1, 1, rgb, 1);
+            corner(pose, out, -x, far, -z, 1, 0, rgb, 1);
+        }
     }
 
     /** What a thrown blade leaves in the air. The pose points along it, up being forward. */

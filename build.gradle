@@ -28,7 +28,7 @@ minecraft {
                 if (project.hasProperty('forms')) { property 'ssbleach.forms', 'true'; if (project.findProperty('forms') == 'quick') { property 'ssbleach.quick', 'true' } }
                 if (project.hasProperty('arts')) { property 'ssbleach.arts', 'true' }
                 if (project.hasProperty('spawns')) { property 'ssbleach.spawns', 'true' }
-                if (project.hasProperty('offices')) { property 'ssbleach.offices', 'true' }
+                if (project.hasProperty('offices')) { property 'ssbleach.offices', 'true'; property 'ssbleach.office', project.property('offices') }
                 if (project.hasProperty('road')) { property 'ssbleach.road', 'true' }
                 if (project.hasProperty('squads')) { property 'ssbleach.squads', 'true' }
                 if (project.hasProperty('spells')) { property 'ssbleach.squads', 'true'; property 'ssbleach.spells', 'true' }

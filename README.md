@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.10.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.11.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -51,7 +51,7 @@ On a server, both the server and every player need the add-on.
     /ss aspect set @s ssbleach:hitsugaya
     /ss aspect set @s ssbleach:yamamoto
     /ss aspect set @s ssbleach:aizen
-    /ss aspect set @s ssbleach:lamplighter     (also gravekeeper, kite_runner, bell_ringer, thornwright, wirewalker, tidewright, weighmaster, wordless)
+    /ss aspect set @s ssbleach:lamplighter     (the Starcaller, by its old name; also gravekeeper, kite_runner, bell_ringer, thornwright, wirewalker, tidewright, weighmaster, wordless)
     /ss memory give @s ssbleach:zangetsu
     /ssbleach seireitei  (go to the Seireitei, or back)
     /ssbleach hueco      (go to Hueco Mundo, or back)

@@ -41,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class Calling implements AspectPassive {
     /** What each of the five slots asks of a soul. */
     private static final Rank[] SLOTS = {Rank.SLEEPER, Rank.AWAKENED, Rank.ASCENDED, Rank.TRANSCENDENT, Rank.SUPREME};
-    static final int LANTERN = 9, GRAVE = 10, KITE = 11, BELL = 12, SCALES = 13, PAGE = 14, STORM = 2, WIND = 3, MOON = 5, BLOOD = 6;
+    static final int GRAVE = 10, KITE = 11, BELL = 12, SCALES = 13, PAGE = 14, STAR = 15, STORM = 2, WIND = 3, MOON = 5, BLOOD = 6;
     /** Your own blade in your hand makes everything here hit harder, and so does a Bankai. */
     public static final float OWN_BLADE = 1.15f, IN_BANKAI = 1.15f;
 
@@ -214,11 +214,6 @@ public abstract class Calling implements AspectPassive {
 
     static Vec3 middle(LivingEntity e) {
         return e.getBoundingBox().getCenter();
-    }
-
-    static boolean dark(ServerPlayer sp) {
-        ServerLevel w = sp.serverLevel();
-        return w.getMaxLocalRawBrightness(sp.blockPosition().above()) < 5;
     }
 
     static boolean direct(ServerPlayer sp, DamageSource s) {
