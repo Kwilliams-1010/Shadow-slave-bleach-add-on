@@ -310,7 +310,7 @@ final class Flourish {
         float left = e.life() - age, k = out(age / 16) * Mth.clamp(left / 8, 0, 1);
         ground(pose, b, "fx/seal_plain", Fine.Mode.LIGHT, 2.3f * k, 0.06f, age * 0.03f, rgb, 0.55f * k);
         ground(pose, b, "fx/soft", Fine.Mode.LIGHT, 2.9f * k, 0.05f, 0, rgb, 0.4f * k);
-        if (who == mc.player && mc.options.getCameraType().isFirstPerson() && !SceneView.running()) {
+        if (e.tall() < 0 || who == mc.player && mc.options.getCameraType().isFirstPerson() && !SceneView.running()) {
             return;
         }
         pose.pushPose();

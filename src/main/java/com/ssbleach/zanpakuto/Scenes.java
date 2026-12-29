@@ -171,6 +171,7 @@ public final class Scenes {
     }
 
     private static final Map<String, Role> ROLES = Map.ofEntries(
+            Map.entry("vasto_lorde", new Role(Element.STONE, 27, 8, Forms.Form.VASTO_LORDE.color, 2, "")), Map.entry("hell", new Role(Element.FLAME, 31, 8, Forms.Form.HELL.color, 0, "")), Map.entry("segunda", new Role(Element.SHADOW, 32, 8, Forms.Form.SEGUNDA.color, 1, "")),
             Map.entry("ichigo", new Role(Element.SHADOW, 4, 8, 0xD02038, 3, "tensa_zangetsu")), Map.entry("byakuya", new Role(Element.BLOOD, 6, 8, 0xFFA8CC, 1, "senbonzakura_kageyoshi")),
             Map.entry("hitsugaya", new Role(Element.ICE, 1, 1, 0x9BE3FF, 2, "daiguren_hyorinmaru")), Map.entry("yamamoto", new Role(Element.FLAME, 0, 0, 0xFF7A2A, 0, "zanka_no_tachi")),
             Map.entry("aizen", new Role(Element.MOON, 8, 8, 0xC9A8FF, 3, "hogyoku_form")), Map.entry("lamplighter", new Role(Element.FLAME, 15, 8, 0xFFC76A, 0, "lane_of_a_thousand_lamps")),
@@ -183,11 +184,13 @@ public final class Scenes {
             Map.entry("bone_colossus", new Role(Element.STONE, 27, 8, 0xF0DFB8, 2, "giant_underneath")), Map.entry("night_terror", new Role(Element.SHADOW, 29, 8, 0x8088FF, 3, "one_that_doesnt_sleep")));
 
     public static java.util.Set<String> aspects() {
-        return ROLES.keySet();
+        return java.util.Set.of(CALLINGS);
     }
 
     /** In this order everywhere: what an Aspect's world is counted by, from 1. The pictures and outfits are named after them. */
     public static final String[] CALLINGS = {"ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless", "impaler", "swordstorm", "hydra", "puppeteer", "bone_colossus", "night_terror"};
+    /** Those, and then what's past a Bankai: see {@link Forms}. */
+    public static final String[] WORLDS = java.util.stream.Stream.concat(java.util.Arrays.stream(CALLINGS), java.util.Arrays.stream(Forms.Form.values()).map(Forms.Form::id)).toArray(String[]::new);
     private static final Map<String, Integer> FORMS = new java.util.HashMap<>();
     private static final java.util.Set<UUID> FILMED = new java.util.HashSet<>();
 
@@ -203,13 +206,14 @@ public final class Scenes {
     }
 
     public static int color(int world) {
-        return ROLES.get(CALLINGS[world - 1]).color;
+        return ROLES.get(WORLDS[world - 1]).color;
     }
 
     /** Whose world this player has open, from 1, or 0. While it's still gathering, nobody's. */
     public static int worn(ServerPlayer sp) {
         var id = com.shadowslavemod.api.transform.TransformationApi.current(sp);
-        int w = id == null || !id.getNamespace().equals(SsBleach.ID) || !sp.isAlive() ? 0 : calling(id.getPath());
+        Forms.Form form = Forms.on(sp);
+        int w = !sp.isAlive() ? 0 : form != null ? CALLINGS.length + 1 + form.ordinal() : id == null || !id.getNamespace().equals(SsBleach.ID) ? 0 : calling(id.getPath());
         Running s = w == 0 ? null : NOW.get(sp.getUUID());
         return s != null && s.act.shots != FINISH && !s.act.boss() && s.act.shots != RELEASE && s.t < s.length * PEAK ? 0 : w;
     }
@@ -224,19 +228,26 @@ public final class Scenes {
     public static void onAbility(com.shadowslavemod.api.event.AbilityActivateEvent.Post e) {
         ServerPlayer sp = e.player();
         int w = worn(sp);
-        if (w > 0 && FILMED.size() < 10000 && com.shadowslavemod.api.aspect.AspectRegistryApi.get(SsBleach.id(CALLINGS[w - 1])).map(a -> e.getAbility().equals(a.ability(4))).orElse(false) && FILMED.add(sp.getUUID())) {
+        if (w > 0 && w <= CALLINGS.length && FILMED.size() < 10000 && com.shadowslavemod.api.aspect.AspectRegistryApi.get(SsBleach.id(CALLINGS[w - 1])).map(a -> e.getAbility().equals(a.ability(4))).orElse(false) && FILMED.add(sp.getUUID())) {
             finish(sp, color(w), "ability." + e.getAbility().getNamespace() + "." + e.getAbility().getPath(), "");
         }
     }
 
     /** An Aspect's Bankai has begun. It goes on behind the scene. */
     public static void aspect(ServerPlayer sp, String who) {
+        Forms.shatter(sp); // one at a time
         aspect(sp, who, true);
     }
 
     private static boolean aspect(ServerPlayer sp, String who, boolean shields) {
         Role r = ROLES.get(who);
         return r != null && begin(sp, new Act(98, r.shots, r.way, r.art, r.seal, r.color, sp, "transformation.ssbleach." + r.form, "aspect.ssbleach." + who, "scene.ssbleach.says." + who, "transformation.ssbleach.bankai", 0xFFFFFF), shields, null);
+    }
+
+    /** What's past a Bankai. */
+    static boolean form(ServerPlayer sp, Forms.Form f, Runnable then) {
+        Role r = ROLES.get(f.id());
+        return begin(sp, new Act(98, r.shots, r.way, r.art, r.seal, r.color, sp, f.key(), f.key() + ".meaning", "scene.ssbleach.says." + f.id(), "form.ssbleach.tag", f.color), true, then);
     }
 
     // ---- bosses
@@ -335,7 +346,7 @@ public final class Scenes {
 
     /** Something out of somebody's world, standing by itself. @param world as {@link com.ssbleach.client.Domain} counts them: eight elements, then the Aspects */
     static void beside(ServerLevel level, Vec3 at, int world, int color, int life, double size) {
-        int art = world < 8 ? world : ROLES.get(CALLINGS[world - 8]).art, how = art == Element.STORM.ordinal() || art == 15 ? Conjured.RISE : art == 16 || art == 24 ? Conjured.DROP : Conjured.RISE;
+        int art = world < 8 ? world : ROLES.get(WORLDS[world - 8]).art, how = art == Element.STORM.ordinal() || art == 15 ? Conjured.RISE : art == 16 || art == 24 ? Conjured.DROP : Conjured.RISE;
         Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(art, how, color, art == Element.FLAME.ordinal() ? 0xFFD98A : 0xFFFFFF);
     }
 

@@ -34,7 +34,7 @@ final class ClashTest {
     private static Meridian her;
     private static float had, hadHer;
 
-    private static void own(ServerPlayer p, Element e, Rank r, float health, double x) {
+    static void own(ServerPlayer p, Element e, Rank r, float health, double x) {
         p.moveTo(sp.getX() + x, sp.getY(), sp.getZ(), 0, 0);
         PlayerSoulApi.setAspect(p, null);
         PlayerSoulApi.setRank(p, r);

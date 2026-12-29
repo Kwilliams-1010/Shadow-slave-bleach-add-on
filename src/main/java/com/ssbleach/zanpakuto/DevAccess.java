@@ -257,4 +257,19 @@ public final class DevAccess {
     public static void clashes(ServerPlayer sp, boolean yes) {
         Clash.say(sp, yes);
     }
+
+    public static void formsRest(ServerPlayer sp) {
+        for (Forms.Form f : Forms.Form.values()) {
+            Forms.tag(sp).remove("rest_" + f.id());
+        }
+        Forms.tag(sp).putLong("next", 0);
+    }
+
+    public static void giveHell(ServerPlayer sp, boolean yes) {
+        Forms.tag(sp).putBoolean("given_hell", yes);
+    }
+
+    public static void endForm(ServerPlayer sp) {
+        Forms.shatter(sp);
+    }
 }

@@ -201,6 +201,10 @@ public final class SelfTest {
             RematchTest.plan();
             return;
         }
+        if (Boolean.getBoolean("ssbleach.forms")) {
+            FormTest.plan();
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.clash")) {
             ClashTest.plan();
             return;
@@ -481,6 +485,7 @@ public final class SelfTest {
         InvasionTest.plan();
         StudyTest.plan();
         DomainTest.plan();
+        FormTest.plan();
         ClashTest.plan();
         RematchTest.plan();
         ladder();

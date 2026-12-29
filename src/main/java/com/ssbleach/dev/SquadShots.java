@@ -14,6 +14,8 @@ import com.ssbleach.squad.Squad;
 import com.ssbleach.squad.SquadProbe;
 import com.ssbleach.squad.Squads;
 import com.ssbleach.zanpakuto.Element;
+import com.ssbleach.zanpakuto.Forms;
+import com.ssbleach.zanpakuto.Forms.Form;
 import com.ssbleach.zanpakuto.Style;
 import java.util.ArrayList;
 import java.util.List;
@@ -876,6 +878,61 @@ final class SquadShots {
             server(60, sp -> com.shadowslavemod.api.transform.TransformationApi.end(sp, "test"));
             server(40, sp -> say(n + " is over", com.ssbleach.zanpakuto.Scenes.worn(sp) == 0, ""));
             client(10, mc -> say(n + ": and the sky's as it was", com.ssbleach.client.GlassProbe.sky() < 0.01f, com.ssbleach.client.GlassProbe.sky()));
+        }
+        for (Form f : Form.values()) {
+            String n = f.id();
+            if (!only.contains("forms") && !only.contains(n)) {
+                continue;
+            }
+            server(30, sp -> {
+                sp.removeAllEffects();
+                PlayerSoulApi.setAspect(sp, null);
+                PlayerSoulApi.setRank(sp, Rank.SUPREME);
+                com.ssbleach.kin.KinProbe.become(sp, f == Form.VASTO_LORDE ? com.ssbleach.kin.Kin.HOLLOW : f == Form.SEGUNDA ? com.ssbleach.kin.Kin.UNMASKED : com.ssbleach.kin.Kin.REAPER);
+                com.ssbleach.kin.KinProbe.rested(sp);
+                com.ssbleach.zanpakuto.DevAccess.formsRest(sp);
+                com.ssbleach.zanpakuto.DevAccess.giveHell(sp, f == Form.HELL);
+                sp.setHealth(sp.getMaxHealth());
+                PlayerSoulApi.setEssence(sp, 9999);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.values()[f.ordinal() + 3], Style.values()[f.ordinal()], 0));
+                husks(sp);
+                com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 0);
+            });
+            server(1, sp -> {
+                if (f == Form.SEGUNDA) {
+                    com.ssbleach.kin.Kindred.power(sp);
+                }
+                if (f == Form.VASTO_LORDE) {
+                    sp.setInvulnerable(false);
+                    sp.invulnerableTime = 0;
+                    sp.hurt(sp.damageSources().generic(), 100000);
+                    sp.setInvulnerable(true);
+                } else {
+                    Forms.press(sp);
+                }
+                say(n + " opens", Forms.on(sp) == f && com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            });
+            shot(24, "form_" + n + "_a");
+            shot(40, "form_" + n + "_b");
+            shot(9, "form_" + n + "_c");
+            shot(9, "form_" + n + "_d");
+            server(20, sp -> say(n + " has its world", com.ssbleach.zanpakuto.Scenes.worn(sp) == com.ssbleach.zanpakuto.Scenes.CALLINGS.length + 1 + f.ordinal(), ""));
+            client(1, mc -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                mc.options.hideGui = true;
+            });
+            shot(6, "form_" + n + "_front");
+            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            shot(6, "form_" + n + "_back");
+            server(1, sp -> say(n + " strikes", Forms.press(sp), ""));
+            shot(f == Form.VASTO_LORDE ? 24 : f == Form.HELL ? 22 : 11, "form_" + n + "_blow");
+            client(1, mc -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.hideGui = false;
+            });
+            shot(10, "form_" + n + "_eyes");
+            server(50, sp -> com.ssbleach.zanpakuto.DevAccess.endForm(sp));
         }
         client(10, Minecraft::stop);
     }

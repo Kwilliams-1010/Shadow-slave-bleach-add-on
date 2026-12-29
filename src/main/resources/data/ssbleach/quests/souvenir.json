@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9432,
+ "requires": [
+  "ssbleach:who_holds_it_up"
+ ],
+ "min_rank": "supreme",
+ "icon": "ssbleach:fetter_iron",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "form_hell",
+   "text": "Take the Shape of Hell"
+  }
+ ],
+ "rewards": {
+  "coins": 700,
+  "items": [
+   {
+    "item": "ssbleach:soul_candy",
+    "count": 24
+   }
+  ]
+ }
+}

@@ -104,7 +104,13 @@ public final class Moves {
         PRESSED.put(sp.getUUID(), sp.tickCount);
         if (what == KEY_SHIKAI) {
             Release.toggle(sp);
+        } else if (what == Forms.KEY) {
+            Forms.press(sp);
         } else if (what == KEY_BANKAI) {
+            if (Forms.on(sp) != null) {
+                Arts.say(sp, "form.ssbleach.one");
+                return;
+            }
             Release.call(sp);
         } else {
             use(sp, what);

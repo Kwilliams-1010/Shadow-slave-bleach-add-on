@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9030,
+ "requires": [
+  "ssbleach:what_you_become"
+ ],
+ "min_rank": "transcendent",
+ "icon": "minecraft:wither_skeleton_skull",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "form",
+   "text": "Take a form past Bankai"
+  }
+ ],
+ "rewards": {
+  "coins": 500,
+  "items": [
+   {
+    "item": "ssbleach:reishi_dust",
+    "count": 32
+   }
+  ]
+ }
+}

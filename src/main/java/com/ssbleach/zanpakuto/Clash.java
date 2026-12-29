@@ -143,7 +143,7 @@ public final class Clash {
         int w = Scenes.worn(sp);
         float own;
         if (w > 0) {
-            Rank r = com.shadowslavemod.api.aspect.AspectRegistryApi.get(SsBleach.id(Scenes.CALLINGS[w - 1])).map(a -> a.rank()).orElse(Rank.SLEEPER);
+            Rank r = w > Scenes.CALLINGS.length ? Rank.DIVINE : com.shadowslavemod.api.aspect.AspectRegistryApi.get(SsBleach.id(Scenes.CALLINGS[w - 1])).map(a -> a.rank()).orElse(Rank.SLEEPER);
             own = 1 + 0.04f * Math.max(0, r.ordinal() - Rank.SLEEPER.ordinal());
         } else {
             var held = sp.getMainHandItem();
@@ -158,6 +158,10 @@ public final class Clash {
         int w = Scenes.worn(sp);
         if (w > 0) {
             var id = TransformationApi.current(sp);
+            var form = Forms.on(sp);
+            if (form != null) {
+                return new Side(sp, power(sp), form.color, 7 + w, sp.getDisplayName(), form.title(), at);
+            }
             return new Side(sp, power(sp), Scenes.color(w), 7 + w, sp.getDisplayName(), Component.translatable("transformation.ssbleach." + id.getPath()), at);
         }
         Zanpakuto z = ZanpakutoStore.get(sp.server).of(sp.getUUID()).orElse(null);
@@ -435,6 +439,7 @@ public final class Clash {
 
     /** Whatever they had open is over, whoever it belonged to. */
     static void shatter(ServerPlayer sp) {
+        Forms.shatter(sp);
         if (Scenes.worn(sp) > 0) {
             TransformationApi.end(sp, "clash");
         }

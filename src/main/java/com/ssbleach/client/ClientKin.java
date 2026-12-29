@@ -19,6 +19,8 @@ public final class ClientKin {
     /** Held: what it means is up to MoveHud. */
     static final KeyMapping ART = new KeyMapping("key.ssbleach.art", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.ssbleach");
     static final KeyMapping ACE = new KeyMapping("key.ssbleach.ace", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_BACKSLASH, "key.categories.ssbleach");
+    /** What's past a Bankai. */
+    static final KeyMapping FORM = new KeyMapping("key.ssbleach.form", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, "key.categories.ssbleach");
     static final KeyMapping SHEET = new KeyMapping("key.ssbleach.kin_sheet", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.ssbleach");
     /** Kin, how they look now, and what their blade makes of them: element, style and three colours. */
     private static final Map<UUID, int[]> SEEN = new HashMap<>();
@@ -32,6 +34,7 @@ public final class ClientKin {
         e.register(SHEET);
         e.register(ART);
         e.register(ACE);
+        e.register(FORM);
         MoveHud.keys(e);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent t) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -55,6 +58,9 @@ public final class ClientKin {
             }
             while (KEY.consumeClick()) {
                 Net.usePower();
+            }
+            while (FORM.consumeClick()) {
+                Net.press(com.ssbleach.zanpakuto.Forms.KEY);
             }
             while (ACE.consumeClick()) {
                 Net.useAce();

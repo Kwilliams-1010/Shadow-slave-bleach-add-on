@@ -127,6 +127,7 @@ public final class SceneView {
             return;
         }
         int calling = name.startsWith("transformation.ssbleach.") ? Scenes.calling(name.substring(24)) : 0;
+        int form = name.startsWith("form.ssbleach.") ? java.util.Arrays.asList(Scenes.WORLDS).indexOf(name.substring(14)) + 1 : 0;
         String means = means(name), also = means(meaning);
         name = word(name);
         meaning = word(meaning);
@@ -151,7 +152,7 @@ public final class SceneView {
             mine = s;
             let = flashed = false;
             if (!s.boss() && shots <= Scenes.ACE) {
-                Domain.ready(calling > 0 ? 7 + calling : Math.floorMod(ClientKin.of(mc.player.getUUID())[2], 8));
+                Domain.ready(calling + form > 0 ? 7 + calling + form : Math.floorMod(ClientKin.of(mc.player.getUUID())[2], 8));
             }
             stood = mc.player.position();
             reach = 9;

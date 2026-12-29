@@ -127,6 +127,10 @@ public final class Ace {
         if (on(sp)) {
             return finish(sp);
         }
+        if (Forms.on(sp) != null) {
+            Arts.say(sp, "form.ssbleach.one");
+            return false;
+        }
         if (k == Kin.NONE) {
             Arts.say(sp, "ace.ssbleach.none");
             return false;

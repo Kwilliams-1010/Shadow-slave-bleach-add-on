@@ -2,6 +2,19 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.14.0 (2026-12-29): Past Bankai
+
+**Three forms beyond a Bankai.** Each has its own outfit, sky, ground, cutscene and great attack. Press **I** to use one, and again for the attack.
+
+- **Vasto Lorde:** for a Hollow, or a Soul Reaper with a mask, from Transcendent on. You can't call it. When a hit would kill you, it gets up instead of you, with 60% of your health, for 40 seconds. Its attack is **Ō no Hōkō (The King's Roar)**, a beam 34 blocks long.
+- **Jigoku no Sugata (The Shape of Hell):** for anyone who has beaten Omoshi at the bottom of the Plummet. Fire can't hurt you, and chains drag enemies in. Its attack is **Tsumi no Kusari (Chains of What You Did)**. It's stronger for anyone with a mask, and costs them no health.
+- **Segunda Etapa (The Second Mask):** for an Unmasked, from Transcendent on, while released. You can fly, and feathers fall like swords. Its attack is **Yoru no Yari (The Night's Spear)**.
+
+**They clash.** A form pushes against other people's Bankai, and counts as a Divine one.
+
+- A handbook chapter, Past Bankai, and two quests: Past the Last Door, and Souvenir.
+- For server owners: `/ssbleach form <which> <player>` gives somebody one on the spot.
+
 ## 2.13.1 (2026-12-29): Graphics settings for slower computers
 
 **`/bleachgraphics low`, `medium`, `high` or `auto`** sets how much of this add-on's scenery your own computer draws. Nothing about a fight changes, and nobody else sees a difference.

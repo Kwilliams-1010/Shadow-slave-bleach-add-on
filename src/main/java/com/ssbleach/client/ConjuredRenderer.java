@@ -394,8 +394,9 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             java.util.Map.entry("art_hole", new int[] {0x07060C, 0xFFA24A}), java.util.Map.entry("art_maw", new int[] {0x9A3568, 0xFF5AB4}), java.util.Map.entry("art_legs", new int[] {0x4A1A26, 0xFF4656}),
             java.util.Map.entry("art_web", new int[] {0x8E2434, 0xFF8088}), java.util.Map.entry("art_spikes", new int[] {0x8C909A, 0xFF8A60}), java.util.Map.entry("art_sword", new int[] {0xC8D4E8, 0xBFE0FF}),
             java.util.Map.entry("art_serpents", new int[] {0x3C9068, 0xE6FF7A}), java.util.Map.entry("art_puppet", new int[] {0xE4B684, 0xFF9CB0}), java.util.Map.entry("art_ribs", new int[] {0xECE1C4, 0xFFB060}),
-            java.util.Map.entry("art_bonehand", new int[] {0xECE1C4, 0xFFB060}), java.util.Map.entry("art_claw", new int[] {0x211E38, 0xB8C4FF}), java.util.Map.entry("art_eye", new int[] {0x2E2A50, 0xFFE08A}));
-    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page", "art_star", "art_guillotine", "art_boil", "art_wail", "art_hole", "art_maw", "art_legs", "art_web", "art_spikes", "art_sword", "art_serpents", "art_puppet", "art_ribs", "art_bonehand", "art_claw", "art_eye");
+            java.util.Map.entry("art_bonehand", new int[] {0xECE1C4, 0xFFB060}), java.util.Map.entry("art_claw", new int[] {0x211E38, 0xB8C4FF}), java.util.Map.entry("art_eye", new int[] {0x2E2A50, 0xFFE08A}),
+            java.util.Map.entry("art_chains", new int[] {0x5C5658, 0xFF8A3A}), java.util.Map.entry("art_plume", new int[] {0x34489A, 0xB4CCFF}));
+    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page", "art_star", "art_guillotine", "art_boil", "art_wail", "art_hole", "art_maw", "art_legs", "art_web", "art_spikes", "art_sword", "art_serpents", "art_puppet", "art_ribs", "art_bonehand", "art_claw", "art_eye", "art_chains", "art_plume");
 
     private static void mesh(String name, PoseStack pose, MultiBufferSource buffers, int light, float alpha) {
         SkinnedMesh m = SkinnedMesh.get(name);
