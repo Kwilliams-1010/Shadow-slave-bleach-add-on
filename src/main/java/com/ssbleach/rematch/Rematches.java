@@ -92,6 +92,25 @@ public final class Rematches {
         return v;
     }
 
+    /** An operator's word that they've beaten every boss this far. 0 takes it back. */
+    public static void grant(ServerPlayer sp, int level) {
+        for (int k = 0; k < RememberingGlass.ALL.size(); k++) {
+            if (level > 0) {
+                Realms.mark(sp, RememberingGlass.ALL.get(k)[0]);
+            }
+            int was = best(sp, k);
+            tag(sp).putInt("best_" + k, level);
+            for (int l : new int[] {Lessons.FIRST, Lessons.SECOND}) {
+                if (was < l && level >= l) {
+                    Lessons.learned(sp, k, l);
+                }
+            }
+        }
+        if (level > 0) {
+            glass(sp, true);
+        }
+    }
+
     /** The glass, if they haven't one. @param again even if they've had one before */
     public static void glass(ServerPlayer sp, boolean again) {
         if (tag(sp).getBoolean(GIVEN) && !again || sp.getInventory().hasAnyOf(java.util.Set.of(ModItems.REMEMBERING_GLASS.get()))) {

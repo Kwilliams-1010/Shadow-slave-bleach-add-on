@@ -2,6 +2,16 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.14.1 (2026-12-29): One command for server owners
+
+**`/bleach`** gives things to players, or takes them back. It works on one player or on everyone (`@a`), and needs operator.
+
+- `/bleach honor add|set|take <players> <amount>`. Seats go up and down with it, and it's kept for anyone who isn't in a squad yet.
+- `/bleach seat`, `squad`, `race`, `deeds`, `story`, `blade`, `mask`, `spell`, `rematch` and `form` set each of those directly.
+- `/bleach rest <players>` clears every cooldown and fills their essence.
+- `/bleach max <players>` gives everything, and `/bleach info <player>` shows where somebody stands.
+- `/bleach` alone lists them all. There's a handbook page too, For Server Owners.
+
 ## 2.14.0 (2026-12-29): Past Bankai
 
 **Three forms beyond a Bankai.** Each has its own outfit, sky, ground, cutscene and great attack. Press **I** to use one, and again for the attack.

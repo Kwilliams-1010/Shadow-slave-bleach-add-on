@@ -212,6 +212,30 @@ public final class Kindred {
         w.playSound(null, sp.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7f, 1.3f);
     }
 
+    /** An operator's word for it, whoever they were before. */
+    public static void make(ServerPlayer sp, Kin k) {
+        if (k == Kin.BEARER) {
+            tag(sp).putBoolean(FACED, true);
+        }
+        become(sp, k);
+    }
+
+    /** All three deeds, as if they'd been done. */
+    public static void allDeeds(ServerPlayer sp) {
+        Kin k = of(sp);
+        for (int n = 0; n < 3 && k != Kin.NONE; n++) {
+            did(sp, k, n, k.needs(n));
+        }
+    }
+
+    /** Nothing of theirs has to rest any longer. */
+    public static void rested(ServerPlayer sp) {
+        CompoundTag t = tag(sp);
+        t.remove("rest");
+        t.remove("form_rest");
+        t.remove("mask_rest");
+    }
+
     static void forget(ServerPlayer sp) {
         Realms.kept(sp).remove(KIN);
         refresh(sp);

@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.14.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.14.1, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -76,6 +76,23 @@ On a server, both the server and every player need the add-on.
     /ssbleach spells learn <spell|all>    (know a spell)
     /ssbleach mask level <player> <1-7>    (how used to their mask they are)
     /ssbleach squad honor <player> <amount>
+
+    /bleach              (lists everything below; <players> can be @a)
+    /bleach honor add|set|take <players> <amount>
+    /bleach seat <players> <member|tenth|fifth|third|lieutenant|captain>
+    /bleach squad <players> <squad|none>
+    /bleach race <players> <race>
+    /bleach deeds <players>
+    /bleach story <players> <0-7>
+    /bleach blade <players> <tier 1-8> [level 1-5]
+    /bleach mask <players> <1-7>
+    /bleach spell learn|master <players> <spell|all>
+    /bleach rematch <players> <0-5>
+    /bleach form give|take <players> <form>
+    /bleach rest <players>    (no cooldowns, full essence)
+    /bleach max <players>     (everything)
+    /bleach info <player>
+
     /ssbleach invasion start [flood|wings|hunt|march] [1-4]
     /ssbleach invasion stop
     /ssbleach rematch open    (every boss and level in the glass)

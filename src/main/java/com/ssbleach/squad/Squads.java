@@ -81,7 +81,7 @@ public final class Squads {
         return sp.server.overworld().getGameTime();
     }
 
-    static Component seatName(int seat) {
+    public static Component seatName(int seat) {
         return Component.translatable(K + "seat." + seat);
     }
 
@@ -212,6 +212,67 @@ public final class Squads {
                 }
             }
         }
+        refresh(sp);
+        sp.refreshDisplayName();
+        sp.refreshTabListName();
+    }
+
+    // ---- by an operator's word
+
+    /** Exactly this much, and the seat that goes with it: up with everything a seat brings, or quietly down. Captain stays an exam away, unless they are one. */
+    public static void setHonour(ServerPlayer sp, int to) {
+        to = Math.max(0, to);
+        if (of(sp) != null && to > honour(sp)) {
+            honour(sp, to - honour(sp));
+            return;
+        }
+        tag(sp).putInt("honour", to);
+        if (of(sp) != null) {
+            int s = seat(sp);
+            while (s > 0 && to < SEATS[s]) {
+                s--;
+            }
+            sit(sp, s);
+        }
+    }
+
+    /** @return false if they aren't in a squad */
+    public static boolean setSeat(ServerPlayer sp, int to) {
+        if (of(sp) == null) {
+            return false;
+        }
+        if (to < seat(sp)) {
+            sit(sp, to);
+            tag(sp).putInt("honour", SEATS[to]);
+        } else {
+            tag(sp).putInt("honour", Math.max(honour(sp), SEATS[to]));
+            while (seat(sp) < to) {
+                rise(sp);
+            }
+        }
+        return true;
+    }
+
+    /** @param q null to take them out. Their honour stays as it is, and so does a captain's coat on their back. */
+    public static void enlist(ServerPlayer sp, Squad q) {
+        if (q == of(sp)) {
+            return;
+        }
+        int had = honour(sp), seat = seat(sp);
+        if (of(sp) != null) {
+            leave(sp);
+            tag(sp).putInt("honour", had);
+        }
+        if (q != null) {
+            join(sp, q);
+            if (seat == CAPTAIN) {
+                sit(sp, CAPTAIN);
+            }
+        }
+    }
+
+    private static void sit(ServerPlayer sp, int seat) {
+        tag(sp).putInt("seat", seat);
         refresh(sp);
         sp.refreshDisplayName();
         sp.refreshTabListName();

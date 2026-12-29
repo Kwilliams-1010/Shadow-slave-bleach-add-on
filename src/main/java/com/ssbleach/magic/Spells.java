@@ -100,6 +100,34 @@ public final class Spells {
         sync(sp);
     }
 
+    /** @param times how often they've said it already: enough of them, and it's by heart. Null for all of them. @return how many there were */
+    public static int teach(ServerPlayer sp, Spell which, boolean heart) {
+        int n = 0;
+        for (Spell s : Spell.values()) {
+            if (which == null || s == which) {
+                n++;
+                if (!knows(sp, s)) {
+                    learn(sp, s);
+                }
+                if (heart) {
+                    tag(sp).putInt("casts_" + s.id(), Math.max(casts(sp, s), Spell.CASTS[Spell.CASTS.length - 1]));
+                }
+            }
+        }
+        if (heart) {
+            Realms.mark(sp, "by_heart");
+        }
+        sync(sp);
+        return n;
+    }
+
+    public static void rested(ServerPlayer sp) {
+        for (Spell s : Spell.values()) {
+            tag(sp).remove("rest_" + s.id());
+        }
+        sync(sp);
+    }
+
     /** Tells the player's own game what they know, how well, and how long each still rests. */
     static void sync(ServerPlayer sp) {
         int n = Spell.values().length;

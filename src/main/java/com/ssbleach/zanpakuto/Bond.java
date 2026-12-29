@@ -179,6 +179,31 @@ public final class Bond {
         }
     }
 
+    /** As if it had been fed and reforged this far, wherever its owner is in the story. @return false if they have no blade in their soul */
+    public static boolean grow(ServerPlayer sp, int tier, int level) {
+        settle(sp);
+        SoulData d = soul(sp);
+        MemoryEntry e = d == null ? null : d.ownedMemory(ID);
+        if (e == null) {
+            return false;
+        }
+        com.shadowslavemod.api.soul.PlayerSoulApi.addonData(sp, SsBleach.ID).putInt(HAD, tier);
+        e.tier = tier;
+        e.level = level;
+        e.xp = 0;
+        Memories.refreshSummoned(sp, e);
+        bless(sp);
+        com.shadowslavemod.soul.SoulDataHelper.refresh(sp);
+        return true;
+    }
+
+    /** Tier times ten and its level, or 0. */
+    public static int stands(ServerPlayer sp) {
+        SoulData d = soul(sp);
+        MemoryEntry e = d == null ? null : d.ownedMemory(ID);
+        return e == null ? 0 : e.tier * 10 + e.level;
+    }
+
     /** @return true if it came */
     static boolean call(ServerPlayer sp) {
         SoulData d = soul(sp);

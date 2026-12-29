@@ -145,9 +145,9 @@ public final class Forms {
 
     /** Whether it's theirs at all. */
     public static boolean has(ServerPlayer sp, Form f) {
-        return switch (f) {
+        return tag(sp).getBoolean("given_" + f.id()) || switch (f) {
             case VASTO_LORDE -> masked(sp) && Power.steps(sp) >= STEPS;
-            case HELL -> Realms.done(sp, "omoshi") || tag(sp).getBoolean("given_hell");
+            case HELL -> Realms.done(sp, "omoshi");
             case SEGUNDA -> Kindred.of(sp) == Kin.UNMASKED && Power.steps(sp) >= STEPS;
         };
     }
@@ -159,6 +159,18 @@ public final class Forms {
     /** A little more of everything, for somebody Hell knows by their mask. */
     static boolean deep(ServerPlayer sp) {
         return masked(sp);
+    }
+
+    /** An operator's word that it's theirs, whatever they are. Taking it back leaves whatever they've earned. */
+    public static void give(ServerPlayer sp, Form f, boolean yes) {
+        tag(sp).putBoolean("given_" + f.id(), yes);
+    }
+
+    public static void rested(ServerPlayer sp) {
+        for (Form f : Form.values()) {
+            tag(sp).remove("rest_" + f.id());
+        }
+        tag(sp).remove(NEXT);
     }
 
     // ---- the key
@@ -196,7 +208,7 @@ public final class Forms {
             sp.displayClientMessage(Component.translatable("form.ssbleach.pick", pick.title()), true);
             return true;
         }
-        if (pick == Form.SEGUNDA && !Kindred.released(sp)) {
+        if (pick == Form.SEGUNDA && Kindred.of(sp) == Kin.UNMASKED && !Kindred.released(sp)) {
             Arts.say(sp, "form.ssbleach.segunda.first");
             return false;
         }

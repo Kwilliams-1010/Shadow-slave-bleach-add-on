@@ -226,7 +226,7 @@ public final class Mastery {
         }))))));
     }
 
-    static void set(ServerPlayer sp, int level) {
+    public static void set(ServerPlayer sp, int level) {
         Kindred.tag(sp).putInt(KEY, WORN[level - 1]);
         if (level == LAST) {
             Realms.mark(sp, "mask_forever");

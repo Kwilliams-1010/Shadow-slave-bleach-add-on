@@ -214,6 +214,29 @@
      ]
     },
     {
+     "title": "For Server Owners",
+     "lines": [
+      "**/bleach** gives things to players, or takes them back. You have to be an operator. **@a** means everyone.",
+      "",
+      "- **/bleach honor add|set|take <players> <amount>**",
+      "- **/bleach seat <players> member|tenth|fifth|third|lieutenant|captain**",
+      "- **/bleach squad <players> gate|lantern|road|whetstone|ledger|fire|none**",
+      "- **/bleach race <players> <race>**",
+      "- **/bleach deeds <players>** (finishes their race's three deeds)",
+      "- **/bleach story <players> <0-7>** (chapters finished)",
+      "- **/bleach blade <players> <tier 1-8> [level 1-5]**",
+      "- **/bleach mask <players> <1-7>**",
+      "- **/bleach spell learn|master <players> <spell|all>**",
+      "- **/bleach rematch <players> <0-5>** (every boss beaten at that level)",
+      "- **/bleach form give|take <players> vasto_lorde|hell|segunda**",
+      "- **/bleach rest <players>** (no cooldowns, full essence)",
+      "- **/bleach max <players>** (all of the above)",
+      "- **/bleach info <player>** (where they stand)",
+      "",
+      "Type **/bleach** on its own to see this list in chat."
+     ]
+    },
+    {
      "title": "Scenes",
      "lines": [
       "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.",

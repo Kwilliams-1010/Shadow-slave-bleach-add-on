@@ -201,6 +201,10 @@ public final class SelfTest {
             RematchTest.plan();
             return;
         }
+        if (Boolean.getBoolean("ssbleach.admin")) {
+            AdminTest.plan();
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.forms")) {
             FormTest.plan();
             return;

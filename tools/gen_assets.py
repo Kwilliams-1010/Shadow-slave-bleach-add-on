@@ -117,9 +117,10 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, drops
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, admin, drops
 L.update(clash.TEXT)
 L.update(forms.TEXT)
+L.update(admin.TEXT)
 L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT); L.update(study.TEXT); L.update(rematch.TEXT); L.update({"domain.ssbleach.on": "The sky and the ground change around people in Bankai again.", "domain.ssbleach.off": "The sky and the ground stay as they are, whoever is in Bankai. (/bankaiworld on)"})
 import sfx; L.update(sfx.TEXT)                                                   # the sounds themselves: tools/sfx.py and tools/music.py, run by hand
 L.update(ace.TEXT); L.update(moves.TEXT)
@@ -140,6 +141,7 @@ dump("guide/en_us.json", {"chapters": [
   study.ENTRY,
   clash.ENTRY,
   clash.SMOOTH,
+  admin.ENTRY,
   entry("Scenes", "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.", "", "- your blade's **naming**, and the first time you release it", "- every **Bankai**: your blade's, and that of every Aspect", "- the first time you meet each of the six **bosses**", "", "- **Sneak** or **jump:** skip it", "- **/ssbleach scenes off**, **on** or **rare:** never, always, or only for rare blades and everything that isn't a blade's Bankai", "- **/ssbleach scenes again:** see first releases and bosses once more", "- **/ssbleach scenes play:** watch yours. It gives no Bankai, and anything that hits you ends it"),
   *moves.BOOK,
   entry("Arts by Element", "Move 2 in Shikai, what every 4th hit does, and move 5 in Bankai.", "", *[f"- **{k.capitalize()}:** **{n}**, {d}. 4th hit: {four}. Last act: **{ln}**, {ld}." for k, (n, d, four, ln, ld) in ARTS.items()]),

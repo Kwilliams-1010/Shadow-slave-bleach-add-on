@@ -36,7 +36,7 @@ public enum Squad {
         return Component.translatable(key()).withStyle(s -> s.withColor(color));
     }
 
-    static Squad named(String s) {
+    public static Squad named(String s) {
         for (Squad q : values()) {
             if (q.id().equals(s)) {
                 return q;
