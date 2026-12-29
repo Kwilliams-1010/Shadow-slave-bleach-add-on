@@ -114,6 +114,7 @@ public final class SelfTest {
     static void check(String what, boolean ok, Object detail) {
         failed += ok ? 0 : 1;
         LINES.add((ok ? "PASS " : "FAIL ") + what + " - " + detail);
+        SsBleach.LOG.info("[live] {}", LINES.get(LINES.size() - 1)); // or a run that's cut short says nothing at all
     }
 
     static void step(int waitAfter, Runnable r) {
