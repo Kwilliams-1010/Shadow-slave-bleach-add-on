@@ -84,6 +84,10 @@ public final class ScreenShots {
             SceneShots.tick(mc, ++world);
             return;
         }
+        if (Boolean.getBoolean("ssbleach.gallery") && Boolean.getBoolean("ssbleach.fixes")) {
+            FixShots.tick(mc, ++world);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.gallery") && Boolean.getBoolean("ssbleach.sizes")) {
             SizeShots.tick(mc, ++world);
             return;

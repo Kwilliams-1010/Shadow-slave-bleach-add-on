@@ -91,12 +91,13 @@ def person(robe, under, belt, skin, hair, style, iris=(70, 60, 60), wide=1.0, le
         f.light(head, minus(minus(ball((0, 26.1, -1.5), (2.15, 1.7, 1.75)), ball((0, 26.75, -3.4), (0.75, 0.2, 1.0))), above(27.1))); f.light(head, cone((0, 25.6, -2.4), 1.15, (0, 22.6, -2.9), 0.12))
         for m in (1, -1): f.light(head, cone((0.2 * m, 27.0, -3.0), 0.28, (1.6 * m, 26.5, -2.5), 0.12))
     hx = 4.1 * w + 1.65
+    before = len(f.hard)
     if prop == "sword":
         f.horn(root, cone((-3.7 * w, 15.8, -3.4), 0.42, (-4.4 * w, 11.2, 9.6), 0.36)); f.horn(root, cone((-3.4 * w, 17.3, -7.4), 0.38, (-3.65 * w, 15.95, -3.7), 0.4)); f.horn(root, both(ball((-3.66 * w, 16.0, -3.75), (1.05, 1.05, 0.95)), lambda p: np.abs((p - A(-3.66 * w, 16.0, -3.75)) @ unit(A(-0.05, -0.33, 0.94))) - 0.16))
     if prop == "hammer": f.horn("right_hand", cone((hx, 11.1, 3.2), 0.36, (hx, 11.1, -6.6), 0.36)); f.horn("right_hand", lambda p: np.max(np.abs((p - A(hx, 11.1, -6.4)) / A(1, 1, 1)) - A(1.15, 2.1, 1.15), axis=1) - 0.25)
     if prop == "book": f.horn("left_hand", lambda p: np.max(np.abs(p - A(-hx + 0.5, 11.2, -2.0)) - A(0.62, 2.6, 2.0), axis=1) - 0.12)
     if prop == "spear": f.horn("right_hand", cone((hx, 0.3, -1.1), 0.34, (hx, 37, -1.1), 0.3)); f.horn("right_hand", flat(cone((hx, 37, -1.1), 0.75, (hx, 43, -1.1), 0.05), 1.0)); f.horn("right_hand", ball((hx, 36.8, -1.1), (0.75, 0.45, 0.75)))
-    if prop == "hat": pass
+    f.carried = f.hard[before:]                                                             # sculpted by itself: see held.py
     if style == "hat": f.horn(head, lambda p: np.maximum(np.abs((p[:, 1] - 33.4) * 0.86 + np.hypot(p[:, 0], p[:, 2] - 0.2) * 0.5) - 0.24, np.hypot(p[:, 0], p[:, 2] - 0.2) - 6.7))
     glasses = style == "bun" and old
     if glasses:

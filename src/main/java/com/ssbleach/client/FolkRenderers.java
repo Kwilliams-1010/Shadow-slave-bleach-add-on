@@ -121,6 +121,7 @@ final class FolkRenderers {
         Folk(EntityRendererProvider.Context c) {
             super(c, new Body<>(), 0.4f);
             addLayer(new HollowRenderers.Skin<>(this, e -> RenderType.entityCutoutNoCull(getTextureLocation(e))));
+            addLayer(new HollowRenderers.Held<>(this, e -> e.role().body));
             for (Role r : Role.values()) {
                 skins.put(r, SsBleach.id("textures/entity/" + r.body + ".png"));
             }

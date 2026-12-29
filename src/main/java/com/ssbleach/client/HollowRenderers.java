@@ -90,6 +90,26 @@ final class HollowRenderers {
         }
     }
 
+    /** What it carries: a thing of its own, and not part of the arm. */
+    static final class Held<T extends LivingEntity, M extends EntityModel<T> & Drawn> extends RenderLayer<T, M> {
+        private final java.util.function.Function<T, String> what;
+
+        Held(RenderLayerParent<T, M> parent, java.util.function.Function<T, String> what) {
+            super(parent);
+            this.what = what;
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float a, float b, float c, float d, float f, float g) {
+            String name = "held_" + what.apply(e);
+            SkinnedMesh m = getParentModel().mesh(), held = e.isInvisible() ? null : SkinnedMesh.get(name);
+            if (m != null && held != null) {
+                held.bendLike(m);
+                held.draw(pose, buffers, Fine.skin(SsBleach.id("textures/entity/" + name + ".png")), light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0), 1, 1, 1, 1);
+            }
+        }
+    }
+
     /** Eyes and the lure shine in the dark. */
     static final class Glow<T extends Hollow> extends RenderLayer<T, Body<T>> {
         private final RenderType type;
@@ -117,6 +137,7 @@ final class HollowRenderers {
             super(c, body, shadow);
             texture = SsBleach.id("textures/entity/" + body.name + ".png");
             addLayer(new Skin<>(this, e -> Fine.skin(texture)));
+            addLayer(new Held<>(this, e -> body.name));
             addLayer(new Glow<>(this, body.name));
         }
 

@@ -40,7 +40,7 @@ minecraft {
                 if (project.hasProperty('masks')) { property 'ssbleach.squads', 'true'; property 'ssbleach.masks', 'true' }
                 if (project.hasProperty('sounds')) { property 'ssbleach.sounds', 'true' }
                 if (project.hasProperty('kinds')) { property 'ssbleach.kinds', 'true'; property 'ssbleach.part', project.property('kinds').toString() }
-                if (project.hasProperty('gallery')) { property 'ssbleach.gallery', 'true'; if (project.findProperty('gallery') == 'sizes') { property 'ssbleach.sizes', 'true' } }
+                if (project.hasProperty('gallery')) { property 'ssbleach.gallery', 'true'; if (project.findProperty('gallery') == 'sizes') { property 'ssbleach.sizes', 'true' }; if (project.findProperty('gallery') == 'fixes') { property 'ssbleach.fixes', 'true' } }
                 if (project.hasProperty('scenes')) { property 'ssbleach.scenes', 'true' }
                 if (project.hasProperty('within')) { property 'ssbleach.within', 'true' }
                 if (project.hasProperty('races')) { property 'ssbleach.races', 'true' }

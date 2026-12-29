@@ -139,6 +139,14 @@ final class SkinnedMesh {
         }
     }
 
+    /** Bends like another one with the same bones: a hand, and what's in it. */
+    void bendLike(SkinnedMesh o) {
+        bent = false;
+        for (int i = 0; i < bones.length && i < o.bones.length; i++) {
+            bones[i].at.set(o.bones[i].at);
+        }
+    }
+
     /**
      * Draws it, with the card doing the work if it can.
      *
