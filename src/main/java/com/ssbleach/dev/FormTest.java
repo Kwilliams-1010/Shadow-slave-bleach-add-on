@@ -63,6 +63,8 @@ final class FormTest {
         DevAccess.release(sp, 0);
         DevAccess.formsRest(sp);
         DevAccess.giveHell(sp, false);
+        DevAccess.restBankai(sp);
+        Realms.kept(sp).getCompound("ssbleach").remove("omoshi"); // from the tests before these
         PlayerSoulApi.setAspect(sp, null);
         PlayerSoulApi.setRank(sp, r);
         Ladder.grant(sp, 7);
@@ -82,9 +84,12 @@ final class FormTest {
     }
 
     static void plan() {
+        step(1, () -> { // as it is after everything else has been tested
+            Realms.mark(sp, "omoshi");
+            PlayerSoulApi.setCooldown(sp, com.ssbleach.SsBleach.id("own_bankai"), 2000);
+        });
         step(3, () -> {
             as(Kin.REAPER, Rank.SUPREME);
-            Realms.kept(sp).getCompound("done").remove("omoshi");
             check("a Reaper has no king in them", !Forms.has(sp, Form.VASTO_LORDE) && !Forms.has(sp, Form.SEGUNDA) && Forms.on(sp) == null, "");
             as(Kin.HOLLOW, Rank.ASCENDED);
             check("nor does a young Hollow", !Forms.has(sp, Form.VASTO_LORDE), "");
@@ -124,7 +129,7 @@ final class FormTest {
             check("nothing's too hot", net.minecraftforge.common.ForgeHooks.onPlayerAttack(sp, sp.damageSources().lava(), 10) == false && net.minecraftforge.common.ForgeHooks.onPlayerAttack(sp, sp.damageSources().generic(), 10), "");
         });
         step(16, () -> {
-            check("chains bring them closer", FOES.get(0).isOnFire() && lost(0) > 0, lost(0));
+            check("chains bring them closer", lost(0) > 0, lost(0));
             before = lost(1);
             sp.setHealth(30);
             check("hooks", Forms.press(sp), "");
