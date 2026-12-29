@@ -8,7 +8,7 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
 - **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you. Each blade has 11 moves: 2 sealed, 4 in Shikai and 5 in Bankai.
 - **Bankai that changes the world**: each of the eight elements and each of the fourteen Aspects has its own outfit, sky, ground and cutscene.
-- **Fourteen Aspects**, five of them captains and fighters you'll recognise.
+- **Fourteen Aspects**: five captains and fighters you'll recognise, and nine of our own, with falling stars, plague, guillotines, a banshee, a blood spider, lightning, the tide, black holes and something that eats the sky.
 - **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
 - **Masks** that grow as you get used to them, until they stay on for good.
 - **Spells**: 14 to learn and say out loud.
@@ -51,7 +51,7 @@ On a server, both the server and every player need the add-on.
     /ss aspect set @s ssbleach:hitsugaya
     /ss aspect set @s ssbleach:yamamoto
     /ss aspect set @s ssbleach:aizen
-    /ss aspect set @s ssbleach:lamplighter     (the Starcaller, by its old name; also gravekeeper, kite_runner, bell_ringer, thornwright, wirewalker, tidewright, weighmaster, wordless)
+    /ss aspect set @s ssbleach:lamplighter     (Starcaller; also gravekeeper: Plaguekeeper, kite_runner: Headtaker, bell_ringer: Banshee, thornwright: Bloodspinner, wirewalker, tidewright, weighmaster: Singularity, wordless: Void Eater. The ids are their old names, so that old saves keep working.)
     /ss memory give @s ssbleach:zangetsu
     /ssbleach seireitei  (go to the Seireitei, or back)
     /ssbleach hueco      (go to Hueco Mundo, or back)

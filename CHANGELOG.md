@@ -2,17 +2,19 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
-## 2.11.0 (2026-12-29): The Starcaller
+## 2.11.0 (2026-12-29): Seven deadlier Aspects
 
-- **The Lamplighter is the Starcaller now.** No more lamps: they know every star by name, and it comes down when they say it.
-  - **Yobiboshi** (Call One Down): a star falls where you look, hits as it lands and lies there burning.
-  - **Hoshioi** (Chase the Star): takes you to one of your fallen stars.
-  - **Hoshi no Nukumori** (A Star's Warmth): a small star lands beside you, heals you and your friends, and slows enemies.
-  - **Moeru O** (Burning Tail): a star skims the ground in front of you and leaves it alight.
-  - **Ryūseiu** (Meteor Shower): four rings of stars, and then the biggest one.
-- **Its Bankai is Hoshifuru Yoru** (Night of Falling Stars): meteors that really cross the sky, a plain full of glowing craters, a new outfit, and a star landing on somebody every two seconds.
-- **Its Flaw is No Sky Above:** 15% less damage with a roof over your head. It was 25% less in the dark.
-- If you were a Lamplighter, you're a Starcaller. You don't have to do anything.
+Seven Aspects are gone, and something worse has moved in. Each has five new-looking abilities, a new outfit, a new Bankai world, new names and a new icon.
+
+- **Lamplighter → Starcaller:** calls stars down on people. Bankai **Hoshifuru Yoru** (Night of Falling Stars), with meteors that really cross the sky.
+- **Gravekeeper → Plaguekeeper:** boils, flies and black breath. Everything it does makes people sick, and they go on being hurt for 4 seconds. Bankai **Ikinokori Nashi** (No Survivors).
+- **Kite Runner → Headtaker:** guillotine blades that drop out of nowhere, and 20% more damage to anyone with less than a fifth of their health. Bankai **Hyakujin Zuri** (A Hundred Hanging Blades).
+- **Bell Ringer → Banshee:** faces that scream. Bankai **Yamanu Zekkyō** (The Scream That Never Stopped).
+- **Thornwright → Bloodspinner:** a blood spider, with eight legs out of your back. Bankai **Chi no Su** (Nest of Blood).
+- **Weighmaster → Singularity:** black holes. Two of its abilities drag people in now before they hit. Bankai **Jishō no Chihei** (Event Horizon).
+- **Wordless → Void Eater:** mouths full of teeth that open under people. Bankai **Sora o Kuu Mono** (It Eats the Sky).
+- **If you had one of the old ones, you have the new one.** You don't have to do anything.
+- The Starcaller's Flaw is new: 15% less damage with a roof over your head. (The Lamplighter's was 25% less in the dark.) The other six keep the Flaw they had, under new names.
 
 ## 2.10.0 (2026-12-28): Fourteen more skies
 

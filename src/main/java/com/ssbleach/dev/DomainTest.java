@@ -134,6 +134,9 @@ final class DomainTest {
             float under = star.onDealDamage(sp, on, sp.damageSources().playerAttack(sp), 100);
             sp.serverLevel().setBlockAndUpdate(over, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             check("a roof costs them 15%", open == 100 && under == 85, open + " " + under);
+            for (String old : new String[] {"gravekeeper", "kite_runner", "bell_ringer", "thornwright", "weighmaster", "wordless"}) {
+                check("and whoever was a " + old, PlayerSoulApi.setAspect(sp, com.ssbleach.SsBleach.id(old)) && com.ssbleach.SsBleach.id(old).equals(PlayerSoulApi.aspect(sp)), PlayerSoulApi.aspect(sp));
+            }
             PlayerSoulApi.setAspect(sp, null);
         });
         step(1, () -> {

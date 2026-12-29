@@ -156,6 +156,19 @@ final class Flourish {
                     impact(pose, b, (age - land) / 11, s * 1.2f, rgb, core, 1);
                 }
             }
+            case Conjured.DROP -> {
+                float t = age / Conjured.DROPS;
+                if (t < 1) {
+                    pose.pushPose();
+                    pose.translate(0, (1 - t) * HIGH * 0.6f + s, 0);
+                    burning(pose, b, s * 0.55f, 4 + s * 3, rgb);
+                    pose.popPose();
+                } else {
+                    jolt(e, age, Conjured.DROPS, s * 0.7f);
+                    broken(pose, b, age - Conjured.DROPS, left, s * 0.8f, rgb, turn);
+                    impact(pose, b, (age - Conjured.DROPS) / 8, s * 0.8f, rgb, core, heft);
+                }
+            }
             case Conjured.LAND -> {
                 float land = Conjured.LANDS, t = age / land;
                 if (t < 1) {
@@ -194,7 +207,7 @@ final class Flourish {
         }
         if (age < 1.5f && !e.sparked) {
             e.sparked = true;
-            sparks(e.level(), e.position(), s, which, rgb, how == Conjured.FALL || how == Conjured.FLAT || how == Conjured.LAND ? 5 : 12 + (int) (s * 8));
+            sparks(e.level(), e.position(), s, which, rgb, how == Conjured.FALL || how == Conjured.FLAT || how == Conjured.LAND || how == Conjured.DROP ? 5 : 12 + (int) (s * 8));
         }
     }
 

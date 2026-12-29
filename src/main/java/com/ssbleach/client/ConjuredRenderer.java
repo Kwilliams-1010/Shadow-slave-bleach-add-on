@@ -322,8 +322,8 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         if (m == null) {
             return;
         }
-        boolean star = name.equals("art_star"); // burnt black, with its own light only in the cracks
-        int how = (int) e.tilt(), rgb = star ? 0x6E5B60 : e.edge(), core = star ? 0xFFC470 : e.core();
+        int[] own = OWN.get(name);
+        int how = (int) e.tilt(), rgb = own == null ? e.edge() : own[0], core = own == null ? e.core() : own[1];
         float s = e.size(), k = presence(e, age, how == Conjured.STRIKE ? 1.5f : 6), alpha = 1;
         pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, e.yRotO, e.getYRot())));
         if (e.edge() != 0xFFFFFFFF) {
@@ -340,6 +340,11 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                 pose.translate(up * Flourish.OVER, up * Flourish.HIGH, 0);
                 pose.mulPose(Axis.ZP.rotationDegrees(up * 200));
                 s *= Mth.clamp(age / 2, 0, 1) * Mth.clamp((e.life() - age) / 8, 0, 1);
+            }
+            case Conjured.DROP -> { // straight down, and it stays where it stuck
+                float up = Math.max(0, 1 - age / Conjured.DROPS);
+                pose.translate(0, up * Flourish.HIGH * 0.6f - 0.12f * s, 0);
+                s *= Mth.clamp((e.life() - age) / 6, 0, 1);
             }
             case Conjured.FLAT -> {
                 s *= k;
@@ -361,15 +366,18 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.5f, 0);
         boolean bright = name.equals("art_storm") || name.equals("art_flame") || name.equals("art_moon") || name.equals("art_wind");
-        RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") ? Fine.sheer(SsBleach.id("textures/entity/" + name + ".png")) : Fine.skin(SsBleach.id("textures/entity/" + name + ".png"));
-        m.draw(pose, buffers.getBuffer(skin), bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") ? 0.72f : alpha);
+        RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") || name.equals("art_wail") ? Fine.sheer(SsBleach.id("textures/entity/" + name + ".png")) : Fine.skin(SsBleach.id("textures/entity/" + name + ".png"));
+        m.draw(pose, buffers.getBuffer(skin), bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") || name.equals("art_wail") ? 0.72f : alpha);
         if (LIT_ARTS.contains(name)) {
             m.draw(pose, buffers.getBuffer(Fine.lit(SsBleach.id("textures/entity/" + name + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (core >> 16 & 255) / 255f, (core >> 8 & 255) / 255f, (core & 255) / 255f, 1);
         }
         pose.popPose();
     }
 
-    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page", "art_star");
+    /** Things that are their own colour, whoever they belong to: what they're made of, and the light in them. */
+    private static final java.util.Map<String, int[]> OWN = java.util.Map.of("art_star", new int[] {0x6E5B60, 0xFFC470}, "art_guillotine", new int[] {0xAEB6C2, 0xFF5A56}, "art_boil", new int[] {0x69723A, 0xD2FF5A}, "art_hole", new int[] {0x07060C, 0xFFA24A},
+            "art_maw", new int[] {0x9A3568, 0xFF5AB4}, "art_legs", new int[] {0x4A1A26, 0xFF4656}, "art_web", new int[] {0x8E2434, 0xFF8088});
+    private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page", "art_star", "art_guillotine", "art_boil", "art_wail", "art_hole", "art_maw", "art_legs", "art_web");
 
     private static void mesh(String name, PoseStack pose, MultiBufferSource buffers, int light, float alpha) {
         SkinnedMesh m = SkinnedMesh.get(name);

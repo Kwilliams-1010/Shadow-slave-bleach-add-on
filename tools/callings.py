@@ -17,21 +17,21 @@ LOOKS.update({
  "yamamoto": (((74, 72, 74), (206, 202, 198)), ((26, 22, 22), (92, 82, 78)), ((40, 38, 42), (150, 146, 150)), ((120, 26, 6), (255, 130, 40))),
  "aizen": (((96, 90, 128), (238, 234, 255)), ((58, 34, 104), (168, 128, 236)), ((140, 140, 158), (255, 255, 255)), ((28, 20, 56), (92, 70, 160))),
  "lamplighter": (((16, 16, 46), (88, 92, 172)), ((34, 28, 32), (126, 106, 104)), ((120, 88, 44), (255, 240, 196)), ((120, 34, 10), (255, 150, 62))),
- "gravekeeper": (((40, 52, 42), (130, 146, 118)), ((92, 94, 90), (202, 204, 192)), ((70, 62, 44), (186, 172, 126)), ((26, 28, 24), (78, 80, 66))),
- "kite_runner": (((206, 70, 74), (255, 172, 156)), ((226, 204, 164), (255, 250, 226)), ((60, 90, 120), (166, 208, 226)), ((130, 34, 54), (222, 100, 104))),
- "bell_ringer": (((104, 66, 26), (240, 192, 110)), ((42, 26, 60), (128, 96, 160)), ((56, 104, 90), (156, 214, 184)), ((30, 16, 30), (96, 60, 86))),
- "thornwright": (((54, 38, 26), (150, 116, 80)), ((26, 70, 34), (124, 184, 86)), ((120, 14, 40), (244, 84, 112)), ((20, 34, 18), (70, 100, 48))),
+ "gravekeeper": (((22, 26, 22), (86, 98, 78)), ((40, 34, 26), (124, 112, 84)), ((128, 120, 92), (246, 238, 206)), ((64, 76, 20), (176, 196, 74))),
+ "kite_runner": (((14, 14, 18), (72, 72, 84)), ((84, 8, 16), (206, 40, 48)), ((104, 112, 124), (244, 250, 255)), ((40, 6, 10), (120, 22, 28))),
+ "bell_ringer": (((150, 166, 170), (250, 255, 255)), ((62, 84, 100), (160, 196, 208)), ((176, 174, 166), (255, 254, 248)), ((28, 44, 62), (92, 134, 154))),
+ "thornwright": (((20, 12, 20), (92, 56, 84)), ((96, 8, 26), (222, 40, 66)), ((18, 14, 20), (108, 90, 108)), ((60, 6, 18), (160, 28, 48))),
  "wirewalker": (((34, 38, 46), (112, 122, 138)), ((150, 126, 10), (255, 238, 90)), ((108, 122, 130), (240, 250, 252)), ((20, 22, 28), (70, 76, 90))),
  "tidewright": (((16, 56, 92), (92, 166, 206)), ((188, 206, 214), (255, 255, 255)), ((150, 122, 104), (255, 232, 206)), ((10, 30, 58), (48, 98, 142))),
- "weighmaster": (((24, 22, 30), (92, 88, 106)), ((196, 190, 178), (255, 253, 246)), ((136, 98, 28), (255, 226, 134)), ((84, 16, 26), (178, 52, 60))),
- "wordless": (((208, 206, 198), (255, 255, 252)), ((14, 14, 18), (66, 66, 76)), ((150, 148, 142), (236, 234, 228)), ((172, 168, 160), (240, 236, 228)))})
+ "weighmaster": (((14, 12, 30), (74, 66, 124)), ((10, 10, 16), (70, 72, 92)), ((112, 84, 60), (255, 226, 178)), ((58, 26, 100), (156, 96, 232))),
+ "wordless": (((22, 10, 28), (94, 52, 108)), ((84, 16, 58), (204, 70, 140)), ((170, 158, 146), (255, 250, 236)), ((96, 10, 60), (224, 52, 134)))})
 lines = lambda s, w, o=2, k=(1, 1, 1): (lambda p, q: 1 - smooth(0.0, w, np.abs(noise3(p * A(*k), s, q + 5, o))))
 specks = lambda s, lo: (lambda p, q: smooth(lo, lo + 0.2, noise3(p, s, q + 5, 1)))
 none = lambda p, q: np.zeros(len(p))
 SEAMS.update({"ichigo": (lines(1.9, 0.022, 3, (1.8, 0.4, 1.8)), (MAIN,), (255, 120, 120)), "byakuya": (none, (MAIN,), (255, 255, 255)), "hitsugaya": (specks(0.34, 1.35), (MAIN, SECOND), (255, 255, 255)), "yamamoto": (lines(1.6, 0.05), (SECOND,), (255, 170, 80)),
- "aizen": (lambda p, q: smooth(0.86, 0.99, np.sin(p[:, 0] * 0.9 + p[:, 1] * 0.55 + 2 * np.floor(noise3(p, 2.2, q + 5, 1) * 3))) * 0.8, (MAIN, SECOND), (255, 255, 255)), "lamplighter": (specks(0.30, 1.30), (MAIN,), (255, 244, 214)), "gravekeeper": (lines(2.4, 0.02), (SECOND,), (200, 255, 200)),
- "kite_runner": (lambda p, q: 0.7 * (1 - smooth(0.02, 0.07, np.abs(np.mod(p[:, 0] + p[:, 1], 3.6) - 1.8))) , (SECOND,), (255, 255, 255)), "bell_ringer": (lambda p, q: 0.75 * (1 - smooth(0.03, 0.10, np.abs(np.mod(p[:, 1], 2.2) - 1.1))), (MAIN,), (255, 236, 170)), "thornwright": (lines(1.7, 0.03, 2, (1, 0.4, 1)), (MAIN,), (190, 255, 150)),
- "wirewalker": (none, (MAIN,), (255, 250, 150)), "tidewright": (lambda p, q: 0.7 * (1 - smooth(0.02, 0.10, np.abs(np.sin(p[:, 1] * 1.3 + 1.2 * np.sin(p[:, 0] * 0.9) + p[:, 2] * 0.4)))), (MAIN,), (220, 250, 255)), "weighmaster": (none, (MAIN,), (255, 240, 180)), "wordless": (none, (MAIN,), (255, 255, 255))})
+ "aizen": (lambda p, q: smooth(0.86, 0.99, np.sin(p[:, 0] * 0.9 + p[:, 1] * 0.55 + 2 * np.floor(noise3(p, 2.2, q + 5, 1) * 3))) * 0.8, (MAIN, SECOND), (255, 255, 255)), "lamplighter": (specks(0.30, 1.30), (MAIN,), (255, 244, 214)), "gravekeeper": (lines(1.7, 0.03), (MAIN, SECOND), (190, 255, 90)),
+ "kite_runner": (none, (MAIN,), (255, 70, 70)), "bell_ringer": (lines(1.6, 0.03, 2, (1.6, 0.35, 1.6)), (SECOND,), (190, 255, 246)), "thornwright": (lambda p, q: 0.85 * (1 - smooth(0.02, 0.09, np.minimum(np.abs(np.mod(np.degrees(np.arctan2(p[:, 0], -p[:, 2])) / 15, 1) - 0.5) * 2.4, np.abs(np.mod(p[:, 1] + 0.35 * np.abs(np.sin(np.arctan2(p[:, 0], -p[:, 2]) * 12)), 1.9) - 0.95)))), (MAIN,), (255, 60, 84)),
+ "wirewalker": (none, (MAIN,), (255, 250, 150)), "tidewright": (lambda p, q: 0.7 * (1 - smooth(0.02, 0.10, np.abs(np.sin(p[:, 1] * 1.3 + 1.2 * np.sin(p[:, 0] * 0.9) + p[:, 2] * 0.4)))), (MAIN,), (220, 250, 255)), "weighmaster": (specks(0.30, 1.42), (MAIN,), (214, 200, 255)), "wordless": (lines(2.0, 0.03, 3), (MAIN,), (255, 96, 190))})
 
 around = lambda a, r, deep=0.76: A(r * math.sin(math.radians(a)), 0, -r * math.cos(math.radians(a)) * deep)
 bone = lambda a: "coat_l" if a % 360 < 126 else "coat_r" if a % 360 > 234 else "coat_b"
@@ -133,72 +133,69 @@ def lamplighter():
     for x, y in ((-1.9, 17.6), (1.6, 16.2), (-0.8, 14.8)): f.light("body", ball((x, y, -4.35), (0.3, 0.3, 0.25)))
     return f
 def gravekeeper():
-    """The One Who Stays: an oilskin that's stood in a lot of rain, a stone on each shoulder, and every key there is."""
-    f = fig(); coat(f); chest(f); belt(f, 13.0, METAL, 0.9); skirts(f, 13.2, 0.8, 5.2, 8.0, 14, MAIN, wave=0.3, folds=5, hem=lambda q: 0.6 * np.sin(np.radians(q) * 11) ** 2); f.wear("body", cloth(24.8, 14.8, 5.6, 8.6, 38, 322, wave=0.25, folds=5, deep=0.82), MAIN); f.wear("body", cloth(24.6, 15.1, 5.2, 8.2, 39, 321, thick=0.16, wave=0.25, folds=5, deep=0.82), LINING)
-    collar(f, 28.6, 5.6, 7.6, MAIN, 50, hem=lambda a: 1.4 * smooth(60, 160, np.abs(a)))
-    def head(n, c, w, h, turn):
-        def g(p, o=0.0): q = (p - A(*c)) @ rotation(turn); top = np.hypot(q[:, 0], np.maximum(q[:, 1] - (h - w), 0)) - w + o; return np.maximum.reduce([top, -q[:, 1] - h, np.abs(q[:, 2]) - 0.85 + 0.4 * (o > 0)])
-        f.wear(n, minus(g, lambda p: np.maximum(g(p, 0.55), 0.45 - np.abs(((p - A(*c)) @ rotation(turn))[:, 2]))), SECOND)
-        for k in range(3): f.light(n, lambda p, k=k: (lambda q: np.maximum.reduce([np.abs(q[:, 0]) - w * (0.5 - 0.1 * k), np.abs(q[:, 1] - (h * 0.35 - 0.95 * k)) - 0.16, np.abs(q[:, 2]) - 0.6]))((p - A(*c)) @ rotation(turn)))
+    """The Long Quarantine: a doctor's coat that has been in too many houses. Things are growing on it, and the birds have started to follow. (The Plaguekeeper's, who used to be the Gravekeeper.)"""
+    f = fig(); coat(f); chest(f, SECOND); belt(f, 13.0, SECOND, 0.9); torn = lambda q: 1.6 * np.abs(np.sin(np.radians(q) * 8)) + 1.1 * np.sin(np.radians(q) * 21) ** 2; r = np.random.default_rng(13)
+    skirts(f, 13.2, 0.8, 5.2, 8.4, 14, MAIN, wave=0.35, folds=8, hem=torn); f.wear("body", cloth(25.0, 13.4, 5.8, 9.0, 40, 320, wave=0.5, folds=9, deep=0.82, hem=torn), MAIN); f.wear("body", cloth(24.8, 14.6, 5.3, 8.5, 41, 319, thick=0.16, wave=0.5, folds=9, deep=0.82, hem=torn), LINING); f.wear("body", cloth(25.2, 19.4, 6.2, 9.2, 60, 300, wave=0.5, folds=7, deep=0.82, hem=lambda q: 1.2 * torn(q)), SECOND)
+    collar(f, 30.2, 5.6, 7.8, MAIN, 54, hem=lambda a: 1.6 * smooth(40, 150, np.abs(a)))
+    def beak(n, c, s, turn):                                                                                     # a bird's skull, as big as a shoulder
+        R = rotation(turn); q = lambda *v: tuple(A(*c) + A(*v) * s @ R.T); f.wear(n, minus(ball(q(0, 0, 0), (2.7 * s, 2.5 * s, 3.1 * s), turn), lambda p: np.minimum(ball(q(1.9, 0.5, -1.3), (1.25 * s,) * 3)(p), ball(q(-1.9, 0.5, -1.3), (1.25 * s,) * 3)(p))), METAL); P = [q(0, -0.2, -2.2), q(0, -0.1, -5.0), q(0, -1.3, -7.6), q(0, -3.6, -9.2)]; tube(f, n, P, (1.65 * s, 1.15 * s, 0.75 * s, 0.05), METAL, 6); [f.light(n, ball(q(x, 0.5, -1.2), (0.75 * s,) * 3)) for x in (1.55, -1.55)]
+    beak("left_arm", (7.6, 26.6, 0.8), 1.02, (6, -28, 8)); beak("right_arm", (-7.4, 26.0, 0.8), 0.84, (10, 34, -8)); beak("body", (0, 28.4, 6.6), 1.0, (-18, 180, 0))
     for m in (1, -1):
-        head(side(m), (8.0 * m, 27.4, 0.8), 2.5 if m > 0 else 2.1, 4.2 if m > 0 else 3.3, (4, -16 * m, (-15 if m > 0 else -20) * m)); f.wear(side(m), both(ball((6.9 * m, 23.9, 0.3), (3.7, 1.7, 3.6), (0, 0, -10 * m)), above(22.6)), SECOND); sleeve(f, m, 12.4, 17.0, 0.9, MAIN)
-        for k in range(5): a = -1.2 + 0.6 * k; tube(f, side(m), [((6.6 + 2.6 * math.cos(a)) * m, 24.6, 2.6 * math.sin(a)), ((7.2 + 2.9 * math.cos(a)) * m, 22.0, 3.0 * math.sin(a)), ((6.9 + 2.5 * math.cos(a + 0.3)) * m, 19.4 - 0.7 * (k % 3), 2.9 * math.sin(a + 0.3))], (0.34, 0.10), METAL, 3)
-    head("body", (0, 27.6, 6.0), 3.0, 5.4, (-8, 0, 4)); ring(f, "coat_l", (4.6, 10.2, -4.6), 1.7, 0.24, METAL)
-    for k in range(5): a = -1.2 + 0.6 * k; o = A(4.6 + 1.7 * math.sin(a), 10.2 - 1.7 * math.cos(a), -4.7); e = o + A(1.1 * math.sin(a), -2.7, -0.1); f.wear("coat_l", cone(tuple(o), 0.2, tuple(e), 0.2), METAL); f.wear("coat_l", block(tuple(e + A(0.42, 0.35, 0)), (0.42, 0.2, 0.17), r=0.04), METAL); f.wear("coat_l", block(tuple(e + A(0.34, 0.95, 0)), (0.34, 0.2, 0.17), r=0.04), METAL)
+        sleeve(f, m, 12.4, 17.6, 0.9, MAIN); f.wear(side(m), both(ball((6.7 * m, 23.6, 0.3), (3.7, 1.9, 3.7), (0, 0, -12 * m)), above(22.2)), SECOND)
+        for k in range(9): a = r.uniform(-1.9, 1.9); y = r.uniform(17.5, 24.5); R = r.uniform(0.45, 1.05); c = ((6.2 + 3.1 * math.cos(a)) * m, y, 3.1 * math.sin(a)); f.wear(side(m), ball(c, (R, R, R)), LINING); f.light(side(m), ball(tuple(A(*c) + A(0.45 * R * math.cos(a) * m, 0.2 * R, 0.45 * R * math.sin(a))), (R * 0.72,) * 3))
+    for k in range(16): a = r.uniform(50, 310); y = r.uniform(3, 22); d = around(a, 7.0 + (13 - y) * 0.16 if y < 13 else 7.7, 0.82); R = r.uniform(0.5, 1.2); n = "body" if y > 12.6 else bone(a); f.wear(n, ball(tuple(d + A(0, y, 0)), (R, R, R)), LINING); f.light(n, ball(tuple(d * (1 + 0.5 * R / 8) + A(0, y + 0.2 * R, 0)), (R * 0.72,) * 3))
+    for m in (1, -1):                                                                                            # two censers on chains, and nothing nice in them
+        n = "coat_l" if m > 0 else "coat_r"; c = A(6.0 * m, 6.2, -3.4); [f.wear(n, ball(tuple(A(5.2 * m, 12.6 - 0.95 * k, -3.6 + 0.02 * k)), (0.3, 0.5, 0.3)), METAL) for k in range(6)]; f.wear(n, minus(ball(tuple(c), (1.7, 1.5, 1.7)), lambda p, c=c: np.abs(np.mod(np.arctan2(p[:, 2] - c[2], p[:, 0] - c[0]) * 3 / math.pi, 1) - 0.5) * 1.8 - 0.35 + 0.8 * np.maximum(0, np.abs(p[:, 1] - c[1]) - 0.7)), METAL); f.light(n, ball(tuple(c), (1.3, 1.15, 1.3)))
     return f
 def kite_runner():
-    """A Hundred Strings: whatever was light enough to go up. Six sails, four tails, and pockets full of string."""
-    f = fig(); coat(f); chest(f); belt(f, 13.2, METAL, 0.7); skirts(f, 13.2, 6.2, 4.9, 8.0, 34, SECOND, wave=0.5, folds=8, hem=lambda q: 2.0 * np.abs(((q / 26) % 2) - 1)); skirts(f, 13.4, 9.0, 5.4, 7.6, 40, MAIN, wave=0.4, folds=8, hem=lambda q: 1.7 * np.abs(((q / 26 + 1) % 2) - 1))
-    def sail(n, c, w, h, turn, what, other):
-        R = rotation(turn); q = lambda p: (p - A(*c)) @ R; f0 = lambda p: (lambda v: np.maximum(np.maximum(np.abs(v[:, 0]) / w + np.where(v[:, 1] > 0, v[:, 1] / (h * 0.62), -v[:, 1] / h) - 1, -9) * min(w, h) * 0.7, np.abs(v[:, 2] - 0.05 * v[:, 0] ** 2) - 0.16))(q(p))
-        f.wear(n, lambda p: np.maximum(f0(p), -q(p)[:, 0] * q(p)[:, 1] * 0.2), what); f.wear(n, lambda p: np.maximum(f0(p), q(p)[:, 0] * q(p)[:, 1] * 0.2), other); a = lambda *v: tuple(A(*c) + A(*v) @ R.T)
-        f.wear(n, cone(a(0, h * 0.64, -0.1), 0.24, a(0, -h * 1.02, -0.1), 0.24), METAL); f.wear(n, cone(a(-w * 1.02, 0, 0.3), 0.22, a(0, 0, -0.1), 0.24), METAL); f.wear(n, cone(a(w * 1.02, 0, 0.3), 0.22, a(0, 0, -0.1), 0.24), METAL)
+    """What You Wear to It: black, with one long red line, and the blade on your back where the rope can reach it. (The Headtaker's, who used to be the Kite Runner.)"""
+    f = fig(); coat(f); chest(f); f.wear("body", both(both(flat(cone((0, 15.4, 0), 5.5, (0, 12.6, 0), 5.8), 0.7), above(12.4)), below(16.8)), SECOND); [f.wear("body", block((0, y, -4.35), (1.3, 0.55, 0.3), r=0.1), METAL) for y in (13.4, 14.8, 16.2)]
+    cut = lambda q: 2.4 * smooth(40, 320, q); skirts(f, 13.0, 1.0, 5.0, 8.2, 26, MAIN, wave=0.22, folds=6, hem=cut); skirts(f, 13.2, 6.0, 5.4, 7.6, 34, SECOND, wave=0.2, folds=6, hem=cut); collar(f, 29.4, 5.0, 6.2, SECOND, 60, hem=lambda a: 1.2 * smooth(60, 0, np.abs(a)))
+    f.wear("body", slab((-3.4, 24.2, -3.9), 1.1, (3.6, 13.2, -4.4), 1.1, (0, 0, 1), 0.4), SECOND)
+    def knife(n, c, s, turn, hot=True):
+        R = rotation(turn); q = lambda p: ((p - A(*c)) @ R) / s; low = lambda x: -8.6 + (x + 5.2) * 0.62
+        f.wear(n, lambda p: (lambda v: np.maximum.reduce([np.abs(v[:, 0]) - 5.2, low(v[:, 0]) - v[:, 1], v[:, 1] - 6.6, np.abs(v[:, 2]) - 0.10 - 0.11 * np.clip(v[:, 1] - low(v[:, 0]), 0, 5), 1.0 - np.hypot(np.abs(v[:, 0]) - 2.9, v[:, 1] - 4.0)]))(q(p)) * s * 0.8, METAL)
+        f.wear(n, lambda p: (lambda v: np.maximum.reduce([np.abs(v[:, 0]) - 5.8, np.abs(v[:, 1] - 7.3) - 1.05, np.abs(v[:, 2]) - 1.05]))(q(p)) * s, SECOND)
+        if hot: f.light(n, lambda p: (lambda v: np.maximum.reduce([np.abs(v[:, 0]) - 5.2, np.abs(v[:, 1] - low(v[:, 0]) - 0.15) - 0.32, np.abs(v[:, 2]) - 0.26]))(q(p)) * s)
+    knife("body", (0, 21.6, 6.6), 1.22, (-4, 0, 9)); knife("left_arm", (9.6, 23.4, 0.3), 0.62, (0, 84, 0)); knife("right_arm", (-9.6, 23.4, 0.3), 0.62, (0, -84, 0))
     for m in (1, -1):
-        sail("body", (6.6 * m, 28.4, 5.2), 3.7, 6.4, (-10, -18 * m, -38 * m), MAIN, SECOND); sail("body", (10.0 * m, 21.8, 5.6), 3.1, 5.4, (-6, -24 * m, -74 * m), SECOND, METAL); sail(side(m), (8.8 * m, 24.6, -0.4), 2.3, 3.4, (0, 70 * m, -30 * m), MAIN, METAL); sleeve(f, m, 12.4, 15.8, 0.75, SECOND)
-        q = curve([(1.6 * m, 13.4, 4.6), (3.4 * m, 9.6, 7.0), (2.4 * m, 5.8, 8.4), (4.4 * m, 2.0, 10.4)], 5); f.wear("coat_b", lambda p, q=q: np.min([cone(tuple(q[i]), 0.17, tuple(q[i + 1]), 0.17)(p) for i in range(len(q) - 1)], axis=0), METAL)
-        for i in (4, 7, 10, 13): c = A(*q[i]); [f.wear("coat_b", slab(tuple(c), 0.18, tuple(c + A(1.35 * s, 0.35, 0)), 0.75, (0, 0.2, 1), 0.17), MAIN if i % 2 else SECOND) for s in (1, -1)]
-        f.wear("body", slab((0.6 * m, 14.2, -4.15), 0.8, (3.7 * m, 23.6, -3.7), 0.8, (0, 0, 1), 0.4), SECOND if m > 0 else METAL)
-    collar(f, 25.8, 5.1, 6.6, SECOND, 48); f.wear("body", both(cone((-3.6, 13.6, -4.7), 1.35, (-1.0, 13.6, -4.7), 1.35), lambda p: np.abs(p[:, 0] + 2.3) - 1.3), SECOND); [f.wear("body", both(cone((-3.8, 13.6, -4.7), 1.7, (-0.8, 13.6, -4.7), 1.7), lambda p, x=x: np.abs(p[:, 0] - x) - 0.2), METAL) for x in (-3.6, -1.0)]
-    for k in range(5): f.light("body", cone((-2.3, 14.4, -5.4), 0.10, (-7 + 3.3 * k, 27 + 1.5 * (k % 2), -4.0 + 1.2 * k), 0.07)) if k in (1, 3) else None
-    f.light("body", ball((0, 19.8, -4.3), (0.7, 0.7, 0.45))); return f
+        n = side(m); shoulder(f, m, 3, (MAIN, SECOND), (3.7, 2.2, 3.7), 1.7, -14); sleeve(f, m, 12.4, 18.4, 0.8, MAIN); [f.wear(n, minus(cone((6 * m, y + 0.55, 0), 3.15, (6 * m, y - 0.55, 0), 3.15), arm(m, 0.1, y - 1.5, y + 1.5)), METAL) for y in (13.4, 17.6)]
+        for k in range(7): ring(f, n, (6 * m + 2.9 * m, 17.0 - 0.55 * k * 1.5 + 0.4, -1.0 - 0.1 * k), 0.62, 0.2, METAL, (90, 0, 90 * (k % 2)))
+    for k in range(9): a = 58 + 30.5 * k; d = around(a, 6.1, 0.82); ring(f, "body", tuple(d + A(0, 11.9 - 0.8 * math.sin(math.radians((a - 58) * 1.5)) ** 2, 0)), 0.95, 0.27, METAL, (90 * (k % 2), a, 0))
+    for m, L in ((1, 11.0), (-1, 8.0)): f.wear("coat_b", slab((1.6 * m, 13.0, 5.4), 0.9, (3.0 * m, 13.0 - L, 8.4), 1.2, (0, 0.2, 1), 0.25), SECOND)
+    return f
 def bell_ringer():
-    """One Note, Forever: the skirt's a bell, the shoulders are bells, and nobody who wears it has ever been late."""
-    f = fig(); coat(f); chest(f, SECOND); belt(f, 13.4, METAL, 0.8)
-    prof = lambda t: 5.0 + 1.9 * smooth(0, 0.35, t) + 0.5 * t + 2.5 * np.maximum(t - 0.62, 0) ** 1.4 / 0.38 ** 1.4 * 0.95
-    def big(p): t = np.clip((13.6 - p[:, 1]) / 11.4, 0, 1); return np.maximum.reduce([np.abs(np.hypot(p[:, 0], p[:, 2] / 0.84) - prof(t)) * 0.75 - 0.42, p[:, 1] - 13.6, 2.2 - p[:, 1]])
-    ang = lambda p: np.degrees(np.arctan2(p[:, 0], -p[:, 2])) % 360
-    for n, a0, a1 in (("coat_l", 12, 126), ("coat_b", 126, 234), ("coat_r", 234, 348)):
-        cut = lambda p, a0=a0, a1=a1: np.maximum(a0 - ang(p), ang(p) - a1) * np.maximum(np.hypot(p[:, 0], p[:, 2]), 1) * 0.0175; f.wear(n, both(big, cut), MAIN)
-        for y, r, w in ((2.6, 9.95, 0.62), (4.6, 8.55, 0.24), (9.6, 7.15, 0.26), (10.4, 7.05, 0.20)): f.wear(n, both(lambda p, y=y, r=r, w=w: np.hypot(np.hypot(p[:, 0], p[:, 2] / 0.84) - r, p[:, 1] - y) * 0.86 - w, cut), METAL if w < 0.5 else MAIN)
-        for a in np.arange(a0 + 14, a1, 25.0): d = around(a, 7.45, 0.84); f.wear(n, ball((d[0], 7.2, d[2]), (0.62, 0.62, 0.62)), METAL)
-    def small(n, c, s, what=MAIN, turn=(0, 0, 0)):
-        R = rotation(turn); q = lambda p: (p - A(*c)) @ R; pr = lambda t: s * (0.95 + 0.75 * smooth(0, 0.3, t) + 0.85 * np.maximum(t - 0.55, 0) ** 1.3 / 0.35)
-        f.wear(n, lambda p: (lambda v: (lambda t, rr: np.maximum.reduce([rr - pr(t), -(rr - pr(t) + 0.34 * s) - 9 * (v[:, 1] > 1.5 * s), v[:, 1] - 1.9 * s, -1.9 * s - v[:, 1]]) * 0.75)(np.clip((1.9 * s - v[:, 1]) / (3.8 * s), 0, 1), np.hypot(v[:, 0], v[:, 2])))(q(p)), what)
-        o = lambda *v: tuple(A(*c) + A(*v) @ R.T); f.light(n, ball(o(0, -2.0 * s, 0), (0.62 * s,) * 3)); f.wear(n, cone(o(0, -2.0 * s, 0), 0.16 * s, o(0, 1.5 * s, 0), 0.16 * s), METAL); f.wear(n, lambda p: np.hypot(np.hypot(q(p)[:, 0], q(p)[:, 1] - 2.4 * s) - 0.6 * s, q(p)[:, 2]) - 0.2 * s, METAL)
+    """Torn Silk: what's left of something that was white. The veil doesn't hang; it's always being blown away from the mouth. (The Banshee's, who used to be the Bell Ringer.)"""
+    f = fig(); coat(f); chest(f, SECOND); r = np.random.default_rng(17); rip = lambda q: 3.4 * np.abs(np.sin(np.radians(q) * 5 + 0.4)) ** 1.5 + 1.8 * np.sin(np.radians(q) * 14) ** 2
+    for lay, (b, r1, what) in enumerate(((0.6, 9.4, MAIN), (4.6, 8.8, SECOND), (8.6, 7.9, MAIN))): skirts(f, 13.4, b, 5.0 + 0.35 * lay, r1, 18 + 13 * lay, what, wave=0.7, folds=9, hem=lambda q, k=lay: rip(q + 23 * k))
+    f.wear("body", cloth(25.0, 14.0, 5.6, 9.6, 66, 294, wave=0.8, folds=9, deep=0.86, hem=rip), MAIN); f.wear("body", cloth(24.8, 14.6, 5.1, 9.1, 67, 293, thick=0.16, wave=0.8, folds=9, deep=0.86, hem=rip), LINING); belt(f, 13.2, METAL, 0.6)
+    for k in range(11):                                                                                          # it streams up and back, as if somebody were screaming into it
+        a = 74 + 21.2 * k; d = around(a, 1, 0.9); s = 1 if k % 2 else -1; P = [d * 5.0 + A(0, 23.0, 0), d * 7.4 + A(0.6 * s, 27.4, 1), d * 9.4 + A(1.2 * s, 31.2 + k % 3, 2.2), d * 12.2 + A(-0.5 * s, 34.2 + 1.5 * (k % 3), 3.6)]; q = np.array(curve([tuple(v) for v in P], 4)); n = len(q)
+        for i in range(n - 1): t = i / (n - 1); w = 1.7 * (1 - t) ** 0.7 + 0.12; f.wear("body", slab(tuple(q[i]), w, tuple(q[i + 1]), 1.7 * (1 - (i + 1) / (n - 1)) ** 0.7 + 0.1, tuple(d), 0.26), MAIN if k % 2 else SECOND)
+    def face(n, c, s, turn):
+        R = rotation(turn); o = lambda *v: tuple(A(*c) + A(*v) * s @ R.T); e = lambda v, z, t=turn: ball(o(*v), tuple(x * s for x in z), t)
+        f.wear(n, minus(lambda p: np.minimum(e((0, 1.4, 0), (2.5, 3.0, 2.0))(p), e((0, -1.6, -0.2), (1.9, 3.5, 1.6))(p)), lambda p: np.minimum.reduce([e((1.1, 1.7, -2.0), (0.8, 1.15, 1.3))(p), e((-1.1, 1.7, -2.0), (0.8, 1.15, 1.3))(p), e((0, -2.2, -1.7), (1.15, 2.4, 1.5))(p)])), METAL); f.light(n, e((0, -0.4, -0.1), (1.4, 3.5, 1.0)))
+    face("left_arm", (8.4, 24.4, -0.6), 1.05, (0, -52, 10)); face("right_arm", (-8.4, 24.4, -0.6), 1.05, (0, 52, -10)); face("body", (0, 18.8, -4.6), 0.72, (0, 0, 0)); face("body", (0, 19.4, 8.0), 1.35, (0, 180, 0)); face("coat_l", (6.4, 8.0, -4.6), 0.7, (0, -34, 6)); face("coat_r", (-6.4, 8.0, -4.6), 0.7, (0, 34, -6))
     for m in (1, -1):
-        n = side(m); small(n, (7.6 * m, 24.4, 0), 1.75, MAIN, (0, 0, 14 * m)); small(n, (11.6 * m, 21.2, 1.4), 0.8, MAIN, (0, 0, 8 * m)); small(n, (10.8 * m, 20.4, -2.2), 0.66, METAL, (0, 0, 8 * m)); tube(f, n, [(7.6 * m, 28.6, 0), (10.6 * m, 27.6, 0.4), (11.6 * m, 23.4, 1.4)], (0.26, 0.22), METAL, 4); sleeve(f, m, 12.4, 17.2, 0.75, SECOND)
-    for x in (-3.0, -1.5, 0, 1.5, 3.0): small("body", (x, 20.4 - 0.20 * (3 - abs(x)) ** 1.5, -4.6), 0.42)
-    collar(f, 27.4, 5.0, 7.0, SECOND, 44); f.wear("body", minus(flat(torus((0, 24.0, 0), 5.5, 0.5), 0.84), ball((0, 24, -7), (3.2, 2, 4))), METAL); return f
+        bell(f, m, (6, 22.6, 0), 3.2, (7.4, 11.8, 0.4), 4.9, (SECOND, MAIN), None, 1.2)
+        for k in range(6): a = -1.3 + 0.52 * k; b = A(7.4 * m, 11.6, 0.4) + A(4.2 * math.cos(a) * m, 0.4, 4.0 * math.sin(a)); f.wear(side(m), slab(tuple(b), 1.0, tuple(b + A(0.8 * m, -4.6 - 1.4 * (k % 2), 0.6 * math.sin(a))), 0.08, (math.cos(a) * m, 0, math.sin(a)), 0.22), MAIN)
+    return f
 def thornwright():
-    """The House That Grew: it started as a trellis. There's a rose on it, and it isn't sorry."""
-    f = fig(); coat(f); chest(f, MAIN); r = np.random.default_rng(21)
-    for k in range(7): a0 = k * 0.9; pts = [(5.0 * math.sin(a0 + t * 2.2) * (1 + 0.05 * math.sin(3 * t + k)), 12.8 + 11.6 * t / 1.0, -3.9 * math.cos(a0 + t * 2.2)) for t in np.linspace(0, 1, 6)]; tube(f, "body", pts, (0.62, 0.40), MAIN if k % 3 else SECOND, 4)
-    def leaf(n, o, d, L, w, what, droop=0.0):
-        o, d = A(*o), unit(A(*d)); s = unit(np.cross(d, A(0, 1, 0.01))); u = np.cross(s, d)
-        def g(p): q = p - o; t = q @ d / L; v = np.abs(q @ s); wide = w * np.sin(np.clip(t, 0, 1) ** 0.72 * math.pi); return np.maximum.reduce([(v - wide) * 0.75, np.abs(q @ u - 0.25 * v + droop * np.clip(t, 0, 1.2) ** 2 * L) * 0.8 - 0.2, -t * L, (t - 1) * L])
-        f.wear(n, g, what)
-    for row, (y, r0, L, cnt) in enumerate(((13.4, 5.2, 8.2, 10), (11.6, 5.9, 8.4, 11), (13.8, 4.8, 5.6, 9))):
-        for i in range(cnt): a = 28 + 304 * (i + 0.5 * (row % 2)) / (cnt - 1 + row % 2); d = around(a, 1); leaf(bone(a), d * r0 + A(0, y, 0), d * 0.42 + A(0, -1, 0), L * r.uniform(0.88, 1.1), 1.75, SECOND if (i + row) % 4 else LINING)
+    """The Widow's Coat: dark silk with a web in it, and eight long legs that aren't yours. (The Bloodspinner's, who used to be the Thornwright.)"""
+    f = fig(); coat(f); chest(f); belt(f, 13.0, SECOND, 0.9); fr = lambda q: 1.5 * np.abs(((q / 20) % 2) - 1); skirts(f, 13.2, 1.0, 5.0, 8.2, 18, MAIN, wave=0.24, folds=8, hem=fr); skirts(f, 13.4, 6.6, 5.3, 7.7, 34, SECOND, wave=0.2, folds=8, hem=fr); collar(f, 29.0, 5.0, 7.6, MAIN, 48, hem=lambda a: 1.8 * np.abs(((a / 22) % 2) - 1))
+    f.wear("body", ball((0, 16.4, 6.6), (4.1, 4.6, 4.0), (24, 0, 0)), MAIN); f.wear("body", ball((0, 22.0, 5.2), (2.9, 2.6, 2.4)), MAIN)                         # its body lies along the back
+    for y, w, z in ((18.6, 1.5, 10.05), (16.6, 0.45, 10.45), (14.6, 1.6, 9.95)): f.light("body", ball((0, y, z), (w, 0.95, 0.6)))
+    for x, y, R in ((1.0, 23.4, 0.55), (-1.0, 23.4, 0.55), (2.1, 22.7, 0.42), (-2.1, 22.7, 0.42), (0.55, 24.3, 0.36), (-0.55, 24.3, 0.36), (1.7, 24.0, 0.3), (-1.7, 24.0, 0.3)): f.light("body", ball((x, y, 7.25 if y < 24 else 6.6), (R, R, R)))
     for m in (1, -1):
-        n = side(m)
-        for k in range(3): pts = [(6 * m + 3.0 * math.cos(t * 4.4 + k * 2.1), 12.6 + 10.8 * t, 3.0 * math.sin(t * 4.4 + k * 2.1)) for t in np.linspace(0, 1, 8)]; tube(f, n, pts, (0.48, 0.34), MAIN, 4); [f.wear(n, cone(tuple(A(*pts[q])), 0.30, tuple(A(*pts[q]) + unit(A(pts[q][0] - 6 * m, 0.7, pts[q][2])) * 1.5), 0.04), MAIN) for q in range(1, 8)]
-        for k in range(6): a = -1.3 + 0.52 * k; leaf(n, (6.4 * m, 24.4 + 0.1 * k, 0), (math.cos(a) * m, 0.42, math.sin(a)), 5.4, 1.5, SECOND, 0.35)
-    c = A(8.2, 26.2, -0.6)
-    for ring_, (cnt, rad, up) in enumerate(((3, 0.9, 1.5), (5, 1.7, 1.0), (6, 2.5, 0.3))):
-        for i in range(cnt): a = 2 * math.pi * i / cnt + ring_ * 0.6; d = A(math.cos(a), 0, math.sin(a)); f.wear("left_arm", ball(tuple(c + d * rad * 0.72 + A(0, up, 0)), (1.35, 1.15, 0.42), (0, 90 - math.degrees(a), 0)), METAL)
-    f.light("left_arm", ball(tuple(c + A(0, 2.1, 0)), (0.5, 0.5, 0.5)))
-    for k in range(6): a = 70 + 44 * k; d = around(a, 1, 0.84); pts = [tuple(d * 5.0 + A(0, 23.0, 0)), tuple(d * 6.2 + A(0, 26.0, 0)), tuple(d * 7.4 + A(0, 28.8 + 1.6 * math.sin(k * 2.0), 0.6))]; tube(f, "body", pts, (0.62, 0.12), MAIN, 4); leaf("body", pts[1], d * 0.8 + A(0, 0.8, 0), 3.6, 1.2, SECOND)
-    belt(f, 13.4, MAIN, 0.6); f.wear("body", ball((-1.2, 13.6, -4.7), (1.1, 1.0, 0.8)), METAL); return f
+        for k, (kx, ky, kz, tx, ty, tz) in enumerate(((10.6, 34.0, 4.6, 14.4, 27.0, -5.4), (13.4, 30.6, 6.6, 17.2, 19.6, -1.6), (13.2, 24.4, 9.2, 17.0, 12.4, 4.0), (10.2, 17.6, 11.2, 13.4, 5.4, 9.6))):
+            b = A(1.9 * m, 21.6 - 1.5 * k, 6.4); K, T = A(kx * m, ky, kz), A(tx * m, ty, tz); mid = (b + K) / 2 + A(0.4 * m, 1.6, 1.4); low = (K + T) / 2 + A(1.3 * m, 0.6, 0.4); tube(f, "body", [tuple(b), tuple(mid), tuple(K)], (0.95, 0.85, 0.58), METAL, 5); tube(f, "body", [tuple(K), tuple(low), tuple(T)], (0.62, 0.62, 0.04), METAL, 5); f.wear("body", ball(tuple(K), (0.85, 0.85, 0.85)), SECOND); f.light("body", ball(tuple(K + A(0.2 * m, 0.45, 0)), (0.55, 0.55, 0.55)))
+            for j in range(4): o = b + (K - b) * (0.3 + 0.2 * j) + A(0.3 * m, 1.1, 1.0); f.wear("body", cone(tuple(o), 0.3, tuple(o + A(0.6 * m, 1.9, 0.9)), 0.03), METAL)
+        n = side(m); shoulder(f, m, 3, (MAIN, SECOND), (3.8, 2.3, 3.7), 1.7, -14); sleeve(f, m, 12.4, 18.4, 0.8, MAIN)
+        for a in np.linspace(-1.2, 1.2, 4): d = A(math.cos(a) * m, 0, math.sin(a)); o = A(6 * m, 13.4, 0) + d * 3.0; f.wear(n, slab(tuple(o), 0.6, tuple(o + d * 1.3 + A(0, 4.6, 0)), 0.04, tuple(d), 0.5), METAL)
+        f.wear("body", cone((1.2 * m, 23.0, -4.2), 0.8, (1.9 * m, 19.4, -5.4), 0.45), METAL); f.wear("body", cone((1.9 * m, 19.4, -5.4), 0.45, (0.8 * m, 17.2, -5.4), 0.04), METAL)
+    c = A(0, 20.6, -4.35)                                                                                        # and its web runs over the front
+    for k in range(8): a = k * math.pi / 4 + 0.39; f.light("body", cone(tuple(c), 0.13, tuple(c + A(math.cos(a) * 4.4, math.sin(a) * 5.4, 0.7 * abs(math.cos(a)))), 0.1))
+    return f
 def wirewalker():
     """The Night Shift: a lineman's jacket, insulators all the way up, and enough cable to get home on."""
     f = fig(); coat(f); chest(f); belt(f, 13.0, SECOND, 0.9); skirts(f, 13.0, 6.4, 4.8, 6.6, 20, MAIN, wave=0.1, folds=4); collar(f, 27.0, 5.1, 6.4, MAIN, 34)
@@ -227,38 +224,37 @@ def tidewright():
     for k in range(7): x = (k - 3) * 1.15; f.light("body", ball((x, 21.4 - 0.55 * (3 - abs(k - 3)) ** 1.1, -4.35), (0.5, 0.5, 0.5))); 
     return f
 def weighmaster():
-    """The Bench: black, because it's serious; gold, because it's exact; and both pans always hang level."""
-    f = fig(); coat(f); chest(f); skirts(f, 13.2, 0.6, 5.0, 8.8, 10, MAIN, wave=0.45, folds=9); belt(f, 13.2, METAL, 0.45)
+    """The Collapsed Crown: armour from something enormous, falling in towards the middle of your back, for ever. (The Singularity's, who used to be the Weighmaster.)"""
+    f = fig(); coat(f); chest(f); belt(f, 13.0, METAL, 0.8); r = np.random.default_rng(23)
+    skirts(f, 13.0, 0.8, 5.0, 8.4, 20, MAIN, wave=0.2, folds=5); f.wear("body", cloth(24.8, 12.8, 5.6, 7.6, 92, 268, wave=0.2, folds=5, deep=0.82), MAIN); f.wear("coat_b", cloth(13.4, 0.8, 7.6, 10.4, 116, 244, wave=0.4, folds=5, deep=0.86), MAIN); f.wear("coat_b", cloth(13.2, 1.2, 7.1, 9.9, 117, 243, thick=0.16, wave=0.4, folds=5, deep=0.86), LINING)
+    c = A(0, 24.6, 9.0); f.wear("body", ball(tuple(c), (2.9, 2.9, 2.9)), SECOND)                                 # the hole, and its light going round
+    for R, t, w in ((3.6, 0.30, (0, 0, 0)), (5.0, 0.62, (24, 20, 0)), (6.7, 0.46, (24, 20, 0)), (8.2, 0.26, (24, 20, 0))): f.light("body", lambda p, R=R, t=t, w=w: torus((0, 0, 0), R, t)(((p - c) @ rotation(w)) * A(1, 1, 1.5)) * 0.75)
+    for k in range(16):                                                                                          # broken plates on their way in
+        a = k * 2.4; R = 5.6 + 0.62 * k; d = A(math.cos(a), math.sin(a) * 0.96, 0.10 * math.sin(a * 2)); o = c + d * R + A(0, 0, -0.6); s = 0.5 + 0.085 * k; f.wear("body", block(tuple(o), (s * 0.9, s * 1.25, s * 0.4), tuple(r.uniform(-50, 50, 3)), 0.08), METAL if k % 3 == 0 else SECOND)
     for m in (1, -1):
-        n = side(m); bell(f, m, (6, 23.0, 0), 3.2, (7.0, 11.4, 0.4), 4.7, (MAIN, METAL), None, 0.8); f.wear("body", slab((2.3 * m, 12.6, -4.6), 1.05, (3.0 * m, 24.0, -3.9), 1.05, (0, 0, 1), 0.34), SECOND); f.wear("coat_l" if m > 0 else "coat_r", slab((2.3 * m, 13.0, -4.7), 1.05, (2.9 * m, 3.4, -7.0), 1.3, (0, 0.2, 1), 0.3), SECOND)
-        for y, z in ((21.0, -4.5), (17.6, -4.75), (14.4, -4.9)): f.wear("body", block(((2.4 + 0.055 * (y - 13)) * m, y, z), (0.7, 0.18, 0.2), r=0.05), METAL); f.wear("body", block(((2.4 + 0.055 * (y - 13)) * m, y - 0.75, z), (0.18, 0.7, 0.2), r=0.05), METAL)
-        f.wear(n, block((7.2 * m, 24.6, 0), (3.3, 0.9, 3.3), (0, 0, -3 * m), r=0.3), METAL); f.wear(n, block((7.1 * m, 23.4, 0), (3.0, 0.6, 3.0), (0, 0, -3 * m), r=0.2), MAIN)
-        beam = A(12.8 * m, 26.6, 0); f.wear("body", cone((3.0 * m, 28.0, 4.8), 0.42, tuple(beam + A(0, 1.0, 3.6)), 0.34), METAL); hook = beam + A(0, 1.0, 3.6); pan = hook + A(0, -9.0, 0); f.wear("body", ball(tuple(hook), (0.7, 0.7, 0.7)), METAL)
-        for k in range(3): a = k * 2.094 + 0.5; f.wear("body", cone(tuple(hook), 0.13, tuple(pan + A(2.5 * math.cos(a), 0.2, 2.5 * math.sin(a))), 0.13), METAL)
-        f.wear("body", both(minus(ball(tuple(pan), (2.9, 1.5, 2.9)), ball(tuple(pan + A(0, 0.5, 0)), (2.7, 1.5, 2.7))), below(pan[1] + 0.2)), METAL); f.light("body", ball(tuple(pan + A(0, 0.1, 0)), (1.2, 1.0, 1.2)) if m > 0 else block(tuple(pan + A(0, -0.1, 0)), (0.9, 0.8, 0.9), r=0.2))
-    f.wear("body", cone((0, 16.0, 4.6), 0.5, (0, 30.6, 5.0), 0.42), METAL); f.wear("body", ball((0, 31.2, 5.0), (1.0, 1.0, 1.0)), METAL); f.wear("body", cone((-3.2, 28.0, 4.8), 0.42, (3.2, 28.0, 4.8), 0.42), METAL)
-    for i in range(3):
-        k = 26; rr = 5.1 + 0.55 * i; f.wear("body", lambda p, i=i, rr=rr: (lambda a, h: np.maximum.reduce([np.hypot(np.hypot(p[:, 0], p[:, 2] / 0.86) - rr - 0.45 * np.cos(np.radians(a * 14)), (p[:, 1] - 24.3 - 0.75 * i) * 1.0) * 0.6 - 0.36]))(np.degrees(np.arctan2(p[:, 0], -p[:, 2])), 0), SECOND)
-    return f
+        n = side(m); shoulder(f, m, 4, (SECOND, METAL), (4.4, 2.6, 4.1), 1.75, -12); sleeve(f, m, 12.4, 18.6, 1.0, SECOND); f.wear(n, minus(cone((6 * m, 18.9, 0), 3.4, (6 * m, 18.1, 0), 3.4), arm(m, 0.1, 17, 20)), METAL)
+        for k in range(4): a = -0.9 + 0.6 * k; o = A(6.9 * m, 25.6, 0) + A(1.9 * math.cos(a) * m, 0.6, 2.9 * math.sin(a)); f.wear(n, slab(tuple(o), 0.95, tuple(o + A(-1.5 * m, 4.6 + 0.8 * (k % 2), 1.9)), 0.06, (m, 0, 0.3), 0.55), SECOND)
+        f.light(n, lambda p, m=m: torus((0, 0, 0), 3.15, 0.2)((p - A(6 * m, 15.6, 0)))); f.wear("coat_l" if m > 0 else "coat_r", slab((5.0 * m, 13.0, -2.6), 1.9, (6.8 * m, 4.0, -3.6), 2.5, (m, 0, -0.5), 0.5), SECOND); f.light("coat_l" if m > 0 else "coat_r", slab((5.5 * m, 12.0, -3.1), 0.16, (7.05 * m, 5.0, -4.0), 0.16, (m, 0, -0.5), 0.55))
+    for i in range(11): a = 58 + 24.4 * i; d = around(a, 1, 0.84); f.wear("body", slab(tuple(d * 5.0 + A(0, 23.4, 0)), 1.2, tuple(d * 6.6 + A(0, 28.0 + 1.8 * (i % 2), 0.9)), 0.08, tuple(d), 0.3), SECOND if i % 2 else METAL)
+    f.wear("body", ball((0, 19.4, -4.2), (1.5, 1.5, 0.8)), SECOND); f.light("body", lambda p: torus((0, 0, 0), 1.9, 0.24)(p - A(0, 19.4, -4.5))); return f
 def wordless():
-    """A Page With Nothing on It: sheets, one over another. Something was written here, and somebody thought better of it."""
-    f = fig(); coat(f); chest(f); belt(f, 13.1, SECOND, 0.42); r = np.random.default_rng(12)
-    def sheet(n, o, w, h, turn, what, curl=0.05, thick=0.16):
-        R = rotation(turn); q = lambda p: (p - A(*o)) @ R; f.wear(n, lambda p: (lambda v: np.maximum.reduce([np.abs(v[:, 0]) - w, v[:, 1], -v[:, 1] - h, np.abs(v[:, 2] + curl * np.clip(-v[:, 1], 0, h) ** 1.9 * 0.35 - 0.03 * v[:, 0] ** 2) * 0.8 - thick]))(q(p)), what); return q
-    for row, (y, rad, h, cnt) in enumerate(((13.4, 6.0, 11.4, 9), (13.6, 5.3, 8.2, 9), (13.8, 4.8, 5.2, 9))):
-        for i in range(cnt):
-            a = 26 + 308 * (i + 0.5 * (row == 1)) / (cnt - 1 + (row == 1)); d = around(a, rad); hh = h * r.uniform(0.86, 1.08); q = sheet(bone(a), (d[0], y, d[2]), 1.95, hh, (r.uniform(4, 11), 180 - a, r.uniform(-7, 7)), MAIN if (i + row) % 5 else LINING, 0.05)
-            if (i + 2 * row) % 3 == 0: f.wear(bone(a), lambda p, q=q, hh=hh: (lambda v: np.maximum.reduce([np.abs(v[:, 0]) - 1.4, np.abs(v[:, 1] + hh * 0.62) - 0.34, np.abs(v[:, 2] + 0.05 * np.clip(-v[:, 1], 0, 99) ** 1.9 * 0.35 - 0.03 * v[:, 0] ** 2) - 0.34]))(q(p)), SECOND)
+    """The Coat With a Mouth: it opens down the front, and across the back, and it's hungry in both. (The Void Eater's, who used to be the Wordless.)"""
+    f = fig(); coat(f); chest(f, SECOND); r = np.random.default_rng(29); bite = lambda q: 2.2 * np.abs(((q / 13) % 2) - 1) + 0.6 * np.sin(np.radians(q) * 9); skirts(f, 13.2, 0.8, 5.1, 8.8, 26, MAIN, wave=0.4, folds=6, hem=bite); skirts(f, 13.0, 1.6, 4.7, 8.2, 27, LINING, wave=0.4, folds=6, hem=bite)
+    f.wear("body", cloth(25.2, 12.0, 6.0, 8.6, 60, 300, wave=0.4, folds=6, deep=0.84, hem=bite), MAIN); f.wear("body", cloth(25.0, 12.6, 5.5, 8.1, 61, 299, thick=0.16, wave=0.4, folds=6, deep=0.84, hem=bite), LINING)
+    def mouth(n, c, w, h, turn, teeth, L):                                                                       # lips, two rows of teeth, and nothing behind them
+        R = rotation(turn); to = lambda *v: A(*c) + A(*v) @ R.T; f.wear(n, lambda p: (lambda q: np.hypot((np.hypot(q[:, 0] / w, q[:, 1] / h) - 1) * min(w, h) * 0.92, q[:, 2]) - 0.62)((p - A(*c)) @ R) * 0.8, SECOND); f.light(n, lambda p: (lambda q: np.maximum((np.abs(np.hypot(q[:, 0] / w, q[:, 1] / h) - 0.80) - 0.12) * min(w, h), np.abs(q[:, 2] - 0.25) - 0.18))((p - A(*c)) @ R) * 0.8); f.wear(n, lambda p: (lambda q: np.maximum((np.hypot(q[:, 0] / w, q[:, 1] / h) - 0.9) * min(w, h), np.abs(q[:, 2] - 0.55) - 0.2))((p - A(*c)) @ R) * 0.8, MAIN)
+        for k in range(teeth): a = 2 * math.pi * (k + 0.5) / teeth; o = to(math.cos(a) * w, math.sin(a) * h, -0.2); g = A(math.cos(a) * w, math.sin(a) * h, 0); g = g / np.linalg.norm(g); ln = min(L * (0.8 + 0.35 * (k % 2)), 0.72 * np.hypot(math.cos(a) * w, math.sin(a) * h)); e = o - (g * ln + A(0, 0, 0.35)) @ R.T; f.wear(n, cone(tuple(o), 0.46, tuple(e), 0.03), METAL)
+    mouth("body", (0, 19.0, 9.0), 5.8, 6.4, (6, 180, 0), 22, 3.0); mouth("body", (0, 18.6, -4.75), 1.7, 5.2, (0, 0, 0), 18, 1.25)
     for m in (1, -1):
-        n = side(m)
-        for k in range(5): sheet(n, (6.2 * m, 25.0 - 0.45 * k, -2.0 + 1.0 * k), 1.8, 5.6, (0, 0, (62 - 13 * k) * m), MAIN if k % 2 == 0 else LINING, 0.03)
-        for k in range(4): a = k * 90 + 45; sheet(n, (6 * m + 2.7 * math.sin(math.radians(a)), 19.0, -2.7 * math.cos(math.radians(a))), 2.3, 7.4, (9, 180 - a, 6 * (-1) ** k), MAIN, 0.02)
-        f.wear(n, minus(cone((6 * m, 18.7, 0), 3.05, (6 * m, 18.1, 0), 3.05), arm(m, 0.1, 17, 20)), SECOND)
-    for i in range(15): a = 50 + 260 * i / 14; d = around(a, 5.3, 0.84); sheet("body", (d[0] * 1.35, 27.8 + 1.6 * math.sin(i * 2.1), d[2] * 1.35), 1.3, 5.4, (-14, 180 - a, r.uniform(-12, 12)), MAIN if i % 3 else LINING, 0.0)
-    for y, w in ((21.8, 2.8), (19.8, 1.9), (17.8, 2.4)): f.wear("body", block((0.3 * (y - 19.8), y, -4.25), (w, 0.5, 0.35), r=0.08), SECOND)
-    f.light("body", block((0, 15.6, -4.3), (0.9, 0.9, 0.3), r=0.1)); return f
-BOX = {"byakuya": ((-17, -0.5, -10), (17, 35, 12)), "yamamoto": ((-13.5, -0.5, -10), (13.5, 33, 10.5)), "aizen": ((-14.5, 0.5, -10), (14.5, 33, 10)), "lamplighter": ((-13.5, -0.5, -10), (14.5, 38.5, 12)), "gravekeeper": ((-13.5, -0.5, -10), (13.5, 34, 10)), "kite_runner": ((-17, 0.5, -10), (17, 36, 12)), "bell_ringer": ((-14.5, 0.5, -10), (14.5, 31, 10)),
- "thornwright": ((-13.5, 0.5, -10.5), (13.5, 32, 10.5)), "wirewalker": ((-15, 2, -9), (15, 34, 9)), "tidewright": ((-14, -0.5, -11), (15.5, 31.5, 11)), "weighmaster": ((-17, -0.5, -10), (17, 33, 10)), "wordless": ((-14.5, 0.5, -11), (14.5, 31, 11)), "hitsugaya": ((-13, 0.5, -11), (13, 29, 11)), "ichigo": ((-13, -0.5, -10), (13, 30, 10))}
+        n = side(m); f.wear(n, both(minus(ball((6.7 * m, 24.0, 0), (4.1, 3.0, 4.0), (0, 0, -14 * m)), ball((5.9 * m, 22.4, 0), (2.8, 2.9, 2.8))), above(21.0)), MAIN); mouth(n, (9.7 * m, 23.6, 0), 2.3, 1.7, (0, 90 * m, 0) if m < 0 else (0, -90, 0), 12, 1.1); sleeve(f, m, 12.4, 18.4, 0.9, MAIN)
+        for k in range(5): a = -1.2 + 0.6 * k; o = A(6.4 * m, 26.0, 0) + A(2.2 * math.cos(a) * m, 0, 2.9 * math.sin(a)); f.wear(n, cone(tuple(o), 0.62, tuple(o + A(1.5 * math.cos(a) * m, 3.4 + 0.9 * (k % 2), 1.3 * math.sin(a))), 0.03), METAL)
+        for k in range(3): o = A(6 * m, 13.6 + 1.7 * k, 0); [f.wear(n, cone(tuple(o + A(3.0 * math.cos(a) * m, 0, 3.0 * math.sin(a))), 0.42, tuple(o + A(4.5 * math.cos(a) * m, 1.0, 4.4 * math.sin(a))), 0.03), METAL) for a in (-0.9, 0.0, 0.9)]
+        n2 = "coat_l" if m > 0 else "coat_r"; mouth(n2, (6.9 * m, 7.2, -2.2), 1.5, 2.6, (0, -62 * m, 8 * m), 12, 1.0)
+        P = [A(2.6 * m, 13.4, 5.0), A(6.4 * m, 10.0, 9.4), A(8.6 * m, 14.4, 11.4), A(11.6 * m, 12.4, 9.2), A(12.6 * m, 16.8, 7.6)]; tube(f, "body", [tuple(v) for v in P], (1.0, 0.95, 0.8, 0.55, 0.05), SECOND, 5)
+    for i in range(12): a = 56 + 22.6 * i; d = around(a, 1, 0.84); o = d * 5.6 + A(0, 24.6, 0); f.wear("body", cone(tuple(o), 0.75, tuple(o + d * 1.4 + A(0, 3.4 + 1.3 * (i % 2), 0)), 0.03), METAL)
+    return f
+BOX = {"byakuya": ((-17, -0.5, -10), (17, 35, 12)), "yamamoto": ((-13.5, -0.5, -10), (13.5, 33, 10.5)), "aizen": ((-14.5, 0.5, -10), (14.5, 33, 10)), "lamplighter": ((-13.5, -0.5, -10), (14.5, 38.5, 12)), "gravekeeper": ((-14.5, -0.5, -10), (14.5, 36, 18)), "kite_runner": ((-13.5, -0.5, -10), (13.5, 37, 12)), "bell_ringer": ((-15.5, -1, -12), (15.5, 40, 17)),
+ "thornwright": ((-20, -0.5, -10), (20, 37, 15)), "wirewalker": ((-15, 2, -9), (15, 34, 9)), "tidewright": ((-14, -0.5, -11), (15.5, 31.5, 11)), "weighmaster": ((-18, -0.5, -10), (18, 41, 17)), "wordless": ((-15, -0.5, -11), (15, 33, 14)), "hitsugaya": ((-13, 0.5, -11), (13, 29, 11)), "ichigo": ((-13, -0.5, -10), (13, 30, 10))}
 if __name__ == "__main__":
     for e in sys.argv[2:] or NAMES:
         f = globals()[e](); f.tidy = True; d = sculpt(f, paint(e, 2300 + sum(map(ord, e)))(f), *BOX[e], 0.17, 21000, 1280, sys.argv[1] + "/assets/ssbleach/", "garb_" + e); [preview(d, f"/tmp/garb_{e}_{y}.png", y, 420) for y in (24, 200)]; print("done", e, flush=True)

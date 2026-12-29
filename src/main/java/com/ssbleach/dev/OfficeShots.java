@@ -173,12 +173,12 @@ final class OfficeShots {
             mc.options.hideGui = true;
         });
         // ---- the Aspects
-        int[][] when = {{15, 6, 40, 7, 63}, {5, 6, 30, 22, 40}, {5, 14, 7, 14, 30}, {5, 40, 5, 5, 26}, {8, 8, 25, 12, 38}, {4, 5, 24, 74, 40}, {6, 9, 30, 40, 40}, {10, 6, 8, 16, 30}, {5, 6, 40, 18, 36}};
+        /* when each looks its best */ int[][] when = {{15, 6, 40, 7, 63}, {5, 6, 30, 22, 47}, {5, 14, 14, 14, 47}, {4, 40, 5, 5, 31}, {8, 8, 25, 12, 38}, {4, 5, 24, 74, 40}, {6, 9, 30, 40, 40}, {10, 6, 8, 16, 32}, {6, 8, 40, 18, 40}};
         for (int k = 0; k < Offices.ALL.size(); k++) {
             Calling c = Offices.ALL.get(k);
             int[] at = when[k];
             String n = c.id.getPath();
-            if (!List.of("", "true", n).contains(System.getProperty("ssbleach.office", ""))) {
+            if (!("," + System.getProperty("ssbleach.office", "true") + ",").matches(".*,(true|" + n + ")?,.*")) {
                 continue;
             }
             server(1, sp -> {
@@ -217,7 +217,12 @@ final class OfficeShots {
                 say(n + " Bankai", com.shadowslavemod.api.transform.TransformationApi.start(sp, c.bankai).toString(), com.shadowslavemod.api.transform.TransformationApi.current(sp));
             });
             shot(128, n + "_bankai");
-            server(150, sp -> {
+            server(1, sp -> { // the opening throws them a long way, and these don't walk back
+                for (int i = 0; i < FOES.size(); i++) {
+                    FOES.get(i).moveTo(sp.getX() - 4 + 2 * i, sp.getY(), sp.getZ() + 4, 180, 0);
+                }
+            });
+            server(110, sp -> {
                 say(n + " Bankai hurts", OfficeShots.had - total() > 10, Math.round(OfficeShots.had - total()) + " on " + struck());
                 com.shadowslavemod.api.transform.TransformationApi.end(sp, "test");
             });

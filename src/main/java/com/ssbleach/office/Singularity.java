@@ -20,15 +20,32 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
-/** Sacred. Everybody weighs something, and it knows how much. */
-final class Weighmaster extends Calling {
+/**
+ * Sacred. Everything falls towards something. Now it's you.
+ * It was the Weighmaster until 2.11.0. Its ids are still that Aspect's, so that whoever has it in their soul keeps it.
+ */
+final class Singularity extends Calling {
     private record Tied(LivingEntity to, long until) {
     }
 
     private static final Map<UUID, Tied> BALANCE = new HashMap<>();
 
-    Weighmaster() {
-        super("weighmaster", Rank.SACRED, 1, 0xEAD9A0, "court_of_even_hands", new String[] {"weigh", "put_it_down", "even_hands", "take_the_measure", "the_last_weight"}, new int[] {18, 15, 30, 45, 135}, new int[] {70, 90, 300, 320, 2400});
+    Singularity() {
+        super("weighmaster", Rank.SACRED, 1, 0x9C7BFF, "court_of_even_hands", new String[] {"weigh", "put_it_down", "even_hands", "take_the_measure", "the_last_weight"}, new int[] {18, 15, 30, 45, 135}, new int[] {70, 90, 300, 320, 2400});
+    }
+
+    /** Drags them that way. Those too heavy to lift only slide. */
+    private static void pull(List<LivingEntity> who, Vec3 to, double hard) {
+        who.forEach(e -> {
+            Vec3 d = to.subtract(e.position());
+            if (e.isAlive() && d.length() > 1.2) {
+                Arts.shove(e, d.normalize().scale(Captains.strong(e) ? hard * 0.35 : hard).add(0, 0.06, 0));
+            }
+        });
+    }
+
+    private void hole(ServerPlayer sp, Vec3 at, int life, double size) {
+        show(sp, HOLE, Conjured.SPIN, at, life, size);
     }
 
     @Override
@@ -41,8 +58,8 @@ final class Weighmaster extends Calling {
                     nobody(sp);
                     return false;
                 }
-                rise(sp, SCALES, floor(sp, e.position()), 26, Math.max(0.8, e.getBbWidth()));
-                sound(sp, e.position(), SoundEvents.ANVIL_LAND, 0.8f, 1.3f);
+                hole(sp, e.position(), 26, Math.max(0.8, e.getBbWidth()));
+                sound(sp, e.position(), SoundEvents.WARDEN_SONIC_BOOM, 0.8f, 0.5f);
                 strike(sp, List.of(e), 8 + Math.min(10, e.getHealth() * 0.05f / Math.max(1, power(sp))));
             }
             case 1 -> {
@@ -68,7 +85,7 @@ final class Weighmaster extends Calling {
                 }
                 BALANCE.put(sp.getUUID(), new Tied(e, sp.level().getGameTime() + 140));
                 line(sp, sp.position().add(0, 1.2, 0), middle(e), 12, 0.12f);
-                sound(sp, mid, SoundEvents.CHAIN_PLACE, 1.6f, 0.7f);
+                sound(sp, mid, SoundEvents.BEACON_POWER_SELECT, 1.6f, 0.5f);
                 lasting(sp, "balance", t -> {
                     if (t % 14 == 0 && e.isAlive()) {
                         line(sp, sp.position().add(0, 1.2, 0), middle(e), 14, 0.05f);
@@ -83,8 +100,15 @@ final class Weighmaster extends Calling {
                     return false;
                 }
                 ripple(sp, mid, 11);
-                show(sp, SCALES, Conjured.RISE, floor(sp, mid.add(Arts.flat(sp.getLookAngle()).scale(2.4))), 44, 1.5);
-                sound(sp, mid, SoundEvents.ANVIL_USE, 1.4f, 0.6f);
+                Vec3 in = mid.add(Arts.flat(sp.getLookAngle()).scale(3.4));
+                hole(sp, in, 44, 1.7);
+                sound(sp, mid, SoundEvents.PORTAL_TRIGGER, 1, 0.5f);
+                also(sp, t -> {
+                    if (t % 3 == 0) {
+                        pull(who, in, 0.34);
+                    }
+                    return t < 24;
+                });
                 for (LivingEntity e : who) {
                     if (e.getMaxHealth() > sp.getMaxHealth()) {
                         strike(sp, List.of(e), 18);
@@ -103,9 +127,13 @@ final class Weighmaster extends Calling {
                 }
                 Vec3 p = floor(sp, most.position());
                 mark(sp, p, 36, 6);
-                show(sp, SCALES, Conjured.FALL, p, 46, 4);
+                hole(sp, p, 50, 4);
+                sound(sp, p, SoundEvents.PORTAL_TRIGGER, 1.4f, 0.4f);
                 Captains.bind(sp, most, 40);
                 lasting(sp, "last", t -> {
+                    if (t % 3 == 0 && t < 33) {
+                        pull(foes(sp, p, 15), p, 0.4);
+                    }
                     if (t == 35) {
                         ripple(sp, p, 14);
                         sound(sp, p, SoundEvents.ANVIL_LAND, 2, 0.4f);
@@ -125,19 +153,19 @@ final class Weighmaster extends Calling {
         return b.modifier(Attributes.ARMOR, 10, Operation.ADDITION).modifier(Attributes.KNOCKBACK_RESISTANCE, 0.6, Operation.ADDITION).modifier(Attributes.ATTACK_DAMAGE, 7, Operation.ADDITION);
     }
 
-    /** The court sits. Whoever has the most answers first. */
+    /** Whoever has the most left falls in first. */
     @Override
     void bankai(ServerPlayer sp, int ticks) {
         if (ticks % 20 == 10) {
             foes(sp, sp.position(), 12).stream().max(java.util.Comparator.comparingDouble(LivingEntity::getHealth)).ifPresent(e -> {
-                rise(sp, SCALES, floor(sp, e.position()), 18, Math.max(0.7, e.getBbWidth() * 0.8));
+                hole(sp, e.position(), 18, Math.max(0.7, e.getBbWidth() * 0.8));
                 strike(sp, List.of(e), 6);
                 give(e, MobEffects.MOVEMENT_SLOWDOWN, 25, 2);
             });
         }
     }
 
-    /** The flaw: it won't lean on somebody who's nearly gone. */
+    /** The flaw: there's not much left to pull on in somebody who's nearly gone. */
     @Override
     public float onDealDamage(ServerPlayer sp, LivingEntity e, DamageSource s, float amount) {
         return e.getHealth() < e.getMaxHealth() * 0.25f && !released(sp) ? amount * 0.75f : amount;
