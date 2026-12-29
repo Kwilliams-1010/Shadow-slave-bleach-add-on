@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.13.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.13.1, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -81,7 +81,7 @@ On a server, both the server and every player need the add-on.
     /ssbleach rematch start <boss> <1-5>
     /gamerule ssbleachInvasions false    (no invasions, except with bait)
 
-Anyone can use `/bankaiworld off` (your own sky and ground stay as they are in Bankai; `on` to undo), `/ssbleach rematch` (your best level and time against each boss), `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
+Anyone can use `/bleachgraphics low|medium|high|auto` (how much is drawn on your own screen; it starts on auto, which gives way on a slow computer), `/bankaiworld off` (your own sky and ground stay as they are in Bankai; `on` to undo), `/ssbleach rematch` (your best level and time against each boss), `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
 Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <place>`, `list` and `remove` to put their own signed books into the world.
 
 ## Build

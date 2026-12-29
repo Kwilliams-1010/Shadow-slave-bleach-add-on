@@ -107,6 +107,9 @@ final class Card {
 
     static Shape shape(float[] points, float[] uv, float[] normals, byte[] bone, float[] weight, int[] corners) {
         int n = points.length / 3;
+        if (Quality.level() < 3) {
+            corners = fewer(points, uv, bone, corners);
+        }
         float[] d = new float[n * FLOATS];
         for (int i = 0; i < n; i++) {
             int o = i * FLOATS;
@@ -120,6 +123,76 @@ final class Card {
             d[o + 4] = uv[i * 2 + 1];
         }
         return new Shape(d, corners);
+    }
+
+    /** How finely a shape is kept, along its longest side. */
+    private static int fine() {
+        return Quality.of(72, 150, 0);
+    }
+
+    private record Place(int x, int y, int z, int u, int v, int bone) {
+    }
+
+    /** Corners that nearly touch become one, and what's left with no size is left out. The picture on it stays where it was. */
+    private static int[] fewer(float[] points, float[] uv, byte[] bone, int[] corners) {
+        float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE, size = 0;
+        for (int k = 0; k < 3; k++) {
+            lo = Float.MAX_VALUE;
+            hi = -Float.MAX_VALUE;
+            for (int i = k; i < points.length; i += 3) {
+                lo = Math.min(lo, points[i]);
+                hi = Math.max(hi, points[i]);
+            }
+            size = Math.max(size, hi - lo);
+        }
+        float cell = size / fine();
+        Map<Place, Integer> first = new HashMap<>();
+        int[] as = new int[points.length / 3];
+        for (int i = 0; i < as.length; i++) {
+            Integer was = first.putIfAbsent(new Place(Math.round(points[i * 3] / cell), Math.round(points[i * 3 + 1] / cell), Math.round(points[i * 3 + 2] / cell), Math.round(uv[i * 2] * 24), Math.round(uv[i * 2 + 1] * 24), bone[i * 3]), i);
+            as[i] = was == null ? i : was;
+        }
+        int[] out = new int[corners.length];
+        int n = 0;
+        for (int i = 0; i + 2 < corners.length; i += 3) {
+            int a = as[corners[i]], b = as[corners[i + 1]], c = as[corners[i + 2]];
+            if (a != b && b != c && a != c) {
+                out[n++] = a;
+                out[n++] = b;
+                out[n++] = c;
+            }
+        }
+        return java.util.Arrays.copyOf(out, n);
+    }
+
+    /** The same for a sword. */
+    private static List<BakedQuad> fewer(List<BakedQuad> quads) {
+        float cell = 1.8f / fine();
+        Map<Place, int[]> first = new HashMap<>();
+        List<BakedQuad> out = new ArrayList<>();
+        for (BakedQuad q : quads) {
+            int[] was = q.getVertices(), is = was.clone();
+            int each = was.length / 4, same = 0;
+            int[][] all = new int[4][];
+            for (int c = 0; c < 4; c++) {
+                int o = c * each;
+                int[] own = java.util.Arrays.copyOfRange(was, o, o + each);
+                Place p = new Place(Math.round(Float.intBitsToFloat(own[0]) / cell), Math.round(Float.intBitsToFloat(own[1]) / cell), Math.round(Float.intBitsToFloat(own[2]) / cell), Math.round(Float.intBitsToFloat(own[4]) * 12), Math.round(Float.intBitsToFloat(own[5]) * 12), 0);
+                int[] f = first.putIfAbsent(p, own);
+                all[c] = f == null ? own : f;
+                System.arraycopy(all[c], 0, is, o, each);
+                for (int b = 0; b < c; b++) {
+                    if (all[b] == all[c]) {
+                        same++;
+                        break;
+                    }
+                }
+            }
+            if (same < 2) {
+                out.add(new BakedQuad(is, q.getTintIndex(), q.getDirection(), q.getSprite(), q.isShade(), q.hasAmbientOcclusion()));
+            }
+        }
+        return out;
     }
 
     static boolean ready(int bones) {
@@ -201,6 +274,9 @@ final class Card {
                 List<BakedQuad> quads = new ArrayList<>(l.getQuads(null, null, RandomSource.create(42)));
                 for (Direction d : Direction.values()) {
                     quads.addAll(l.getQuads(null, d, RandomSource.create(42)));
+                }
+                if (Quality.level() < 3) {
+                    quads = fewer(quads);
                 }
                 if (quads.isEmpty()) {
                     continue;

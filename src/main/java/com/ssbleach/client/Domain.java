@@ -48,6 +48,11 @@ final class Domain {
             "ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless", "impaler", "swordstorm", "hydra", "puppeteer", "bone_colossus", "night_terror"}; // eight elements, and then an Aspect each
     /** How far the ground reaches, how near you have to be for all of it, and where it's gone. */
     private static final int REACH = 24;
+
+    private static int reach() {
+        return Quality.of(14, 19, REACH);
+    }
+
     private static final double NEAR = 26, GONE = 60;
     private static final float DOME = 100;
     /** What the sky does to the light on the land: it's multiplied by this. */
@@ -228,7 +233,7 @@ final class Domain {
         });
         ClashView.lend(mc.level, eye);
         for (State s : OPEN.values()) {
-            if (mc.level.getGameTime() - s.looked >= 8 && s.share > 0) {
+            if (mc.level.getGameTime() - s.looked >= Quality.of(20, 12, 8) && s.share > 0) {
                 s.looked = mc.level.getGameTime();
                 look(mc.level, s);
             }
@@ -253,9 +258,9 @@ final class Domain {
         s.land.clear();
         int cx = Mth.floor(s.mid.x), cy = Mth.floor(s.mid.y + 0.5), cz = Mth.floor(s.mid.z);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = -REACH; x <= REACH; x++) {
-            for (int z = -REACH; z <= REACH; z++) {
-                if (x * x + z * z > REACH * REACH) {
+        for (int x = -reach(); x <= reach(); x++) {
+            for (int z = -reach(); z <= reach(); z++) {
+                if (x * x + z * z > reach() * reach()) {
                     continue;
                 }
                 for (int y = 4; y >= -7; y--) {
@@ -432,7 +437,7 @@ final class Domain {
         // and what moves across it
         float round = s.element == 2 ? turn : new float[] {0.018f, 0.010f, 0, 0.11f, 0.012f, 0.016f, 0.07f, 0.03f, 0.012f, 0.02f, 0.010f, 0.05f, 0.06f, 0.015f, 0.03f, 0, 0, 0, 0.30f, 0.05f, 0, 0, 0.03f, 0, 0.03f, 0.01f, 0.03f, 0}[s.element] * age - s.yaw + (in(s, 15, 23, 27) ? (s.element == 15 ? 7 : 3) * Mth.sin(age * 0.055f) : 0); // whatever hangs there swings
         float show = s.element == 2 ? (f > 0.35f ? 1 : f * 2.2f) : s.element == 1 ? 0.75f + 0.25f * Mth.sin(age * 0.03f) : s.element == 16 ? 0.5f + 0.5f * Mth.sin(age * 0.157f) : s.element == 17 ? 0.75f + 0.25f * Mth.sin(age * 0.05f) : s.element == 20 ? 0.6f + 0.4f * Mth.sin(age * 0.12f) : 1;
-        if (show > 0.01f) {
+        if (show > 0.01f && !Quality.low()) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(round));
             turned = round * Mth.DEG_TO_RAD;
@@ -515,7 +520,7 @@ final class Domain {
 
     private static float far(State s, float age, float partial) {
         float out = Mth.clamp(age / 16, 0, 1), k = Mth.lerp(partial, s.was, s.is);
-        return (REACH - 1.5f) * (1 - (1 - out) * (1 - out)) * (0.55f + 0.45f * k);
+        return (reach() - 1.5f) * (1 - (1 - out) * (1 - out)) * (0.55f + 0.45f * k);
     }
 
     private static float odd(int x, int z) {
@@ -585,7 +590,7 @@ final class Domain {
         RenderSystem.enableDepthTest();
         BufferBuilder o = Tesselator.getInstance().getBuilder();
         o.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        for (int i = 0; i < air[0]; i++) {
+        for (int i = 0; i < air[0] * Quality.of(30, 65, 100) / 100; i++) {
             float own = 0.6f + 0.8f * hash(i, 3), a0 = hash(i, 4) * 6.283f, t = age * own;
             double x = hash(i, 0) * 2 * w + t * air[2] + 0.5 * Mth.sin(t * 0.045f + a0), z = hash(i, 1) * 2 * w + t * air[2] * 0.45 + 0.5 * Mth.cos(t * 0.038f + a0), y = hash(i, 2) * h + t * air[3];
             x = mid.x - w + Mth.positiveModulo(x - mid.x, 2 * w);

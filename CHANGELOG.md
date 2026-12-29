@@ -2,6 +2,16 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.13.1 (2026-12-29): Graphics settings for slower computers
+
+**`/bleachgraphics low`, `medium`, `high` or `auto`** sets how much of this add-on's scenery your own computer draws. Nothing about a fight changes, and nobody else sees a difference.
+
+- **auto** is how it comes. It starts high and goes down a step by itself when a computer can't keep up during a Bankai.
+- **high** is everything, as before.
+- **medium** has half-size pictures, simpler shapes, fewer sparks and a smaller piece of ground.
+- **low** has quarter-size pictures, a quarter of the sparks, the simplest shapes and nothing far away. It also needs much less memory.
+- It has its own page in the handbook.
+
 ## 2.13.0 (2026-12-29): Lighter Bankai, more missions
 
 **Bankai and True Bankai no longer drag the game down.** Outfits, what comes out of the ground, copies of your sword, Hollows, bosses and townspeople are now drawn by the graphics card. Before, the game worked out every corner of them again for every frame: around a million of them in a True Bankai.

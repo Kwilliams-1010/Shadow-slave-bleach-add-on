@@ -236,7 +236,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         } else {
             m.draw(pose, buffers, skin, light, over, r, g, b, 1);
         }
-        if (GLOWS.computeIfAbsent(p.mesh, n -> Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + n + "_glow.png")).isPresent())) {
+        if ((!Quality.low() || p.mesh.startsWith("garb_")) && GLOWS.computeIfAbsent(p.mesh, n -> Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + n + "_glow.png")).isPresent())) {
             var lit = Fine.lit(SsBleach.id("textures/entity/" + p.mesh + "_glow.png"));
             r = (p.glow >> 16 & 255) / 255f;
             g = (p.glow >> 8 & 255) / 255f;

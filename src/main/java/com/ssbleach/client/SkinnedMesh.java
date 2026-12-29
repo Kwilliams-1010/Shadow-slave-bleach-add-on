@@ -97,6 +97,16 @@ final class SkinnedMesh {
         });
     }
 
+    /** The card is given them anew, finer or coarser. */
+    static void again() {
+        for (SkinnedMesh m : LOADED.values()) {
+            if (m.shape != null) {
+                m.shape.free();
+                m.shape = null;
+            }
+        }
+    }
+
     static SkinnedMesh get(String name) {
         return LOADED.get(SsBleach.id("meshes/" + name + ".bin"));
     }

@@ -52,6 +52,10 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         if (e.waits()) {
             return;
         }
+        double seen = Quality.of(26, 44, 999);
+        if (e.kind() == Conjured.Kind.ART && seen < 999 && e.distanceToSqr(entityRenderDispatcher.camera.getPosition()) > seen * seen) {
+            return;
+        }
         float age = e.tickCount + partial;
         int lit = LightTexture.pack(Math.max(12, LightTexture.block(light)), LightTexture.sky(light));
         pose.pushPose();
@@ -291,6 +295,9 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             }
             copy(e, pose, buffers, (small ? 0.8f : 1.25f) * k);
             pose.popPose();
+            if (Quality.low()) {
+                continue;
+            }
             Flourish.facing(pose, buffers, "fx/soft", Mth.cos(a) * r * k, small ? 0.9f : 1.7f, Mth.sin(a) * r * k, small ? 0.4f : 0.75f, 0, e.edge(), 0.22f * k);
         }
     }
@@ -333,7 +340,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         int how = (int) e.tilt(), rgb = own == null ? e.edge() : own[0], core = own == null ? e.core() : own[1];
         float s = e.size(), k = presence(e, age, how == Conjured.STRIKE ? 1.5f : 6), alpha = 1;
         pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, e.yRotO, e.getYRot())));
-        if (e.edge() != 0xFFFFFFFF) {
+        if (e.edge() != 0xFFFFFFFF && !Quality.low()) {
             Flourish.round(e, age, pose, buffers);
         }
         switch (how) {
@@ -375,7 +382,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         boolean bright = name.equals("art_storm") || name.equals("art_flame") || name.equals("art_moon") || name.equals("art_wind");
         RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") || name.equals("art_wail") ? Fine.sheer(SsBleach.id("textures/entity/" + name + ".png")) : Fine.skin(SsBleach.id("textures/entity/" + name + ".png"));
         m.draw(pose, buffers, skin, bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") || name.equals("art_wail") ? 0.72f : alpha);
-        if (LIT_ARTS.contains(name)) {
+        if (LIT_ARTS.contains(name) && !Quality.low()) {
             m.draw(pose, buffers, Fine.lit(SsBleach.id("textures/entity/" + name + "_glow.png")), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (core >> 16 & 255) / 255f, (core >> 8 & 255) / 255f, (core & 255) / 255f, 1);
         }
         pose.popPose();

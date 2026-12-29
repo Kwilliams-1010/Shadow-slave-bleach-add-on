@@ -201,6 +201,19 @@
      ]
     },
     {
+     "title": "If It Runs Slowly",
+     "lines": [
+      "**/bleachgraphics** sets how much of this add-on's scenery is drawn. It only changes your own screen, and nothing about the fight.",
+      "",
+      "- **auto:** starts high, and goes down by itself if your computer can't keep up during a Bankai. This is how it comes.",
+      "- **high:** everything",
+      "- **medium:** half-size pictures, fewer sparks, a smaller piece of ground",
+      "- **low:** quarter-size pictures, a quarter of the sparks, and nothing far away. For old computers and laptops.",
+      "",
+      "**/bankaiworld off** leaves out the sky and the ground altogether, and **/ssbleach scenes off** the camera. Together with **low**, a Bankai is hardly any work at all."
+     ]
+    },
+    {
      "title": "Scenes",
      "lines": [
       "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.",

@@ -138,6 +138,7 @@ dump("guide/en_us.json", {"chapters": [
   *[entry(f"Bankai: {t_}", d[0].upper() + d[1:] + ".", "", *[f"- **{n}** ({e}): {m}." for e, (n, m) in all_.items()]) for t_, (d, all_) in (("Ground", MANIFEST["ground"]), ("Host", MANIFEST["host"]), ("Giant", MANIFEST["giant"]), ("Crown", MANIFEST["crown"]))],
   study.ENTRY,
   clash.ENTRY,
+  clash.SMOOTH,
   entry("Scenes", "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.", "", "- your blade's **naming**, and the first time you release it", "- every **Bankai**: your blade's, and that of every Aspect", "- the first time you meet each of the six **bosses**", "", "- **Sneak** or **jump:** skip it", "- **/ssbleach scenes off**, **on** or **rare:** never, always, or only for rare blades and everything that isn't a blade's Bankai", "- **/ssbleach scenes again:** see first releases and bosses once more", "- **/ssbleach scenes play:** watch yours. It gives no Bankai, and anything that hits you ends it"),
   *moves.BOOK,
   entry("Arts by Element", "Move 2 in Shikai, what every 4th hit does, and move 5 in Bankai.", "", *[f"- **{k.capitalize()}:** **{n}**, {d}. 4th hit: {four}. Last act: **{ln}**, {ld}." for k, (n, d, four, ln, ld) in ARTS.items()]),

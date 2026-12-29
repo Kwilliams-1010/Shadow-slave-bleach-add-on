@@ -44,7 +44,7 @@ final class Fine extends RenderType {
     }
 
     private static final Map<Key, RenderType> TYPES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Boolean> KNOWN = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Picture> KNOWN = new ConcurrentHashMap<>();
 
     private static final java.util.Set<RenderType> LITS = ConcurrentHashMap.newKeySet();
 
@@ -115,16 +115,31 @@ final class Fine extends RenderType {
 
     /** Only the picture, for those who draw with it themselves. */
     static ResourceLocation picture(ResourceLocation at) {
-        if (KNOWN.putIfAbsent(at, true) == null) {
-            Minecraft.getInstance().getTextureManager().register(at, new Picture(at, false));
-        }
+        know(at, false);
         return at;
     }
 
-    static RenderType of(ResourceLocation at, Mode mode) {
-        if (KNOWN.putIfAbsent(at, true) == null) {
-            Minecraft.getInstance().getTextureManager().register(at, new Picture(at, mode == Mode.METAL));
+    /** Reads them all again, larger or smaller than before. Each stays as it is until the new one's ready. */
+    static void again() {
+        LATER.clear();
+        LATER.addAll(KNOWN.values());
+        reading = null;
+    }
+
+    /** One after another: they're large, and all of them open together is more than a small computer has room for. */
+    private static final java.util.Deque<Picture> LATER = new java.util.ArrayDeque<>();
+    private static Picture reading;
+
+    private static void know(ResourceLocation at, boolean bare) {
+        if (!KNOWN.containsKey(at)) {
+            Picture p = new Picture(at, bare);
+            KNOWN.put(at, p);
+            Minecraft.getInstance().getTextureManager().register(at, p);
         }
+    }
+
+    static RenderType of(ResourceLocation at, Mode mode) {
+        know(at, mode == Mode.METAL);
         return TYPES.computeIfAbsent(new Key(at, mode), k -> {
             RenderType t = make(at, mode);
             if (mode == Mode.LIT) {
@@ -157,6 +172,9 @@ final class Fine extends RenderType {
         Runnable r = WAITING.poll();
         if (r != null) {
             r.run();
+        } else if (reading == null && !LATER.isEmpty()) {
+            reading = LATER.poll();
+            reading.again();
         }
     }
 
@@ -178,6 +196,14 @@ final class Fine extends RenderType {
             NativeImage dot = new NativeImage(1, 1, true);
             dot.setPixelRGBA(0, 0, bare ? 0xFFC4C0BC : 0); // a weapon is plain metal until then, so it's never missing
             dot.upload(0, 0, 0, 0, 0, 1, 1, false, false, false, true);
+            read(file);
+        }
+
+        private void again() {
+            Minecraft.getInstance().getResourceManager().getResource(at).ifPresentOrElse(this::read, () -> reading = null);
+        }
+
+        private void read(net.minecraft.server.packs.resources.Resource file) {
             CompletableFuture.supplyAsync(() -> {
                 try (InputStream in = file.open()) {
                     return smaller(NativeImage.read(in));
@@ -192,6 +218,9 @@ final class Fine extends RenderType {
         private void put(NativeImage[] sizes) {
             if (sizes != null) {
                 WAITING.add(() -> now(sizes));
+            }
+            if (reading == this) {
+                reading = null;
             }
         }
 
@@ -215,7 +244,15 @@ final class Fine extends RenderType {
                 }
                 out[i] = b;
             }
-            return out;
+            // on a small computer, the largest of them are never sent to the card at all
+            int drop = Math.min(3 - Quality.level(), Math.max(0, n - 1));
+            while (drop > 0 && out[drop].getWidth() < 128) {
+                drop--;
+            }
+            for (int i = 0; i < drop; i++) {
+                out[i].close();
+            }
+            return drop == 0 ? out : java.util.Arrays.copyOfRange(out, drop, out.length);
         }
     }
 

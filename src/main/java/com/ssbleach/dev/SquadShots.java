@@ -564,7 +564,7 @@ final class SquadShots {
     /** How long a picture takes with a true Bankai open, both ways. */
     private static void lag() {
         for (String what : new String[] {"none", "ground", "host", "aspect", "creatures"}) {
-            if (System.getProperty("ssbleach.domain").equals("lag2") && !what.equals("creatures")) {
+            if (System.getProperty("ssbleach.domain").equals("lag2") && !what.equals("creatures") || System.getProperty("ssbleach.domain").equals("lag4") && !what.equals("aspect")) {
                 continue;
             }
             server(20, sp -> {
@@ -613,9 +613,29 @@ final class SquadShots {
                 mc.options.framerateLimit().set(260);
                 mc.options.enableVsync().set(false);
             });
+            if (System.getProperty("ssbleach.domain").equals("lag4")) {
+                client(1, mc -> net.minecraftforge.client.ClientCommandHandler.runCommand("bleachgraphics auto"));
+                client(1, mc -> say("starts high", com.ssbleach.client.CardProbe.at() == 3, mc.isWindowActive() + ""));
+                client(400, mc -> { });
+                client(1, mc -> say("goes down by itself", com.ssbleach.client.CardProbe.at() < 3, com.ssbleach.client.CardProbe.at() + " at " + mc.getFps()));
+                shot(2, "lag_auto");
+                client(1, mc -> net.minecraftforge.client.ClientCommandHandler.runCommand("bleachgraphics medium"));
+                client(1, mc -> say("does as it's told", com.ssbleach.client.CardProbe.at() == 2, ""));
+                client(1, mc -> net.minecraftforge.client.ClientCommandHandler.runCommand("bleachgraphics"));
+                shot(60, "lag_medium");
+                client(1, mc -> net.minecraftforge.client.ClientCommandHandler.runCommand("bleachgraphics high"));
+                continue;
+            }
             for (int off = 1; off >= 0; off--) {
                 int o = off;
-                client(20, mc -> com.ssbleach.client.CardProbe.off(o == 1));
+                boolean levels = System.getProperty("ssbleach.domain").equals("lag3");
+                client(20, mc -> {
+                    com.ssbleach.client.CardProbe.off(o == 1 && !levels);
+                    if (levels) {
+                        com.ssbleach.client.CardProbe.level(o == 1 ? 3 : 1);
+                    }
+                });
+                client(levels ? 60 : 0, mc -> { });
                 client(1, mc -> {
                     since = System.nanoTime();
                     FRAMES[0] = 0;

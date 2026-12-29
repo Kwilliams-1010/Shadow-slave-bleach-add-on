@@ -92,6 +92,9 @@ final class SparkParticle extends TextureSheetParticle {
     record Provider(SpriteSet sprites) implements ParticleProvider<Spark> {
         @Override
         public Particle createParticle(Spark s, ClientLevel level, double x, double y, double z, double vx, double vy, double vz) {
+            if (!Quality.spark(level.random)) {
+                return null;
+            }
             return new SparkParticle(level, x, y, z, vx, vy, vz, s, sprites);
         }
     }
