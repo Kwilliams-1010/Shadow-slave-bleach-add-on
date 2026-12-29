@@ -19,6 +19,13 @@ Everything in Shadow Slave: Bleach, newest first. Each version gets an entry her
 - **Relieve the outpost:** four waves next to Sergeant Kuma, out in the open.
 - **The stores are short:** bring Ume what she needs.
 
+**Seats are for everybody.**
+
+- Any number of people can hold the same seat, captain included. Yours now shows over your head and in chat, not only in the player list.
+- Helping with a mission pays all of its honor. It used to be half.
+- If several of you are ready for the captain's exam, everyone who's there passes together.
+- `/ssbleach squad roster` lists everybody who's on, and their seats.
+
 **Missions are spaced out.**
 
 - Ume has four on her board. When you take one, another fills the gap within five minutes, and you don't get the kind you did last.

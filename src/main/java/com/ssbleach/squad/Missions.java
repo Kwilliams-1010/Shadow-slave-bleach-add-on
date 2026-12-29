@@ -385,9 +385,9 @@ public final class Missions {
         };
     }
 
-    /** @param part how much of it: all for whoever took it, half for whoever helped */
+    /** @param part how much of what's in the bag: all for whoever took it, half for whoever helped. The honour's the same for both */
     private static void pay(ServerPlayer sp, CompoundTag m, float part) {
-        int h = Math.max(1, Math.round(honour(m) * part)), s = Math.max(1, Math.round(shards(sp, m) * part)), d = Math.max(1, Math.round(dust(sp, m) * part));
+        int h = honour(m), s = Math.max(1, Math.round(shards(sp, m) * part)), d = Math.max(1, Math.round(dust(sp, m) * part));
         Squads.give(sp, ModItems.MASK_SHARD.get(), s);
         Squads.give(sp, ModItems.REISHI_DUST.get(), d);
         Item more = part < 1 ? null : find(m, sp.getRandom());
@@ -774,8 +774,13 @@ public final class Missions {
             return false;
         }
         for (ServerPlayer p : f.here()) {
-            if (p != mine && Squads.of(p) != null && !f.type.equals("exam")) {
+            if (p == mine || Squads.of(p) == null) {
+                continue;
+            }
+            if (!f.type.equals("exam")) {
                 pay(p, f.m, 0.5f);
+            } else if (Squads.examined(p)) { // whoever was ready for it, and stood there, has passed as well
+                Squads.rise(p);
             }
         }
         if (f.person != null) {

@@ -262,6 +262,7 @@ final class SquadTest {
             check("which is filled a while later, with something else", o.stream().noneMatch(CompoundTag::isEmpty) && o.stream().map(m -> m.getString("type")).distinct().count() == 4 && !o.get(0).getString("type").equals(was), was + " " + o);
 
             sp.getInventory().clearContent();
+            check("a seat's part of their name", (Squads.seat(sp) == 0) != sp.getDisplayName().getString().contains(" · "), sp.getDisplayName().getString());
             CompoundTag m = SquadProbe.make("supplies", 2, sp);
             m.putString("what", "mask_shard");
             SquadProbe.set(sp, m);

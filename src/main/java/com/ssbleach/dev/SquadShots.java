@@ -563,7 +563,10 @@ final class SquadShots {
 
     /** How long a picture takes with a true Bankai open, both ways. */
     private static void lag() {
-        for (String what : new String[] {"none", "ground", "host", "aspect"}) {
+        for (String what : new String[] {"none", "ground", "host", "aspect", "creatures"}) {
+            if (System.getProperty("ssbleach.domain").equals("lag2") && !what.equals("creatures")) {
+                continue;
+            }
             server(20, sp -> {
                 sp.setInvulnerable(true);
                 PlayerSoulApi.setRank(sp, Rank.DIVINE);
@@ -575,7 +578,26 @@ final class SquadShots {
                 com.ssbleach.combat.Ongoing.stop(sp, "ace");
                 com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
                 sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 14);
-                if (what.equals("aspect")) {
+                if (what.equals("creatures")) {
+                    double x = -7.5;
+                    for (String n : new String[] {"lesser_hollow", "adjuchas", "countsworn", "meridian", "kazoe", "wakeful", "tethered"}) {
+                        var m = (net.minecraft.world.entity.Mob) net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(com.ssbleach.SsBleach.id(n)).create(sp.serverLevel());
+                        m.setNoAi(true);
+                        m.moveTo(900.5 + x, sp.getY(), 911.5, 180, 0);
+                        m.setYBodyRot(180);
+                        m.setYHeadRot(180);
+                        sp.serverLevel().addFreshEntity(m);
+                        x += 2.6;
+                    }
+                    for (int i = 0; i < 3; i++) {
+                        var v = com.ssbleach.hollow.ModEntities.COMRADE.get().create(sp.serverLevel());
+                        v.setNoAi(true);
+                        v.moveTo(898.5 + i * 2, sp.getY(), 905.5, 180, 0);
+                        v.setYBodyRot(180);
+                        v.setYHeadRot(180);
+                        sp.serverLevel().addFreshEntity(v);
+                    }
+                } else if (what.equals("aspect")) {
                     PlayerSoulApi.setAspect(sp, com.ssbleach.SsBleach.id("bone_colossus"));
                     PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
                     com.shadowslavemod.api.transform.TransformationApi.start(sp, com.shadowslavemod.api.aspect.AspectRegistryApi.get(com.ssbleach.SsBleach.id("bone_colossus")).orElseThrow().transformation());
@@ -736,7 +758,7 @@ final class SquadShots {
             client(10, Minecraft::stop);
             return;
         }
-        if (only.equals("lag")) {
+        if (only.startsWith("lag")) {
             lag();
             client(10, Minecraft::stop);
             return;

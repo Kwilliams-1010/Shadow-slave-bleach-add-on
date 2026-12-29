@@ -110,6 +110,7 @@ public final class Squads {
         Realms.mark(sp, "squad");
         badge(sp);
         refresh(sp);
+        sp.refreshDisplayName();
         sp.refreshTabListName();
         sp.sendSystemMessage(Component.translatable(K + "joined", q.title(), seatName(seat(sp))).withStyle(ChatFormatting.GOLD));
         sp.playNotifySound(Sounds.PROMOTED.get(), SoundSource.PLAYERS, 0.9f, 1);
@@ -122,6 +123,7 @@ public final class Squads {
         t.putInt("honour", honour(sp) / 2);
         t.putInt("seat", 0);
         refresh(sp);
+        sp.refreshDisplayName();
         sp.refreshTabListName();
     }
 
@@ -211,6 +213,7 @@ public final class Squads {
             }
         }
         refresh(sp);
+        sp.refreshDisplayName();
         sp.refreshTabListName();
     }
 
@@ -446,13 +449,39 @@ public final class Squads {
             if (sp.tickCount % 40 == 9) {
                 refresh(sp);
             }
+            if (sp.tickCount % 200 == 29) { // other mods have names for people too, and change them when they like
+                sp.refreshDisplayName();
+                sp.refreshTabListName();
+            }
             Missions.tick(sp);
         }
     }
 
-    @SubscribeEvent
+    /** Who sees what: once somebody has a seat it's part of what they're called, over their head and in chat. After everybody else has had their say. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onName(PlayerEvent.NameFormat e) {
+        if (e.getEntity() instanceof ServerPlayer sp && sp.server != null && of(sp) != null && seat(sp) > 0) {
+            e.setDisplayname(Component.empty().append(e.getDisplayname()).append(Component.literal(" · ").withStyle(ChatFormatting.GRAY)).append(seatName(seat(sp)).copy().withStyle(s -> s.withColor(of(sp).color))));
+        }
+    }
+
+    /** Everybody who's on, highest seat first. */
+    private static int roster(net.minecraft.commands.CommandSourceStack to) {
+        List<ServerPlayer> all = to.getServer().getPlayerList().getPlayers().stream().filter(p -> of(p) != null).sorted(java.util.Comparator.comparingInt(p -> -honour(p))).toList();
+        to.sendSuccess(() -> Component.translatable(K + (all.isEmpty() ? "roster.none" : "roster")).withStyle(ChatFormatting.GOLD), false);
+        for (ServerPlayer p : all) {
+            Squad q = of(p);
+            to.sendSuccess(() -> Component.translatable(K + "roster.line", p.getGameProfile().getName(), seatName(seat(p)).copy().withStyle(s -> s.withColor(q.color)), q.title(), honour(p)), false);
+        }
+        return all.size();
+    }
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onTab(PlayerEvent.TabListNameFormat e) {
         if (e.getEntity() instanceof ServerPlayer sp && of(sp) != null) {
+            if (e.getDisplayName() == null && seat(sp) > 0) {
+                return; // it's in their name already
+            }
             Component name = e.getDisplayName() != null ? e.getDisplayName() : sp.getDisplayName();
             e.setDisplayName(Component.empty().append(name).append(Component.literal("  ").append(seatName(seat(sp))).withStyle(s -> s.withColor(of(sp).color))));
         }
@@ -465,7 +494,7 @@ public final class Squads {
             sp.sendSystemMessage(of(sp) == null ? Component.translatable(K + "call.none") : status(sp));
             Missions.remind(sp);
             return 1;
-        }).then(Commands.literal("honor").requires(s -> s.hasPermission(2)).then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 10000)).executes(c -> {
+        }).then(Commands.literal("roster").executes(c -> roster(c.getSource()))).then(Commands.literal("honor").requires(s -> s.hasPermission(2)).then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 10000)).executes(c -> {
             ServerPlayer who = EntityArgument.getPlayer(c, "player");
             if (of(who) == null) {
                 c.getSource().sendFailure(Component.translatable(K + "call.none"));
