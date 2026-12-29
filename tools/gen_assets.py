@@ -82,7 +82,7 @@ ARTS = {"flame": ("Pyre", "a pillar of fire where you look. It hits, then burns 
  "blood": ("Thorn Toll", "thorns all around you. They cost a tenth of your health and give some back for whoever they hit", "a thorn that feeds you", "Everything Owed", "thorns spread out in waves and heal you up to 20 health. It costs 15% of yours to begin"),
  "stone": ("Standing Stones", "stones stand round you for 3 seconds and keep enemies out, then burst", "they're weakened, and you get a little extra health", "The Mountain Sits Down", "a mountain lands where you look")}
 WEAPONS = {"fang_0": ("Twin Bite", "Split blade", "two flying slashes at once"), "fang_1": ("Full Circle", "Glaive", "a sweep all the way round that throws enemies back"), "bloom_0": ("Gust", "War fan", "a wind that throws enemies away and sends arrows back"), "bloom_1": ("Thrown Ring", "Ring blade", "it flies from enemy to enemy, up to 5, and comes home"),
- "step_0": ("Three Steps", "Winged blade", "you flash to 3 enemies and cut each one"), "step_1": ("Reap", "Sickle", "pulls in everyone in front of you. It hits twice as hard if they're below 30% health"), "ward_0": ("Closed Gate", "Shield blade", "for 4 seconds, hits from the front do 80% less, and some of it goes back"), "ward_1": ("Ground Breaker", "Mace", "you leap, land and break the ground"),
+ "step_0": ("Three Steps", "Winged blade", "you flash to 3 enemies and cut each one"), "step_1": ("Reap", "Scythe", "pulls in everyone in front of you. It hits twice as hard if they're below 30% health"), "ward_0": ("Closed Gate", "Shield blade", "for 4 seconds, hits from the front do 80% less, and some of it goes back"), "ward_1": ("Ground Breaker", "Mace", "you leap, land and break the ground"),
  "lash_0": ("Haul", "Hooked chain", "the hook catches an enemy or a wall, and pulls you there"), "lash_1": ("Long Arm", "Linked blade", "three wide cuts, each reaching further"), "swarm_0": ("Pinned", "Needle fan", "a needle falls on up to 5 enemies and holds them for 2 seconds"), "swarm_1": ("Loose Orbit", "Splintered blade", "splinters circle you for 6 seconds and cut whoever comes close"),
  "echo_0": ("Said Twice", "Twin blade", "for 7 seconds, every hit lands again a moment later at half strength"), "echo_1": ("Trading Places", "Mirrored blade", "you swap places with an enemy, and what you left there bursts. It doesn't work on bosses"), "fall_0": ("Aftershocks", "Great hammer", "three rings break the ground, each wider"), "fall_1": ("Split the Ground", "Great cleaver", "a line of stone tears open in front of you"),
  "bow": ("Arrow Rain", "Bow", "arrows fall where you look"), "claw": ("Five Cuts", "Claws", "five quick cuts, and the last is the hardest")}
@@ -117,10 +117,11 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, admin, drops
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, admin, heft, drops
 L.update(clash.TEXT)
 L.update(forms.TEXT)
 L.update(admin.TEXT)
+L.update(heft.TEXT)
 L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT); L.update(study.TEXT); L.update(rematch.TEXT); L.update({"domain.ssbleach.on": "The sky and the ground change around people in Bankai again.", "domain.ssbleach.off": "The sky and the ground stay as they are, whoever is in Bankai. (/bankaiworld on)"})
 import sfx; L.update(sfx.TEXT)                                                   # the sounds themselves: tools/sfx.py and tools/music.py, run by hand
 L.update(ace.TEXT); L.update(moves.TEXT)
@@ -138,6 +139,7 @@ dump("guide/en_us.json", {"chapters": [
   entry("Kinds of Shikai", "Each blade is released in one of eight ways, and turns into one of two weapons.", "", *[f"- **{L[Z+'style.'+s]}:** {L[Z+'style.'+s+'.desc']}." for s in ("fang","bloom","step","ward","lash","swarm","echo","fall")], "", "Every one has a twin: Fang and Lash, Bloom and Swarm, Step and Echo, Ward and Fall. For 16 Reishi Dust, **Old Tetsu** in the Seireitei can teach your blade its twin instead, and back again. Nothing else about it changes."),
   entry("Kinds of Bankai", "Besides making you stronger, a Bankai brings something of its own, and you tell it what to do: see **Moves: Bankai**. Which one is yours follows from your blade's name. Hold your cursor over your blade to see yours.", "", *[f"- **{t_}:** {d}." for t_, d in (("Ground", MANIFEST["ground"][0]), ("Host", MANIFEST["host"][0]), ("Giant", MANIFEST["giant"][0]), ("Crown", MANIFEST["crown"][0]))], "", "With eight elements, that makes thirty-two:"),
   *[entry(f"Bankai: {t_}", d[0].upper() + d[1:] + ".", "", *[f"- **{n}** ({e}): {m}." for e, (n, m) in all_.items()]) for t_, (d, all_) in (("Ground", MANIFEST["ground"]), ("Host", MANIFEST["host"]), ("Giant", MANIFEST["giant"]), ("Crown", MANIFEST["crown"]))],
+  heft.ENTRY,
   study.ENTRY,
   clash.ENTRY,
   clash.SMOOTH,
@@ -231,15 +233,11 @@ def katana(m, steel, metal, collar, wrap, temper=None, guard="disc", bow=3.0, ca
 # The players' own blades: one little model for each part, which BladeModels.java puts together.
 def part(name, m, tex, *mats, shine=SHINY): dump(f"models/item/part/{name}.json", obj(m, {}, shine, **{k: "mesh/"+tex for k in mats}))
 os.makedirs(os.path.join(root,"models/item/part"),exist_ok=True)
-kin.forms(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"))
-for k in ("bow_body","bow_trim","bow_light","claw_body","claw_trim","claw_light"): part("form_"+k,"form_"+k,"form_"+k,"skin",shine=() if k.endswith("light") else {"skin"})
-import arms; arms.build(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"), part)
+import forged; forged.build(os.path.join(root,"textures/item"), os.path.join(root,"models/item/mesh"), part, STYLES, mesh.CUTS)
 for k in range(mesh.GRAINS): part(f"steel_{k}","part_steel",f"grain_{k}","steel")
 for e in ELEMENTS:
     part(f"temper_{e}","part_temper",f"temper_{e}","temper")
     for k in range(mesh.CARVINGS): part(f"carving_{e}_{k}","part_carving",f"carving_{e}_{k}","carving")
-for g in STYLES:
-    for k in range(mesh.CUTS): part(f"guard_{g}_{k}",f"part_guard_{g}",f"cut_{k}","guard")
 for k in range(mesh.WEAVES): part(f"wrap_{k}","part_wrap",f"weave_{k}","wrap")
 part("grip","part_grip","grip","grip"); part("fittings","part_fittings","fitting","metal","collar")
 for f in sorted(os.listdir(os.path.join(root,"textures/item/mesh"))):

@@ -201,8 +201,13 @@ public final class SelfTest {
             RematchTest.plan();
             return;
         }
+        if (Boolean.getBoolean("ssbleach.heft")) {
+            HeftTest.plan();
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.admin")) {
             AdminTest.plan();
+            RematchTest.plan();
             return;
         }
         if (Boolean.getBoolean("ssbleach.forms")) {
@@ -489,6 +494,8 @@ public final class SelfTest {
         InvasionTest.plan();
         StudyTest.plan();
         DomainTest.plan();
+        HeftTest.plan();
+        AdminTest.plan();
         FormTest.plan();
         ClashTest.plan();
         RematchTest.plan();

@@ -1,0 +1,15 @@
+{
+  "loader": "ssbleach:fine",
+  "mesh": "forged_claw_wrap",
+  "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "forged_claw"
+    }
+  ],
+  "textures": {
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
+}

@@ -661,10 +661,19 @@ public final class SceneView {
         b.xRot = Mth.lerp(end, 0.15f * up, b.xRot);
     });
 
+    static {
+        Stance.early();
+    }
+
     public static final IClientItemExtensions HOLD = new IClientItemExtensions() {
         @Override
         public HumanoidModel.ArmPose getArmPose(LivingEntity who, InteractionHand hand, ItemStack s) {
-            return hand == InteractionHand.MAIN_HAND && SEEN.containsKey(who.getId()) ? RAISED : null;
+            return hand != InteractionHand.MAIN_HAND ? null : SEEN.containsKey(who.getId()) ? RAISED : Stance.pose(who, s);
+        }
+
+        @Override
+        public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.player.LocalPlayer who, HumanoidArm arm, ItemStack s, float partial, float equip, float swing) {
+            return Stance.own(pose, who, arm, s, equip, swing);
         }
     };
 }

@@ -39,6 +39,7 @@ public final class ZanpakutoItem extends SwordItem {
     public static final int BLADE_FORM = 0, BOW_FORM = 1, CLAW_FORM = 2, DRAW = 20;
     public static final float ARROW = 4;
     private static final UUID SPEED_ID = UUID.fromString("0c6c4c54-52a5-4dbb-9d4b-6f5f1d5a7c11");
+    private static final java.util.UUID REACH_ID = java.util.UUID.fromString("5d0f8a53-2f3e-4c1a-9a55-7f3f6f8f4c21");
 
     public ZanpakutoItem(Properties p) {
         super(Tiers.DIAMOND, 3, -2.4f, p);
@@ -296,10 +297,18 @@ public final class ZanpakutoItem extends SwordItem {
             return super.getAttributeModifiers(slot, s);
         }
         // 10 damage at Dormant, plus the forging's luck, the Heavy trait and one for each rank after.
-        double damage = 9 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS) + Bond.EDGE * Bond.grown(s) + (finished(s) ? com.ssbleach.palace.Voice.EDGE : 0) + (form(s) == BOW_FORM ? -3 : form(s) == CLAW_FORM ? -1 : 0);
+        double damage = 9 + z.bonusDamage() + z.temper() + (z.trait() == Trait.HEAVY ? 2 : 0) + s.getTag().getInt(STEPS) + Bond.EDGE * Bond.grown(s) + (finished(s) ? com.ssbleach.palace.Voice.EDGE : 0);
+        Heft h = Heft.of(s);
+        damage = (1 + damage) * h.damage - 1; // your own hand's worth 1
         ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
         b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Zanpakuto damage", damage, Operation.ADDITION));
-        b.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Zanpakuto speed", form(s) == CLAW_FORM ? -2.0 : -2.4, Operation.ADDITION));
+        b.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Zanpakuto speed", -2.4 + h.speed, Operation.ADDITION));
+        if (h.reach > 0) {
+            b.put(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get(), new AttributeModifier(REACH_ID, "Zanpakuto reach", h.reach, Operation.ADDITION));
+        }
+        if (h.edge == Heft.Edge.GUARD) {
+            b.put(Attributes.ARMOR, new AttributeModifier(REACH_ID, "Zanpakuto guard", Heft.GUARDS, Operation.ADDITION));
+        }
         if (z.trait() == Trait.SWIFT) {
             b.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_ID, "Zanpakuto swiftness", 0.1, Operation.MULTIPLY_TOTAL));
         }
@@ -355,6 +364,11 @@ public final class ZanpakutoItem extends SwordItem {
         out.add(Component.translatable("zanpakuto.ssbleach.kind", Component.translatable(z.element().key()), Component.translatable(z.style().key())).withStyle(ChatFormatting.GRAY));
         out.add(Component.literal("\"" + z.phrase() + "!\"").withStyle(Style.EMPTY.withColor(z.color())));
         out.add(Component.translatable("zanpakuto.ssbleach.shikai", Component.translatable(z.style().key() + ".desc")).withStyle(ChatFormatting.BLUE));
+        Heft h = Heft.awake(s);
+        out.add(Component.translatable("heft.ssbleach.line", Component.translatable(h.title())).withStyle(Style.EMPTY.withColor(z.color())));
+        if (h.edge != Heft.Edge.NONE) {
+            out.add(Component.translatable(h.edge.key()).withStyle(ChatFormatting.BLUE));
+        }
         out.add(Component.translatable(z.element().key() + ".desc").withStyle(ChatFormatting.BLUE));
         out.add(Component.translatable(z.trait().key() + ".desc").withStyle(ChatFormatting.BLUE));
         int steps = s.getTag().getInt(STEPS), ch = s.getTag().getInt(CHAPTER);

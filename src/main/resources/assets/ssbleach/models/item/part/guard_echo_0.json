@@ -1,11 +1,11 @@
 {
   "loader": "ssbleach:fine",
-  "mesh": "part_guard_echo",
+  "mesh": "forged_guard_web",
   "gui_light": "front",
   "layers": [
     {
-      "part": "guard",
-      "texture": "cut_0",
+      "part": "skin",
+      "texture": "forged_guard_web",
       "mode": "metal"
     }
   ],

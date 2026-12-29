@@ -1,12 +1,13 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.14.1, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.15.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What's in it
 
 - **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you. Each blade has 11 moves: 2 sealed, 4 in Shikai and 5 in Bankai.
+- **Sixteen weapons a blade can turn into, each with a second shape in Bankai**, and its own damage, speed, reach, stance, swing and special hit.
 - **Bankai that changes the world**: each of the eight elements and each of the 20 Aspects has its own outfit, sky, ground and cutscene.
 - **Three forms past Bankai**: Vasto Lorde, which gets up when you ought to have died; the Shape of Hell, from the bottom of the Plummet; and Segunda Etapa, the second mask under the first.
 - **20 Aspects**: five captains and fighters you'll recognise, and fifteen of our own, with falling stars, plague, guillotines, a banshee, a blood spider, lightning, the tide, black holes, something that eats the sky, iron spikes, a storm of swords, a hydra, a puppeteer, a giant made of bones and a nightmare.

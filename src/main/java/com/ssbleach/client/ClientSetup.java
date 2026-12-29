@@ -112,7 +112,7 @@ public final class ClientSetup {
             Design d = Design.of(z);
             if (ZanpakutoItem.released(s) >= 3) { // black steel, and everything that was ever engraved in it burning
                 return switch (part) {
-                    case BladeModels.STEEL -> FastColor.ARGB32.lerp(0.16f, 0xFF2B2A34, 0xFF000000 | z.color()) & 0xFFFFFF;
+                    case BladeModels.STEEL -> FastColor.ARGB32.lerp(0.10f, 0xFF8E8E9C, 0xFF000000 | z.color()) & 0xFFFFFF;
                     case BladeModels.TEMPER, BladeModels.INLAY -> FastColor.ARGB32.lerp(0.35f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
                     case BladeModels.FITTINGS -> d.fittings();
                     case BladeModels.WRAP -> 0x18161E;
@@ -122,9 +122,9 @@ public final class ClientSetup {
                 };
             }
             return switch (part) {
-                // The steel takes about half of the colour; the temper line takes all of it.
-                case BladeModels.STEEL -> FastColor.ARGB32.lerp(0.48f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
-                case BladeModels.TEMPER -> z.color();
+                // Steel is steel, with only a breath of their colour in it. It's the engraving, the grip, the fittings and the light that are theirs.
+                case BladeModels.STEEL -> FastColor.ARGB32.lerp(ZanpakutoItem.released(s) > 0 ? 0.94f : 0.88f, 0xFF000000 | z.color(), 0xFFF4F6FA) & 0xFFFFFF;
+                case BladeModels.TEMPER -> ZanpakutoItem.released(s) > 0 ? z.color() : FastColor.ARGB32.lerp(0.55f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
                 case BladeModels.FITTINGS -> d.fittings();
                 case BladeModels.WRAP -> d.wrap();
                 case BladeModels.INLAY -> d.inlay();

@@ -106,6 +106,7 @@ public final class Rematches {
                 }
             }
         }
+        Lessons.apply(sp); // and whatever they'd learned goes with it, if it's been taken back
         if (level > 0) {
             glass(sp, true);
         }

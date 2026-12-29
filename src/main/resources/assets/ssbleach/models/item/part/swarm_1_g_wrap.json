@@ -1,0 +1,15 @@
+{
+  "loader": "ssbleach:fine",
+  "mesh": "forged_swarm_1_g_wrap",
+  "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "forged_swarm_1_g"
+    }
+  ],
+  "textures": {
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
+}

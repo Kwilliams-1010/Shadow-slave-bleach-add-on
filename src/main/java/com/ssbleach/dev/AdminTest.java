@@ -82,6 +82,7 @@ final class AdminTest {
             check("info", run("bleach info @s") == 1, "");
             run("bleach squad @s gate");
             check("all of it", run("bleach max @s") == 1 && Ladder.chapter(sp) == 7 && Bond.stands(sp) == 85 && Squads.seat(sp) == 5 && Rematches.best(sp, 2) == 5 && Forms.has(sp, Forms.Form.HELL), Bond.stands(sp) + " " + at());
+            check("and rematches can be taken back", run("bleach rematch @s 0") == 1 && Rematches.best(sp, 2) == 0, Rematches.best(sp, 2));
         });
     }
 }

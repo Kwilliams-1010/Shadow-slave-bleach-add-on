@@ -2,6 +2,23 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.15.0 (2026-12-29): New weapons
+
+**Every zanpakutō weapon has been made again from nothing.** They're sculpted in 3D now, with ground edges, dark forged steel, wrapped grips and iron fittings, instead of raised drawings.
+
+- **Steel is steel.** Your own colors are in the glow, the grip, the fittings and what your element grows on the weapon, not all over the blade.
+- **All sixteen Shikai weapons** are new, and so are the claws, the bow, and 16 guards for sleeping swords.
+- **In Bankai your weapon takes a second shape:** the same idea in black steel, with more blades, teeth, spikes and chains. That's sixteen more.
+- The eight elements' pieces (flames, ice, lightning, thorns and the rest) are sculpted too.
+
+**Each weapon fights in its own way** once it's released.
+
+- Its own damage, speed and reach. A great hammer hits 65% harder and half as often; a winged blade is the quickest. Over a whole fight it comes to about the same.
+- Something of its own on a full swing: sweeping several enemies, crushing armor, cutting twice, bleeding, pulling them in, speed, or armor while you hold it.
+- It says which on the sword, and there's a handbook page: How Each Weapon Fights.
+
+**They're held and swung properly.** Two hands on the big ones, if your other hand is empty. Hammers come down from overhead, scythes and glaives sweep, thin blades thrust. You see it from outside and through your own eyes.
+
 ## 2.14.1 (2026-12-29): One command for server owners
 
 **`/bleach`** gives things to players, or takes them back. It works on one player or on everyone (`@a`), and needs operator.

@@ -487,7 +487,7 @@ final class Flourish {
             pose.translate(Mth.lerp(e.getPartialTick(), p.xOld, p.getX()) - eye.x, Mth.lerp(e.getPartialTick(), p.yOld, p.getY()) - eye.y + p.getBbHeight() * (mine ? 0.62f : 0.66f), Mth.lerp(e.getPartialTick(), p.zOld, p.getZ()) - eye.z);
             pose.mulPose(Axis.YP.rotationDegrees(-p.getViewYRot(e.getPartialTick())));
             pose.mulPose(Axis.XP.rotationDegrees(p.getViewXRot(e.getPartialTick()) * 0.8f));
-            pose.mulPose(Axis.ZP.rotationDegrees(way * 24));
+            pose.mulPose(Axis.ZP.rotationDegrees(way * Stance.tilt(p.getMainHandItem())));
             pose.scale(way, 1, 1);
             float turn = Mth.lerp(out(t), 3.4f, 0.1f);
             ground(pose, buffers, "fx/arc", Fine.Mode.LIGHT, r, 0, turn, z.color(), a);

@@ -1,0 +1,16 @@
+{
+  "loader": "ssbleach:fine",
+  "mesh": "forged_lash_1_body",
+  "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "forged_lash_1",
+      "mode": "metal"
+    }
+  ],
+  "textures": {
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
+}

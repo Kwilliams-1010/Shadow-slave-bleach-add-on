@@ -194,7 +194,7 @@ final class Fine extends RenderType {
             RenderSystem.assertOnRenderThreadOrInit();
             TextureUtil.prepareImage(getId(), 1, 1); // nothing to see until it's here, which is a frame or two
             NativeImage dot = new NativeImage(1, 1, true);
-            dot.setPixelRGBA(0, 0, bare ? 0xFFC4C0BC : 0); // a weapon is plain metal until then, so it's never missing
+            dot.setPixelRGBA(0, 0, bare ? 0xFF6A6664 : 0); // a weapon is plain metal until then, so it's never missing
             dot.upload(0, 0, 0, 0, 0, 1, 1, false, false, false, true);
             read(file);
         }

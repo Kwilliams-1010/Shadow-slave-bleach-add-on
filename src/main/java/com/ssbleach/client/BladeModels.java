@@ -68,16 +68,21 @@ final class BladeModels {
                 new Part("icon_grip", PLAIN), new Part("icon_wrap_" + l.weave, WRAP), new Part("icon_metal_" + name(l.style), FITTINGS));
     }
 
-    /** The other shapes a blade can take: a body that's always the same, and the parts that carry its owner's colours. */
-    private static List<Part> forms(String f, boolean icon) {
-        String p = (icon ? "icon_" : "") + "form_" + f + "_";
-        return icon ? List.of(new Part(p + "body", STEEL), new Part(p + "trim", FITTINGS), new Part(p + "light", INLAY))
-                : List.of(new Part(p + "body", STEEL), new Part(p + "trim", FITTINGS), new Part(p + "light", INLAY), new Part(p + "light", SHINE, true));
+    private static final String[] KINDS = {"body", "trim", "wrap", "light"};
+
+    /** Something out of tools/weapons.py: steel that's always steel, and the parts that carry its owner's colours. */
+    private static List<Part> forged(String n, boolean icon) {
+        String p = (icon ? "icon_" : "") + n + "_";
+        List<Part> out = new ArrayList<>(List.of(new Part(p + "body", STEEL), new Part(p + "trim", FITTINGS), new Part(p + "wrap", WRAP), new Part(p + "light", INLAY)));
+        if (!icon) {
+            out.add(new Part(p + "light", SHINE, true));
+        }
+        return out;
     }
 
-    private static List<Part> ornament(Element e, boolean icon) {
-        String p = (icon ? "icon_orn_" : "orn_") + name(e);
-        return icon ? List.of(new Part(p, TEMPER)) : List.of(new Part(p, TEMPER), new Part(p, SHEEN, true));
+    private static List<Part> ornament(Element e) {
+        String p = "orn_" + name(e) + "_body";
+        return List.of(new Part(p, TEMPER), new Part(p, SHEEN, true));
     }
 
     /** A place on a weapon's picture where an ornament sits: how far along from the fist, how much it's turned, and how big. */
@@ -94,15 +99,9 @@ final class BladeModels {
     }
 
     private static final float FIST_X = 8.2f, FIST_Y = 23.8f;
-    /** Two weapons for each style, in Style's order: where its ornament goes, and where a second one does in Bankai. */
-    private static final Spot[][] SPOTS = {{new Spot(3.4f, 0, 0.92f), new Spot(-6.8f, 180, 0.55f)}, {new Spot(15.2f, 0, 0.72f), new Spot(-9, 180, 0.6f)},
-            {new Spot(-6.4f, 180, 0.8f), new Spot(2.6f, 0, 1.75f)}, {new Spot(24.6f, 0, 0.62f), new Spot(4, 180, 0.8f)},
-            {new Spot(3.2f, 0, 0.8f), new Spot(-7.6f, 180, 0.6f)}, {new Spot(18.6f, 0, 0.62f), new Spot(-9.6f, 180, 0.7f)},
-            {new Spot(3.6f, 0, 1.1f), new Spot(-6.8f, 180, 0.7f)}, {new Spot(14.2f, 0, 0.98f), new Spot(-9, 180, 0.7f)},
-            {new Spot(11.6f, 0, 0.66f), new Spot(-8.6f, 180, 0.6f)}, {new Spot(3.0f, 0, 0.86f), new Spot(-6.8f, 180, 0.6f)},
-            {new Spot(4.4f, 0, 1.0f), new Spot(-6.8f, 180, 0.6f)}, {new Spot(3.0f, 0, 0.95f), new Spot(-6.8f, 180, 0.6f)},
-            {new Spot(4.6f, 0, 0.98f), new Spot(-6.8f, 180, 0.6f)}, {new Spot(5.0f, 0, 0.7f), new Spot(-5.0f, 180, 0.7f)},
-            {new Spot(15.6f, 0, 0.8f), new Spot(-9.6f, 180, 0.65f)}, {new Spot(3.8f, 0, 1.05f), new Spot(-6.8f, 180, 0.65f)}};
+    /** Two weapons for each style, in Style's order: where the blade begins, which is where its element grows out of it, and how large. */
+    private static final Spot[] SPOTS = {new Spot(3.0f, 0, 0.62f), new Spot(14.6f, 0, 0.62f), new Spot(1.2f, 0, 0.56f), new Spot(3.4f, 0, 0.56f), new Spot(2.4f, 0, 0.5f), new Spot(14.4f, 0, 0.6f), new Spot(3.6f, 0, 0.72f), new Spot(11.2f, 0, 0.56f),
+            new Spot(10.2f, 0, 0.5f), new Spot(2.6f, 0, 0.56f), new Spot(2.2f, 0, 0.56f), new Spot(2.6f, 0, 0.56f), new Spot(3.0f, 0, 0.6f), new Spot(5.4f, 0, 0.52f), new Spot(10.6f, 0, 0.6f), new Spot(3.4f, 0, 0.66f)};
 
     /**
      * How a weapon is held: how big it is in Shikai and in Bankai, how far its head is lifted, and whether it's turned over so its edge faces the ground.
@@ -114,12 +113,13 @@ final class BladeModels {
         }
     }
 
-    private static final Hold SEALED = new Hold(1, 1, 0, false), BOW = new Hold(1.08f, 1.22f, 0, false), CLAW = new Hold(1.12f, 1.3f, 0, false);
+    private static final Hold SEALED = new Hold(1.08f, 1.08f, 0, false), BOW = new Hold(1.2f, 1.36f, 0, false), CLAW = new Hold(1.1f, 1.25f, 0, false);
     /** In the same order as the spots. */
-    private static final Hold[] HOLDS = {new Hold(1.12f, 1.18f, 0, false), new Hold(1.6f, 1.45f, 14, true), new Hold(0.86f, 0.9f, 0, false), new Hold(1.0f, 1.08f, 0, false),
-            new Hold(1.2f, 1.15f, 0, false), new Hold(1.95f, 1.75f, 30, true), new Hold(1.3f, 1.3f, 0, false), new Hold(1.22f, 1.2f, 0, false),
-            new Hold(0.95f, 1.0f, 8, true), new Hold(1.36f, 1.3f, 0, false), new Hold(0.9f, 0.96f, 0, false), new Hold(1.06f, 1.12f, 0, false),
-            new Hold(0.92f, 1.0f, 0, false), new Hold(1.02f, 1.06f, 0, false), new Hold(1.6f, 1.42f, 14, false), new Hold(1.45f, 1.36f, 10, true)};
+    private static final Hold[] HOLDS = {new Hold(1.28f, 1.45f, 0, false), new Hold(1.43f, 1.61f, 10, true), new Hold(1.15f, 1.29f, 0, false), new Hold(1.15f, 1.29f, 0, false),
+            new Hold(1.28f, 1.39f, 0, false), new Hold(1.48f, 1.66f, 22, true), new Hold(1.31f, 1.47f, 0, false), new Hold(1.36f, 1.50f, 0, false),
+            new Hold(1.36f, 1.50f, 8, true), new Hold(1.28f, 1.42f, 0, false), new Hold(1.20f, 1.31f, 0, false), new Hold(1.28f, 1.42f, 0, false),
+            new Hold(1.28f, 1.42f, 0, false), new Hold(1.15f, 1.29f, 0, false), new Hold(1.38f, 1.55f, 6, false), new Hold(1.36f, 1.53f, 4, true)};
+
     /** Next to an ordinary sword, how big this one is in the hand right now. */
     static float size(ItemStack s) {
         Zanpakuto z = ZanpakutoItem.of(s);
@@ -134,46 +134,18 @@ final class BladeModels {
 
     private static final float GRIP_X = 6.2f / 32, GRIP_Y = 1 - 25.0f / 32, LEAN = 11.3f;
 
-    private static String arm(Look l) {
-        return "arm_" + name(l.style) + "_" + l.arm + "_";
-    }
-
-    /** The weapon it turns into, in its own colours, with what its element grows on it. */
+    /** The weapon it turns into, and what its element grows on it. In Bankai it's another weapon again: the same idea in black steel, with nothing left out. */
     private static List<Layer> released(Map<ResourceLocation, BakedModel> models, Look l, boolean icon) {
-        String p = icon ? "icon_" : "";
+        String n = l.form == 0 ? name(l.style) + "_" + l.arm + (l.out >= 2 ? "_g" : "") : l.form == ZanpakutoItem.BOW_FORM ? "bow" : "claw";
         List<Layer> out = new ArrayList<>();
-        Spot[] spots = SPOTS[l.style.ordinal() * 2 + l.arm];
         // in the hand it stands where the sword's grip was, leaning the way the sword did
-        Matrix4f all = icon ? new Matrix4f() : place(GRIP_X, GRIP_Y, LEAN, l.out >= 2 ? 1.42f : 1.08f, FIST_X / 32, 1 - FIST_Y / 32);
-        for (int i = l.out >= 2 ? 1 : 0; i >= 0; i--) {
-            Spot s = i == 0 && l.out >= 2 ? new Spot(spots[0].u, spots[0].turn, spots[0].size * (l.out == 3 ? 1.5f : 1.25f)) : spots[i];
-            out.addAll(moved(gather(models, ornament(l.element, icon), icon), new Matrix4f(all).mul(s.on(FIST_X, FIST_Y)), icon));
+        Matrix4f all = icon ? new Matrix4f() : place(GRIP_X, GRIP_Y, LEAN, 1.12f, FIST_X / 32, 1 - FIST_Y / 32);
+        if (!icon && l.out > 0) {
+            Spot s = l.form == 0 ? SPOTS[l.style.ordinal() * 2 + l.arm] : new Spot(l.form == ZanpakutoItem.BOW_FORM ? 0.6f : 4.6f, 0, 0.5f);
+            Spot at = new Spot(s.u, s.turn, s.size * (l.out == 3 ? 1.6f : l.out == 2 ? 1.3f : 1));
+            out.addAll(moved(gather(models, ornament(l.element), false), new Matrix4f(all).mul(at.on(FIST_X, FIST_Y)), false));
         }
-        String a = p + arm(l);
-        List<Part> weapon = new ArrayList<>(List.of(new Part(a + "body", STEEL), new Part(a + "trim", FITTINGS), new Part(a + "light", INLAY)));
-        if (!icon) {
-            weapon.add(new Part(a + "light", SHINE, true));
-        }
-        out.addAll(moved(gather(models, weapon, icon), all, icon));
-        return sorted(out);
-    }
-
-    /** A bow or claws stay what they are, but they grow the same things. */
-    private static List<Layer> grown(Map<ResourceLocation, BakedModel> models, Look l, String f, boolean icon) {
-        List<Layer> out = new ArrayList<>();
-        if (l.out > 0) {
-            boolean bow = f.equals("bow");
-            boolean big = l.out >= 2;
-            List<Layer> orn = gather(models, ornament(l.element, icon), icon);
-            if (bow) {
-                out.addAll(moved(orn, place(8.6f / 32, 1 - 8.6f / 32, 90, big ? 0.95f : 0.66f, 0.5f, 0.5f), icon));
-            } else { // at both ends of the bar
-                float size = big ? 0.86f : 0.58f;
-                out.addAll(moved(orn, place(8.0f / 32, 1 - 13.4f / 32, 90, size, 0.5f, 0.5f), icon));
-                out.addAll(moved(orn, place(18.6f / 32, 1 - 24.0f / 32, -90, size, 0.5f, 0.5f), icon));
-            }
-        }
-        out.addAll(gather(models, forms(f, icon), icon));
+        out.addAll(moved(gather(models, forged(n, icon), icon), all, icon));
         return sorted(out);
     }
 
@@ -220,21 +192,21 @@ final class BladeModels {
     }
 
     static void ask(ModelEvent.RegisterAdditional e) {
-        for (String f : new String[] {"bow", "claw"}) {
-            forms(f, false).forEach(p -> e.register(at(p.model)));
-            forms(f, true).forEach(p -> e.register(at(p.model)));
+        List<String> all = new ArrayList<>(List.of("bow", "claw"));
+        for (Style s : Style.values()) {
+            for (int i = 0; i < Design.ARMS; i++) {
+                all.add(name(s) + "_" + i);
+                all.add(name(s) + "_" + i + "_g");
+            }
         }
-        for (String p : new String[] {"", "icon_"}) {
-            for (Element el : Element.values()) {
-                e.register(at(p + "orn_" + name(el)));
+        for (String n : all) {
+            for (String k : KINDS) {
+                e.register(at(n + "_" + k));
+                e.register(at("icon_" + n + "_" + k));
             }
-            for (Style s : Style.values()) {
-                for (int i = 0; i < Design.ARMS; i++) {
-                    for (String l : new String[] {"body", "trim", "light"}) {
-                        e.register(at(p + "arm_" + name(s) + "_" + i + "_" + l));
-                    }
-                }
-            }
+        }
+        for (Element el : Element.values()) {
+            ornament(el).forEach(p -> e.register(at(p.model)));
         }
         for (Style s : Style.values()) {
             for (Element el : Element.values()) {
@@ -270,10 +242,10 @@ final class BladeModels {
                     int form = ZanpakutoItem.form(s), out = Math.min(3, ZanpakutoItem.released(s));
                     BakedModel m = parts(z, d, form, out);
                     if (form == ZanpakutoItem.BOW_FORM) {
-                        return new Held(m, BOW, d.size() * BOW.size(out), 8.6f / 32, 1 - 8.6f / 32);
+                        return new Held(m, BOW, d.size() * BOW.size(out), GRIP_X, GRIP_Y);
                     }
                     if (form != ZanpakutoItem.BLADE_FORM) {
-                        return new Held(m, CLAW, d.size() * CLAW.size(out), 13.3f / 32, 1 - 18.7f / 32);
+                        return new Held(m, CLAW, d.size() * CLAW.size(out), GRIP_X, GRIP_Y);
                     }
                     Hold h = out == 0 ? SEALED : HOLDS[z.style().ordinal() * 2 + d.arm()];
                     return new Held(m, h, d.size() * h.size(out), GRIP_X, GRIP_Y);
@@ -282,8 +254,7 @@ final class BladeModels {
                 private BakedModel parts(Zanpakuto z, Design d, int form, int out) {
                     if (form != ZanpakutoItem.BLADE_FORM) {
                         boolean bow = form == ZanpakutoItem.BOW_FORM;
-                        String f = bow ? "bow" : "claw";
-                        return made.computeIfAbsent(new Look(Style.FANG, out > 0 ? z.element() : Element.FLAME, 0, 0, 0, 0, form, 0, out), l -> new Finished(models.getOrDefault(new ModelResourceLocation(SsBleach.id(bow ? "sleepless" : "deadweight"), "inventory"), blank), grown(models, l, f, false), grown(models, l, f, true)));
+                        return made.computeIfAbsent(new Look(Style.FANG, out > 0 ? z.element() : Element.FLAME, 0, 0, 0, 0, form, 0, out), l -> new Finished(models.getOrDefault(new ModelResourceLocation(SsBleach.id(bow ? "sleepless" : "deadweight"), "inventory"), blank), released(models, l, false), released(models, l, true)));
                     }
                     if (out > 0) {
                         return made.computeIfAbsent(new Look(z.style(), z.element(), 0, 0, 0, 0, 0, d.arm(), out), l -> new Finished(blank, released(models, l, false), released(models, l, true)));

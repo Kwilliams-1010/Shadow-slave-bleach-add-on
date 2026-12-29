@@ -1,11 +1,11 @@
 {
   "loader": "ssbleach:fine",
-  "mesh": "part_guard_lash",
+  "mesh": "forged_guard_cross",
   "gui_light": "front",
   "layers": [
     {
-      "part": "guard",
-      "texture": "cut_2",
+      "part": "skin",
+      "texture": "forged_guard_cross",
       "mode": "metal"
     }
   ],

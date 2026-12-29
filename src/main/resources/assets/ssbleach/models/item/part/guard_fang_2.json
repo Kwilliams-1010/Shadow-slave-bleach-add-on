@@ -1,11 +1,11 @@
 {
   "loader": "ssbleach:fine",
-  "mesh": "part_guard_fang",
+  "mesh": "forged_guard_petal8",
   "gui_light": "front",
   "layers": [
     {
-      "part": "guard",
-      "texture": "cut_2",
+      "part": "skin",
+      "texture": "forged_guard_petal8",
       "mode": "metal"
     }
   ],

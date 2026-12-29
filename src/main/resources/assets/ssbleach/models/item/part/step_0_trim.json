@@ -1,0 +1,16 @@
+{
+  "loader": "ssbleach:fine",
+  "mesh": "forged_step_0_trim",
+  "gui_light": "front",
+  "layers": [
+    {
+      "part": "skin",
+      "texture": "forged_step_0",
+      "mode": "metal"
+    }
+  ],
+  "textures": {
+    "particle": "ssbleach:item/bit/steel"
+  },
+  "display": {}
+}

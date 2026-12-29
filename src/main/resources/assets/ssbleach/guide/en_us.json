@@ -160,6 +160,33 @@
      ]
     },
     {
+     "title": "How Each Weapon Fights",
+     "lines": [
+      "Asleep, every blade is a katana. **Released, each of the sixteen weapons has its own weight, speed, reach and swing**, and does something of its own on a **full swing** (wait until the bar under your crosshair is full).",
+      "",
+      "- **Split blade:** hits a little harder. A full swing makes them bleed.",
+      "- **Glaive:** slower, and reaches a block further. A full swing also hits up to 4 enemies beside the first, for half.",
+      "- **War fan:** quick and light. A full swing also hits up to 4 enemies beside the first, for half.",
+      "- **Ring blade:** quick and light. A full swing cuts a second time.",
+      "- **Winged blade:** the fastest of them all, and the lightest. A full swing makes you faster for 2 seconds.",
+      "- **Scythe:** slow and heavy, with the reach of a long pole. A full swing also hits up to 4 enemies beside the first, for half.",
+      "- **Shield blade:** slow and heavy. 5 armor while you hold it.",
+      "- **Mace:** slow and heavy. A full swing slows, knocks back, and hits armored enemies up to 30% harder.",
+      "- **Hooked chain:** reaches a block further. A full swing drags them closer.",
+      "- **Linked blade:** reaches further than anything else. A full swing drags them closer.",
+      "- **Needle fan:** very quick and light. A full swing makes them bleed.",
+      "- **Splintered blade:** quick. A full swing makes them bleed.",
+      "- **Twin blade:** even. A full swing cuts a second time.",
+      "- **Mirrored blade:** quick. A full swing cuts a second time.",
+      "- **Great hammer:** the slowest and the heaviest. A full swing slows, knocks back, and hits armored enemies up to 30% harder.",
+      "- **Great cleaver:** very slow and very heavy. A full swing also hits up to 4 enemies beside the first, for half.",
+      "",
+      "Slow ones hit much harder, and light ones much more often. Over a whole fight it comes to about the same.",
+      "",
+      "Most of them are held in **both hands**, if your other hand is empty. In **Bankai** your weapon takes a second shape, in black steel."
+     ]
+    },
+    {
      "title": "Bosses Learn",
      "lines": [
       "All six bosses change to fit whoever is fighting them.",
@@ -389,7 +416,7 @@
       "- **War fan:** **Toppū** (Gust), a wind that throws enemies away and sends arrows back.",
       "- **Ring blade:** **Nagewa** (Thrown Ring), it flies from enemy to enemy, up to 5, and comes home.",
       "- **Winged blade:** **Sanpo** (Three Steps), you flash to 3 enemies and cut each one.",
-      "- **Sickle:** **Karitori** (Reap), pulls in everyone in front of you. It hits twice as hard if they're below 30% health.",
+      "- **Scythe:** **Karitori** (Reap), pulls in everyone in front of you. It hits twice as hard if they're below 30% health.",
       "- **Shield blade:** **Tojita Mon** (Closed Gate), for 4 seconds, hits from the front do 80% less, and some of it goes back.",
       "- **Mace:** **Jiwari** (Ground Breaker), you leap, land and break the ground.",
       "- **Hooked chain:** **Tagurizuna** (Haul), the hook catches an enemy or a wall, and pulls you there.",
