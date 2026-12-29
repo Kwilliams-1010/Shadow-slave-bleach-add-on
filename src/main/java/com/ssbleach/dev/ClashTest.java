@@ -52,6 +52,7 @@ final class ClashTest {
     private static void drops() {
         step(5, () -> {
             fresh();
+            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, sp.getBoundingBox().inflate(40)).forEach(net.minecraft.world.entity.Entity::discard); // what earlier tests left
             for (String n : new String[] {"lesser_hollow", "winged_hollow", "adjuchas", "menos_grande", "countsworn", "murmur", "tethered", "wakeful"}) {
                 java.util.Map<String, Integer> what = new java.util.TreeMap<>();
                 int[] piles = new int[2];

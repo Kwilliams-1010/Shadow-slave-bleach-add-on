@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 
 /** How the Hollows move and look. */
 final class HollowRenderers {
@@ -26,7 +27,7 @@ final class HollowRenderers {
     private HollowRenderers() {
     }
 
-    abstract static class Body<T extends Hollow> extends EntityModel<T> {
+    abstract static class Body<T extends Hollow> extends EntityModel<T> implements Drawn {
         private final String name;
 
         Body(String name) {
@@ -34,7 +35,8 @@ final class HollowRenderers {
             this.name = name;
         }
 
-        final SkinnedMesh mesh() {
+        @Override
+        public final SkinnedMesh mesh() {
             return SkinnedMesh.get(name);
         }
 
@@ -59,6 +61,35 @@ final class HollowRenderers {
         }
     }
 
+    /** Has one of our meshes for a body. */
+    interface Drawn {
+        SkinnedMesh mesh();
+    }
+
+    static boolean byCard(LivingEntity e, boolean visible, boolean outlined) {
+        return visible && !outlined && !e.isInvisible() && Card.can(null);
+    }
+
+    /** The body itself, when the card draws it: the game only hands out a place to write corners to. */
+    static final class Skin<T extends LivingEntity, M extends EntityModel<T> & Drawn> extends RenderLayer<T, M> {
+        private final java.util.function.Function<T, RenderType> type;
+
+        Skin(RenderLayerParent<T, M> parent, java.util.function.Function<T, RenderType> type) {
+            super(parent);
+            this.type = type;
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float a, float b, float c, float d, float f, float g) {
+            if (byCard(e, true, net.minecraft.client.Minecraft.getInstance().shouldEntityAppearGlowing(e))) {
+                SkinnedMesh m = getParentModel().mesh();
+                if (m != null) {
+                    m.draw(pose, buffers, type.apply(e), light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0), 1, 1, 1, 1);
+                }
+            }
+        }
+    }
+
     /** Eyes and the lure shine in the dark. */
     static final class Glow<T extends Hollow> extends RenderLayer<T, Body<T>> {
         private final RenderType type;
@@ -71,7 +102,10 @@ final class HollowRenderers {
         @Override
         public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float a, float b, float c, float d, float f, float g) {
             if (!e.isInvisible()) {
-                getParentModel().renderToBuffer(pose, buffers.getBuffer(type), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+                SkinnedMesh m = getParentModel().mesh();
+                if (m != null) {
+                    m.draw(pose, buffers, type, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+                }
             }
         }
     }
@@ -82,7 +116,13 @@ final class HollowRenderers {
         Base(EntityRendererProvider.Context c, Body<T> body, float shadow) {
             super(c, body, shadow);
             texture = SsBleach.id("textures/entity/" + body.name + ".png");
+            addLayer(new Skin<>(this, e -> Fine.skin(texture)));
             addLayer(new Glow<>(this, body.name));
+        }
+
+        @Override
+        protected RenderType getRenderType(T e, boolean visible, boolean ghost, boolean outlined) {
+            return byCard(e, visible, outlined) ? null : super.getRenderType(e, visible, ghost, outlined);
         }
 
         @Override

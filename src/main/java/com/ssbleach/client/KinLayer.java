@@ -229,22 +229,22 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             m.bone("body").y += Mth.sin(age * 0.06f) * 0.35f;
         }
         m.bend();
-        var skin = buffers.getBuffer(Fine.skin(SsBleach.id("textures/entity/" + p.mesh + ".png")));
+        var skin = Fine.skin(SsBleach.id("textures/entity/" + p.mesh + ".png"));
         float r = shade * (p.tint >> 16 & 255) / 255f, g = shade * (p.tint >> 8 & 255) / 255f, b = shade * (p.tint & 255) / 255f;
         if (left < 1) {
-            m.drawRotten(pose, skin, light, over, r, g, b, left, false);
+            m.drawRotten(pose, buffers.getBuffer(skin), light, over, r, g, b, left, false);
         } else {
-            m.draw(pose, skin, light, over, r, g, b, 1);
+            m.draw(pose, buffers, skin, light, over, r, g, b, 1);
         }
         if (GLOWS.computeIfAbsent(p.mesh, n -> Minecraft.getInstance().getResourceManager().getResource(SsBleach.id("textures/entity/" + n + "_glow.png")).isPresent())) {
-            var lit = buffers.getBuffer(Fine.lit(SsBleach.id("textures/entity/" + p.mesh + "_glow.png")));
+            var lit = Fine.lit(SsBleach.id("textures/entity/" + p.mesh + "_glow.png"));
             r = (p.glow >> 16 & 255) / 255f;
             g = (p.glow >> 8 & 255) / 255f;
             b = (p.glow & 255) / 255f;
             if (left < 1) {
-                m.drawRotten(pose, lit, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, left, true);
+                m.drawRotten(pose, buffers.getBuffer(lit), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, left, true);
             } else {
-                m.draw(pose, lit, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, 1);
+                m.draw(pose, buffers, lit, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, 1);
             }
         }
         pose.popPose();

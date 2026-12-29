@@ -2,6 +2,29 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.13.0 (2026-12-29): Lighter Bankai, more missions
+
+**Bankai and True Bankai no longer drag the game down.** Outfits, what comes out of the ground, copies of your sword, Hollows, bosses and townspeople are now drawn by the graphics card. Before, the game worked out every corner of them again for every frame: around a million of them in a True Bankai.
+
+- They look exactly as they did.
+- A Bankai's pictures are loaded one after another, so it doesn't freeze as it opens.
+- With a shader pack on, it's still done the old way.
+
+**Six new kinds of mission**, ten in all.
+
+- **Close the tears:** three fights, a good walk apart.
+- **Walk the round:** four places to look at. The last one isn't empty.
+- **A pair:** two Hollows with names, at once.
+- **Against the clock:** five minutes from the first one that falls.
+- **Relieve the outpost:** four waves next to Sergeant Kuma, out in the open.
+- **The stores are short:** bring Ume what she needs.
+
+**Missions are spaced out.**
+
+- Ume has four on her board. When you take one, another fills the gap within five minutes, and you don't get the kind you did last.
+- They take you further out, and never straight back to where you've just been.
+- The bar in a fight against a named Hollow follows the right one now.
+
 ## 2.12.0 (2026-12-29): Six more, and Bankai clashes
 
 **Bankai clashes.** When two players in Bankai come within 12 blocks of each other, the two worlds collide: the sky and the ground split between them, and the stronger one goes through.

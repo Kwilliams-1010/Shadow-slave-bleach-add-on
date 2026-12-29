@@ -279,8 +279,8 @@ final class WatchRenderers {
             pose.pushPose();
             pose.scale(-2.35f, -2.35f, 2.35f);
             pose.translate(0, -1.5f, 0);
-            m.draw(pose, buffers.getBuffer(Fine.skin(SKIN)), LightTexture.pack(12, 0), OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-            m.draw(pose, buffers.getBuffer(Fine.lit(GLOW)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            m.draw(pose, buffers, Fine.skin(SKIN), LightTexture.pack(12, 0), OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            m.draw(pose, buffers, Fine.lit(GLOW), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             pose.popPose();
         }
     }

@@ -85,7 +85,7 @@ final class SquadTest {
             Squads.picked(sp, "join:whetstone");
             check("joining works, once, with a badge", Squads.of(sp) == Squad.WHETSTONE && Squads.picked(sp, "join:gate") == null && Squads.of(sp) == Squad.WHETSTONE && count(ModItems.SQUAD_BADGE.get()) == 1 && Realms.done(sp, "squad"), Squads.of(sp));
             var o = SquadProbe.offers(sp);
-            check("three different missions a day", o.size() == 3 && o.stream().map(m -> m.getString("type")).distinct().count() == 3, o);
+            check("four different missions on the board", o.size() == 4 && o.stream().map(m -> m.getString("type")).distinct().count() == 4, o);
             check("and the same ones if asked again", SquadProbe.offers(sp).equals(o), "");
             SquadProbe.tag(sp).putLong("day", -5);
             check("and new ones tomorrow", SquadProbe.offers(sp) != null && SquadProbe.tag(sp).getLong("day") >= 0, "");
@@ -177,6 +177,10 @@ final class SquadTest {
             check("and keep up", l.size() == 3 && l.stream().allMatch(c -> c.distanceTo(sp) < 9), l.stream().map(c -> c.distanceTo(sp)).toList());
             l.forEach(c -> c.discard());
         });
+        board();
+        for (String kind : new String[]{"tears", "patrol", "twins", "outpost"}) {
+            field(kind, kind.equals("twins") ? 1 : 3);
+        }
         for (String kind : new String[]{"marked", "rescue"}) {
             for (int tier : new int[]{1, 4}) {
                 mission(kind, tier);
@@ -210,7 +214,7 @@ final class SquadTest {
         step(30, () -> {
             CompoundTag m = SquadProbe.current(sp);
             double d = Math.hypot(m.getInt("x") - sp.getX(), m.getInt("z") - sp.getZ());
-            check(kind + " " + tier + ": a place is found, some way off", m.contains("x") && d > 45 && d < 85 && !SquadProbe.fighting(sp), m);
+            check(kind + " " + tier + ": a place is found, some way off", m.contains("x") && d > 45 && d < 140 && !SquadProbe.fighting(sp), m);
             sp.moveTo(m.getInt("x") + 4, m.getInt("y") + 1, m.getInt("z") + 4);
         });
         step(1, () -> check(kind + " " + tier + ": it starts when they get there, with a bar", SquadProbe.fighting(sp) && SquadProbe.bar(sp) == 1, SquadProbe.wave(sp)));
@@ -240,6 +244,107 @@ final class SquadTest {
             check(kind + " " + tier + (kind.equals("marked") ? ": it had a name" : ": somebody was there, and went home"), kind.equals("marked") ? led : who != null && who.isRemoved(), who);
             check(kind + " " + tier + ": it's paid", !SquadProbe.active(sp) && Squads.honour(sp) - F[4] == want, Squads.honour(sp) - F[4]);
             F[5] = 0;
+        });
+    }
+
+    /** One at a time, and never the same again right away; and the two kinds that don't need a place. */
+    private static void board() {
+        step(2, () -> {
+            fresh();
+            var t = SquadProbe.tag(sp);
+            String was = SquadProbe.offers(sp).get(0).getString("type");
+            Squads.picked(sp, "take:0");
+            SquadProbe.drop(sp);
+            check("one that's taken leaves a gap", SquadProbe.offers(sp).stream().filter(CompoundTag::isEmpty).count() == 1 && t.getString("last").equals(was), SquadProbe.offers(sp));
+            check("and she says when there'll be another", Squads.greet(sp).text().toString().contains("status.soon"), "");
+            t.putLong("turn", t.getLong("turn") - 1);
+            var o = SquadProbe.offers(sp);
+            check("which is filled a while later, with something else", o.stream().noneMatch(CompoundTag::isEmpty) && o.stream().map(m -> m.getString("type")).distinct().count() == 4 && !o.get(0).getString("type").equals(was), was + " " + o);
+
+            sp.getInventory().clearContent();
+            CompoundTag m = SquadProbe.make("supplies", 2, sp);
+            m.putString("what", "mask_shard");
+            SquadProbe.set(sp, m);
+            float had = Squads.honour(sp);
+            Squads.picked(sp, "hand");
+            check("nothing for nothing", SquadProbe.active(sp), m);
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.MASK_SHARD.get(), m.getInt("need") + 5));
+            check("she'll take it when they have it", Squads.greet(sp).options().get(0).id().equals("hand"), Squads.greet(sp).options());
+            Squads.picked(sp, "hand");
+            check("and pays for it", !SquadProbe.active(sp) && Squads.honour(sp) > had, Squads.honour(sp) - had);
+
+            m = SquadProbe.make("clock", 1, sp);
+            m.putString("what", "lesser_hollow");
+            m.putInt("need", 3);
+            SquadProbe.set(sp, m);
+            check("the clock waits for the first", !SquadProbe.current(sp).contains("until"), "");
+            slay(hollow(ModEntities.LESSER_HOLLOW.get(), 2));
+            check("and then it runs", SquadProbe.current(sp).contains("until") && SquadProbe.current(sp).getInt("have") == 1, SquadProbe.current(sp));
+            SquadProbe.current(sp).putLong("until", 1);
+        });
+        step(45, () -> { });
+        step(2, () -> {
+            check("too late means from the beginning", SquadProbe.active(sp) && SquadProbe.current(sp).getInt("have") == 0 && !SquadProbe.current(sp).contains("until"), SquadProbe.current(sp));
+            for (int i = 0; i < 3; i++) {
+                slay(hollow(ModEntities.LESSER_HOLLOW.get(), 2));
+            }
+            check("in time, it pays", !SquadProbe.active(sp), SquadProbe.current(sp));
+        });
+    }
+
+    private static final java.util.List<Vec3> PLACES = new java.util.ArrayList<>();
+    private static int most;
+
+    /** From place to place until it's done. */
+    private static void field(String kind, int tier) {
+        step(20, () -> {
+            fresh();
+            CompoundTag m = SquadProbe.make(kind, tier, sp);
+            m.putBoolean("desert", false);
+            SquadProbe.set(sp, m);
+            F[4] = Squads.honour(sp);
+            PLACES.clear();
+            most = 0;
+            who = null;
+        });
+        for (int i = 0; i < 900; i++) {
+            int k = i;
+            step(1, () -> {
+                sp.setHealth(sp.getMaxHealth());
+                if (!SquadProbe.active(sp)) {
+                    return;
+                }
+                CompoundTag m = SquadProbe.current(sp);
+                if (SquadProbe.fighting(sp)) {
+                    who = SquadProbe.person(sp) == null ? who : SquadProbe.person(sp);
+                    if (k % 20 == 19) {
+                        most = Math.max(most, SquadProbe.leaders(sp));
+                        SquadProbe.foes(sp).forEach(SquadTest::slay);
+                    }
+                } else if (m.contains("x") && k % 10 == 0) {
+                    Vec3 p = new Vec3(m.getInt("x"), m.getInt("y"), m.getInt("z"));
+                    if (PLACES.isEmpty() || PLACES.get(PLACES.size() - 1).distanceTo(p) > 1) {
+                        PLACES.add(p);
+                    }
+                    sp.moveTo(p.x + 3, p.y + 1, p.z + 3);
+                }
+            });
+        }
+        step(2, () -> {
+            int want = kind.equals("tears") ? 3 : kind.equals("patrol") ? 4 : 1;
+            double near = 999;
+            for (int i = 1; i < PLACES.size(); i++) {
+                near = Math.min(near, PLACES.get(i).distanceTo(PLACES.get(i - 1)));
+            }
+            check(kind + ": every place, a walk apart", PLACES.size() == want && near > 40, PLACES.size() + ", nearest " + near);
+            check(kind + ": paid once, at the end", !SquadProbe.active(sp) && !SquadProbe.fighting(sp) && Squads.honour(sp) > F[4], Squads.honour(sp) - F[4]);
+            if (kind.equals("twins")) {
+                check("there were two of them", most == 2, most);
+            }
+            if (kind.equals("outpost")) {
+                check("the sergeant went home", who != null && who.isRemoved(), who);
+            }
+            SquadProbe.drop(sp);
         });
     }
 

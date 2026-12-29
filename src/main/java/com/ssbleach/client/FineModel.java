@@ -106,6 +106,7 @@ final class FineModel implements IUnbakedGeometry<FineModel> {
     /** Called when the game reads its files again. */
     static void forget() {
         MESHES.clear();
+        Card.forget();
     }
 
     private static Map<String, List<float[]>> read(String name) {

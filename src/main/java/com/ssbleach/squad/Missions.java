@@ -50,14 +50,19 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** What a squad is for: three new missions every day, and a fight at the end of most of them. */
+/** What a squad is for: ten kinds of mission, a new one every few minutes, and a fight at the end of most of them. */
 @Mod.EventBusSubscriber(modid = SsBleach.ID)
 public final class Missions {
-    static final int OFFERS = 3, DAY = 24000, TIERS = 4;
+    static final int OFFERS = 4, DAY = 24000, TIERS = 4, EVERY = 6000;
+    static final List<String> KINDS = List.of("hunt", "marked", "rescue", "gate", "tears", "patrol", "twins", "clock", "outpost", "supplies");
+    /** These happen somewhere out there. */
+    private static final java.util.Set<String> FIELD = java.util.Set.of("marked", "rescue", "tears", "patrol", "twins", "outpost");
+    /** How many tears there are, how many places on a round, and how long a hunt against the clock has. */
+    static final int TEARS = 3, POINTS = 4, CLOCK = 6000;
     /** Honour for each kind, before how hard it is. */
-    static final int HUNT = 12, MARKED = 18, RESCUE = 20, GATE = 25;
+    static final int HUNT = 12, MARKED = 18, RESCUE = 20, GATE = 25, TORN = 28, PATROL = 22, TWINS = 26, TIMED = 18, OUTPOST = 24, SUPPLIES = 12;
     /** How far away it happens, how near they have to come, and how far anybody may stray from it. */
-    private static final int LEAST = 52, MOST = 78, NEAR = 24, FAR = 60;
+    private static final int LEAST = 52, MOST = 78, FURTHER = 85, FURTHEST = 135, NEAR = 24, FAR = 60;
     private static final int PAUSE = 60, GLOW = 700, NAMES = 12, PEOPLE = 8;
     private static final String K = "squad.ssbleach.";
     private static final Vec3 LINE = new Vec3(0.5, Town.GROUND, 40.5);
@@ -104,16 +109,29 @@ public final class Missions {
     static List<CompoundTag> offers(ServerPlayer sp) {
         CompoundTag t = tag(sp);
         long day = Squads.now(sp) / DAY;
-        if (!t.contains("offers") || t.getLong("day") != day) {
+        long turn = Squads.now(sp) / EVERY;
+        if (!t.contains("offers") || t.getLong("day") != day || t.getList("offers", Tag.TAG_COMPOUND).size() != OFFERS) {
             t.putLong("day", day);
+            t.putLong("turn", turn);
             ListTag l = new ListTag();
-            List<String> kinds = new ArrayList<>(List.of("hunt", "marked", "rescue", "gate"));
-            RandomSource r = sp.getRandom();
             for (int i = 0; i < OFFERS; i++) {
-                l.add(make(kinds.remove(r.nextInt(kinds.size())), Math.max(1, top(sp) - r.nextInt(2)), r));
+                l.add(new CompoundTag());
             }
             t.put("offers", l);
+            for (int i = 0; i < OFFERS; i++) {
+                l.set(i, fresh(sp, l));
+            }
         }
+        for (long n = Math.min(OFFERS, turn - t.getLong("turn")); n > 0; n--) { // one at a time, where there's a gap for it
+            ListTag l = t.getList("offers", Tag.TAG_COMPOUND);
+            for (int i = 0; i < l.size(); i++) {
+                if (l.getCompound(i).isEmpty()) {
+                    l.set(i, fresh(sp, l));
+                    break;
+                }
+            }
+        }
+        t.putLong("turn", turn);
         List<CompoundTag> out = new ArrayList<>();
         for (Tag g : t.getList("offers", Tag.TAG_COMPOUND)) {
             out.add((CompoundTag) g);
@@ -121,16 +139,69 @@ public final class Missions {
         return out;
     }
 
+    /** Minutes until something new is on the board, or 0 if there's no room for it. */
+    static int soon(ServerPlayer sp) {
+        return offers(sp).stream().noneMatch(CompoundTag::isEmpty) ? 0 : (int) ((EVERY - Squads.now(sp) % EVERY + 1199) / 1200);
+    }
+
+    /** Not a kind that's up already, nor the one they did last. */
+    private static CompoundTag fresh(ServerPlayer sp, ListTag up) {
+        List<String> kinds = new ArrayList<>(KINDS);
+        for (Tag g : up) {
+            kinds.remove(((CompoundTag) g).getString("type"));
+        }
+        kinds.remove(tag(sp).getString("last"));
+        RandomSource r = sp.getRandom();
+        return make(kinds.get(r.nextInt(kinds.size())), Math.max(1, top(sp) - r.nextInt(2)), r);
+    }
+
+    /** What the stores are short of, and how many at the first level and for each after it. */
+    private static final List<Object[]> SHORT = List.of(new Object[] {"mask_shard", 6, 3}, new Object[] {"reishi_dust", 6, 4}, new Object[] {"menos_cloth", 2, 2}, new Object[] {"soul_candy", 2, 1});
+
+    private static Item wanted(CompoundTag m) {
+        return ForgeRegistries.ITEMS.getValue(SsBleach.id(m.getString("what")));
+    }
+
+    /** Whether they're carrying what was asked for. */
+    static boolean carries(ServerPlayer sp) {
+        CompoundTag m = current(sp);
+        return m.getString("type").equals("supplies") && sp.getInventory().countItem(wanted(m)) >= m.getInt("need");
+    }
+
+    /** @return whether she took it */
+    static boolean hand(ServerPlayer sp) {
+        if (!carries(sp)) {
+            return false;
+        }
+        CompoundTag m = current(sp);
+        Item what = wanted(m);
+        int n = m.getInt("need");
+        for (int i = 0; i < sp.getInventory().getContainerSize() && n > 0; i++) {
+            var s = sp.getInventory().getItem(i);
+            if (s.is(what)) {
+                int k = Math.min(n, s.getCount());
+                s.shrink(k);
+                n -= k;
+            }
+        }
+        finish(sp);
+        return true;
+    }
+
     static CompoundTag make(String kind, int tier, RandomSource r) {
         CompoundTag m = new CompoundTag();
         m.putString("type", kind);
         m.putInt("tier", tier);
         m.putInt("who", r.nextInt(kind.equals("rescue") ? PEOPLE : NAMES));
-        if (kind.equals("hunt")) {
+        if (kind.equals("hunt") || kind.equals("clock")) {
             List<Prey> l = PREY.get(tier - 1);
             Prey p = l.get(r.nextInt(l.size()));
             m.putString("what", p.what);
-            m.putInt("need", p.count);
+            m.putInt("need", kind.equals("hunt") ? p.count : Math.max(2, Math.round(p.count * 0.6f)));
+        } else if (kind.equals("supplies")) {
+            Object[] s = SHORT.get(r.nextInt(SHORT.size()));
+            m.putString("what", (String) s[0]);
+            m.putInt("need", (int) s[1] + (int) s[2] * (tier - 1));
         } else {
             m.putBoolean("desert", tier > 1 && r.nextBoolean());
         }
@@ -145,6 +216,7 @@ public final class Missions {
 
     static void take(ServerPlayer sp, CompoundTag m, String i) {
         tag(sp).put("mission", m.copy());
+        tag(sp).putString("last", m.getString("type"));
         ListTag l = tag(sp).getList("offers", Tag.TAG_COMPOUND);
         l.set(i.charAt(0) - '0', new CompoundTag());
         if (byGate(sp)) {
@@ -181,6 +253,11 @@ public final class Missions {
         return Component.translatable(K + "marked." + m.getInt("who"));
     }
 
+    /** The second of a pair. */
+    private static Component other(CompoundTag m) {
+        return Component.translatable(K + "marked." + (m.getInt("who") + 5) % NAMES);
+    }
+
     private static Component lost(CompoundTag m) {
         return Component.translatable(K + "lost." + m.getInt("who"));
     }
@@ -192,7 +269,10 @@ public final class Missions {
     static MutableComponent title(CompoundTag m) {
         String t = m.getString("type");
         return switch (t) {
-            case "hunt" -> Component.translatable(K + "hunt", m.getInt("need"), prey(m));
+            case "hunt", "clock" -> Component.translatable(K + t, m.getInt("need"), prey(m));
+            case "supplies" -> Component.translatable(K + t, m.getInt("need"), wanted(m).getDescription());
+            case "twins" -> Component.translatable(K + t, marked(m), other(m));
+            case "tears", "patrol", "outpost" -> Component.translatable(K + t);
             case "marked" -> Component.translatable(K + "mark", marked(m));
             case "rescue" -> Component.translatable(K + "rescue", lost(m));
             default -> Component.translatable(K + (t.equals("gate") ? "hold" : t));
@@ -203,6 +283,12 @@ public final class Missions {
         String t = m.getString("type");
         MutableComponent out = switch (t) {
             case "hunt" -> Component.translatable(K + "hunt.brief", m.getInt("need"), prey(m)).append(m.contains("have") ? Component.literal(" ").append(Component.translatable(K + "hunt.have", m.getInt("have"), m.getInt("need"))) : Component.empty());
+            case "clock" -> Component.translatable(K + "clock.brief", m.getInt("need"), prey(m), CLOCK / 1200);
+            case "supplies" -> Component.translatable(K + "supplies.brief", m.getInt("need"), wanted(m).getDescription());
+            case "twins" -> Component.translatable(K + "twins.brief", marked(m), other(m), place(m));
+            case "tears" -> Component.translatable(K + "tears.brief", TEARS, place(m));
+            case "patrol" -> Component.translatable(K + "patrol.brief", POINTS, place(m));
+            case "outpost" -> Component.translatable(K + "outpost.brief", place(m));
             case "marked" -> Component.translatable(K + "mark.brief", marked(m), place(m));
             case "rescue" -> Component.translatable(K + "rescue.brief", lost(m), place(m));
             default -> Component.translatable(K + t + ".brief");
@@ -225,8 +311,17 @@ public final class Missions {
     /** And what to do about it from here. */
     private static Component where(ServerPlayer sp, CompoundTag m) {
         String t = m.getString("type");
-        if (t.equals("hunt")) {
-            return Component.literal(": ").append(Component.translatable(K + "hunt.have", m.getInt("have"), m.getInt("need")));
+        if (t.equals("hunt") || t.equals("clock")) {
+            MutableComponent c = Component.literal(": ").append(Component.translatable(K + "hunt.have", m.getInt("have"), m.getInt("need")));
+            if (m.contains("until")) {
+                long left = Math.max(0, m.getLong("until") - Squads.now(sp)) / 20;
+                c.append(Component.literal(String.format(java.util.Locale.ROOT, "  %d:%02d", left / 60, left % 60)));
+            }
+            return c;
+        }
+        if (t.equals("supplies")) {
+            int have = Math.min(m.getInt("need"), sp.getInventory().countItem(wanted(m)));
+            return Component.literal(": ").append(Component.translatable(K + "hunt.have", have, m.getInt("need"))).append(have < m.getInt("need") ? Component.empty() : Component.literal(", ").append(Component.translatable(K + "at.ume")));
         }
         if (t.equals("gate") || t.equals("exam")) {
             return Component.literal(": ").append(Component.translatable(K + "at.gate"));
@@ -238,7 +333,7 @@ public final class Missions {
             return Component.literal(": ").append(Component.translatable(K + "at.walk"));
         }
         double dx = m.getInt("x") + 0.5 - sp.getX(), dz = m.getInt("z") + 0.5 - sp.getZ();
-        return Component.literal(": ").append(Component.translatable(K + "at.there", Math.round(Math.hypot(dx, dz)), Component.translatable("way.ssbleach." + SoulPhone.way(dx, dz))));
+        return Component.literal(t.equals("tears") || t.equals("patrol") ? " (" + (m.getInt("site") + 1) + "/" + (t.equals("tears") ? TEARS : POINTS) + "): " : ": ").append(Component.translatable(K + "at.there", Math.round(Math.hypot(dx, dz)), Component.translatable("way.ssbleach." + SoulPhone.way(dx, dz))));
     }
 
     // ---- what it pays
@@ -249,6 +344,12 @@ public final class Missions {
             case "marked" -> MARKED;
             case "rescue" -> RESCUE;
             case "gate" -> GATE;
+            case "tears" -> TORN;
+            case "patrol" -> PATROL;
+            case "twins" -> TWINS;
+            case "clock" -> TIMED;
+            case "outpost" -> OUTPOST;
+            case "supplies" -> SUPPLIES;
             default -> 0;
         };
         return Math.round(base * (1 + 0.15f * (m.getInt("tier") - 1)));
@@ -322,7 +423,11 @@ public final class Missions {
                 continue;
             }
             CompoundTag m = current(sp);
-            if (m.getString("type").equals("hunt") && id != null && id.getPath().equals(m.getString("what"))) {
+            if ((m.getString("type").equals("hunt") || m.getString("type").equals("clock")) && id != null && id.getPath().equals(m.getString("what"))) {
+                if (m.getString("type").equals("clock") && !m.contains("until")) { // it starts with the first of them
+                    m.putLong("until", Squads.now(sp) + CLOCK);
+                    sp.sendSystemMessage(Component.translatable(K + "begins.clock", CLOCK / 1200).withStyle(ChatFormatting.YELLOW));
+                }
                 m.putInt("have", m.getInt("have") + 1);
                 if (m.getInt("have") >= m.getInt("need")) {
                     finish(sp);
@@ -345,7 +450,17 @@ public final class Missions {
         }
         CompoundTag m = current(sp);
         String t = m.getString("type");
-        if (!t.equals("marked") && !t.equals("rescue") || sp.level().dimension() != land(m) || fight(sp) != null || Squads.now(sp) < m.getLong("after")) {
+        if (t.equals("clock") && m.contains("until")) {
+            if (Squads.now(sp) > m.getLong("until")) { // they can have another go, from the beginning
+                m.remove("until");
+                m.remove("have");
+                sp.sendSystemMessage(Component.translatable(K + "lost.clock").withStyle(ChatFormatting.RED));
+            } else {
+                remind(sp);
+            }
+            return;
+        }
+        if (!FIELD.contains(t) || sp.level().dimension() != land(m) || fight(sp) != null || Squads.now(sp) < m.getLong("after")) {
             return;
         }
         if (!m.contains("x")) {
@@ -356,13 +471,19 @@ public final class Missions {
             m.putInt("x", p.getX());
             m.putInt("y", p.getY());
             m.putInt("z", p.getZ());
-            sp.sendSystemMessage(Component.translatable(K + "at." + t, t.equals("rescue") ? lost(m) : marked(m)).withStyle(ChatFormatting.YELLOW));
+            if (m.getInt("site") == 0) {
+                sp.sendSystemMessage(Component.translatable(K + "at." + t, t.equals("rescue") ? lost(m) : marked(m)).withStyle(ChatFormatting.YELLOW));
+            }
         }
         double dx = m.getInt("x") + 0.5 - sp.getX(), dz = m.getInt("z") + 0.5 - sp.getZ(), far = Math.hypot(dx, dz);
         if (far > 400) { // they went another way: it comes to them
             m.remove("x");
-        } else if (far > NEAR) {
+        } else if (far > (t.equals("patrol") ? 10 : NEAR)) {
             remind(sp);
+        } else if (t.equals("patrol") && m.getInt("site") < POINTS - 1) { // nothing here. The next one's a walk away
+            next(sp, m, 0);
+            sp.sendSystemMessage(Component.translatable(K + "point." + sp.getRandom().nextInt(4), m.getInt("site"), POINTS).withStyle(ChatFormatting.YELLOW));
+            sp.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8f, 0.8f + 0.12f * m.getInt("site"));
         } else {
             ServerLevel w = sp.serverLevel();
             BlockPos p = w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(m.getInt("x"), 0, m.getInt("z")));
@@ -370,14 +491,26 @@ public final class Missions {
         }
     }
 
-    /** Dry, level ground some way off, where the world is already there. */
+    private static void next(ServerPlayer sp, CompoundTag m, int rest) {
+        m.putInt("site", m.getInt("site") + 1);
+        m.putInt("fromx", m.getInt("x"));
+        m.putInt("fromz", m.getInt("z"));
+        for (String k : new String[] {"x", "y", "z"}) {
+            m.remove(k);
+        }
+        m.putLong("after", Squads.now(sp) + rest);
+    }
+
+    /** Dry, level ground some way off, where the world is already there. A long way if there's enough of it, and never back the way they came. */
     private static BlockPos somewhere(ServerPlayer sp) {
         ServerLevel w = sp.serverLevel();
         RandomSource r = sp.getRandom();
-        for (int i = 0; i < 14; i++) {
-            double a = r.nextDouble() * Math.PI * 2, d = LEAST + r.nextDouble() * (MOST - LEAST);
+        CompoundTag m = current(sp);
+        for (int i = 0; i < 30; i++) {
+            boolean far = i < 18;
+            double a = r.nextDouble() * Math.PI * 2, d = far ? FURTHER + r.nextDouble() * (FURTHEST - FURTHER) : LEAST + r.nextDouble() * (MOST - LEAST);
             int x = Mth.floor(sp.getX() + Math.cos(a) * d), z = Mth.floor(sp.getZ() + Math.sin(a) * d);
-            if (!w.hasChunk(x >> 4, z >> 4)) {
+            if (!w.hasChunk(x >> 4, z >> 4) || m.contains("fromx") && Math.hypot(m.getInt("fromx") - x, m.getInt("fromz") - z) < LEAST) {
                 continue;
             }
             int y = w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -400,6 +533,8 @@ public final class Missions {
         final String type;
         final int tier, waves;
         final List<Mob> foes = new ArrayList<>();
+        /** The ones the badge told them about. Having a name isn't enough: Shadow Slave gives everything one. */
+        final java.util.Set<Mob> leaders = new java.util.HashSet<>();
         final ServerBossEvent bar;
         Comrade person;
         int wave, rest = 40, age, sent, since;
@@ -412,12 +547,13 @@ public final class Missions {
             this.type = m.getString("type");
             this.tier = Mth.clamp(m.getInt("tier"), 1, TIERS);
             this.waves = switch (type) {
-                case "marked" -> 1;
+                case "marked", "twins", "tears", "patrol" -> 1;
                 case "rescue" -> 3;
+                case "outpost" -> 4;
                 case "gate" -> 3 + (tier + 1) / 2;
                 default -> 6;
             };
-            this.bar = new ServerBossEvent(title(m), type.equals("marked") ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
+            this.bar = new ServerBossEvent(title(m), type.equals("marked") || type.equals("twins") ? BossEvent.BossBarColor.RED : type.equals("tears") ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
         }
 
         List<ServerPlayer> here() {
@@ -463,7 +599,7 @@ public final class Missions {
 
     private static void begin(Fight f) {
         float power = f.here().stream().map(Power::scale).max(Float::compare).orElse(1f);
-        if (!f.type.equals("marked")) {
+        if (f.waves > 1) {
             boolean lost = f.type.equals("rescue");
             f.person = Comrade.make(f.w, lost ? Comrade.Duty.LOST : Comrade.Duty.HOLD, lost ? f.m.getInt("who") % 2 == 0 ? Role.TOWNSWOMAN : Role.TOWNSMAN : Role.GUARD, lost ? lost(f.m) : Component.translatable(K + "sergeant"), null, (lost ? 60 : 110) + 40 * power, 3 * power, 1_000_000);
             f.person.moveTo(f.at.x, f.at.y, f.at.z, 0, 0);
@@ -471,7 +607,7 @@ public final class Missions {
         }
         FIGHTS.add(f);
         f.here().forEach(p -> {
-            p.sendSystemMessage(Component.translatable(K + "begins." + f.type, f.type.equals("rescue") ? lost(f.m) : marked(f.m)).withStyle(ChatFormatting.YELLOW));
+            p.sendSystemMessage(Component.translatable(K + "begins." + f.type, f.type.equals("rescue") ? lost(f.m) : marked(f.m), other(f.m)).withStyle(ChatFormatting.YELLOW));
             p.playNotifySound(Sounds.ALARM.get(), SoundSource.PLAYERS, 1, 1);
         });
     }
@@ -503,6 +639,7 @@ public final class Missions {
         if (leads) {
             e.setCustomName(marked(f.m));
             e.setCustomNameVisible(true);
+            f.leaders.add(e);
             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 1_000_000, 0, false, false));
         }
         f.w.addFreshEntity(e);
@@ -529,9 +666,11 @@ public final class Missions {
         f.since = f.age;
         int more = Math.min(3, Math.max(0, f.here().size() - 1));
         float health = 1 + 0.55f * (f.tier - 1), hits = 1 + 0.22f * (f.tier - 1);
-        boolean last = f.wave == f.waves, exam = f.type.equals("exam"), leads = f.type.equals("marked") || exam && last || f.type.equals("gate") && last;
+        boolean last = f.wave == f.waves, exam = f.type.equals("exam"), twins = f.type.equals("twins"), leads = twins || f.type.equals("marked") || exam && last || f.type.equals("gate") && last;
         int small = switch (f.type) {
-            case "marked" -> 2 + f.tier;
+            case "marked", "twins" -> 2 + f.tier;
+            case "tears" -> 3 + f.tier + f.m.getInt("site");
+            case "patrol" -> 5 + f.tier;
             case "rescue" -> 2 + f.wave;
             default -> 3 + f.wave;
         };
@@ -544,7 +683,18 @@ public final class Missions {
                 spawn(f, ModEntities.ADJUCHAS.get(), 0.6f + 0.25f * f.tier, 0.75f + 0.12f * f.tier, false);
             }
         }
-        if (leads) {
+        if (f.type.equals("tears") && f.tier > 1 && f.m.getInt("site") == TEARS - 1) {
+            spawn(f, ModEntities.ADJUCHAS.get(), 0.9f + 0.3f * f.tier, 0.85f + 0.12f * f.tier, false);
+        }
+        if (twins) { // neither is as strong as one that's alone, but there are two
+            boolean low = f.tier == 1;
+            for (int i = 0; i < 2; i++) {
+                Mob e = spawn(f, low ? ModEntities.LESSER_HOLLOW.get() : ModEntities.ADJUCHAS.get(), low ? 5 + more : 0.9f + 0.35f * f.tier + 0.4f * more, low ? 1.5f : 0.85f + 0.14f * f.tier, true);
+                if (e != null && i == 1) {
+                    e.setCustomName(other(f.m));
+                }
+            }
+        } else if (leads) {
             if (f.tier == 1) {
                 spawn(f, ModEntities.LESSER_HOLLOW.get(), 7 + 2 * more, 1.8f, true);
             } else {
@@ -575,8 +725,12 @@ public final class Missions {
             f.bar.setName(Component.translatable(K + "bar", f.person.getName(), Math.max(1, f.wave), f.waves));
             f.bar.setProgress(Mth.clamp(f.person.getHealth() / f.person.getMaxHealth(), 0, 1));
         } else {
-            Mob lead = f.foes.stream().filter(Mob::hasCustomName).findFirst().orElse(null);
-            f.bar.setProgress(lead == null ? f.wave == 0 ? 1 : 0 : Mth.clamp(lead.getHealth() / lead.getMaxHealth(), 0, 1));
+            boolean named = f.type.equals("marked") || f.type.equals("twins");
+            float is = 0;
+            for (Mob e : f.foes) {
+                is += !named ? 1 : f.leaders.contains(e) ? e.getHealth() / e.getMaxHealth() : 0;
+            }
+            f.bar.setProgress(f.wave == 0 ? 1 : Mth.clamp(is / (f.type.equals("marked") ? 1 : named ? 2 : Math.max(1, f.sent)), 0, 1));
         }
         if (f.age % 20 == 0) {
             for (Mob e : f.foes) {
@@ -610,6 +764,15 @@ public final class Missions {
 
     private static boolean win(Fight f) {
         ServerPlayer mine = f.mine();
+        if (f.type.equals("tears") && f.m.getInt("site") < TEARS - 1) { // that one's shut. There's another
+            Conjured.make(f.w, Conjured.Kind.RIPPLE, f.at.add(0, 0.1, 0), 0, null, 20, 9, null).painted(0x9A6CFF, 0xFFFFFF, 1);
+            f.w.playSound(null, BlockPos.containing(f.at), Sounds.TEAR.get(), SoundSource.PLAYERS, 1.2f, 0.6f);
+            if (mine != null && active(mine) && current(mine).getString("type").equals("tears")) {
+                next(mine, current(mine), 60);
+                f.here().forEach(p -> p.sendSystemMessage(Component.translatable(K + "tear.shut", f.m.getInt("site") + 1, TEARS).withStyle(ChatFormatting.YELLOW)));
+            }
+            return false;
+        }
         for (ServerPlayer p : f.here()) {
             if (p != mine && Squads.of(p) != null && !f.type.equals("exam")) {
                 pay(p, f.m, 0.5f);
@@ -630,7 +793,7 @@ public final class Missions {
             CompoundTag m = current(mine);
             m.remove("x"); // it isn't over: they can try again, somewhere else, in a minute
             m.putLong("after", Squads.now(mine) + 600);
-            mine.sendSystemMessage(Component.translatable(K + "lost." + how + (f.type.equals("gate") || f.type.equals("exam") ? ".gate" : ""), f.person == null ? marked(f.m) : f.person.getName()).withStyle(ChatFormatting.RED));
+            mine.sendSystemMessage(Component.translatable(K + "lost." + how + (f.type.equals("gate") || f.type.equals("exam") ? ".gate" : f.person == null && !f.type.equals("marked") ? ".field" : ""), f.person == null ? marked(f.m) : f.person.getName()).withStyle(ChatFormatting.RED));
         }
         return false;
     }

@@ -52,6 +52,7 @@ final class SkinnedMesh {
             bones[i] = new Bone(in.readInt(), in.readFloat(), in.readFloat(), in.readFloat());
             byName.put(name, bones[i]);
         }
+        all = new float[512];
         int n = in.readInt();
         points = new float[n * 3];
         normals = new float[n * 3];
@@ -81,6 +82,11 @@ final class SkinnedMesh {
 
     /** Reads every mesh again: at the start and whenever resource packs change. */
     static void reload(ResourceManager rm) {
+        LOADED.values().forEach(m -> {
+            if (m.shape != null) {
+                m.shape.free();
+            }
+        });
         LOADED.clear();
         rm.listResources("meshes", r -> r.getNamespace().equals(SsBleach.ID) && r.getPath().endsWith(".bin")).forEach((id, res) -> {
             try (DataInputStream in = new DataInputStream(new BufferedInputStream(res.open()))) {
@@ -105,8 +111,14 @@ final class SkinnedMesh {
         }
     }
 
-    /** Bends the skin to the bones as they are now. */
+    /** On the graphics card, once it has been needed. */
+    private Card.Shape shape;
+    private boolean bent;
+    private final float[] all;
+
+    /** Turns the bones to where they are now. The skin follows when it's drawn. */
     void bend() {
+        bent = false;
         for (Bone b : bones) {
             if (b.parent < 0) {
                 b.at.identity();
@@ -115,6 +127,33 @@ final class SkinnedMesh {
             }
             b.at.translate(b.px + b.x, b.py + b.y, b.pz + b.z).rotateZYX(b.zRot, b.yRot, b.xRot).scale(b.scale).translate(-b.px, -b.py, -b.pz);
         }
+    }
+
+    /**
+     * Draws it, with the card doing the work if it can.
+     *
+     * @param type one of {@link Fine}'s, or the game's own for a creature
+     */
+    void draw(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, net.minecraft.client.renderer.RenderType type, int light, int overlay, float r, float g, float b, float a) {
+        if (!Card.ready(bones.length) || !Card.can(buffers)) {
+            draw(pose, buffers.getBuffer(type), light, overlay, r, g, b, a);
+            return;
+        }
+        if (shape == null) {
+            shape = Card.shape(points, uv, normals, bone, weight, corners);
+        }
+        for (int i = 0; i < bones.length; i++) {
+            bones[i].at.get(all, i * 16);
+        }
+        Card.draw(shape, all, type, Fine.gives(type), pose, light, overlay, r, g, b, a);
+    }
+
+    /** The same for every corner, one at a time. */
+    private void skin() {
+        if (bent) {
+            return;
+        }
+        bent = true;
         for (int i = 0; i < points.length; i += 3) {
             float x = points[i], y = points[i + 1], z = points[i + 2], nx = normals[i], ny = normals[i + 1], nz = normals[i + 2];
             float ox = 0, oy = 0, oz = 0, mx = 0, my = 0, mz = 0;
@@ -196,6 +235,7 @@ final class SkinnedMesh {
     void drawRotten(PoseStack pose, VertexConsumer out, int light, int overlay, float r, float g, float b, float left, boolean lit) {
         Matrix4f m = pose.last().pose();
         Matrix3f nm = pose.last().normal();
+        skin();
         Vector3f p = new Vector3f(), n = new Vector3f();
         float[] when = order();
         left = left * 1.26f - 0.10f; // room for the flakes at one end and for the black edge at the other
@@ -235,6 +275,7 @@ final class SkinnedMesh {
     void draw(PoseStack pose, VertexConsumer out, int light, int overlay, float r, float g, float b, float a) {
         Matrix4f m = pose.last().pose();
         Matrix3f nm = pose.last().normal();
+        skin();
         Vector3f p = new Vector3f(), n = new Vector3f();
         for (int i = 0; i < corners.length; i += 3) {
             for (int c = 0; c < 4; c++) {

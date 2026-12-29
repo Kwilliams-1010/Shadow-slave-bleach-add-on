@@ -559,6 +559,61 @@ final class SquadShots {
         });
     }
 
+    private static long since;
+
+    /** How long a picture takes with a true Bankai open, both ways. */
+    private static void lag() {
+        for (String what : new String[] {"none", "ground", "host", "aspect"}) {
+            server(20, sp -> {
+                sp.setInvulnerable(true);
+                PlayerSoulApi.setRank(sp, Rank.DIVINE);
+                PlayerSoulApi.setEssence(sp, 9999);
+                sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, sp.getBoundingBox().inflate(60), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+                com.ssbleach.zanpakuto.DevAccess.scenes(false);
+                com.ssbleach.zanpakuto.Scenes.want(sp, false);
+                com.shadowslavemod.api.transform.TransformationApi.end(sp, "test");
+                com.ssbleach.combat.Ongoing.stop(sp, "ace");
+                com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 14);
+                if (what.equals("aspect")) {
+                    PlayerSoulApi.setAspect(sp, com.ssbleach.SsBleach.id("bone_colossus"));
+                    PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
+                    com.shadowslavemod.api.transform.TransformationApi.start(sp, com.shadowslavemod.api.aspect.AspectRegistryApi.get(com.ssbleach.SsBleach.id("bone_colossus")).orElseThrow().transformation());
+                } else if (!what.equals("none")) {
+                    PlayerSoulApi.setAspect(sp, null);
+                    sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeFor(sp, Element.FLAME, what.equals("host") ? com.ssbleach.zanpakuto.Manifest.HOST : com.ssbleach.zanpakuto.Manifest.GROUND));
+                    PlayerSoulApi.setCooldown(sp, com.ssbleach.SsBleach.id("own_ace"), 0);
+                    say(what + " opens", com.ssbleach.zanpakuto.Ace.use(sp), "");
+                }
+            });
+            client(40, mc -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                mc.options.framerateLimit().set(260);
+                mc.options.enableVsync().set(false);
+            });
+            for (int off = 1; off >= 0; off--) {
+                int o = off;
+                client(20, mc -> com.ssbleach.client.CardProbe.off(o == 1));
+                client(1, mc -> {
+                    since = System.nanoTime();
+                    FRAMES[0] = 0;
+                });
+                client(60, mc -> SsBleach.LOG.info("[real] lag {} {}: {} ms a picture, {} pictures", what, o == 1 ? "before" : "after", String.format("%.1f", (System.nanoTime() - since) / 1e6 / Math.max(1, FRAMES[0])), FRAMES[0]));
+                shot(2, "lag_" + what + (o == 1 ? "_before" : "_after"));
+            }
+        }
+    }
+
+    private static final int[] FRAMES = {0};
+
+    static {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.RenderTickEvent e) -> {
+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+                FRAMES[0]++;
+            }
+        });
+    }
+
     private static net.minecraftforge.common.util.FakePlayer other;
 
     /** Somebody to push against: a blade each, an Aspect each, and then a boss. */
@@ -678,6 +733,11 @@ final class SquadShots {
         String only = System.getProperty("ssbleach.domain");
         if (only.equals("clash")) {
             clash();
+            client(10, Minecraft::stop);
+            return;
+        }
+        if (only.equals("lag")) {
+            lag();
             client(10, Minecraft::stop);
             return;
         }

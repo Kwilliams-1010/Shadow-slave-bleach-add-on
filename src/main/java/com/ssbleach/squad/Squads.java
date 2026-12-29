@@ -230,7 +230,9 @@ public final class Squads {
         Squad q = of(sp);
         int next = next(sp);
         Component how = next < 0 ? Component.translatable("talk.ssbleach.clerk.status.captain", honour(sp)) : examined(sp) ? Component.translatable("talk.ssbleach.clerk.status.exam") : Component.translatable("talk.ssbleach.clerk.status.next", honour(sp), next, seatName(seat(sp) + 1));
-        return Component.translatable("talk.ssbleach.clerk.status", q.title(), seatName(seat(sp))).append(" ").append(how);
+        var out = Component.translatable("talk.ssbleach.clerk.status", q.title(), seatName(seat(sp))).append(" ").append(how);
+        int soon = Missions.active(sp) ? 0 : Missions.soon(sp);
+        return soon == 0 ? out : out.append(" ").append(Component.translatable("talk.ssbleach.clerk.status.soon", soon));
     }
 
     private static Option say(String id, Object... with) {
@@ -248,6 +250,9 @@ public final class Squads {
                 out.add(say("mission"));
                 if (Missions.byGate(sp)) {
                     out.add(say("begin"));
+                }
+                if (Missions.carries(sp)) {
+                    out.add(0, say("hand"));
                 }
                 out.add(say("quit"));
             } else {
@@ -313,6 +318,7 @@ public final class Squads {
                 }
                 yield null;
             }
+            case "hand" -> page(sp, Component.translatable(T + (Missions.hand(sp) ? "handed" : "back")));
             case "quit" -> {
                 Missions.drop(sp);
                 yield page(sp, Component.translatable(T + "quit"));

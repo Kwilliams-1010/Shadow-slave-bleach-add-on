@@ -23,6 +23,7 @@ public final class SquadProbe {
     public static void drop(ServerPlayer sp) { Missions.drop(sp); }
     public static boolean fighting(ServerPlayer sp) { return Missions.fight(sp) != null; }
     public static List<Mob> foes(ServerPlayer sp) { return Missions.fight(sp) == null ? List.of() : List.copyOf(Missions.fight(sp).foes); }
+    public static int leaders(ServerPlayer sp) { return Missions.fight(sp) == null ? 0 : (int) Missions.fight(sp).leaders.stream().filter(Mob::isAlive).count(); }
     public static Comrade person(ServerPlayer sp) { return Missions.fight(sp) == null ? null : Missions.fight(sp).person; }
     public static int wave(ServerPlayer sp) { return Missions.fight(sp) == null ? -1 : Missions.fight(sp).wave; }
     public static int bar(ServerPlayer sp) { return Missions.fight(sp) == null ? -1 : Missions.fight(sp).bar.getPlayers().size(); }

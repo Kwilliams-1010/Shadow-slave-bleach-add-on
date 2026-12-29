@@ -804,14 +804,26 @@
     {
      "title": "Missions",
      "lines": [
-      "Ume has **three new missions every day**. You can have one at a time. You're paid the moment it's done, wherever you are.",
+      "Ume keeps up to **four missions** on her board. When you take one, a new one fills the gap within five minutes, and the whole board changes every day. You can have one at a time. You're paid the moment it's done, wherever you are.",
       "",
+      "They take you a good way out, and never back to where you've just been. Your badge shows the way. If one goes wrong, you can try again."
+     ]
+    },
+    {
+     "title": "Kinds of Mission",
+     "lines": [
       "- **Hunt:** defeat a number of one kind of Hollow, anywhere. It counts for squad members hunting nearby, too.",
-      "- **Track down:** a Hollow with a name, and its pack. Go to the right realm and follow your badge.",
-      "- **Bring home:** somebody's lost. Find them, and keep them alive through three waves.",
-      "- **Hold the gate:** Hollows come through the sky over the square. Keep Sergeant Kuma standing.",
+      "- **Against the clock:** fewer of them, but five minutes from the first.",
+      "- **Track down:** a Hollow with a name, and its pack.",
+      "- **A pair:** two with names, at once.",
+      "- **Bring home:** somebody's lost. Find them, and keep them alive.",
+      "- **Close the tears:** three fights, a walk apart. The last is the worst.",
+      "- **Walk the round:** four places to look at. The last one isn't empty.",
+      "- **Relieve the outpost:** four waves next to Sergeant Kuma, out in the open.",
+      "- **Hold the gate:** the same, in the Seireitei's square.",
+      "- **The stores are short:** bring Ume what she needs.",
       "",
-      "They get harder, and pay better, as you get further in the story. If you fail one you can try it again. **Anyone who helps gets half the pay**, as long as they're in a squad."
+      "They get harder, and pay better, as you get further in the story. **Anyone who helps gets half the pay**, as long as they're in a squad."
      ]
     },
     {

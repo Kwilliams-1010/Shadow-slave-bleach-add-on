@@ -33,6 +33,11 @@ public final class ClientSetup {
         SceneView.listen();
         Domain.listen();
         ClashView.listen();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.RenderTickEvent e) -> {
+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.START) {
+                Fine.next();
+            }
+        });
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::look);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::swings);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::motes);

@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.12.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.13.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -119,6 +119,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `hollow/Might.java`: how tough each boss is, and how much each extra player adds.
 - `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py`, `tools/plummet.py` and `tools/palace.py`. Health, damage and timing are at the top of each one.
 - `item/`: Zangetsu, Meridian's bow, Omoshi's weight, the robes, the Captain's Haori, Soul Candy and the materials.
+- `client/Card.java`: large shapes, kept on the graphics card (`shaders/core/body.*`).
 - `zanpakuto/Clash.java` and `client/ClashView.java`: two Bankai against each other. `hollow/Drops.java` and `tools/drops.py`: what ordinary monsters leave.
 - `zanpakuto/Rarity.java`, `Scenes.java` and `client/SceneView.java`: rare blades, what happens round them when they open, and the camera that films it.
 - `client/Fine.java` and `FineModel.java`: items draw from their own large, smoothly filtered pictures (`textures/fine/`), not from the sheet every mod shares. `client/Flourish.java`: the light round moves, with pictures by `tools/fx.py`.

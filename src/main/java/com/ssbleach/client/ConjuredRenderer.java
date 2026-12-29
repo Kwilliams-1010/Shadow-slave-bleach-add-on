@@ -94,7 +94,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                     pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
                     pose.scale(e.size(), e.size(), e.size());
                     pose.translate(0, -2.8f * (1 - k * down), 0);
-                    draw(m, pose, buffers.getBuffer(Fine.skin(ANTLER)), lit, 1);
+                    draw(m, pose, buffers, Fine.skin(ANTLER), lit, 1);
                 }
             }
             case WEAK -> { }
@@ -131,7 +131,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                     pose.mulPose(Axis.YP.rotation(Mth.rotLerp(partial, e.turnO * Mth.RAD_TO_DEG, e.turn() * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD + Mth.PI));
                     pose.mulPose(Axis.XP.rotation(Mth.lerp(partial, e.tiltO, e.tilt())));
                     pose.scale(k, k, k);
-                    draw(m, pose, buffers.getBuffer(Fine.skin(NEEDLE)), LightTexture.FULL_BRIGHT, 1);
+                    draw(m, pose, buffers, Fine.skin(NEEDLE), LightTexture.FULL_BRIGHT, 1);
                     blob(pose, buffers, Vec3.ZERO, 0.34f, 0xFFCE70, 0.4f);
                 }
             }
@@ -153,8 +153,8 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
                     m.bend();
                     pose.mulPose(Axis.YP.rotation(e.getId() * 1.7f));
                     pose.scale(k, k, k);
-                    draw(m, pose, buffers.getBuffer(Fine.skin(SINKER)), light, 1);
-                    draw(m, pose, buffers.getBuffer(Fine.lit(SINKER_GLOW)), LightTexture.FULL_BRIGHT, 1);
+                    draw(m, pose, buffers, Fine.skin(SINKER), light, 1);
+                    draw(m, pose, buffers, Fine.lit(SINKER_GLOW), LightTexture.FULL_BRIGHT, 1);
                 }
             }
             case SEAL -> Flourish.circle(e, age, pose, buffers);
@@ -264,6 +264,13 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.scale(k, k, k);
         pose.translate(0, 0.65f, 0);
         pose.mulPose(Axis.ZP.rotationDegrees(45));
+        if (Card.can(buffers)) {
+            var model = Minecraft.getInstance().getItemRenderer().getModel(e.like, e.level(), null, e.getId()).applyTransform(ItemDisplayContext.NONE, pose, false);
+            pose.translate(-0.5f, -0.5f, -0.5f);
+            Card.copy(model, e.like, pose);
+            pose.popPose();
+            return;
+        }
         Minecraft.getInstance().getItemRenderer().renderStatic(e.like, ItemDisplayContext.NONE, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pose, buffers, e.level(), e.getId());
         pose.popPose();
     }
@@ -367,9 +374,9 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.translate(0, -1.5f, 0);
         boolean bright = name.equals("art_storm") || name.equals("art_flame") || name.equals("art_moon") || name.equals("art_wind");
         RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") || name.equals("art_wail") ? Fine.sheer(SsBleach.id("textures/entity/" + name + ".png")) : Fine.skin(SsBleach.id("textures/entity/" + name + ".png"));
-        m.draw(pose, buffers.getBuffer(skin), bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") || name.equals("art_wail") ? 0.72f : alpha);
+        m.draw(pose, buffers, skin, bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") || name.equals("art_wail") ? 0.72f : alpha);
         if (LIT_ARTS.contains(name)) {
-            m.draw(pose, buffers.getBuffer(Fine.lit(SsBleach.id("textures/entity/" + name + "_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (core >> 16 & 255) / 255f, (core >> 8 & 255) / 255f, (core & 255) / 255f, 1);
+            m.draw(pose, buffers, Fine.lit(SsBleach.id("textures/entity/" + name + "_glow.png")), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (core >> 16 & 255) / 255f, (core >> 8 & 255) / 255f, (core & 255) / 255f, 1);
         }
         pose.popPose();
     }
@@ -388,16 +395,16 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         if (m != null) {
             m.rest();
             m.bend();
-            draw(m, pose, buffers.getBuffer(Fine.sheer(ICE)), light, alpha);
+            draw(m, pose, buffers, Fine.sheer(ICE), light, alpha);
         }
     }
 
     /** Meshes hang upside down from 1.5 up, the way the game's own models do. */
-    private static void draw(SkinnedMesh m, PoseStack pose, VertexConsumer out, int light, float alpha) {
+    private static void draw(SkinnedMesh m, PoseStack pose, MultiBufferSource buffers, RenderType type, int light, float alpha) {
         pose.pushPose();
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.5f, 0);
-        m.draw(pose, out, light, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
+        m.draw(pose, buffers, type, light, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
         pose.popPose();
     }
 
@@ -431,7 +438,7 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
             pose.translate(0, 1.35f * (1 - s / 0.9375f), 0);
             pose.scale(s, s, s);
             // They grow clearer as they run out.
-            draw(m, pose, buffers.getBuffer(Fine.sheer(ICE)), light, 0.45f + 0.5f * Mth.sqrt(left));
+            draw(m, pose, buffers, Fine.sheer(ICE), light, 0.45f + 0.5f * Mth.sqrt(left));
         });
     }
 
@@ -671,8 +678,8 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partial, e.xRotO, e.getXRot())));
         pose.scale(s, s, s);
         pose.translate(0, -1, 1.4f);
-        draw(m, pose, buffers.getBuffer(Fine.sheer(DRAGON)), LightTexture.FULL_BRIGHT, 0.95f);
-        draw(m, pose, buffers.getBuffer(Fine.lit(DRAGON_GLOW)), LightTexture.FULL_BRIGHT, 1);
+        draw(m, pose, buffers, Fine.sheer(DRAGON), LightTexture.FULL_BRIGHT, 0.95f);
+        draw(m, pose, buffers, Fine.lit(DRAGON_GLOW), LightTexture.FULL_BRIGHT, 1);
     }
 
     /** Lies on whatever ground is there, block by block. */

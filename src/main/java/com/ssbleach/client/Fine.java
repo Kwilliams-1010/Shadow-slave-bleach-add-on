@@ -46,10 +46,13 @@ final class Fine extends RenderType {
     private static final Map<Key, RenderType> TYPES = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, Boolean> KNOWN = new ConcurrentHashMap<>();
 
+    private static final java.util.Set<RenderType> LITS = ConcurrentHashMap.newKeySet();
+
     private static ShaderInstance metal;
     private static final BooleanSupplier PACK = pack();
 
     static void shaders(RegisterShadersEvent e) {
+        Card.shaders(e);
         metal = null;
         try {
             e.registerShader(new ShaderInstance(e.getResourceProvider(), SsBleach.id("metal"), DefaultVertexFormat.NEW_ENTITY), s -> metal = s);
@@ -101,6 +104,11 @@ final class Fine extends RenderType {
         return of(at, Mode.LIT);
     }
 
+    /** Does it shine by itself? */
+    static boolean gives(RenderType t) {
+        return LITS.contains(t);
+    }
+
     static boolean packed() {
         return PACK.getAsBoolean();
     }
@@ -117,7 +125,13 @@ final class Fine extends RenderType {
         if (KNOWN.putIfAbsent(at, true) == null) {
             Minecraft.getInstance().getTextureManager().register(at, new Picture(at, mode == Mode.METAL));
         }
-        return TYPES.computeIfAbsent(new Key(at, mode), k -> make(at, mode));
+        return TYPES.computeIfAbsent(new Key(at, mode), k -> {
+            RenderType t = make(at, mode);
+            if (mode == Mode.LIT) {
+                LITS.add(t);
+            }
+            return t;
+        });
     }
 
     private static RenderType make(ResourceLocation at, Mode mode) {
@@ -135,6 +149,15 @@ final class Fine extends RenderType {
             default -> s.setShaderState(RENDERTYPE_EYES_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).setLayeringState(POLYGON_OFFSET_LAYERING);
         }
         return create("ssbleach_fine_" + mode.name().toLowerCase(java.util.Locale.ROOT), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, mode == Mode.CLEAR || mode == Mode.GILT || mode == Mode.SHEER || mode == Mode.LIT, s.createCompositeState(mode != Mode.GLOW && mode != Mode.LIGHT && mode != Mode.LIT));
+    }
+
+    private static final java.util.Queue<Runnable> WAITING = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    static void next() {
+        Runnable r = WAITING.poll();
+        if (r != null) {
+            r.run();
+        }
     }
 
     /** A picture with every smaller size made ready, so it stays smooth from any distance. */
@@ -165,10 +188,14 @@ final class Fine extends RenderType {
             }, Util.backgroundExecutor()).thenAcceptAsync(this::put, Minecraft.getInstance());
         }
 
+        /** One a frame: half a dozen of these arrive together when a Bankai opens, and all at once they'd stop the picture. */
         private void put(NativeImage[] sizes) {
-            if (sizes == null) {
-                return;
+            if (sizes != null) {
+                WAITING.add(() -> now(sizes));
             }
+        }
+
+        private void now(NativeImage[] sizes) {
             TextureUtil.prepareImage(getId(), sizes.length - 1, sizes[0].getWidth(), sizes[0].getHeight());
             for (int i = 0; i < sizes.length; i++) {
                 sizes[i].upload(i, 0, 0, 0, 0, sizes[i].getWidth(), sizes[i].getHeight(), true, true, true, true);

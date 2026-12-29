@@ -23,8 +23,13 @@ final class FolkRenderers {
     private FolkRenderers() {
     }
 
-    private static final class Body<T extends LivingEntity> extends EntityModel<T> {
+    private static final class Body<T extends LivingEntity> extends EntityModel<T> implements HollowRenderers.Drawn {
         private SkinnedMesh mesh;
+
+        @Override
+        public SkinnedMesh mesh() {
+            return mesh;
+        }
 
         Body() {
             super(RenderType::entityCutoutNoCull);
@@ -115,9 +120,15 @@ final class FolkRenderers {
 
         Folk(EntityRendererProvider.Context c) {
             super(c, new Body<>(), 0.4f);
+            addLayer(new HollowRenderers.Skin<>(this, e -> RenderType.entityCutoutNoCull(getTextureLocation(e))));
             for (Role r : Role.values()) {
                 skins.put(r, SsBleach.id("textures/entity/" + r.body + ".png"));
             }
+        }
+
+        @Override
+        protected RenderType getRenderType(Townsfolk e, boolean visible, boolean ghost, boolean outlined) {
+            return HollowRenderers.byCard(e, visible, outlined) ? null : super.getRenderType(e, visible, ghost, outlined);
         }
 
         @Override
@@ -148,6 +159,12 @@ final class FolkRenderers {
 
         Dummy(EntityRendererProvider.Context c) {
             super(c, new Body<>(), 0.5f);
+            addLayer(new HollowRenderers.Skin<>(this, e -> RenderType.entityCutoutNoCull(SKIN)));
+        }
+
+        @Override
+        protected RenderType getRenderType(StrawDummy e, boolean visible, boolean ghost, boolean outlined) {
+            return HollowRenderers.byCard(e, visible, outlined) ? null : super.getRenderType(e, visible, ghost, outlined);
         }
 
         @Override
