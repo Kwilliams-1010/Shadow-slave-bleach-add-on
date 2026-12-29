@@ -74,6 +74,22 @@ public final class Meridian extends Fighter {
         return Move.values()[Math.floorMod(move(), Move.values().length)];
     }
 
+    /** Her light's all the way open, and she isn't hiding from it: a Bankai has something to meet. */
+    public boolean shows() {
+        return second && !isInvisible() && !isDeadOrDying() && switch (state()) {
+            case STALK, VOLLEY, DRAW, LOOSE, BASH -> true;
+            default -> false;
+        };
+    }
+
+    /** Somebody's sky went over hers. */
+    public void shut() {
+        if (!isDeadOrDying()) {
+            tell("entity.ssbleach.meridian.dazzled");
+            begin(Move.DAZZLED);
+        }
+    }
+
     /** For tests: makes her do one thing now. */
     public void now(Move m) {
         begin(m);
@@ -127,6 +143,10 @@ public final class Meridian extends Fighter {
         if (!second && getHealth() < getMaxHealth() * 0.55f && state() != Move.DAZZLED) {
             second = true;
             closedRest = 0;
+        }
+        if (com.ssbleach.zanpakuto.Clash.in(this)) { // she has something else to push against
+            still();
+            return;
         }
         if (LongWatch.strayed(sl, position())) {
             Vec3 l = LongWatch.lens(sl);

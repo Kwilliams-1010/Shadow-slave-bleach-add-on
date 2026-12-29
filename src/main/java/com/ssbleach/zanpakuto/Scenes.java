@@ -37,7 +37,7 @@ public final class Scenes {
     private static final String OFF = "scenes_off";
 
     /** How it's filmed: client/SceneView.java has the camera for each. The first four are {@link Manifest}'s. */
-    public static final int RELEASE = 4, RISES = 5, CIRCLED = 6, FAR = 7, ACE = 8, FINISH = 9;
+    public static final int RELEASE = 4, RISES = 5, CIRCLED = 6, FAR = 7, ACE = 8, FINISH = 9, CLASH = 10;
     private static final String RARE_ONLY = "scenes_rare", SEEN = "saw_";
 
     /**
@@ -331,6 +331,12 @@ public final class Scenes {
     private static void piece(ServerLevel level, Vec3 at, Act z, int how, int life, double size) {
         int light = z.art == Element.FLAME.ordinal() ? 0xFFD98A : 0xFFFFFF;
         Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(z.art, how != Conjured.RISE ? how : z.art == 15 ? Conjured.LAND : z.art == 16 || z.art == 24 ? Conjured.DROP : how, z.pale(), light); // stars and blades don't grow, they fall
+    }
+
+    /** Something out of somebody's world, standing by itself. @param world as {@link com.ssbleach.client.Domain} counts them: eight elements, then the Aspects */
+    static void beside(ServerLevel level, Vec3 at, int world, int color, int life, double size) {
+        int art = world < 8 ? world : ROLES.get(CALLINGS[world - 8]).art, how = art == Element.STORM.ordinal() || art == 15 ? Conjured.RISE : art == 16 || art == 24 ? Conjured.DROP : Conjured.RISE;
+        Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(art, how, color, art == Element.FLAME.ordinal() ? 0xFFD98A : 0xFFFFFF);
     }
 
     private static void sound(ServerPlayer sp, SoundEvent s, float loud, float pitch) {

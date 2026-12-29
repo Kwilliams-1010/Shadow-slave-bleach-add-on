@@ -85,7 +85,11 @@ public abstract class Calling implements AspectPassive {
                     dust(sp, sp.position().add(0, 1, 0), 90, 1.4, 2.4f);
                     ripple(sp, sp.position(), 7);
                     Captains.title(sp, bankai.getPath());
-                }).onTick(this::bankai).build()));
+                }).onTick((sp, t) -> {
+                    if (!com.ssbleach.zanpakuto.Clash.in(sp)) { // it has its hands full
+                        bankai(sp, t);
+                    }
+                }).build()));
         Captains.BANKAIS.add(bankai);
         AspectDefinition.Builder b = AspectDefinition.builder(id).rank(rank).weight(weight).rare(rank.atLeast(Rank.TRANSCENDENT)).passive(this).transformation(bankai);
         for (int i = 0; i < 5; i++) {

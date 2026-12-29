@@ -117,7 +117,8 @@ L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quart
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, drops
+L.update(clash.TEXT)
 L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT); L.update(study.TEXT); L.update(rematch.TEXT); L.update({"domain.ssbleach.on": "The sky and the ground change around people in Bankai again.", "domain.ssbleach.off": "The sky and the ground stay as they are, whoever is in Bankai. (/bankaiworld on)"})
 import sfx; L.update(sfx.TEXT)                                                   # the sounds themselves: tools/sfx.py and tools/music.py, run by hand
 L.update(ace.TEXT); L.update(moves.TEXT)
@@ -136,6 +137,7 @@ dump("guide/en_us.json", {"chapters": [
   entry("Kinds of Bankai", "Besides making you stronger, a Bankai brings something of its own, and you tell it what to do: see **Moves: Bankai**. Which one is yours follows from your blade's name. Hold your cursor over your blade to see yours.", "", *[f"- **{t_}:** {d}." for t_, d in (("Ground", MANIFEST["ground"][0]), ("Host", MANIFEST["host"][0]), ("Giant", MANIFEST["giant"][0]), ("Crown", MANIFEST["crown"][0]))], "", "With eight elements, that makes thirty-two:"),
   *[entry(f"Bankai: {t_}", d[0].upper() + d[1:] + ".", "", *[f"- **{n}** ({e}): {m}." for e, (n, m) in all_.items()]) for t_, (d, all_) in (("Ground", MANIFEST["ground"]), ("Host", MANIFEST["host"]), ("Giant", MANIFEST["giant"]), ("Crown", MANIFEST["crown"]))],
   study.ENTRY,
+  clash.ENTRY,
   entry("Scenes", "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.", "", "- your blade's **naming**, and the first time you release it", "- every **Bankai**: your blade's, and that of every Aspect", "- the first time you meet each of the six **bosses**", "", "- **Sneak** or **jump:** skip it", "- **/ssbleach scenes off**, **on** or **rare:** never, always, or only for rare blades and everything that isn't a blade's Bankai", "- **/ssbleach scenes again:** see first releases and bosses once more", "- **/ssbleach scenes play:** watch yours. It gives no Bankai, and anything that hits you ends it"),
   *moves.BOOK,
   entry("Arts by Element", "Move 2 in Shikai, what every 4th hit does, and move 5 in Bankai.", "", *[f"- **{k.capitalize()}:** **{n}**, {d}. 4th hit: {four}. Last act: **{ln}**, {ld}." for k, (n, d, four, ln, ld) in ARTS.items()]),
@@ -292,7 +294,7 @@ town.build(sys.argv[1])
 captains.build(sys.argv[1])
 elders.build(sys.argv[1])
 forest.build(sys.argv[1])
-court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1]); squads.build(sys.argv[1]); spells.build(sys.argv[1]); invasion.build(sys.argv[1]); rematch.build(sys.argv[1])
+court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1]); squads.build(sys.argv[1]); spells.build(sys.argv[1]); invasion.build(sys.argv[1]); rematch.build(sys.argv[1]); drops.build(sys.argv[1])
 for b, m in (("seireitei", "seireitei"), ("white_desert", "white_desert")):                       # what's heard there when nothing is happening
     p = os.path.join(sys.argv[1], f"data/ssbleach/worldgen/biome/{b}.json"); j = json.load(open(p)); j["effects"]["music"] = {"sound": "ssbleach:music." + m, "min_delay": 300 if b == "seireitei" else 600, "max_delay": 1200 if b == "seireitei" else 2400, "replace_current_music": True}; json.dump(j, open(p, "w"), indent=2)
 

@@ -185,6 +185,22 @@
      ]
     },
     {
+     "title": "Bankai Clashes",
+     "lines": [
+      "When two players in **Bankai** come within 12 blocks of each other, the two worlds push against each other, and the stronger one goes through. There's nothing to press.",
+      "",
+      "**What counts:** your rank, how far you are in the story, your blade's level and rarity or your Aspect's rank, a true Bankai, and how much **health** and **essence** you have left. Hurt people lose clashes.",
+      "",
+      "- **Lose:** your Bankai shatters and has to rest, and you lose 45% of your full health.",
+      "- **Win:** yours stays open.",
+      "- **Even** (within 3%): both shatter, and each loses 15%.",
+      "",
+      "Nothing else can hurt you while it lasts. Leaving counts as losing. Teammates and people in your squad don't clash with you unless you've hit each other. **/ssbleach clashes off** keeps you out of all of them.",
+      "",
+      "**Captain Meridian** of the Long Watch does it too, once she's past half her health. Win, and she's dazzled."
+     ]
+    },
+    {
      "title": "Scenes",
      "lines": [
       "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.",
@@ -1025,6 +1041,8 @@
      "title": "Hollows",
      "lines": [
       "Every Hollow wears a mask, and the mask is its weak spot. **Hit it and you deal half again as much damage.**",
+      "",
+      "Ordinary Hollows leave **one small pile at the most**, and only when a player had a hand in it. It's gone after a minute, so pick it up.",
       "",
       "- **Lesser Hollow** (Dormant): runs on all fours and leaps. It comes to the Overworld at night too.",
       "- **Winged Hollow** (Awakened): circles overhead, then dives. Strike as it comes down.",

@@ -133,8 +133,37 @@ final class Domain {
         return t * t * (3 - 2 * t);
     }
 
-    /** The one there's most of, or null. */
+    /** Which one somebody has, from whoever ought to know. */
+    static void known(UUID who, int element) {
+        State s = OPEN.get(who);
+        if (s != null && s.element != element) {
+            s.element = element;
+            ready(element);
+        }
+    }
+
+    /** For somebody who isn't a player, while they push against one. */
+    static void lend(UUID who, int element, Vec3 at, float yaw, Vec3 eye) {
+        State s = OPEN.get(who);
+        if (s == null) {
+            s = new State();
+            s.yaw = yaw;
+            s.since = Minecraft.getInstance().level.getGameTime();
+            s.element = element;
+            s.mid = s.mid0 = at;
+            ready(element);
+            OPEN.put(who, s);
+        }
+        s.share = 1 - ease((float) ((at.distanceTo(eye) - NEAR) / (GONE - NEAR)));
+        s.is = Mth.clamp(s.is + 0.125f, 0, 1);
+    }
+
+    /** The one there's most of, or null. While two of them push against each other, it's whoever's side we're on. */
     private static State most() {
+        State here = OPEN.get(ClashView.here(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()));
+        if (here != null && here.is * here.share > 0.001f) {
+            return here;
+        }
         return OPEN.values().stream().filter(s -> s.is * s.share > 0.001f).max(Comparator.comparingDouble(s -> s.is * s.share)).orElse(null);
     }
 
@@ -162,7 +191,7 @@ final class Domain {
         }
         for (Player p : mc.level.players()) {
             int[] k = ClientKin.of(p.getUUID());
-            boolean open = world(k) >= 0 && p.isAlive() && on.get();
+            boolean open = (world(k) >= 0 || ClashView.holds(p.getUUID())) && p.isAlive() && on.get();
             State s = OPEN.get(p.getUUID());
             if (!open && s == null || open && s == null && p.distanceToSqr(eye) > GONE * GONE) {
                 continue;
@@ -172,7 +201,7 @@ final class Domain {
                 s.yaw = p.getYRot();
                 s.since = mc.level.getGameTime();
                 s.mid = s.mid0 = p.position();
-                s.element = world(k);
+                s.element = Math.max(0, world(k));
                 ready(s.element);
                 OPEN.put(p.getUUID(), s);
                 if (p.distanceToSqr(eye) < 40 * 40) {
@@ -180,7 +209,7 @@ final class Domain {
                 }
             }
             if (open) {
-                if (s.element != world(k)) { // one thing over another
+                if (world(k) >= 0 && s.element != world(k)) { // one thing over another
                     s.element = world(k);
                     ready(s.element);
                 }
@@ -192,11 +221,12 @@ final class Domain {
         }
         OPEN.entrySet().removeIf(q -> {
             State s = q.getValue();
-            if (mc.level.getPlayerByUUID(q.getKey()) == null) { // they've gone somewhere else
+            if (mc.level.getPlayerByUUID(q.getKey()) == null && !ClashView.holds(q.getKey())) { // they've gone somewhere else
                 s.is = Math.max(0, s.is - 0.05f);
             }
             return s.is <= 0 && s.was <= 0;
         });
+        ClashView.lend(mc.level, eye);
         for (State s : OPEN.values()) {
             if (mc.level.getGameTime() - s.looked >= 8 && s.share > 0) {
                 s.looked = mc.level.getGameTime();
@@ -276,21 +306,45 @@ final class Domain {
         Vec3 eye = e.getCamera().getPosition();
         if (stage == RenderLevelStageEvent.Stage.AFTER_SKY && sky(mc.level)) {
             for (State s : all) {
+                line = ClashView.line(id(s), eye, partial);
                 heaven(s, e.getPoseStack(), Mth.lerp(partial, s.was, s.is) * s.share, mc.level.getGameTime() - s.since + partial, partial);
             }
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
             for (State s : all) {
                 if (s.share > 0.02f) {
+                    line = ClashView.line(id(s), eye, partial);
                     ground(s, e.getPoseStack(), eye, partial, mc.level.getGameTime() - s.since + partial);
                 }
             }
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             for (State s : all) {
                 if (s.share > 0.02f) {
+                    line = ClashView.line(id(s), eye, partial);
                     motes(s, e.getPoseStack(), e, eye, partial, mc.level.getGameTime() - s.since + partial);
                 }
             }
         }
+    }
+
+    private static UUID id(State s) {
+        for (var q : OPEN.entrySet()) {
+            if (q.getValue() == s) {
+                return q.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** Where their part of it ends, seen from the camera: a direction, and how far along it. Null if all of it's theirs. */
+    private static float[] line;
+
+    /** How far off the sky is taken to be, for where the line falls on it; and how far round it has been turned. */
+    private static final float SKY = 24;
+    private static float turned;
+
+    /** How much of a place is theirs. @param soft over how many blocks it changes */
+    private static float theirs(double x, double z, float soft) {
+        return line == null ? 1 : Mth.clamp((float) (line[2] - x * line[0] - z * line[1]) / soft + 0.5f, 0, 1);
     }
 
     private static float light(float partial) {
@@ -365,6 +419,7 @@ final class Domain {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-s.yaw));
         begin(picture("sky_" + el), false);
+        turned = -s.yaw * Mth.DEG_TO_RAD;
         dome(pose, b, b, b, a);
         pose.popPose();
         if (f > 0.02f) { // the whole sky, for a moment
@@ -380,6 +435,7 @@ final class Domain {
         if (show > 0.01f) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(round));
+            turned = round * Mth.DEG_TO_RAD;
             begin(picture("over_" + el), in(s, 1, 2, 16, 17, 18, 20));
             dome(pose, 1, 1, 1, a * show);
             pose.popPose();
@@ -414,7 +470,7 @@ final class Domain {
             Vec3 to = way((hash(n, 14) * 2 - 1) * (big ? 60 : 150), big ? 3 : -4 + 26 * hash(n, 15));
             float head = 0.12f + 0.88f * t, tail = Math.max(0.05f, head - (big ? 0.42f : 0.30f) * Math.min(1, t * 3)), wide = big ? 2.6f : 0.7f + 0.7f * hash(n, 16);
             Vec3 p = from.lerp(to, head).normalize().scale(DOME * 0.97), q = from.lerp(to, tail).normalize().scale(DOME * 0.97), side = p.subtract(q).cross(p).normalize().scale(wide);
-            float k = Mth.clamp(a * Math.min(1, t * 6) * Math.min(1, (1 - t) * 5), 0, 1);
+            float k = line == null ? Mth.clamp(a * Math.min(1, t * 6) * Math.min(1, (1 - t) * 5), 0, 1) : 0;
             Vec3[] at = {q.subtract(side), q.add(side), p.add(side), p.subtract(side)};
             for (int c = 0; c < 4; c++) {
                 o.vertex(m, (float) at[c].x, (float) at[c].y, (float) at[c].z).uv(c < 2 ? 0 : 1, c == 0 || c == 3 ? 0 : 1).color(1, 1, 1, k).endVertex();
@@ -433,7 +489,7 @@ final class Domain {
         BufferBuilder o = Tesselator.getInstance().getBuilder();
         Matrix4f m = pose.last().pose();
         o.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        int sides = 64, rows = 28;
+        int sides = line == null ? 64 : 160, rows = line == null ? 28 : 56;
         for (int j = 0; j < rows; j++) {
             float e0 = j == rows - 1 ? -20 : 90 - 110f * j / (rows - 1), e1 = j == rows - 1 ? -90 : 90 - 110f * (j + 1) / (rows - 1);
             for (int i = 0; i < sides; i++) {
@@ -448,6 +504,10 @@ final class Domain {
 
     private static void spot(BufferBuilder o, Matrix4f m, int i, int sides, float up, float r, float g, float b, float a) {
         float az = Mth.TWO_PI * i / sides, el = up * Mth.DEG_TO_RAD;
+        if (line != null) { // the dome's turned: so is the line across it
+            float x = Mth.cos(el) * Mth.sin(az), z = Mth.cos(el) * Mth.cos(az), c = Mth.cos(turned), n = Mth.sin(turned);
+            a *= theirs((x * c + z * n) * SKY, (z * c - x * n) * SKY, 1.1f);
+        }
         o.vertex(m, Mth.cos(el) * Mth.sin(az) * DOME, Mth.sin(el) * DOME, Mth.cos(el) * Mth.cos(az) * DOME).uv(i / (float) sides, Mth.clamp((90 - up) / 110, 0.001f, 0.998f)).color(r, g, b, a).endVertex();
     }
 
@@ -491,6 +551,7 @@ final class Domain {
                 for (int c = 0; c < 4; c++) {
                     int dx = c == 2 || c == 3 ? 1 : 0, dz = c == 1 || c == 2 ? 1 : 0;
                     float d = (float) Math.hypot(x + dx - mid.x, z + dz - mid.z), a = k * ease((r - d - 1.6f * odd(x + dx, z + dz)) / 3.2f);
+                    a *= theirs(x + dx - eye.x, z + dz - eye.z, 1.4f);
                     float hot = layer == 1 ? Math.min(1, throb + 1.6f * (float) Math.exp(-Math.pow((d - r) / 1.6, 2)) * Math.max(0, 1 - age / 30)) : 1;
                     o.vertex(m, x + dx, y, z + dz).uv(u + dx / 8f, v + dz / 8f).color(b, b, b, Mth.clamp(a * hot, 0, 1)).endVertex();
                 }
@@ -533,7 +594,7 @@ final class Domain {
             y = mid.y - 0.6 + q;
             float d = (float) Math.hypot(x - mid.x, z - mid.z), a = k * ease((w - d) / 4) * ease((float) q / 1.2f) * ease((float) (h - q) / 2.5f);
             double near = Math.sqrt(eye.distanceToSqr(x, y, z));
-            a *= ease((float) (near - 0.9) / 1.6f);
+            a *= ease((float) (near - 0.9) / 1.6f) * theirs(x - eye.x, z - eye.z, 1);
             if (s.element == 2) { // here, and then not
                 a *= hash(i, (int) (age / 5) + i) > 0.72f ? 1 : 0;
             } else if (in(s, 4, 5, 13, 16, 18)) {

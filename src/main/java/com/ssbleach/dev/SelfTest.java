@@ -158,6 +158,11 @@ public final class SelfTest {
         }
         sp = new FakePlayer(level, new GameProfile(UUID.fromString("11111111-2222-3333-4444-555555555555"), "Tester")) {
             @Override
+            public boolean canHarmPlayer(net.minecraft.world.entity.player.Player p) {
+                return true; // or nobody could be against anybody
+            }
+
+            @Override
             public void teleportTo(double x, double y, double z) {
                 moveTo(x, y, z); // a fake player's connection drops teleports
             }
@@ -193,6 +198,10 @@ public final class SelfTest {
         });
         if (Boolean.getBoolean("ssbleach.rematch")) {
             RematchTest.plan();
+            return;
+        }
+        if (Boolean.getBoolean("ssbleach.clash")) {
+            ClashTest.plan();
             return;
         }
         if (Boolean.getBoolean("ssbleach.study")) {
@@ -471,6 +480,7 @@ public final class SelfTest {
         InvasionTest.plan();
         StudyTest.plan();
         DomainTest.plan();
+        ClashTest.plan();
         RematchTest.plan();
         ladder();
         rare();

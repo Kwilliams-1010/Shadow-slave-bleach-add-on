@@ -559,6 +559,97 @@ final class SquadShots {
         });
     }
 
+    private static net.minecraftforge.common.util.FakePlayer other;
+
+    /** Somebody to push against: a blade each, an Aspect each, and then a boss. */
+    private static void clash() {
+        for (int round = 0; round < 3; round++) {
+            int k = round;
+            server(20, sp -> {
+                var w = sp.serverLevel();
+                w.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, sp.getBoundingBox().inflate(60), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+                sp.setInvulnerable(true);
+                sp.removeAllEffects();
+                sp.setHealth(k == 1 ? sp.getMaxHealth() * 0.3f : sp.getMaxHealth());
+                PlayerSoulApi.setEssence(sp, 9999);
+                PlayerSoulApi.setRank(sp, k == 1 ? Rank.SUPREME : Rank.SACRED);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 0);
+                com.ssbleach.zanpakuto.DevAccess.scenes(false);
+                com.ssbleach.zanpakuto.Scenes.want(sp, false);
+                com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
+                com.ssbleach.zanpakuto.DevAccess.restBankai(sp);
+                PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
+                if (k == 1) {
+                    PlayerSoulApi.setAspect(sp, com.ssbleach.SsBleach.id("lamplighter"));
+                    com.shadowslavemod.api.transform.TransformationApi.start(sp, com.shadowslavemod.api.aspect.AspectRegistryApi.get(com.ssbleach.SsBleach.id("lamplighter")).orElseThrow().transformation());
+                } else {
+                    PlayerSoulApi.setAspect(sp, null);
+                    sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, k == 0 ? Element.FLAME : Element.STORM, Style.FANG, 0));
+                    com.ssbleach.zanpakuto.DevAccess.bankai(sp, com.ssbleach.zanpakuto.DevAccess.of(sp.getMainHandItem()));
+                }
+                com.ssbleach.kin.Kindred.changed(sp);
+            });
+            server(30, sp -> {
+                var w = sp.serverLevel();
+                if (k == 2) {
+                    other.moveTo(930.5, sp.getY(), 930.5, 0, 0);
+                    var m = com.ssbleach.hollow.ModEntities.MERIDIAN.get().create(w);
+                    m.moveTo(900.5, sp.getY(), 909.5, 180, 0);
+                    m.setHealth(m.getMaxHealth() * 0.5f);
+                    w.addFreshEntity(m);
+                    return;
+                }
+                if (other == null) {
+                    other = new net.minecraftforge.common.util.FakePlayer(w, new com.mojang.authlib.GameProfile(java.util.UUID.fromString("22222222-2222-3333-4444-555555555555"), "Rival")) {
+                        @Override
+                        public boolean canHarmPlayer(net.minecraft.world.entity.player.Player p) {
+                            return true;
+                        }
+                    };
+                    sp.server.getPlayerList().broadcastAll(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(java.util.List.of(other)));
+                    other.moveTo(900.5, sp.getY(), 909.5, 180, 0);
+                    w.addNewPlayer(other);
+                }
+                other.moveTo(900.5, sp.getY(), 909.5, 180, 0);
+                Ladder.grant(other, 7);
+                PlayerSoulApi.setRank(other, Rank.SUPREME);
+                PlayerSoulApi.setEssence(other, 9999);
+                if (k == 1) {
+                    com.ssbleach.zanpakuto.DevAccess.release(other, 0);
+                    PlayerSoulApi.setAspect(other, com.ssbleach.SsBleach.id("night_terror"));
+                    com.shadowslavemod.api.transform.TransformationApi.start(other, com.shadowslavemod.api.aspect.AspectRegistryApi.get(com.ssbleach.SsBleach.id("night_terror")).orElseThrow().transformation());
+                } else {
+                    other.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(other, Element.ICE, Style.STEP, 0));
+                    com.ssbleach.zanpakuto.DevAccess.bankai(other, com.ssbleach.zanpakuto.DevAccess.of(other.getMainHandItem()));
+                }
+                net.minecraftforge.event.ForgeEventFactory.onPlayerPostTick(other); // nothing else does it for somebody who isn't there
+                com.ssbleach.kin.Kindred.changed(other);
+            });
+            server(50, sp -> {
+                com.ssbleach.zanpakuto.Scenes.want(sp, true);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 0);
+                com.ssbleach.zanpakuto.DevAccess.clashNow(sp);
+                boolean on;
+                if (k == 2) {
+                    var m = sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Meridian.class, sp.getBoundingBox().inflate(40)).get(0);
+                    m.moveTo(900.5, sp.getY(), 908.5, 180, 0);
+                    m.now(com.ssbleach.hollow.Meridian.Move.STALK);
+                    on = com.ssbleach.zanpakuto.DevAccess.clash(sp, m);
+                } else {
+                    other.moveTo(900.5, sp.getY(), 908.5, 180, 0);
+                    com.ssbleach.zanpakuto.DevAccess.clashNow(other);
+                    on = com.ssbleach.zanpakuto.DevAccess.clash(sp, other);
+                }
+                say("clash " + k + " begins", on || com.ssbleach.zanpakuto.DevAccess.clashState(sp) != 2, com.ssbleach.zanpakuto.DevAccess.clashState(sp));
+            });
+            int[] when = {14, 26, 32, 10, 6, 6};
+            for (int i = 0; i < when.length; i++) {
+                shot(when[i], "clash" + k + "_" + i);
+            }
+            server(40, sp -> say("clash " + k + " is over", com.ssbleach.zanpakuto.DevAccess.clashState(sp) == 2, com.ssbleach.zanpakuto.Clash.open(sp)));
+        }
+    }
+
     private static void domain() {
         server(1, sp -> {
             var w = sp.server.overworld();
@@ -585,6 +676,11 @@ final class SquadShots {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         });
         String only = System.getProperty("ssbleach.domain");
+        if (only.equals("clash")) {
+            clash();
+            client(10, Minecraft::stop);
+            return;
+        }
         for (Element e : Element.values()) {
             String n = e.name().toLowerCase(java.util.Locale.ROOT);
             if (!only.equals("true") && !only.contains(n)) {

@@ -8,7 +8,9 @@ import com.ssbleach.zanpakuto.Quiz;
 import com.ssbleach.zanpakuto.ZanpakutoEvents;
 import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
@@ -18,7 +20,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Screens to open and what people say, to the player; their answers and choices, back. */
 public final class Net {
-    private static final String VERSION = "14";
+    private static final String VERSION = "15";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SsBleach.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private record OpenQuiz() {
@@ -109,6 +111,56 @@ public final class Net {
     private record Said(boolean really) {
     }
 
+    /** Two Bankai pushing against each other: everything there is to draw it with, all at once. */
+    public record Clashing(int a, int b, int length, int wins, float edge, int colorA, int colorB, int worldA, int worldB, int powerA, int powerB, Component nameA, Component nameB, Component bankaiA, Component bankaiB, Vec3 atA, Vec3 atB) {
+        void write(FriendlyByteBuf o) {
+            for (int i : new int[] {a, b, length, wins + 1, colorA, colorB, worldA, worldB, powerA, powerB}) {
+                o.writeVarInt(i);
+            }
+            o.writeFloat(edge);
+            for (Component c : new Component[] {nameA, nameB, bankaiA, bankaiB}) {
+                o.writeComponent(c);
+            }
+            for (Vec3 v : new Vec3[] {atA, atB}) {
+                o.writeDouble(v.x);
+                o.writeDouble(v.y);
+                o.writeDouble(v.z);
+            }
+        }
+
+        static Clashing read(FriendlyByteBuf i) {
+            int[] v = new int[10];
+            for (int k = 0; k < v.length; k++) {
+                v[k] = i.readVarInt();
+            }
+            float edge = i.readFloat();
+            return new Clashing(v[0], v[1], v[2], v[3] - 1, edge, v[4], v[5], v[6], v[7], v[8], v[9], i.readComponent(), i.readComponent(), i.readComponent(), i.readComponent(),
+                    new Vec3(i.readDouble(), i.readDouble(), i.readDouble()), new Vec3(i.readDouble(), i.readDouble(), i.readDouble()));
+        }
+    }
+
+    private record ClashOver(int who) {
+    }
+
+    private static void registerClash() {
+        CHANNEL.registerMessage(22, Clashing.class, Clashing::write, Clashing::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClashView.begin(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(23, ClashOver.class, (m, b) -> b.writeVarInt(m.who), b -> new ClashOver(b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.ClashView.over(m.who)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void clash(ServerPlayer to, Clashing c) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> to), c);
+    }
+
+    public static void clashOver(ServerPlayer to, int who) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> to), new ClashOver(who));
+    }
+
     private static void registerSpells() {
         CHANNEL.registerMessage(20, OpenGlass.class, (m, b) -> b.writeVarIntArray(m.v), b -> new OpenGlass(b.readVarIntArray(64)), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ssbleach.client.GlassScreen.open(m.v)));
@@ -182,6 +234,7 @@ public final class Net {
         registerWithin();
         registerScenes();
         registerSpells();
+        registerClash();
         CHANNEL.registerMessage(0, OpenQuiz.class, (m, b) -> { }, b -> new OpenQuiz(), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientQuiz::open));
             ctx.get().setPacketHandled(true);

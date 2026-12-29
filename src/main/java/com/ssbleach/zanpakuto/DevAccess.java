@@ -231,4 +231,30 @@ public final class DevAccess {
     public static int form(net.minecraft.world.item.ItemStack s) {
         return ZanpakutoItem.form(s);
     }
+
+    // ---- clashes
+
+    public static boolean clash(ServerPlayer a, ServerPlayer b) {
+        return Clash.meet(a, b);
+    }
+
+    public static boolean clash(ServerPlayer a, com.ssbleach.hollow.Meridian m) {
+        return Clash.meet(a, m);
+    }
+
+    public static void clashNow(ServerPlayer sp) {
+        Clash.rest(sp);
+    }
+
+    public static int clashState(ServerPlayer sp) {
+        return Clash.state(sp);
+    }
+
+    public static boolean clashNote(ServerPlayer sp) {
+        return Clash.note(sp);
+    }
+
+    public static void clashes(ServerPlayer sp, boolean yes) {
+        Clash.say(sp, yes);
+    }
 }

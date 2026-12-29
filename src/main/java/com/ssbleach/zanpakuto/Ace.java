@@ -65,7 +65,8 @@ public final class Ace {
     static final float BLOW = 45, OTHER = 62;
     /** For a Hollow: how much longer each meal makes it, and the most that can add up to. */
     static final int MEAL = 40, MEALS = 400;
-    private static final String UNTIL = "ace_until", FROM = "ace_from", WHO = "ace_kin", WAS_LOW = "ace_low", MORE = "ace_more", FLIES = "ace_flies", TOLD = "ace_told", RESTING = "ace_resting", WORK = "ace", FINAL = "ace final";
+    private static final String UNTIL = "ace_until", FROM = "ace_from", WHO = "ace_kin", WAS_LOW = "ace_low", MORE = "ace_more", FLIES = "ace_flies", TOLD = "ace_told", RESTING = "ace_resting", FINAL = "ace final";
+    static final String WORK = "ace";
     /** What a Keepsaker has been keeping. */
     private static final Map<UUID, Float> KEPT = new HashMap<>();
 

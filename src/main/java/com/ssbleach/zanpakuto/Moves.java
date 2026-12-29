@@ -94,7 +94,7 @@ public final class Moves {
 
     /** Straight from somebody's keyboard, so nothing about it is taken for granted. */
     public static void press(ServerPlayer sp, int what) {
-        if (!sp.isAlive() || sp.isSpectator() || Scenes.in(sp)) {
+        if (!sp.isAlive() || sp.isSpectator() || Scenes.in(sp) || Clash.in(sp)) {
             return;
         }
         int since = sp.tickCount - PRESSED.getOrDefault(sp.getUUID(), -GAP);

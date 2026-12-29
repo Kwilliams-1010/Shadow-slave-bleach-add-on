@@ -81,7 +81,7 @@ public final class SceneView {
             }
         });
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.MovementInputUpdateEvent e) -> {
-            if (mine != null && mine.shots == Scenes.FINISH) { // they're busy
+            if (mine != null && (mine.shots == Scenes.FINISH || mine.shots == Scenes.CLASH)) { // they're busy
                 e.getInput().forwardImpulse = e.getInput().leftImpulse = 0;
                 e.getInput().jumping = false;
             }
@@ -96,7 +96,7 @@ public final class SceneView {
 
     /** From 0 to 1: how much darker everything is while a blade gathers itself. */
     static float gathering() {
-        if (mine == null || mine.boss() || mine.shots == Scenes.RELEASE || mine.shots == Scenes.FINISH) {
+        if (mine == null || mine.boss() || mine.shots == Scenes.RELEASE || mine.shots == Scenes.FINISH || mine.shots == Scenes.CLASH) {
             return 0;
         }
         float t = mine.at();
@@ -168,6 +168,44 @@ public final class SceneView {
         }
     }
 
+    /** The same camera, for two people at once. */
+    static void clash(com.ssbleach.net.Net.Clashing c, int other) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mine != null) {
+            stop();
+        }
+        boolean first = other == c.b();
+        Vec3 me = first ? c.atA() : c.atB(), them = first ? c.atB() : c.atA(), d = them.subtract(me);
+        float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+        mine = new Scene(mc.player.getId(), other, c.length(), Scenes.CLASH, first ? c.colorA() : c.colorB(), yaw, "", "", "", "", 0xFFFFFF, mc.level.getGameTime());
+        let = flashed = false;
+        stood = me;
+        reach = 3;
+        tall = mc.player.getEyeHeight();
+        ticks = 0;
+        drawn = false;
+        Vec3 mid = c.atA().add(c.atB()).scale(0.5).add(0, 1.6, 0), across = new Vec3(-d.z, 0, d.x).normalize().scale(first ? 1 : -1);
+        double[] free = new double[2];
+        for (int i = 0; i < 2; i++) {
+            Vec3 to = mid.add(across.scale(i == 0 ? 9 : -9));
+            HitResult hit = mc.level.clip(new ClipContext(mid, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+            free[i] = hit.getType() == HitResult.Type.MISS ? 9 : hit.getLocation().distanceTo(mid);
+        }
+        side = free[0] >= free[1];
+        ClashView.sided(side);
+        before = mc.options.getCameraType();
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        eye = new Marker(EntityType.MARKER, mc.level);
+        look(mc);
+        mc.setCameraEntity(eye);
+    }
+
+    static void unclash() {
+        if (mine != null && mine.shots == Scenes.CLASH) {
+            stop();
+        }
+    }
+
     public static void over(int who) {
         SEEN.remove(who);
         if (mine != null && mine.who == who) {
@@ -220,6 +258,21 @@ public final class SceneView {
             }
             return;
         }
+        if (mine.shots == Scenes.CLASH) {
+            boolean broken = mine.at() >= com.ssbleach.zanpakuto.Clash.BREAK;
+            if (mine.at() >= 1 || ClashView.now() == null) {
+                stop();
+                return;
+            }
+            if (mc.options.keyShift.isDown() && let) { // only the picture: the rest of it isn't theirs to skip
+                stop();
+                return;
+            }
+            let |= !mc.options.keyShift.isDown();
+            if (broken) {
+                return;
+            }
+        }
         mc.player.setDeltaMovement(Vec3.ZERO);
         mc.player.setPos(stood);
         float faces = mine.boss() ? mine.yaw + 180 : mine.yaw;
@@ -227,6 +280,9 @@ public final class SceneView {
         mc.player.setYBodyRot(faces);
         mc.player.setYHeadRot(faces);
         mc.player.setXRot(0);
+        if (mine.shots == Scenes.CLASH) {
+            return;
+        }
         boolean down = mc.options.keyShift.isDown() || mc.options.keyJump.isDown();
         if (!down) {
             let = true; // whoever asked for Bankai was sneaking: they have to let go first
@@ -249,7 +305,7 @@ public final class SceneView {
 
     // ---- the camera
 
-    private static float ease(float a, float b, float t) {
+    static float ease(float a, float b, float t) {
         t = Mth.clamp((t - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
     }
@@ -329,6 +385,14 @@ public final class SceneView {
                     fov = Mth.lerp(k, 88, 70);
                 }
             }
+        } else if (s.shots == Scenes.CLASH) {
+            if (ClashView.now() == null) {
+                return;
+            }
+            Vec3[] at = ClashView.look(side);
+            off = at[0].subtract(base);
+            to = at[1].subtract(base);
+            fov = ClashView.fov();
         } else if (s.shots == Scenes.FINISH) {
             if (t < 0.24f) { // their face, for as long as it takes to say it
                 float k = ease(0, 0.24f, t);
@@ -467,6 +531,12 @@ public final class SceneView {
         e.setCanceled(true); // hearts and hotbar can wait
         Minecraft mc = Minecraft.getInstance();
         GuiGraphics g = e.getGuiGraphics();
+        if (mine.shots == Scenes.CLASH) {
+            if (ClashView.now() != null) {
+                ClashView.write(g, g.guiWidth(), g.guiHeight());
+            }
+            return;
+        }
         int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * 0.115f * ease(0, 0.06f, mine.at()) * (1 - ease(0.96f, 1, mine.at())));
         float t = mine.at(), peak = Scenes.PEAK;
         Font f = mc.font;
@@ -548,15 +618,15 @@ public final class SceneView {
         return net.minecraft.client.resources.language.I18n.exists(key + ".means") ? net.minecraft.client.resources.language.I18n.get(key + ".means") : "";
     }
 
-    private static Component brush(String s) {
+    static Component brush(String s) {
         return Component.literal(s).withStyle(q -> q.withFont(com.ssbleach.SsBleach.id("brush")));
     }
 
-    private static int pale(int rgb) {
+    static int pale(int rgb) {
         return (rgb >> 16 & 255) / 2 + 127 << 16 | (rgb >> 8 & 255) / 2 + 127 << 8 | (rgb & 255) / 2 + 127;
     }
 
-    private static void line(GuiGraphics g, Font f, Component c, float x, float y, float size, int rgb, float a) {
+    static void line(GuiGraphics g, Font f, Component c, float x, float y, float size, int rgb, float a) {
         int alpha = (int) (255 * Mth.clamp(a, 0, 1));
         if (alpha < 8) { // the game draws very faint letters as if they were solid
             return;

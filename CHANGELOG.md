@@ -2,9 +2,25 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
-## 2.12.0 (2026-12-29): Six more
+## 2.12.0 (2026-12-29): Six more, and Bankai clashes
 
-Six new Aspects, on top of the fourteen. Each has five abilities, a Flaw, an outfit, a Bankai world of its own and a filmed fifth ability, and fights with your own zanpakutō.
+**Bankai clashes.** When two players in Bankai come within 12 blocks of each other, the two worlds collide: the sky and the ground split between them, and the stronger one goes through.
+
+- **Pure power decides it:** rank, story, blade or Aspect, a true Bankai, and how much health and essence you have left. There's nothing to press.
+- **The loser's** Bankai shatters and has to rest, and they lose 45% of their full health. Within 3% of each other, both shatter.
+- Its own camera, both names and both numbers on screen, and a bar that moves with the line between the worlds.
+- Nothing else can hurt either of them while it lasts, and leaving counts as losing. Teammates and squad mates don't clash unless they've hit each other.
+- **Captain Meridian** does it too, once she's past half her health.
+- `/ssbleach clashes off` keeps you out of all of them.
+
+**Less on the ground.** Ordinary monsters of this add-on leave far fewer items, so a big fight doesn't bury the server.
+
+- One small pile at the most, counting what Shadow Slave adds. It used to be up to five.
+- Nothing at all when no player had a hand in it.
+- It's gone after one minute instead of five.
+- Bosses still leave what they always did.
+
+**Six more Aspects.** Six new Aspects, on top of the fourteen. Each has five abilities, a Flaw, an outfit, a Bankai world of its own and a filmed fifth ability, and fights with your own zanpakutō.
 
 - **Impaler** (Dormant): iron spikes, wherever somebody's standing. Bankai **Kurogane no Hara** (Field of Iron).
 - **Swordstorm** (Awakened): flying swords that find people behind walls. Bankai **Tsurugi no Sora** (A Sky Full of Swords).

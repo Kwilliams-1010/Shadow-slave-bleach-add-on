@@ -16,6 +16,7 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 - **Invasions**: some nights the sky over the Overworld opens, and Hollows come through in waves.
 - **Boss rematches**: use the Remembering Glass to fight any boss you've beaten again, at five levels, with new attacks and lasting bonuses.
 - **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses that learn how you fight.
+- **Bankai clashes**: two Bankai near each other push until one goes through, with the sky split between them.
 - **Original music and sounds**, cutscenes, quests, lore and a handbook inside Shadow Slave's own.
 
 ## Keys
@@ -118,6 +119,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `hollow/Might.java`: how tough each boss is, and how much each extra player adds.
 - `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py`, `tools/plummet.py` and `tools/palace.py`. Health, damage and timing are at the top of each one.
 - `item/`: Zangetsu, Meridian's bow, Omoshi's weight, the robes, the Captain's Haori, Soul Candy and the materials.
+- `zanpakuto/Clash.java` and `client/ClashView.java`: two Bankai against each other. `hollow/Drops.java` and `tools/drops.py`: what ordinary monsters leave.
 - `zanpakuto/Rarity.java`, `Scenes.java` and `client/SceneView.java`: rare blades, what happens round them when they open, and the camera that films it.
 - `client/Fine.java` and `FineModel.java`: items draw from their own large, smoothly filtered pictures (`textures/fine/`), not from the sheet every mod shares. `client/Flourish.java`: the light round moves, with pictures by `tools/fx.py`.
 - `captain/`: Byakuya, Hitsugaya, Yamamoto and Aizen, with their Bankai and Memories, and freezing and binding. Damage, costs and cooldowns are in each captain's own file.
