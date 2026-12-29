@@ -100,7 +100,7 @@ tasks.named('processResources') {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
-    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*', 'com/ssbleach/palace/PalaceProbe*', 'com/ssbleach/kin/KinProbe*', 'com/ssbleach/squad/SquadProbe*', 'com/ssbleach/magic/SpellProbe*', 'com/ssbleach/client/SpellHudProbe*', 'com/ssbleach/client/MoveHudProbe*', 'com/ssbleach/invasion/InvasionProbe*', 'com/ssbleach/hollow/StudyProbe*', 'com/ssbleach/rematch/RematchProbe*', 'com/ssbleach/client/GlassProbe*'
+    exclude 'com/ssbleach/dev/**', 'com/ssbleach/zanpakuto/DevAccess*', 'com/ssbleach/client/CardProbe*', 'com/ssbleach/seireitei/TownProbe*', 'com/ssbleach/court/CourtProbe*', 'com/ssbleach/watch/WatchProbe*', 'com/ssbleach/seam/SeamProbe*', 'com/ssbleach/plummet/PlummetProbe*', 'com/ssbleach/palace/PalaceProbe*', 'com/ssbleach/kin/KinProbe*', 'com/ssbleach/squad/SquadProbe*', 'com/ssbleach/magic/SpellProbe*', 'com/ssbleach/client/SpellHudProbe*', 'com/ssbleach/client/MoveHudProbe*', 'com/ssbleach/invasion/InvasionProbe*', 'com/ssbleach/hollow/StudyProbe*', 'com/ssbleach/rematch/RematchProbe*', 'com/ssbleach/client/GlassProbe*'
     manifest { attributes('Implementation-Title': 'ssbleach', 'Implementation-Version': version) }
     finalizedBy 'reobfJar'
 }
