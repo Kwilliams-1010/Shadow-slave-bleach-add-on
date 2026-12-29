@@ -37,7 +37,7 @@ public final class Scenes {
     private static final String OFF = "scenes_off";
 
     /** How it's filmed: client/SceneView.java has the camera for each. The first four are {@link Manifest}'s. */
-    public static final int RELEASE = 4, RISES = 5, CIRCLED = 6, FAR = 7, ACE = 8;
+    public static final int RELEASE = 4, RISES = 5, CIRCLED = 6, FAR = 7, ACE = 8, FINISH = 9;
     private static final String RARE_ONLY = "scenes_rare", SEEN = "saw_";
 
     /**
@@ -158,6 +158,13 @@ public final class Scenes {
         return begin(sp, of(sp, z, Math.max(70, r.scene), Manifest.of(z).ordinal(), z.meaning(), r == Rarity.STEADY ? "scene.ssbleach.born" : r.key() + ".short", r == Rarity.STEADY ? 0xFFFFFF : r.color), true, null);
     }
 
+    /** The last blow: only a camera, and two seconds of it. Nothing stops for it, and it's no shelter. */
+    static void finish(ServerPlayer sp, int color, String name, String blade) {
+        if (!Realms.kept(sp).getBoolean(RARE_ONLY)) {
+            begin(sp, new Act(46, FINISH, Element.MOON, 0, 8, color, sp, name, blade, "", "", 0xFFFFFF), false, null);
+        }
+    }
+
     // ---- Aspects
 
     private record Role(Element way, int art, int seal, int color, int shots, String form) {
@@ -251,8 +258,11 @@ public final class Scenes {
             return;
         }
         int t = s.t++, peak = Math.round(s.length * PEAK);
-        if (t >= s.length || s.act.on.isRemoved() || sp.position().distanceToSqr(s.at) > 16) { // done, or something carried them off
+        if (t >= s.length || s.act.on.isRemoved() || s.act.shots != FINISH && sp.position().distanceToSqr(s.at) > 16) { // done, or something carried them off
             end(sp);
+            return;
+        }
+        if (s.act.shots == FINISH) {
             return;
         }
         sp.setDeltaMovement(Vec3.ZERO);
@@ -394,14 +404,17 @@ public final class Scenes {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAttack(LivingAttackEvent e) {
-        Running s = NOW.get(e.getEntity().getUUID());
+        Running s = NOW.get(e.getEntity().getUUID()), by = e.getSource().getEntity() == null ? null : NOW.get(e.getSource().getEntity().getUUID());
+        if (s != null && s.act.shots == FINISH) {
+            return;
+        }
         if (s != null && e.getEntity() instanceof ServerPlayer sp && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             if (s.shields) {
                 e.setCanceled(true);
             } else {
                 end(sp);
             }
-        } else if (e.getSource().getEntity() instanceof ServerPlayer sp && in(sp)) {
+        } else if (by != null && by.act.shots != FINISH) {
             e.setCanceled(true);
         }
     }

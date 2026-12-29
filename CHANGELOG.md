@@ -2,6 +2,17 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.9.0 (2026-12-28): The world makes room
+
+- **Bankai changes the world around you.** Each of the eight elements has its own sky, a ground that spreads out from your feet, light to match, and things drifting in the air. Everybody nearby sees it. It's only for show, and no block is changed.
+- **Bankai changes what you wear.** Eight new outfits, one for each element, for every race: the Kiln, the Longest Night of Winter, the Tall Rod, Everything Loose, the Drawn Curtain, High Water, the Garden Behind the House and the Old Wall.
+- **Opening it throws back everything near you** and slows it for two seconds. It doesn't hurt. Bosses only lean into it.
+- **New cutscene shots:** the light drains away while the blade gathers itself, one great brushed character for its element, its name in proper lettering, and a last look at the sky it made. Bankai scenes are about a second longer. Shift still skips them.
+- **Last moves are filmed:** the fifth move of a Bankai, and the last blow of an ultimate, get two seconds of camera of their own. Nothing stops for it.
+- `/bankaiworld off` keeps your own sky and ground as they are.
+- **Fixed:** the camera started a little too high in every cutscene and sometimes crept in from the wrong place after a cut, and there was a stray "!" in the middle of the Bankai message.
+- Fonts: Yuji Boku and Shippori Mincho B1, both under the SIL Open Font License.
+
 ## 2.8.0 (2026-12-28): Not how it went
 
 - **Boss rematches.** Right-click the Remembering Glass for a menu of the six bosses. Fight any you've beaten again, at five levels: As They Were, Clearer, Sharper, Unforgiving and Worse Than They Were. Beating one level opens the next.

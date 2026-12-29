@@ -1,0 +1,28 @@
+{
+ "providers": [
+  {
+   "type": "ttf",
+   "file": "ssbleach:brush_latin.ttf",
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": 16.0,
+   "oversample": 8.0
+  },
+  {
+   "type": "ttf",
+   "file": "ssbleach:brush_latin_ext.ttf",
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": 16.0,
+   "oversample": 8.0
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:default"
+  }
+ ]
+}

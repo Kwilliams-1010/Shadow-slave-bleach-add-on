@@ -118,7 +118,7 @@ L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
 import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch
-L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT); L.update(study.TEXT); L.update(rematch.TEXT)
+L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT); L.update(study.TEXT); L.update(rematch.TEXT); L.update({"domain.ssbleach.on": "The sky and the ground change around people in Bankai again.", "domain.ssbleach.off": "The sky and the ground stay as they are, whoever is in Bankai. (/bankaiworld on)"})
 import sfx; L.update(sfx.TEXT)                                                   # the sounds themselves: tools/sfx.py and tools/music.py, run by hand
 L.update(ace.TEXT); L.update(moves.TEXT)
 L.update(world.TEXT); L.update(town.TEXT); L.update(captains.TEXT); L.update(forest.TEXT); L.update(elders.TEXT); L.update(court.TEXT); L.update(watch.TEXT); L.update(plummet.TEXT); L.update(palace.TEXT); L.update(kin.TEXT); L.update(offices.TEXT); L.update(story.TEXT)

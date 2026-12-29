@@ -101,6 +101,18 @@ final class Fine extends RenderType {
         return of(at, Mode.LIT);
     }
 
+    static boolean packed() {
+        return PACK.getAsBoolean();
+    }
+
+    /** Only the picture, for those who draw with it themselves. */
+    static ResourceLocation picture(ResourceLocation at) {
+        if (KNOWN.putIfAbsent(at, true) == null) {
+            Minecraft.getInstance().getTextureManager().register(at, new Picture(at, false));
+        }
+        return at;
+    }
+
     static RenderType of(ResourceLocation at, Mode mode) {
         if (KNOWN.putIfAbsent(at, true) == null) {
             Minecraft.getInstance().getTextureManager().register(at, new Picture(at, mode == Mode.METAL));
@@ -164,7 +176,7 @@ final class Fine extends RenderType {
         }
 
         private NativeImage[] smaller(NativeImage full) {
-            int n = Math.min(at.getPath().startsWith("textures/fine/") ? 7 : 2, 31 - Integer.numberOfLeadingZeros(Math.min(full.getWidth(), full.getHeight())));
+            int n = Math.min(at.getPath().startsWith("textures/fine/") || at.getPath().startsWith("textures/domain/") ? 7 : 2, 31 - Integer.numberOfLeadingZeros(Math.min(full.getWidth(), full.getHeight())));
             NativeImage[] out = new NativeImage[n + 1];
             out[0] = full;
             for (int i = 1; i <= n; i++) {

@@ -8,4 +8,8 @@ public final class GlassProbe {
     public static void pick(int boss, int level) {
         GlassScreen.pick(boss, level);
     }
+
+    public static float sky() {
+        return Domain.strength();
+    }
 }

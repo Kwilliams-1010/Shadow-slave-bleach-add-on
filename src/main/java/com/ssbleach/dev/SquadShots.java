@@ -559,6 +559,79 @@ final class SquadShots {
         });
     }
 
+    private static void domain() {
+        server(1, sp -> {
+            var w = sp.server.overworld();
+            w.getChunk(56, 56);
+            w.setDayTime(5000);
+            w.setWeatherParameters(100000, 0, false, false);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.setInvulnerable(true);
+            sp.getInventory().clearContent();
+            PlayerSoulApi.setAspect(sp, null);
+            PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+            Ladder.grant(sp, 7);
+            com.ssbleach.kin.KinProbe.become(sp, com.ssbleach.kin.Kin.REAPER);
+            com.ssbleach.zanpakuto.Scenes.want(sp, true);
+            com.ssbleach.zanpakuto.DevAccess.scenes(true);
+            sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Hollow.class, new net.minecraft.world.phys.AABB(800, 100, 800, 1000, 319, 1000)).forEach(net.minecraft.world.entity.Entity::discard);
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(SsBleach.id("shihakusho_robe"))));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(SsBleach.id("shihakusho_hakama"))));
+            sp.teleportTo(w, 900.5, w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900), 900.5, 0, 0);
+        });
+        client(100, mc -> {
+            mc.setScreen(null);
+            mc.gui.getChat().clearMessages(true);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        String only = System.getProperty("ssbleach.domain");
+        for (Element e : Element.values()) {
+            String n = e.name().toLowerCase(java.util.Locale.ROOT);
+            if (!only.equals("true") && !only.contains(n)) {
+                continue;
+            }
+            double[] far = new double[1];
+            server(10, sp -> {
+                sp.removeAllEffects();
+                sp.setHealth(sp.getMaxHealth());
+                PlayerSoulApi.setEssence(sp, 9999);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, e, Style.values()[e.ordinal() % 4], 0));
+                husks(sp);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 0);
+                far[0] = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(16)).stream().mapToDouble(h -> h.distanceTo(sp)).average().orElse(0);
+                say(n + " opens", com.ssbleach.zanpakuto.DevAccess.bankai(sp, com.ssbleach.zanpakuto.DevAccess.of(sp.getMainHandItem())), "");
+            });
+            shot(34, "dom_" + n + "_a");
+            shot(23, "dom_" + n + "_b");
+            shot(8, "dom_" + n + "_c");
+            shot(9, "dom_" + n + "_d");
+            server(20, sp -> {
+                double is = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(30)).stream().mapToDouble(h -> h.distanceTo(sp)).average().orElse(0);
+                say(n + " pushes them back", is > far[0] + 1.5, far[0] + " -> " + is);
+            });
+            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            client(1, mc -> mc.options.hideGui = true);
+            shot(6, "dom_" + n + "_front");
+            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            shot(6, "dom_" + n + "_back");
+            client(1, mc -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.hideGui = false;
+            });
+            shot(6, "dom_" + n + "_own");
+            server(2, sp -> say(n + " ends it", com.ssbleach.zanpakuto.Moves.use(sp, 4) && com.ssbleach.zanpakuto.Scenes.in(sp), ""));
+            for (int q = 0; q < 6; q++) {
+                client(3, mc -> SsBleach.LOG.info("[trace] {} f1 camera {} {} player {} {}", n, mc.gameRenderer.getMainCamera().getPosition(), mc.gameRenderer.getMainCamera().getXRot(), mc.player.position(), mc.getFrameTime()));
+            }
+            shot(1, "dom_" + n + "_f1");
+            shot(26, "dom_" + n + "_f2");
+            client(1, mc -> SsBleach.LOG.info("[trace] {} camera {} player {} invisible {} seen {}", n, mc.gameRenderer.getMainCamera().getPosition(), mc.player.position(), mc.player.isInvisible(), mc.getCameraEntity()));
+            server(70, sp -> say(n + " is over", !com.ssbleach.zanpakuto.Release.inBankai(sp) && !com.ssbleach.zanpakuto.Scenes.in(sp), ""));
+            client(40, mc -> say(n + ": and the sky's as it was", com.ssbleach.client.GlassProbe.sky() < 0.01f, com.ssbleach.client.GlassProbe.sky()));
+        }
+        client(10, Minecraft::stop);
+    }
+
     private static void moves() {
         server(1, sp -> {
             var w = sp.server.overworld();
@@ -889,7 +962,9 @@ final class SquadShots {
 
     @SuppressWarnings("unchecked")
     static void tick(Minecraft mc, int t) {
-        if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.rematch")) {
+        if (STEPS.isEmpty() && System.getProperty("ssbleach.domain") != null) {
+            domain();
+        } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.rematch")) {
             rematch();
         } else if (STEPS.isEmpty() && Boolean.getBoolean("ssbleach.study")) {
             study();

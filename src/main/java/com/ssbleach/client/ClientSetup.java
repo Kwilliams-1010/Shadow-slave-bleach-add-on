@@ -31,6 +31,7 @@ public final class ClientSetup {
         bus.addListener(BladeModels::ask);
         bus.addListener(Fine::shaders);
         SceneView.listen();
+        Domain.listen();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::look);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::swings);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Flourish::motes);

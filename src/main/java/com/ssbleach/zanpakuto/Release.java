@@ -293,12 +293,13 @@ public final class Release {
         turn(sp, z);
         com.ssbleach.kin.Kindred.changed(sp);
         Manifest.open(sp, z);
+        burst(sp, z);
         com.ssbleach.fx.Conjured.seal(sp.serverLevel(), sp.position(), 6, z.element().ordinal(), z.color(), 0xFFFFFF, 6, 50);
         sp.serverLevel().sendParticles(SlashWave.dust(z.color(), 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 120, 1, 1.4, 1, 0);
         if (more == 0) { // or its scene has already said so
             sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.BANKAI.get(), SoundSource.PLAYERS, 1.2f, 1);
         }
-        sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", z.name() + ": ").append(Component.translatable(Manifest.key(z))).withStyle(s -> s.withColor(z.color())), true);
+        sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.bankai.on", Component.literal(z.name() + ", ").append(Component.translatable(Manifest.key(z)))).withStyle(s -> s.withColor(z.color())), true);
     }
 
     /** Everything the blade has. It takes the place of whatever Bankai there was. */
@@ -308,6 +309,25 @@ public final class Release {
         PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(BANKAI_FROM, now);
         turn(sp, z);
         Manifest.open(sp, z);
+        burst(sp, z);
+    }
+
+    static final double BURST = 13;
+
+    /** Everything near them is pushed back as it opens. It doesn't hurt. */
+    static void burst(ServerPlayer sp, Zanpakuto z) {
+        ServerLevel w = sp.serverLevel();
+        for (LivingEntity e : Foes.around(sp, sp.position(), BURST)) {
+            Vec3 out = e.position().subtract(sp.position()).multiply(1, 0, 1);
+            double d = out.length(), k = 0.5 + 1.5 * (1 - d / (BURST + 1));
+            k *= e instanceof com.ssbleach.hollow.Hollow h && h.bossBar() != null ? 0.25 : 1; // some of them only lean into it
+            Arts.shove(e, (d < 0.1 ? sp.getLookAngle().multiply(1, 0, 1) : out.scale(1 / d)).scale(k).add(0, 0.32 * k, 0));
+            give(sp, e, MobEffects.MOVEMENT_SLOWDOWN, 40, 1);
+        }
+        for (int i = 0; i < 3; i++) {
+            com.ssbleach.fx.Conjured.make(w, com.ssbleach.fx.Conjured.Kind.RIPPLE, sp.position().add(0, 0.12 + 0.22 * i, 0), 0, null, 14 + 5 * i, (float) BURST * (1 - 0.22f * i), null).painted(z.color(), 0xFFFFFF, 1);
+        }
+        w.playSound(null, sp.blockPosition(), Sounds.BLAST.get(), SoundSource.PLAYERS, 1.6f, 0.5f);
     }
 
     /** And it's a sword again. An ordinary Bankai needs a while after that. */

@@ -133,6 +133,11 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             crest = crest == 0 ? 1 : 1.3f;
             back = true;
         }
+        if (bankai) { // the sword's own idea of what they should be wearing, over all of that
+            out.removeIf(p -> p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
+            out.add(new Piece("garb_" + element, WHITE, eyes, 1));
+            crest = Math.max(crest, 0.9f);
+        }
         if (crest > 0) {
             out.add(new Piece("crest_" + element, own, eyes, crest));
         }

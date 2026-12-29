@@ -357,6 +357,7 @@ public final class Ace {
         sp.displayClientMessage(Component.translatable(key).withStyle(s -> s.withColor(color).withBold(true)), true);
         sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 90, 3, false, false));
         sound(sp, sp.position(), Sounds.GONG.get(), 2, Sounds.near(0.5f));
+        Scenes.finish(sp, color, key, reaper(k) ? z.name() : "");
         IntPredicate act = reaper(k) ? blow(sp, z, Release.power(sp)) : other(sp, k, color, power(sp));
         Ongoing.start(sp, FINAL, act, () -> Ongoing.stop(sp, WORK));
         return true;

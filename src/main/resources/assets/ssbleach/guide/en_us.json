@@ -250,6 +250,25 @@
           ]
         },
         {
+          "title": "What a Bankai Changes",
+          "lines": [
+            "When it opens, everything near you is thrown back and slowed for a moment. It doesn't hurt them. Bosses only lean into it.",
+            "",
+            "Then the world follows your **element**. You're dressed by your own sword, the sky changes, and so does the ground around you. It's only for show: no block is changed, and it all goes back afterwards. Everybody nearby sees it.",
+            "",
+            "- **Flame:** the Kiln, and a furnace of a sun",
+            "- **Ice:** the Longest Night of Winter, under northern lights",
+            "- **Storm:** the Tall Rod, and real thunder",
+            "- **Wind:** Everything Loose, in a sky that turns",
+            "- **Shadow:** the Drawn Curtain, and no sun at all",
+            "- **Moon:** High Water, and a moon too close",
+            "- **Blood:** the Garden Behind the House, at dusk",
+            "- **Stone:** the Old Wall, under stones that forgot to fall",
+            "",
+            "To leave your own sky and ground alone, type **/bankaiworld off**. To skip a scene, press **Shift**. **/ssbleach scenes off** turns them all off."
+          ]
+        },
+        {
           "title": "Bankai Moves by Element",
           "lines": [
             "Moves 3 and 4.",

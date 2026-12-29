@@ -197,6 +197,7 @@ public final class SelfTest {
         }
         if (Boolean.getBoolean("ssbleach.study")) {
             StudyTest.plan();
+            DomainTest.plan();
             bosses();
             court(server);
             return;
@@ -469,6 +470,7 @@ public final class SelfTest {
         MoveTest.plan();
         InvasionTest.plan();
         StudyTest.plan();
+        DomainTest.plan();
         RematchTest.plan();
         ladder();
         rare();
@@ -1459,7 +1461,7 @@ public final class SelfTest {
                     opened = k;
                 }
             }
-            check("it opens part of the way in, and then it's over", opened > 50 && opened < 80 && k >= 110 && k < 115, opened + " of " + k);
+            check("it opens part of the way in, and then it's over", opened > 50 && opened < 80 && k >= 124 && k < 129, opened + " of " + k);
             DevAccess.release(sp, 0);
             check("only looking gives no Bankai", DevAccess.showScene(sp) == null && com.ssbleach.zanpakuto.Scenes.in(sp), "");
             com.ssbleach.zanpakuto.Scenes.end(sp);

@@ -1,12 +1,13 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.8.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.9.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What's in it
 
 - **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you. Each blade has 11 moves: 2 sealed, 4 in Shikai and 5 in Bankai.
+- **Bankai that changes the world**: each of the eight elements has its own outfit, sky, ground and cutscene.
 - **Fourteen Aspects**, five of them captains and fighters you'll recognise.
 - **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
 - **Masks** that grow as you get used to them, until they stay on for good.
@@ -79,7 +80,7 @@ On a server, both the server and every player need the add-on.
     /ssbleach rematch start <boss> <1-5>
     /gamerule ssbleachInvasions false    (no invasions, except with bait)
 
-Anyone can use `/ssbleach rematch` (your best level and time against each boss), `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
+Anyone can use `/bankaiworld off` (your own sky and ground stay as they are in Bankai; `on` to undo), `/ssbleach rematch` (your best level and time against each boss), `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
 Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <place>`, `list` and `remove` to put their own signed books into the world.
 
 ## Build
@@ -96,6 +97,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 
 ## Where things are
 
+- `client/Domain.java`: the sky, ground and air round somebody in Bankai, with pictures by `tools/domain.py`. The outfits are sculpted by `tools/garb.py`. Both are run by hand.
 - `seireitei/`: the town. `Town.java` is its drawing, `Talk.java` what people say, `Shop.java` the prices. Its land, text and quests are written by `tools/town.py`, and its people come from `tools/folk.py`.
 - `lore/`: adding books from inside the game.
 - `realm/`: what the realms share. `Ladder.java` is the road through the story: what each door asks for, and what each chapter opens.

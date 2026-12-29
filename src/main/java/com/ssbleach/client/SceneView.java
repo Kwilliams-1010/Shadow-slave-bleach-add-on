@@ -51,7 +51,9 @@ public final class SceneView {
     private static CameraType before;
     private static Vec3 stood;
     private static boolean let, flashed, side;
-    private static float fov, reach;
+    private static float fov, reach, tall;
+    private static int ticks;
+    private static boolean drawn;
 
     private SceneView() {
     }
@@ -78,12 +80,27 @@ public final class SceneView {
                 e.setFOV(fov);
             }
         });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.MovementInputUpdateEvent e) -> {
+            if (mine != null && mine.shots == Scenes.FINISH) { // they're busy
+                e.getInput().forwardImpulse = e.getInput().leftImpulse = 0;
+                e.getInput().jumping = false;
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener((InputEvent.InteractionKeyMappingTriggered e) -> {
             if (mine != null) {
                 e.setCanceled(true);
                 e.setSwingHand(false);
             }
         });
+    }
+
+    /** From 0 to 1: how much darker everything is while a blade gathers itself. */
+    static float gathering() {
+        if (mine == null || mine.boss() || mine.shots == Scenes.RELEASE || mine.shots == Scenes.FINISH) {
+            return 0;
+        }
+        float t = mine.at();
+        return ease(0.05f, 0.4f, t) * (1 - ease(Scenes.PEAK, Scenes.PEAK + 0.12f, t));
     }
 
     public static boolean running() {
@@ -124,8 +141,14 @@ public final class SceneView {
             stop();
             mine = s;
             let = flashed = false;
+            if (!s.boss() && shots <= Scenes.ACE) {
+                Domain.ready(Math.floorMod(ClientKin.of(mc.player.getUUID())[2], 8));
+            }
             stood = mc.player.position();
             reach = 9;
+            tall = mc.player.getEyeHeight();
+            ticks = 0;
+            drawn = false;
             double off = s.boss() ? 7 : 3;
             side = room(mc, s, spot(yaw, 38, off, 1)) >= room(mc, s, spot(yaw, -38, off, 1));
             before = mc.options.getCameraType();
@@ -172,10 +195,20 @@ public final class SceneView {
         if (mine == null) {
             return;
         }
+        if (drawn) {
+            ticks++;
+        }
         // the server says when it's over; if it never does, a moment later it's over anyway
         boolean late = mc.level == null || mc.level.getGameTime() - mine.from > mine.length + 30;
         if (mc.player == null || mc.level == null || !mc.player.isAlive() || late || eye == null || eye.level() != mc.level) {
             stop();
+            return;
+        }
+        if (mine.shots == Scenes.FINISH) {
+            stood = mc.player.position();
+            if (mc.options.keyShift.isDown() && mine.at() > 0.1f) {
+                Net.skipScene();
+            }
             return;
         }
         mc.player.setDeltaMovement(Vec3.ZERO);
@@ -200,6 +233,7 @@ public final class SceneView {
 
     private static void frame(TickEvent.RenderTickEvent e) {
         if (e.phase == TickEvent.Phase.START && mine != null && eye != null && Minecraft.getInstance().level != null) {
+            drawn = true;
             look(Minecraft.getInstance());
         }
     }
@@ -219,8 +253,13 @@ public final class SceneView {
 
     /** Where the one it's about is standing. */
     private static Vec3 base(Minecraft mc, Scene s) {
-        Entity e = s.boss() ? mc.level.getEntity(s.on) : null;
+        Entity e = s.boss() ? mc.level.getEntity(s.on) : s.shots == Scenes.FINISH ? mc.player : null;
         return e == null ? stood : e.getPosition(mc.getFrameTime());
+    }
+
+    /** Is this their own sword's doing, rather than an Aspect's? Then it has a sky. */
+    private static boolean ours(Minecraft mc) {
+        return (ClientKin.of(mc.player.getUUID())[1] & com.ssbleach.kin.Kindred.BANKAI) != 0;
     }
 
     private static double room(Minecraft mc, Scene s, Vec3 way) {
@@ -280,6 +319,18 @@ public final class SceneView {
                     fov = Mth.lerp(k, 88, 70);
                 }
             }
+        } else if (s.shots == Scenes.FINISH) {
+            if (t < 0.24f) { // their face, for as long as it takes to say it
+                float k = ease(0, 0.24f, t);
+                off = spot(s.yaw, -Mth.lerp(k, 44, 32), Mth.lerp(k, 3.6f, 2.9f), Mth.lerp(k, 1.0f, 1.4f)); // from the side that isn't holding the sword
+                to = new Vec3(0, 1.5, 0);
+                fov = Mth.lerp(k, 56, 48);
+            } else { // and then everything else, from behind them, further and further back
+                float k = ease(0.24f, 0.95f, t);
+                off = spot(s.yaw, 180 + Mth.lerp(k, 24, 10), Mth.lerp(k, 6.6f, 13), Mth.lerp(k, 2.8f, 7.0f));
+                to = new Vec3(0, 1.4, 0).add(spot(s.yaw, 0, Mth.lerp(k, 2.5f, 7), 0));
+                fov = Mth.lerp(k, 92, 78);
+            }
         } else if (s.shots == Scenes.RELEASE) { // the hand, the blade, and one step back
             if (t < peak - 0.06f) {
                 float k = ease(0, peak - 0.06f, t);
@@ -314,6 +365,11 @@ public final class SceneView {
                 to = new Vec3(0, 1.5, 0).add(spot(s.yaw, 0, 1.5, 0));
                 fov = 72;
             }
+        } else if (t >= 0.78f && ours(mc)) { // what it has done to the world: from the ground behind them, up at their new sky
+            float k = ease(0.74f, 1, t);
+            off = spot(s.yaw, 180 + Mth.lerp(k, 26, 14), Mth.lerp(k, 4.6f, 7.4f), Mth.lerp(k, 0.9f, 1.5f));
+            to = new Vec3(0, Mth.lerp(k, 2.0f, 2.7f), 0).add(spot(s.yaw, 0, 1.5, 0));
+            fov = Mth.lerp(k, 76, 88);
         } else if (t < 0.26f) {
             float k = ease(0, 0.26f, t);
             if (s.shots == 2) { // over the shoulder, at whatever is waiting
@@ -373,12 +429,15 @@ public final class SceneView {
         double full = line.length();
         HitResult hit = mc.level.clip(new ClipContext(aim, want, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
         float free = (float) (hit.getType() == HitResult.Type.MISS ? full : Math.max(0.9, hit.getLocation().distanceTo(aim) - 0.35));
-        if (s.boss() && reach < full && free >= full) {
+        if ((s.boss() || s.shots == Scenes.FINISH || t >= 0.78f && ours(mc)) && reach < full && free >= full - 0.01) {
             reach = (float) full; // these cut from far to near
         }
         reach = free < reach ? free : Math.min(free, reach + 0.25f);
         Vec3 at = aim.add(line.scale(Math.min(full, reach) / full)), d = aim.subtract(at);
         float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), pitch = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
+        // the game lowers its camera from their eyes to the marker's, half of what's left each tick; the marker makes up for it
+        float over = tall * (ticks == 0 ? 1 : Mth.lerp(mc.getFrameTime(), (float) Math.pow(0.5, ticks - 1), (float) Math.pow(0.5, ticks)));
+        at = at.subtract(0, over, 0);
         eye.setPos(at);
         eye.xo = eye.xOld = at.x;
         eye.yo = eye.yOld = at.y;
@@ -402,6 +461,17 @@ public final class SceneView {
         float t = mine.at(), peak = Scenes.PEAK;
         Font f = mc.font;
         int rgb = mine.color;
+        if (mine.shots == Scenes.FINISH) {
+            float in = ease(0.04f, 0.16f, t), out = 1 - ease(0.88f, 0.98f, t), y = h - bar - 34;
+            bar = Math.round(h * 0.10f * in * out);
+            g.fill(0, 0, w, bar, 0xFF000000);
+            g.fill(0, h - bar, w, h, 0xFF000000);
+            g.fillGradient(0, (int) y - 20, w, h - bar, 0, (int) (150 * in * out) << 24);
+            Component c = brush(mine.name);
+            float size = Math.min(2.4f, w * 0.7f / Math.max(1, f.width(c))) * (1.25f - 0.25f * in);
+            line(g, f, c, w / 2f, y - size * 5, size, pale(rgb), in * out);
+            return;
+        }
         // the colour of the blade creeps in from above and below, then the flash
         int tone = (int) (70 * ease(0.2f, peak, t) * (1 - ease(peak, 1, t) * 0.5f));
         g.fillGradient(0, 0, w, h / 2, tone << 24 | rgb, rgb & 0xFFFFFF);
@@ -426,20 +496,42 @@ public final class SceneView {
         // and what it's called
         if (t >= peak) {
             float in = ease(peak, peak + 0.07f, t), out = 1 - ease(0.93f, 0.98f, t), y = h * 0.70f;
-            String name = mine.name.toUpperCase(java.util.Locale.ROOT);
+            if (ours(mc) && !mine.boss()) { // the one word for it, as large as the picture
+                String el = Domain.ELEMENTS[Math.floorMod(ClientKin.of(mc.player.getUUID())[2], 8)];
+                float hit = ease(peak, peak + 0.05f, t), gone = 1 - ease(peak + 0.10f, peak + 0.17f, t);
+                if (hit * gone > 0.01f) {
+                    int big = Math.round(h * 0.86f * (1.5f - 0.5f * hit + 0.06f * (t - peak) * 10));
+                    var at = Domain.picture("glyph_" + el);
+                    mc.getTextureManager().getTexture(at).setFilter(true, true);
+                    com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                    com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+                    for (int i = 0; i < 2; i++) {
+                        int c = i == 0 ? 0x08060C : pale(rgb), o = i == 0 ? Math.max(1, h / 130) : 0;
+                        g.setColor((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, hit * gone * (i == 0 ? 0.7f : 0.95f));
+                        g.blit(at, w / 2 - big / 2 + o, h / 2 - big / 2 + o, big, big, 0, 0, 1024, 1024, 1024, 1024);
+                    }
+                    g.setColor(1, 1, 1, 1);
+                }
+            }
+            boolean own = !mine.boss();
+            Component name = own ? brush(mine.name) : Component.literal(mine.name.toUpperCase(java.util.Locale.ROOT)).withStyle(s -> s.withBold(true));
             float size = Math.min(3.3f, w * 0.7f / Math.max(1, f.width(name))) * (1.35f - 0.35f * in);
             int shade = (int) (150 * in * out), top = (int) (y - size * 4 - 22);
             g.fillGradient(0, top, w, (int) y, 0, shade << 24);
             g.fill(0, (int) y, w, h - bar, shade << 24);
             int wide = (int) (w * 0.36f * ease(peak + 0.02f, peak + 0.14f, t));
             g.fillGradient(w / 2 - wide, (int) (y + size * 5.2f), w / 2 + wide, (int) (y + size * 5.2f) + 1, (int) (220 * out) << 24 | rgb, (int) (220 * out) << 24 | rgb);
-            line(g, f, Component.literal(name).withStyle(s -> s.withBold(true)), w / 2f, y - size * 4, size, pale(rgb), in * out);
+            line(g, f, name, w / 2f, y - size * (own ? 6 : 4), size, pale(rgb), in * out);
             line(g, f, Component.literal(mine.meaning), w / 2f, y + size * 5.2f + 7, 1.6f, 0xFFFFFF, ease(peak + 0.06f, peak + 0.13f, t) * out);
             line(g, f, Component.literal(mine.tag), w / 2f, y - size * 4 - 14, 1, mine.tagColor, ease(peak + 0.1f, peak + 0.17f, t) * out);
         }
         if (bar > 14) {
             line(g, f, Component.translatable("scene.ssbleach.skip", mc.options.keyShift.getTranslatedKeyMessage()), w - 6 - f.width(Component.translatable("scene.ssbleach.skip", mc.options.keyShift.getTranslatedKeyMessage())) / 2f, h - bar / 2f - 4, 1, 0x8A8F9A, 0.9f);
         }
+    }
+
+    private static Component brush(String s) {
+        return Component.literal(s).withStyle(q -> q.withFont(com.ssbleach.SsBleach.id("brush")));
     }
 
     private static int pale(int rgb) {

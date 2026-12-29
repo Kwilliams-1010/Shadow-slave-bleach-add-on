@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
  * It's for show: a rare blade shines and has scenes of its own, but it doesn't cut any deeper.
  */
 public enum Rarity {
-    STEADY(0xAEB6C2, 60), RADIANT(0x8FD0FF, 80), AGELESS(0xFFC861, 110);
+    STEADY(0xAEB6C2, 84), RADIANT(0x8FD0FF, 98), AGELESS(0xFFC861, 124);
 
     /** Out of a thousand. */
     static final int AGELESS_IN = 40, RADIANT_IN = 180;

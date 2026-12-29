@@ -953,6 +953,7 @@ public final class Arts {
         sound(w, sp.position(), SoundEvents.BEACON_ACTIVATE, 2, 0.5f);
         dust(sp, z, sp.position().add(0, 1, 0), 80, 1, 3);
         sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, LAST_TAKES, 1, false, false));
+        Scenes.finish(sp, z.color(), lastKey(z), z.name());
         java.util.function.IntPredicate go = act(sp, z, power);
         Ongoing.start(sp, "last", go, () -> {
             PlayerSoulApi.addonData(sp, SsBleach.ID).putLong(Release.BANKAI_UNTIL, 0);
