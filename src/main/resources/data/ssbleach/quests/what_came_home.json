@@ -1,25 +1,25 @@
 {
-  "type": "story",
-  "order": 9080,
-  "requires": [
-    "ssbleach:the_light"
-  ],
-  "min_rank": "awakened",
-  "icon": "minecraft:writable_book",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "reported",
-      "text": "Tell Captain Amane"
-    }
-  ],
-  "rewards": {
-    "coins": 100,
-    "items": [
-      {
-        "item": "ssbleach:intact_mask"
-      }
-    ]
+ "type": "story",
+ "order": 9080,
+ "requires": [
+  "ssbleach:the_light"
+ ],
+ "min_rank": "awakened",
+ "icon": "minecraft:writable_book",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "reported",
+   "text": "Tell Captain Amane"
   }
+ ],
+ "rewards": {
+  "coins": 100,
+  "items": [
+   {
+    "item": "ssbleach:intact_mask"
+   }
+  ]
+ }
 }

@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9024,
-  "requires": [
-    "ssbleach:what_you_are"
-  ],
-  "min_rank": "sleeper",
-  "icon": "ssbleach:reishi_dust",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "deed",
-      "text": "Finish one of your deeds"
-    }
-  ],
-  "rewards": {
-    "coins": 60
+ "type": "story",
+ "order": 9024,
+ "requires": [
+  "ssbleach:what_you_are"
+ ],
+ "min_rank": "sleeper",
+ "icon": "ssbleach:reishi_dust",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "deed",
+   "text": "Finish one of your deeds"
   }
+ ],
+ "rewards": {
+  "coins": 60
+ }
 }

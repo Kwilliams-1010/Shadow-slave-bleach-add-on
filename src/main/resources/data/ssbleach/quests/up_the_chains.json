@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9500,
-  "requires": [
-    "ssbleach:who_holds_it_up"
-  ],
-  "min_rank": "sacred",
-  "icon": "ssbleach:plumb_line",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "palace",
-      "text": "Climb to the Falling Palace"
-    }
-  ],
-  "rewards": {
-    "coins": 300
+ "type": "story",
+ "order": 9500,
+ "requires": [
+  "ssbleach:who_holds_it_up"
+ ],
+ "min_rank": "sacred",
+ "icon": "ssbleach:plumb_line",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "palace",
+   "text": "Climb to the Falling Palace"
   }
+ ],
+ "rewards": {
+  "coins": 300
+ }
 }

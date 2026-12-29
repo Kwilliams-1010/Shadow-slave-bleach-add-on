@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9010,
-  "requires": [
-    "ssbleach:five_masks"
-  ],
-  "min_rank": "sleeper",
-  "icon": "ssbleach:hell_butterfly",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "seireitei",
-      "text": "Reach the Seireitei"
-    }
-  ],
-  "rewards": {
-    "coins": 20
+ "type": "story",
+ "order": 9010,
+ "requires": [
+  "ssbleach:five_masks"
+ ],
+ "min_rank": "sleeper",
+ "icon": "ssbleach:hell_butterfly",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "seireitei",
+   "text": "Reach the Seireitei"
   }
+ ],
+ "rewards": {
+  "coins": 20
+ }
 }

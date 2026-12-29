@@ -69,7 +69,7 @@ public final class ClientKin {
         if (p.length == 5) {
             int[] is = {kin, look, p[0], p[1], p[2], p[3], p[4]}, was = SEEN.put(who, is);
             Minecraft mc = Minecraft.getInstance();
-            if (was != null && mc.level != null && (masked(was) != masked(is) || masked(is) && was[1] / com.ssbleach.kin.Kindred.PART != look / com.ssbleach.kin.Kindred.PART)) {
+            if (was != null && mc.level != null && (masked(was) != masked(is) || masked(is) && (was[1] / com.ssbleach.kin.Kindred.PART & 7) != (look / com.ssbleach.kin.Kindred.PART & 7))) {
                 CHANGING.put(who, new Change(was, mc.level.getGameTime(), masked(is) ? FORMS : ROTS));
             }
         }

@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9100,
-  "requires": [
-    "ssbleach:what_came_home"
-  ],
-  "min_rank": "ascended",
-  "icon": "ssbleach:garganta_key",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "forest",
-      "text": "Enter the Forest of Menos"
-    }
-  ],
-  "rewards": {
-    "coins": 80
+ "type": "story",
+ "order": 9100,
+ "requires": [
+  "ssbleach:what_came_home"
+ ],
+ "min_rank": "ascended",
+ "icon": "ssbleach:garganta_key",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "forest",
+   "text": "Enter the Forest of Menos"
   }
+ ],
+ "rewards": {
+  "coins": 80
+ }
 }

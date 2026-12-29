@@ -511,7 +511,7 @@ public final class Kindred {
 
     /** What to draw: a Hollow's stage, or 1 for an open mask or a keepsake that's awake. */
     static int look(ServerPlayer sp) {
-        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0) + (com.ssbleach.zanpakuto.Ace.on(sp) ? ACE : 0) + (com.ssbleach.ichigo.HollowState.masked(sp) ? FACE : 0) + PART * Mastery.part(sp);
+        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0) + (com.ssbleach.zanpakuto.Ace.on(sp) ? ACE : 0) + (com.ssbleach.ichigo.HollowState.masked(sp) ? FACE : 0) + PART * Mastery.part(sp) + WORLD * tag(sp).getInt("world");
     }
 
     /** Added to a look while their own Bankai lasts. */
@@ -522,6 +522,8 @@ public final class Kindred {
     public static final int FACE = 64;
     /** How much of it has grown: this many times {@link Mastery#part}. */
     public static final int PART = 128;
+    /** While an Aspect's Bankai lasts: this many times {@link com.ssbleach.zanpakuto.Scenes#worn}. */
+    public static final int WORLD = 1024;
 
     private static int shape(ServerPlayer sp) {
         return switch (of(sp)) {
@@ -540,6 +542,14 @@ public final class Kindred {
     public static void onTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp)) {
             return;
+        }
+        int world = com.ssbleach.zanpakuto.Scenes.worn(sp);
+        if (world != tag(sp).getInt("world")) { // it shows itself at the height of the scene, not before
+            tag(sp).putInt("world", world);
+            sync(sp);
+            if (world > 0) {
+                com.ssbleach.zanpakuto.Scenes.opened(sp, world);
+            }
         }
         if (sp.tickCount % 5 == 0) {
             int seen = of(sp).ordinal() * 1000 + look(sp);

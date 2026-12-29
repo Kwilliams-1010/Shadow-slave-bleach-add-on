@@ -194,8 +194,7 @@ public final class Ichigo {
         level.sendParticles(SlashWave.dust(BLACK, 2f), sp.getX(), sp.getY() + 1, sp.getZ(), 80, 0.8, 1.2, 0.8, 0);
         level.sendParticles(SlashWave.dust(RED, 1.6f), sp.getX(), sp.getY() + 1, sp.getZ(), 40, 1.1, 1.2, 1.1, 0);
         sound(sp, SoundEvents.WITHER_SPAWN, 0.5f, 1.6f);
-        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.translatable("transformation.ssbleach.tensa_zangetsu")));
-        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.translatable("transformation.ssbleach.bankai")));
+        com.ssbleach.captain.Captains.title(sp, "tensa_zangetsu");
     }
 
     private static void bankaiTick(ServerPlayer sp, int ticks) {

@@ -1,26 +1,26 @@
 {
-  "type": "story",
-  "order": 9330,
-  "requires": [
-    "ssbleach:lights_out"
-  ],
-  "min_rank": "supreme",
-  "icon": "ssbleach:sleepless",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "meridian",
-      "text": "Defeat Meridian"
-    }
-  ],
-  "rewards": {
-    "coins": 500,
-    "items": [
-      {
-        "item": "ssbleach:watch_silver",
-        "count": 8
-      }
-    ]
+ "type": "story",
+ "order": 9330,
+ "requires": [
+  "ssbleach:lights_out"
+ ],
+ "min_rank": "supreme",
+ "icon": "ssbleach:sleepless",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "meridian",
+   "text": "Defeat Meridian"
   }
+ ],
+ "rewards": {
+  "coins": 500,
+  "items": [
+   {
+    "item": "ssbleach:watch_silver",
+    "count": 8
+   }
+  ]
+ }
 }

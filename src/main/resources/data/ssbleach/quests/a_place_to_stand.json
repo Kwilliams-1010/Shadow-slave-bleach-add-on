@@ -1,25 +1,25 @@
 {
-  "type": "story",
-  "order": 9045,
-  "requires": [
-    "ssbleach:around_town"
-  ],
-  "min_rank": "sleeper",
-  "icon": "ssbleach:squad_badge",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "squad",
-      "text": "Join a squad"
-    }
-  ],
-  "rewards": {
-    "items": [
-      {
-        "item": "ssbleach:soul_candy",
-        "count": 4
-      }
-    ]
+ "type": "story",
+ "order": 9045,
+ "requires": [
+  "ssbleach:around_town"
+ ],
+ "min_rank": "sleeper",
+ "icon": "ssbleach:squad_badge",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "squad",
+   "text": "Join a squad"
   }
+ ],
+ "rewards": {
+  "items": [
+   {
+    "item": "ssbleach:soul_candy",
+    "count": 4
+   }
+  ]
+ }
 }

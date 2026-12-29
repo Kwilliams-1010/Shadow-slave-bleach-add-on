@@ -16,6 +16,7 @@ LOOKS = {"flame": (((26, 18, 20), (96, 62, 54)), ((92, 22, 14), (226, 84, 34)), 
  "moon": (((30, 42, 88), (112, 138, 210)), ((170, 178, 206), (255, 255, 255)), ((120, 112, 92), (255, 246, 210)), ((16, 22, 56), (62, 80, 150))),
  "blood": (((74, 8, 22), (206, 40, 66)), ((132, 18, 44), (255, 118, 140)), ((70, 56, 50), (236, 208, 172)), ((34, 4, 14), (120, 14, 36))),
  "stone": (((86, 80, 74), (206, 198, 184)), ((44, 44, 48), (118, 116, 118)), ((124, 84, 26), (255, 222, 128)), ((36, 32, 30), (90, 82, 74)))}
+SEAMS = {}                                                                                # name: (where the light is, on which stuffs, its colour); tools/callings.py fills this in
 def paint(e, seed):
     def paints(f):
         def go(p, n, kind, edge):
@@ -26,9 +27,9 @@ def paint(e, seed):
                 if not m.any(): continue
                 t = up + (0.10 * weave + 0.12 * big if k != METAL else 0.16 * big) + 0.05 * fine; q = R(*LOOKS[e][k], t); q = mix(q, LOOKS[e][k][1], 0.55 * rim) if k != LINING else q; q = q * (1 - 0.45 * low)[:, None]; c[m] = q[m]
             hard = (kind == 1) & (s != LINING)                                                          # light in the seams, of the kind each of them has
-            v = {"flame": lambda: 1 - smooth(0.0, 0.045, np.abs(noise3(p, 1.9, seed + 5, 2))), "stone": lambda: 1 - smooth(0.0, 0.028, np.abs(noise3(p, 2.6, seed + 5, 2))), "ice": lambda: 0.35 * smooth(0.5, 1.2, noise3(p, 1.1, seed + 5, 2)), "storm": lambda: 1 - smooth(0.0, 0.03, np.abs(noise3(p * A(1.6, 0.5, 1.6), 1.7, seed + 5, 3))),
+            own = SEAMS.get(e); v = own[0](p, seed) if own else {"flame": lambda: 1 - smooth(0.0, 0.045, np.abs(noise3(p, 1.9, seed + 5, 2))), "stone": lambda: 1 - smooth(0.0, 0.028, np.abs(noise3(p, 2.6, seed + 5, 2))), "ice": lambda: 0.35 * smooth(0.5, 1.2, noise3(p, 1.1, seed + 5, 2)), "storm": lambda: 1 - smooth(0.0, 0.03, np.abs(noise3(p * A(1.6, 0.5, 1.6), 1.7, seed + 5, 3))),
                  "wind": lambda: 0.8 * (1 - smooth(0.02, 0.10, np.abs(np.sin(p[:, 1] * 1.15 + 1.6 * np.sin(np.arctan2(p[:, 0], -p[:, 2]) * 2))))), "shadow": lambda: smooth(1.12, 1.3, noise3(p, 0.42, seed + 5, 1)), "moon": lambda: smooth(1.3, 1.5, noise3(p, 0.40, seed + 5, 1)), "blood": lambda: 0.8 * (1 - smooth(0.0, 0.03, np.abs(noise3(p * A(1, 0.4, 1), 1.5, seed + 5, 2))))}[e]()
-            only = {"flame": (MAIN,), "stone": (MAIN,), "ice": (SECOND, MAIN), "storm": (MAIN,), "wind": (MAIN,), "shadow": (MAIN, SECOND), "moon": (MAIN,), "blood": (SECOND,)}[e]; v = v * np.isin(s, only) * hard; warm = {"flame": (255, 170, 80), "stone": (255, 214, 130), "blood": (255, 170, 180)}.get(e, (255, 255, 255))
+            only = own[1] if own else {"flame": (MAIN,), "stone": (MAIN,), "ice": (SECOND, MAIN), "storm": (MAIN,), "wind": (MAIN,), "shadow": (MAIN, SECOND), "moon": (MAIN,), "blood": (SECOND,)}[e]; v = v * np.isin(s, only) * hard; warm = own[2] if own else {"flame": (255, 170, 80), "stone": (255, 214, 130), "blood": (255, 170, 180)}.get(e, (255, 255, 255))
             c = mix(c, warm, 0.8 * v); g += (v * 235)[:, None]; m = kind == 2; c[m] = 255; g[m] = 255; return c, g
         return go
     return paints

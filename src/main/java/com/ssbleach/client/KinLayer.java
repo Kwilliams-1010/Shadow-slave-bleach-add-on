@@ -73,7 +73,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         int look = ace ? all(k[0], k[1] & 15) : k[1] & 15, eyes = bright(k[4]), own = soft(k[4], ace ? 0.5f : 0.82f);
         String style = STYLES[Math.floorMod(k[3], 4)], element = ELEMENTS[Math.floorMod(k[2], 8)];
         float crest = 0;
-        int part = ace ? 0 : Math.min(2, k[1] / Kindred.PART);
+        int part = ace ? 0 : Math.min(2, k[1] / Kindred.PART & 7);
         String much = part == 0 ? "" : part == 1 ? "_half" : "_bit"; // a mask grows as its owner gets used to it
         float grown = part == 0 ? 1 : part == 1 ? 0.72f : 0.45f;
         boolean back = bankai;
@@ -133,7 +133,13 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             crest = crest == 0 ? 1 : 1.3f;
             back = true;
         }
-        if (bankai) { // the sword's own idea of what they should be wearing, over all of that
+        int world = k[1] / Kindred.WORLD;
+        if (world > 0) { // an Aspect's, and nothing else
+            out.removeIf(p -> p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
+            out.add(new Piece("garb_" + Domain.ELEMENTS[7 + world], WHITE, bright(com.ssbleach.zanpakuto.Scenes.color(world)), 1));
+            crest = 0;
+            back = false;
+        } else if (bankai) { // the sword's own idea of what they should be wearing, over all of that
             out.removeIf(p -> p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
             out.add(new Piece("garb_" + element, WHITE, eyes, 1));
             crest = Math.max(crest, 0.9f);

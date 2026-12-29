@@ -126,8 +126,17 @@ public final class SceneView {
         if (mc.level == null || mc.player == null) {
             return;
         }
+        int calling = name.startsWith("transformation.ssbleach.") ? Scenes.calling(name.substring(24)) : 0;
+        String means = means(name), also = means(meaning);
         name = word(name);
         meaning = word(meaning);
+        if (!means.isEmpty() && (calling > 0 || shots == Scenes.FINISH || shots == Scenes.ACE)) { // what the name means, under it
+            meaning = means;
+        } else if (shots == Scenes.FINISH) {
+            meaning = "";
+        } else if (!also.isEmpty()) {
+            meaning = meaning + " (" + also + ")";
+        }
         int comma = shots >= Scenes.RISES && shots <= Scenes.FAR ? name.indexOf(", ") : -1;
         if (comma > 0) { // "Somebody, Who Does Something"
             meaning = name.substring(comma + 2);
@@ -142,7 +151,7 @@ public final class SceneView {
             mine = s;
             let = flashed = false;
             if (!s.boss() && shots <= Scenes.ACE) {
-                Domain.ready(Math.floorMod(ClientKin.of(mc.player.getUUID())[2], 8));
+                Domain.ready(calling > 0 ? 7 + calling : Math.floorMod(ClientKin.of(mc.player.getUUID())[2], 8));
             }
             stood = mc.player.position();
             reach = 9;
@@ -259,7 +268,8 @@ public final class SceneView {
 
     /** Is this their own sword's doing, rather than an Aspect's? Then it has a sky. */
     private static boolean ours(Minecraft mc) {
-        return (ClientKin.of(mc.player.getUUID())[1] & com.ssbleach.kin.Kindred.BANKAI) != 0;
+        int k = ClientKin.of(mc.player.getUUID())[1];
+        return (k & com.ssbleach.kin.Kindred.BANKAI) != 0 || k >= com.ssbleach.kin.Kindred.WORLD;
     }
 
     private static double room(Minecraft mc, Scene s, Vec3 way) {
@@ -470,6 +480,9 @@ public final class SceneView {
             Component c = brush(mine.name);
             float size = Math.min(2.4f, w * 0.7f / Math.max(1, f.width(c))) * (1.25f - 0.25f * in);
             line(g, f, c, w / 2f, y - size * 5, size, pale(rgb), in * out);
+            if (!mine.meaning.isEmpty()) {
+                line(g, f, Component.literal(mine.meaning), w / 2f, y + size * 6 + 3, 1, 0xFFFFFF, in * out * 0.85f);
+            }
             return;
         }
         // the colour of the blade creeps in from above and below, then the flash
@@ -497,7 +510,7 @@ public final class SceneView {
         if (t >= peak) {
             float in = ease(peak, peak + 0.07f, t), out = 1 - ease(0.93f, 0.98f, t), y = h * 0.70f;
             if (ours(mc) && !mine.boss()) { // the one word for it, as large as the picture
-                String el = Domain.ELEMENTS[Math.floorMod(ClientKin.of(mc.player.getUUID())[2], 8)];
+                String el = Domain.ELEMENTS[Math.max(0, Domain.world(ClientKin.of(mc.player.getUUID())))];
                 float hit = ease(peak, peak + 0.05f, t), gone = 1 - ease(peak + 0.10f, peak + 0.17f, t);
                 if (hit * gone > 0.01f) {
                     int big = Math.round(h * 0.86f * (1.5f - 0.5f * hit + 0.06f * (t - peak) * 10));
@@ -528,6 +541,11 @@ public final class SceneView {
         if (bar > 14) {
             line(g, f, Component.translatable("scene.ssbleach.skip", mc.options.keyShift.getTranslatedKeyMessage()), w - 6 - f.width(Component.translatable("scene.ssbleach.skip", mc.options.keyShift.getTranslatedKeyMessage())) / 2f, h - bar / 2f - 4, 1, 0x8A8F9A, 0.9f);
         }
+    }
+
+    /** The English for a Japanese name, if it has any. */
+    static String means(String key) {
+        return net.minecraft.client.resources.language.I18n.exists(key + ".means") ? net.minecraft.client.resources.language.I18n.get(key + ".means") : "";
     }
 
     private static Component brush(String s) {

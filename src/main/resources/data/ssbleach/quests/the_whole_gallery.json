@@ -1,26 +1,26 @@
 {
-  "type": "story",
-  "order": 9603,
-  "requires": [
-    "ssbleach:not_how_it_went"
-  ],
-  "min_rank": "sacred",
-  "icon": "ssbleach:remembering_glass",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "rematch_all",
-      "text": "Beat every boss at level 3"
-    }
-  ],
-  "rewards": {
-    "coins": 1000,
-    "items": [
-      {
-        "item": "ssbleach:grain_of_zero",
-        "count": 3
-      }
-    ]
+ "type": "story",
+ "order": 9603,
+ "requires": [
+  "ssbleach:not_how_it_went"
+ ],
+ "min_rank": "sacred",
+ "icon": "ssbleach:remembering_glass",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "rematch_all",
+   "text": "Beat every boss at level 3"
   }
+ ],
+ "rewards": {
+  "coins": 1000,
+  "items": [
+   {
+    "item": "ssbleach:grain_of_zero",
+    "count": 3
+   }
+  ]
+ }
 }

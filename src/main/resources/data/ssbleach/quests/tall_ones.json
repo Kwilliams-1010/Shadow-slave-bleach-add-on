@@ -1,32 +1,32 @@
 {
-  "type": "story",
-  "order": 9110,
-  "requires": [
-    "ssbleach:going_under"
-  ],
-  "min_rank": "ascended",
-  "icon": "ssbleach:menos_cloth",
-  "objectives": [
-    {
-      "type": "kill",
-      "entity": "ssbleach:menos_grande",
-      "count": 3,
-      "dimension": "ssbleach:menos_forest"
-    },
-    {
-      "type": "kill",
-      "entity": "ssbleach:adjuchas",
-      "count": 2,
-      "dimension": "ssbleach:menos_forest"
-    }
-  ],
-  "rewards": {
-    "coins": 120,
-    "items": [
-      {
-        "item": "ssbleach:menos_cloth",
-        "count": 8
-      }
-    ]
+ "type": "story",
+ "order": 9110,
+ "requires": [
+  "ssbleach:going_under"
+ ],
+ "min_rank": "ascended",
+ "icon": "ssbleach:menos_cloth",
+ "objectives": [
+  {
+   "type": "kill",
+   "entity": "ssbleach:menos_grande",
+   "count": 3,
+   "dimension": "ssbleach:menos_forest"
+  },
+  {
+   "type": "kill",
+   "entity": "ssbleach:adjuchas",
+   "count": 2,
+   "dimension": "ssbleach:menos_forest"
   }
+ ],
+ "rewards": {
+  "coins": 120,
+  "items": [
+   {
+    "item": "ssbleach:menos_cloth",
+    "count": 8
+   }
+  ]
+ }
 }

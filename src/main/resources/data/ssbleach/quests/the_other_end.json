@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9200,
-  "requires": [
-    "ssbleach:the_king"
-  ],
-  "min_rank": "transcendent",
-  "icon": "ssbleach:garganta_key",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "court",
-      "text": "Enter the Court of Zero"
-    }
-  ],
-  "rewards": {
-    "coins": 120
+ "type": "story",
+ "order": 9200,
+ "requires": [
+  "ssbleach:the_king"
+ ],
+ "min_rank": "transcendent",
+ "icon": "ssbleach:garganta_key",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "court",
+   "text": "Enter the Court of Zero"
   }
+ ],
+ "rewards": {
+  "coins": 120
+ }
 }

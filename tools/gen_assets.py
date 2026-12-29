@@ -295,3 +295,5 @@ forest.build(sys.argv[1])
 court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1]); squads.build(sys.argv[1]); spells.build(sys.argv[1]); invasion.build(sys.argv[1]); rematch.build(sys.argv[1])
 for b, m in (("seireitei", "seireitei"), ("white_desert", "white_desert")):                       # what's heard there when nothing is happening
     p = os.path.join(sys.argv[1], f"data/ssbleach/worldgen/biome/{b}.json"); j = json.load(open(p)); j["effects"]["music"] = {"sound": "ssbleach:music." + m, "min_delay": 300 if b == "seireitei" else 600, "max_delay": 1200 if b == "seireitei" else 2400, "replace_current_music": True}; json.dump(j, open(p, "w"), indent=2)
+
+import names; names.apply(sys.argv[1])                                                          # last: what everything is called

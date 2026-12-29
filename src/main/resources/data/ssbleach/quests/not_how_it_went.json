@@ -1,26 +1,26 @@
 {
-  "type": "story",
-  "order": 9602,
-  "requires": [
-    "ssbleach:the_king"
-  ],
-  "min_rank": "ascended",
-  "icon": "ssbleach:remembering_glass",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "rematch",
-      "text": "Win a rematch at level 2"
-    }
-  ],
-  "rewards": {
-    "coins": 200,
-    "items": [
-      {
-        "item": "ssbleach:reishi_dust",
-        "count": 16
-      }
-    ]
+ "type": "story",
+ "order": 9602,
+ "requires": [
+  "ssbleach:the_king"
+ ],
+ "min_rank": "ascended",
+ "icon": "ssbleach:remembering_glass",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "rematch",
+   "text": "Win a rematch at level 2"
   }
+ ],
+ "rewards": {
+  "coins": 200,
+  "items": [
+   {
+    "item": "ssbleach:reishi_dust",
+    "count": 16
+   }
+  ]
+ }
 }

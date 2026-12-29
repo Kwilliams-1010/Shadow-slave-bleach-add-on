@@ -1,37 +1,37 @@
 {
-  "type": "story",
-  "order": 9040,
-  "requires": [
-    "ssbleach:the_captain"
-  ],
-  "min_rank": "sleeper",
-  "icon": "ssbleach:paper_lantern",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "met_smith",
-      "text": "Meet Old Tetsu at the smithy"
-    },
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "met_trader",
-      "text": "Meet Hachiro at the shop"
-    },
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "met_archivist",
-      "text": "Meet Fumi at the archive"
-    }
-  ],
-  "rewards": {
-    "items": [
-      {
-        "item": "ssbleach:soul_candy",
-        "count": 3
-      }
-    ]
+ "type": "story",
+ "order": 9040,
+ "requires": [
+  "ssbleach:the_captain"
+ ],
+ "min_rank": "sleeper",
+ "icon": "ssbleach:paper_lantern",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "met_smith",
+   "text": "Meet Old Tetsu at the smithy"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "met_trader",
+   "text": "Meet Hachiro at the shop"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "met_archivist",
+   "text": "Meet Fumi at the archive"
   }
+ ],
+ "rewards": {
+  "items": [
+   {
+    "item": "ssbleach:soul_candy",
+    "count": 3
+   }
+  ]
+ }
 }

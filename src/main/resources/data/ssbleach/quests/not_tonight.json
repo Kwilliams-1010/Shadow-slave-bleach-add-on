@@ -1,26 +1,26 @@
 {
-  "type": "story",
-  "order": 9601,
-  "requires": [
-    "ssbleach:the_sky_opens"
-  ],
-  "min_rank": "awakened",
-  "icon": "ssbleach:sky_pin",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "invasions",
-      "text": "Drive back five invasions"
-    }
-  ],
-  "rewards": {
-    "coins": 300,
-    "items": [
-      {
-        "item": "ssbleach:grain_of_zero",
-        "count": 1
-      }
-    ]
+ "type": "story",
+ "order": 9601,
+ "requires": [
+  "ssbleach:the_sky_opens"
+ ],
+ "min_rank": "awakened",
+ "icon": "ssbleach:sky_pin",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "invasions",
+   "text": "Drive back five invasions"
   }
+ ],
+ "rewards": {
+  "coins": 300,
+  "items": [
+   {
+    "item": "ssbleach:grain_of_zero",
+    "count": 1
+   }
+  ]
+ }
 }

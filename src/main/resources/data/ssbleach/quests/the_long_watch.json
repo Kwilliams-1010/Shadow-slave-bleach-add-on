@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9310,
-  "requires": [
-    "ssbleach:the_run"
-  ],
-  "min_rank": "supreme",
-  "icon": "ssbleach:watch_light",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "watch",
-      "text": "Reach the Long Watch"
-    }
-  ],
-  "rewards": {
-    "coins": 200
+ "type": "story",
+ "order": 9310,
+ "requires": [
+  "ssbleach:the_run"
+ ],
+ "min_rank": "supreme",
+ "icon": "ssbleach:watch_light",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "watch",
+   "text": "Reach the Long Watch"
   }
+ ],
+ "rewards": {
+  "coins": 200
+ }
 }

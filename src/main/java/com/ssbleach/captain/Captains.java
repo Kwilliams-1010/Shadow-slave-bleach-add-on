@@ -93,6 +93,9 @@ public final class Captains {
     }
 
     public static void title(ServerPlayer sp, String form) {
+        if (com.ssbleach.zanpakuto.Scenes.in(sp)) { // the scene says it
+            return;
+        }
         sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("transformation.ssbleach." + form)));
         sp.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("transformation.ssbleach.bankai")));
     }

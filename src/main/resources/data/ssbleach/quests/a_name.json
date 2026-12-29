@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9020,
-  "requires": [
-    "ssbleach:the_butterfly"
-  ],
-  "min_rank": "sleeper",
-  "icon": "ssbleach:zanpakuto",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "named",
-      "text": "Learn your zanpakutō's name"
-    }
-  ],
-  "rewards": {
-    "coins": 20
+ "type": "story",
+ "order": 9020,
+ "requires": [
+  "ssbleach:the_butterfly"
+ ],
+ "min_rank": "sleeper",
+ "icon": "ssbleach:zanpakuto",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "named",
+   "text": "Learn your zanpakutō's name"
   }
+ ],
+ "rewards": {
+  "coins": 20
+ }
 }

@@ -1,25 +1,25 @@
 {
-  "type": "story",
-  "order": 9047,
-  "requires": [
-    "ssbleach:around_town"
-  ],
-  "min_rank": "sleeper",
-  "icon": "minecraft:enchanted_book",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "spell",
-      "text": "Learn a spell from Fumi"
-    }
-  ],
-  "rewards": {
-    "items": [
-      {
-        "item": "ssbleach:reishi_dust",
-        "count": 8
-      }
-    ]
+ "type": "story",
+ "order": 9047,
+ "requires": [
+  "ssbleach:around_town"
+ ],
+ "min_rank": "sleeper",
+ "icon": "minecraft:enchanted_book",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "spell",
+   "text": "Learn a spell from Fumi"
   }
+ ],
+ "rewards": {
+  "items": [
+   {
+    "item": "ssbleach:reishi_dust",
+    "count": 8
+   }
+  ]
+ }
 }

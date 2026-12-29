@@ -73,6 +73,14 @@ public final class Moves {
     }
 
     /** What a move is called on this blade. Both sides can ask. @param real in a true Bankai */
+    /** A name, and what it means. */
+    static net.minecraft.network.chat.MutableComponent named(String key) {
+        if (!net.minecraft.locale.Language.getInstance().has(key + ".means")) {
+            return Component.translatable(key);
+        }
+        return Component.translatable("move.ssbleach.named", Component.translatable(key), Component.translatable(key + ".means"));
+    }
+
     public static String key(ItemStack s, Zanpakuto z, int state, int slot, boolean real) {
         String kind = Manifest.of(z).name().toLowerCase(Locale.ROOT), el = z.element().name().toLowerCase(Locale.ROOT);
         return switch (state) {
@@ -168,7 +176,7 @@ public final class Moves {
             com.ssbleach.palace.Voice.used(sp, m.where());
         }
         sp.swing(InteractionHand.MAIN_HAND, true);
-        sp.displayClientMessage(Component.translatable(key(sp.getMainHandItem(), z, state, slot, Ace.real(sp))).withStyle(c -> c.withColor(z.color())), true);
+        sp.displayClientMessage(named(key(sp.getMainHandItem(), z, state, slot, Ace.real(sp))).withStyle(c -> c.withColor(z.color())), true);
         return true;
     }
 

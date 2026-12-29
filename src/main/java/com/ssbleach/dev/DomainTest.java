@@ -88,5 +88,61 @@ final class DomainTest {
             near.discard();
             fresh();
         });
+        for (int c = 0; c < Scenes.CALLINGS.length; c++) {
+            String n = Scenes.CALLINGS[c];
+            int world = c + 1;
+            var id = com.ssbleach.SsBleach.id(n);
+            step(8, () -> {
+                fresh();
+                for (String f : new String[] {"meshes/garb_", "textures/entity/garb_", "textures/domain/sky_", "textures/domain/over_", "textures/domain/ground_", "textures/domain/lines_", "textures/domain/mote_", "textures/domain/glyph_"}) {
+                    if (DomainTest.class.getResource("/assets/ssbleach/" + f + n + (f.startsWith("meshes") ? ".bin" : ".png")) == null) {
+                        check(n + " has everything it needs", false, f);
+                    }
+                }
+                PlayerSoulApi.setRank(sp, Rank.SUPREME);
+                PlayerSoulApi.setAspect(sp, id);
+                PlayerSoulApi.setEssence(sp, 5000);
+                PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
+                DevAccess.scenes(true);
+                Scenes.want(sp, true);
+                com.shadowslavemod.api.transform.TransformationApi.start(sp, com.shadowslavemod.api.aspect.AspectRegistryApi.get(id).orElseThrow().transformation());
+                boolean waits = Scenes.in(sp) && Scenes.worn(sp) == 0;
+                int k = 0;
+                for (; k < 200 && Scenes.in(sp) && Scenes.worn(sp) == 0; k++) {
+                    DevAccess.sceneTick(sp);
+                }
+                check(n + "'s world opens at the height of it", waits && Scenes.worn(sp) == world && k > 55 && k < 66, k + " " + Scenes.worn(sp));
+                for (; k < 300 && Scenes.in(sp); k++) {
+                    DevAccess.sceneTick(sp);
+                }
+                DevAccess.scenes(false);
+                com.shadowslavemod.api.transform.TransformationApi.end(sp, "test");
+                check(n + "'s goes when it does", Scenes.worn(sp) == 0, Scenes.worn(sp));
+                PlayerSoulApi.setAspect(sp, null);
+                fresh();
+            });
+        }
+        step(1, () -> {
+            try (var in = DomainTest.class.getResourceAsStream("/assets/ssbleach/lang/en_us.json")) {
+                var l = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                int named = 0;
+                String without = "";
+                for (int s = 0; s < 3; s++) {
+                    for (Element e : Element.values()) {
+                        for (Style y : Style.values()) {
+                            var blade = DevAccess.bladeOf(sp, e, y, 0);
+                            for (int i = 0; i < Moves.set(s).size(); i++) {
+                                String key = Moves.key(blade, DevAccess.of(blade), s, i, false);
+                                named++;
+                                without += l.has(key + ".means") || !l.has(key) ? "" : key + " ";
+                            }
+                        }
+                    }
+                }
+                check("every move has a Japanese name and what it means", named > 100 && without.isEmpty(), without);
+            } catch (java.io.IOException e) {
+                check("every move has a Japanese name and what it means", false, e);
+            }
+        });
     }
 }

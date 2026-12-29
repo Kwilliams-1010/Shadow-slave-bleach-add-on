@@ -135,11 +135,31 @@ def glyphs(out, fonts):
             if ord(ch) in have and e not in done:
                 f.flavor = None; f.save("/tmp/one.ttf"); n = 1024; im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); g = ImageFont.truetype("/tmp/one.ttf", 860); b = d.textbbox((0, 0), ch, font=g); d.text((n / 2 - (b[0] + b[2]) / 2, n / 2 - (b[1] + b[3]) / 2), ch, fill=255, font=g); a = np.asarray(im, float) / 255; save(out + f"glyph_{e}.png", np.full((n, n, 3), 255.0), cv2.resize(a, (n, n))); done[e] = 1
     print("characters", sorted(done))
+def hook(f):
+    """Minecraft gives a letter no room to hang back under the one before it, so the j stands on its own."""
+    c = f.getBestCmap()
+    if ord("j") not in c or "glyf" not in f: return
+    from fontTools.pens.ttGlyphPen import TTGlyphPen; from fontTools.pens.recordingPen import DecomposingRecordingPen; from fontTools.pens.transformPen import TransformPen; from fontTools.pens.boundsPen import BoundsPen
+    gs = f.getGlyphSet(); n = c[ord("j")]; b = BoundsPen(gs); gs[n].draw(b); b = b.bounds; pen = TTGlyphPen(None); r = DecomposingRecordingPen(gs); gs[n].draw(r); r.replay(TransformPen(pen, (1, 0, 0, 1, 20 - b[0], 0))); f["glyf"][n] = pen.glyph(); f["hmtx"][n] = (int(b[2] - b[0] + 60), 20)
+def macrons(f):
+    """It has no letters with a line over them, so they're put together here out of the letter and the line."""
+    from fontTools.pens.ttGlyphPen import TTGlyphPen; from fontTools.pens.recordingPen import DecomposingRecordingPen; from fontTools.pens.transformPen import TransformPen; from fontTools.pens.boundsPen import BoundsPen
+    c, gs = f.getBestCmap(), f.getGlyphSet()
+    if 0xAF not in c or 0x14D in c or "glyf" not in f: return
+    def box(n): b = BoundsPen(gs); gs[n].draw(b); return b.bounds
+    line = box(c[0xAF])
+    for base, ch in zip("aeiouAEIOU", "\u0101\u0113\u012b\u014d\u016b\u0100\u0112\u012a\u014c\u016a"):
+        src = c[ord("\u0131")] if base == "i" and ord("\u0131") in c else c[ord(base)]; b = box(src); pen = TTGlyphPen(None); r = DecomposingRecordingPen(gs); gs[src].draw(r); r.replay(pen); wide = min(1.0, (b[2] - b[0]) * 0.86 / (line[2] - line[0])); r = DecomposingRecordingPen(gs); gs[c[0xAF]].draw(r); upm = f["head"].unitsPerEm
+        r.replay(TransformPen(pen, (wide, 0, 0, 1.25, (b[0] + b[2]) / 2 - wide * (line[0] + line[2]) / 2, b[3] + 0.075 * upm - 1.25 * line[1]))); name = f"m{ord(ch):04x}"; f.setGlyphOrder(f.getGlyphOrder() + [name]) if name not in f.getGlyphOrder() else None; f["glyf"][name] = pen.glyph(); f["hmtx"][name] = f["hmtx"][src]
+        if "vmtx" in f: f["vmtx"][name] = f["vmtx"][src]
+        for t in f["cmap"].tables:
+            if t.isUnicode(): t.cmap[ord(ch)] = name
+    f["maxp"].numGlyphs = len(f.getGlyphOrder()); [f.__delitem__(k) for k in ("GSUB", "GPOS", "GDEF") if k in f]
 def letters(root, fonts):
     """For names: the letters they can have, cut from Shippori Mincho B1 ExtraBold (SIL Open Font License)."""
     from fontTools.ttLib import TTFont; import json, shutil
     d = root + "/assets/ssbleach/font/"; os.makedirs(d, exist_ok=True); pro = []
-    for part in ("latin", "latin-ext"): f = TTFont(f"{os.environ['LETTERS']}/shippori-mincho-b1-{part}-800-normal.woff2"); f.flavor = None; n = "brush_" + part.replace("-", "_") + ".ttf"; f.save(d + n); pro.append({"type": "ttf", "file": "ssbleach:" + n, "shift": [0.0, 0.0], "size": 16.0, "oversample": 8.0})
+    for part in ("latin", "latin-ext"): f = TTFont(f"{os.environ['LETTERS']}/shippori-mincho-b1-{part}-800-normal.woff2"); f.flavor = None; n = "brush_" + part.replace("-", "_") + ".ttf"; macrons(f); hook(f); f.save(d + n); pro.append({"type": "ttf", "file": "ssbleach:" + n, "shift": [0.0, 0.0], "size": 16.0, "oversample": 8.0})
     json.dump({"providers": pro + [{"type": "reference", "id": "minecraft:default"}]}, open(d + "brush.json", "w"), indent=1)
 if __name__ == "__main__":
     out = sys.argv[1] + "/assets/ssbleach/textures/domain/"; s = Sky()

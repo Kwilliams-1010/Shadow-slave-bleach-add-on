@@ -2,6 +2,16 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.10.0 (2026-12-28): Fourteen more skies
+
+- **Every Aspect's Bankai has its own world and its own outfit now**, fourteen of each, all new designs: a sky that's cracked open for Ichigo, paper screens as tall as towers for Byakuya, star trails for Hitsugaya, a volcano for Yamamoto, a hall of mirrors for Aizen, and floating lamps, a foggy graveyard, kites, bells, an overgrown glass house, a city of live wires, a sea with two moons, a marble court and a blank page for the other nine.
+- They open with the same push, lettering and camera as a zanpakutō's Bankai. The first time you use the fifth ability in each Bankai, it's filmed.
+- If your own Bankai and your Aspect's are both open, the Aspect's is what shows.
+- **Japanese names, in English letters,** for the Bankai, true Bankai, outfits, sword moves, Aspect abilities, spells, ultimates and kinds of Shikai: 227 in all. The English stays beside them in cutscenes, descriptions, the handbook and the line over your hotbar.
+- The download is smaller than 2.9.0, about 319 MB: the pictures are packed tighter, with nothing about how they look changed.
+- **Fixed:** with an Aspect, the list of sword moves was drawn on top of Shadow Slave's list of abilities. It goes under it now, or beside it in a small window.
+- **Fixed:** letters like ō weren't in the cutscene font, and a second "Bankai" title came up after the cutscene.
+
 ## 2.9.0 (2026-12-28): The world makes room
 
 - **Bankai changes the world around you.** Each of the eight elements has its own sky, a ground that spreads out from your feet, light to match, and things drifting in the air. Everybody nearby sees it. It's only for show, and no block is changed.

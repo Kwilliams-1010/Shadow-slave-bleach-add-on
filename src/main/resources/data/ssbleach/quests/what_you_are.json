@@ -1,20 +1,20 @@
 {
-  "type": "story",
-  "order": 9022,
-  "requires": [
-    "ssbleach:a_name"
-  ],
-  "min_rank": "sleeper",
-  "icon": "ssbleach:unwritten_name",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "kin",
-      "text": "Choose your race"
-    }
-  ],
-  "rewards": {
-    "coins": 30
+ "type": "story",
+ "order": 9022,
+ "requires": [
+  "ssbleach:a_name"
+ ],
+ "min_rank": "sleeper",
+ "icon": "ssbleach:unwritten_name",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "kin",
+   "text": "Choose your race"
   }
+ ],
+ "rewards": {
+  "coins": 30
+ }
 }

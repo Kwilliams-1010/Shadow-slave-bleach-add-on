@@ -629,6 +629,56 @@ final class SquadShots {
             server(70, sp -> say(n + " is over", !com.ssbleach.zanpakuto.Release.inBankai(sp) && !com.ssbleach.zanpakuto.Scenes.in(sp), ""));
             client(40, mc -> say(n + ": and the sky's as it was", com.ssbleach.client.GlassProbe.sky() < 0.01f, com.ssbleach.client.GlassProbe.sky()));
         }
+        for (int c = 0; c < com.ssbleach.zanpakuto.Scenes.CALLINGS.length; c++) {
+            String n = com.ssbleach.zanpakuto.Scenes.CALLINGS[c];
+            int world = c + 1;
+            server(2, sp -> sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Hollow.class, new net.minecraft.world.phys.AABB(800, -64, 800, 1000, 319, 1000)).forEach(net.minecraft.world.entity.Entity::discard));
+            if (!only.contains("aspects") && !only.contains(n)) {
+                continue;
+            }
+            double[] far = new double[1];
+            server(10, sp -> {
+                sp.removeAllEffects();
+                PlayerSoulApi.setRank(sp, Rank.SUPREME);
+                PlayerSoulApi.setAspect(sp, SsBleach.id(n));
+                sp.setHealth(sp.getMaxHealth());
+                PlayerSoulApi.setEssence(sp, 9999);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.values()[world % 8], Style.values()[world % 4], 0));
+                husks(sp);
+                com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
+                sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 0);
+                far[0] = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(16)).stream().mapToDouble(h -> h.distanceTo(sp)).average().orElse(0);
+                PlayerSoulApi.setCooldown(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "addon_form"), 0);
+                var form = com.shadowslavemod.api.aspect.AspectRegistryApi.get(SsBleach.id(n)).orElseThrow().transformation();
+                var r = com.shadowslavemod.api.transform.TransformationApi.start(sp, form);
+                say(n + " opens", form.equals(com.shadowslavemod.api.transform.TransformationApi.current(sp)) && com.ssbleach.zanpakuto.Scenes.in(sp) && com.ssbleach.zanpakuto.Scenes.worn(sp) == 0, r);
+            });
+            shot(64, "dom_" + n + "_b");
+            shot(9, "dom_" + n + "_c");
+            shot(9, "dom_" + n + "_d");
+            server(20, sp -> say(n + " has its world", com.ssbleach.zanpakuto.Scenes.worn(sp) == world, com.ssbleach.zanpakuto.Scenes.worn(sp)));
+            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            client(1, mc -> mc.options.hideGui = true);
+            shot(6, "dom_" + n + "_front");
+            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            shot(6, "dom_" + n + "_back");
+            client(1, mc -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.hideGui = false;
+            });
+            server(14, sp -> {
+                PlayerSoulApi.setEssence(sp, 9999);
+                sp.getCooldowns();
+                PlayerSoulApi.setCooldown(sp, com.shadowslavemod.api.aspect.AspectRegistryApi.get(SsBleach.id(n)).orElseThrow().ability(4), 0);
+                com.shadowslavemod.aspect.Abilities.tryUse(sp, 4);
+                say(n + " is filmed", com.ssbleach.zanpakuto.Scenes.in(sp), "");
+            });
+            shot(1, "dom_" + n + "_f1");
+            shot(20, "dom_" + n + "_f2");
+            server(60, sp -> com.shadowslavemod.api.transform.TransformationApi.end(sp, "test"));
+            server(40, sp -> say(n + " is over", com.ssbleach.zanpakuto.Scenes.worn(sp) == 0, ""));
+            client(10, mc -> say(n + ": and the sky's as it was", com.ssbleach.client.GlassProbe.sky() < 0.01f, com.ssbleach.client.GlassProbe.sky()));
+        }
         client(10, Minecraft::stop);
     }
 

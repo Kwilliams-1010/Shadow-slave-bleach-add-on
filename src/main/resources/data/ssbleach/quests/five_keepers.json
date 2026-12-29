@@ -1,50 +1,50 @@
 {
-  "type": "story",
-  "order": 9510,
-  "requires": [
-    "ssbleach:up_the_chains"
-  ],
-  "min_rank": "sacred",
-  "icon": "ssbleach:cloak_of_threads",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "springs",
-      "text": "Pass Yuna's trial"
-    },
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "feast",
-      "text": "Pass Dama's trial"
-    },
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "forge",
-      "text": "Pass Kanagu's trial"
-    },
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "loom",
-      "text": "Pass Orie's trial"
-    },
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "quiet",
-      "text": "Pass Shizu's trial"
-    }
-  ],
-  "rewards": {
-    "coins": 600,
-    "items": [
-      {
-        "item": "ssbleach:dawn_thread",
-        "count": 8
-      }
-    ]
+ "type": "story",
+ "order": 9510,
+ "requires": [
+  "ssbleach:up_the_chains"
+ ],
+ "min_rank": "sacred",
+ "icon": "ssbleach:cloak_of_threads",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "springs",
+   "text": "Pass Yuna's trial"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "feast",
+   "text": "Pass Dama's trial"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "forge",
+   "text": "Pass Kanagu's trial"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "loom",
+   "text": "Pass Orie's trial"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "quiet",
+   "text": "Pass Shizu's trial"
   }
+ ],
+ "rewards": {
+  "coins": 600,
+  "items": [
+   {
+    "item": "ssbleach:dawn_thread",
+    "count": 8
+   }
+  ]
+ }
 }

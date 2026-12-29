@@ -142,6 +142,23 @@ public final class MoveHud {
         return f.width(s) <= wide ? s : f.plainSubstrByWidth(s, wide - f.width("..")) + "..";
     }
 
+    private static java.lang.reflect.Method bottom;
+    private static boolean looked;
+
+    /** How far down Shadow Slave's own list goes. It's further with an Aspect. */
+    private static int bottom() {
+        try {
+            if (!looked) {
+                looked = true;
+                bottom = Class.forName("com.shadowslavemod.client.SoulHudOverlay").getMethod("bottom");
+            }
+            return bottom == null ? 0 : (int) bottom.invoke(null);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            bottom = null;
+            return 0;
+        }
+    }
+
     private static void draw(Minecraft mc, GuiGraphics g, float partial, int w, int h) {
         Font f = mc.font;
         ItemStack s = mc.player.getMainHandItem();
@@ -151,7 +168,11 @@ public final class MoveHud {
         int state = list ? (int) Mth.clamp(v[0], 0, 2) : 0;
         List<Moves.Move> set = Moves.set(state);
         int rows = list ? Math.min(set.size(), v.length - 7) : 0;
-        int y = 59; // under what Shadow Slave says about the core, and clear of its quests on the right
+        int y = Math.max(59, bottom() + 7), tall = 11 + (rows + (list ? 1 : 0)) * ROW; // under what Shadow Slave says about the core and the Aspect, and clear of its quests on the right
+        if (y > 59 && y + tall > (w / 2 < 232 ? h - 94 : h - 4)) { // no room under it in a small window: beside it, then
+            x = 142;
+            y = 59;
+        }
         float now = mc.level.getGameTime() + partial;
         int color = z == null ? 0x9FC4FF : FastColor.ARGB32.lerp(0.5f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
         float strong = held && !spells ? 1 : 0.72f;

@@ -183,6 +183,49 @@ public final class Scenes {
         return ROLES.keySet();
     }
 
+    /** In this order everywhere: what an Aspect's world is counted by, from 1. The pictures and outfits are named after them. */
+    public static final String[] CALLINGS = {"ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless"};
+    private static final Map<String, Integer> FORMS = new java.util.HashMap<>();
+    private static final java.util.Set<UUID> FILMED = new java.util.HashSet<>();
+
+    static {
+        for (int i = 0; i < CALLINGS.length; i++) {
+            FORMS.put(ROLES.get(CALLINGS[i]).form, i + 1);
+        }
+    }
+
+    /** @param form the end of a transformation's id @return which of {@link #CALLINGS} it is, from 1, or 0 */
+    public static int calling(String form) {
+        return FORMS.getOrDefault(form, 0);
+    }
+
+    public static int color(int world) {
+        return ROLES.get(CALLINGS[world - 1]).color;
+    }
+
+    /** Whose world this player has open, from 1, or 0. While it's still gathering, nobody's. */
+    public static int worn(ServerPlayer sp) {
+        var id = com.shadowslavemod.api.transform.TransformationApi.current(sp);
+        int w = id == null || !id.getNamespace().equals(SsBleach.ID) || !sp.isAlive() ? 0 : calling(id.getPath());
+        Running s = w == 0 ? null : NOW.get(sp.getUUID());
+        return s != null && s.act.shots != FINISH && !s.act.boss() && s.act.shots != RELEASE && s.t < s.length * PEAK ? 0 : w;
+    }
+
+    public static void opened(ServerPlayer sp, int world) {
+        FILMED.remove(sp.getUUID());
+        Release.burst(sp, color(world));
+    }
+
+    /** The heaviest thing an Aspect can do is worth watching, once each time. */
+    @SubscribeEvent
+    public static void onAbility(com.shadowslavemod.api.event.AbilityActivateEvent.Post e) {
+        ServerPlayer sp = e.player();
+        int w = worn(sp);
+        if (w > 0 && FILMED.size() < 10000 && com.shadowslavemod.api.aspect.AspectRegistryApi.get(SsBleach.id(CALLINGS[w - 1])).map(a -> e.getAbility().equals(a.ability(4))).orElse(false) && FILMED.add(sp.getUUID())) {
+            finish(sp, color(w), "ability." + e.getAbility().getNamespace() + "." + e.getAbility().getPath(), "");
+        }
+    }
+
     /** An Aspect's Bankai has begun. It goes on behind the scene. */
     public static void aspect(ServerPlayer sp, String who) {
         aspect(sp, who, true);
@@ -190,7 +233,7 @@ public final class Scenes {
 
     private static boolean aspect(ServerPlayer sp, String who, boolean shields) {
         Role r = ROLES.get(who);
-        return r != null && begin(sp, new Act(76, r.shots, r.way, r.art, r.seal, r.color, sp, "transformation.ssbleach." + r.form, "aspect.ssbleach." + who, "scene.ssbleach.says." + who, "transformation.ssbleach.bankai", 0xFFFFFF), shields, null);
+        return r != null && begin(sp, new Act(98, r.shots, r.way, r.art, r.seal, r.color, sp, "transformation.ssbleach." + r.form, "aspect.ssbleach." + who, "scene.ssbleach.says." + who, "transformation.ssbleach.bankai", 0xFFFFFF), shields, null);
     }
 
     // ---- bosses

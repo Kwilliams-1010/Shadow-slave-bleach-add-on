@@ -1,25 +1,25 @@
 {
-  "type": "story",
-  "order": 9070,
-  "requires": [
-    "ssbleach:thin_them_out"
-  ],
-  "min_rank": "awakened",
-  "icon": "ssbleach:asauchi",
-  "objectives": [
-    {
-      "type": "kill",
-      "count": 1,
-      "entity": "ssbleach:grand_fisher"
-    }
-  ],
-  "rewards": {
-    "coins": 200,
-    "items": [
-      {
-        "item": "ssbleach:menos_cloth",
-        "count": 6
-      }
-    ]
+ "type": "story",
+ "order": 9070,
+ "requires": [
+  "ssbleach:thin_them_out"
+ ],
+ "min_rank": "awakened",
+ "icon": "ssbleach:asauchi",
+ "objectives": [
+  {
+   "type": "kill",
+   "count": 1,
+   "entity": "ssbleach:grand_fisher"
   }
+ ],
+ "rewards": {
+  "coins": 200,
+  "items": [
+   {
+    "item": "ssbleach:menos_cloth",
+    "count": 6
+   }
+  ]
+ }
 }

@@ -1,13 +1,13 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.9.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.10.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What's in it
 
 - **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you. Each blade has 11 moves: 2 sealed, 4 in Shikai and 5 in Bankai.
-- **Bankai that changes the world**: each of the eight elements has its own outfit, sky, ground and cutscene.
+- **Bankai that changes the world**: each of the eight elements and each of the fourteen Aspects has its own outfit, sky, ground and cutscene.
 - **Fourteen Aspects**, five of them captains and fighters you'll recognise.
 - **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
 - **Masks** that grow as you get used to them, until they stay on for good.
@@ -97,7 +97,9 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 
 ## Where things are
 
-- `client/Domain.java`: the sky, ground and air round somebody in Bankai, with pictures by `tools/domain.py`. The outfits are sculpted by `tools/garb.py`. Both are run by hand.
+- `client/Domain.java`: the sky, ground and air round somebody in Bankai, with pictures by `tools/domain.py`. The outfits are sculpted by `tools/garb.py`. Both are run by hand. The Aspects' are in `tools/callworlds.py` and `tools/callings.py`.
+- `tools/slim.py`: packs the pictures in the finished jar tighter without changing them. Run it on the jar before a release.
+- `tools/names.py`: the Japanese name for everything that has one. It runs last in `gen_assets.py`; change a name there and it changes everywhere.
 - `seireitei/`: the town. `Town.java` is its drawing, `Talk.java` what people say, `Shop.java` the prices. Its land, text and quests are written by `tools/town.py`, and its people come from `tools/folk.py`.
 - `lore/`: adding books from inside the game.
 - `realm/`: what the realms share. `Ladder.java` is the road through the story: what each door asks for, and what each chapter opens.

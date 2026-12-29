@@ -1,26 +1,26 @@
 {
-  "type": "story",
-  "order": 9420,
-  "requires": [
-    "ssbleach:stay_down"
-  ],
-  "min_rank": "supreme",
-  "icon": "ssbleach:deadweight",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "omoshi",
-      "text": "Defeat Omoshi"
-    }
-  ],
-  "rewards": {
-    "coins": 700,
-    "items": [
-      {
-        "item": "ssbleach:fetter_iron",
-        "count": 10
-      }
-    ]
+ "type": "story",
+ "order": 9420,
+ "requires": [
+  "ssbleach:stay_down"
+ ],
+ "min_rank": "supreme",
+ "icon": "ssbleach:deadweight",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "omoshi",
+   "text": "Defeat Omoshi"
   }
+ ],
+ "rewards": {
+  "coins": 700,
+  "items": [
+   {
+    "item": "ssbleach:fetter_iron",
+    "count": 10
+   }
+  ]
+ }
 }

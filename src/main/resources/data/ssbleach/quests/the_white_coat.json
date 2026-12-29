@@ -1,26 +1,26 @@
 {
-  "type": "story",
-  "order": 9600,
-  "requires": [
-    "ssbleach:first_orders"
-  ],
-  "min_rank": "awakened",
-  "icon": "ssbleach:captains_haori",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "captain",
-      "text": "Become a captain"
-    }
-  ],
-  "rewards": {
-    "coins": 500,
-    "items": [
-      {
-        "item": "ssbleach:grain_of_zero",
-        "count": 1
-      }
-    ]
+ "type": "story",
+ "order": 9600,
+ "requires": [
+  "ssbleach:first_orders"
+ ],
+ "min_rank": "awakened",
+ "icon": "ssbleach:captains_haori",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "captain",
+   "text": "Become a captain"
   }
+ ],
+ "rewards": {
+  "coins": 500,
+  "items": [
+   {
+    "item": "ssbleach:grain_of_zero",
+    "count": 1
+   }
+  ]
+ }
 }

@@ -1,32 +1,32 @@
 {
-  "type": "story",
-  "order": 9060,
-  "requires": [
-    "ssbleach:into_the_white"
-  ],
-  "min_rank": "awakened",
-  "icon": "ssbleach:intact_mask",
-  "objectives": [
-    {
-      "type": "kill",
-      "count": 8,
-      "entity": "ssbleach:lesser_hollow",
-      "dimension": "ssbleach:hueco_mundo"
-    },
-    {
-      "type": "kill",
-      "count": 4,
-      "entity": "ssbleach:winged_hollow",
-      "dimension": "ssbleach:hueco_mundo"
-    }
-  ],
-  "rewards": {
-    "coins": 80,
-    "items": [
-      {
-        "item": "ssbleach:reishi_dust",
-        "count": 8
-      }
-    ]
+ "type": "story",
+ "order": 9060,
+ "requires": [
+  "ssbleach:into_the_white"
+ ],
+ "min_rank": "awakened",
+ "icon": "ssbleach:intact_mask",
+ "objectives": [
+  {
+   "type": "kill",
+   "count": 8,
+   "entity": "ssbleach:lesser_hollow",
+   "dimension": "ssbleach:hueco_mundo"
+  },
+  {
+   "type": "kill",
+   "count": 4,
+   "entity": "ssbleach:winged_hollow",
+   "dimension": "ssbleach:hueco_mundo"
   }
+ ],
+ "rewards": {
+  "coins": 80,
+  "items": [
+   {
+    "item": "ssbleach:reishi_dust",
+    "count": 8
+   }
+  ]
+ }
 }

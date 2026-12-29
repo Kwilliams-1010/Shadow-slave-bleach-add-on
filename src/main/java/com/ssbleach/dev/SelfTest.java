@@ -2610,10 +2610,17 @@ public final class SelfTest {
             check("it's still in the open air", !boss.isInWall(), boss.blockPosition());
             sp.moveTo(boss.getX() + 4, boss.getY(), boss.getZ(), 0, 0);
             sp.getInventory().clearContent();
-            for (int i = 0; i < 60 && boss.isAlive(); i++) {
-                boss.invulnerableTime = 0;
-                boss.hurt(sp.damageSources().playerAttack(sp), 5000);
-            }
+        });
+        for (int w = 0; w < 200; w++) { // nothing reaches it while it's under the sand, so wait for it to come up
+            step(1, () -> {
+                for (int i = 0; i < 60 && boss.isAlive() && boss.state() != GrandFisher.State.UNDER; i++) {
+                    boss.setTarget(c);
+                    boss.invulnerableTime = 0;
+                    boss.hurt(sp.damageSources().playerAttack(sp), 5000);
+                }
+            });
+        }
+        step(1, () -> {
             check("it can be beaten", !boss.isAlive(), boss.getHealth() + " " + boss.state());
         });
         step(1, () -> {

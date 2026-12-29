@@ -1,26 +1,26 @@
 {
-  "type": "story",
-  "order": 9026,
-  "requires": [
-    "ssbleach:what_you_do"
-  ],
-  "min_rank": "sleeper",
-  "icon": "ssbleach:unwritten_name",
-  "objectives": [
-    {
-      "type": "flag",
-      "tag": "ssbleach",
-      "flag": "kin_master",
-      "text": "Finish all three deeds"
-    }
-  ],
-  "rewards": {
-    "coins": 200,
-    "items": [
-      {
-        "item": "ssbleach:reishi_dust",
-        "count": 24
-      }
-    ]
+ "type": "story",
+ "order": 9026,
+ "requires": [
+  "ssbleach:what_you_do"
+ ],
+ "min_rank": "sleeper",
+ "icon": "ssbleach:unwritten_name",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "kin_master",
+   "text": "Finish all three deeds"
   }
+ ],
+ "rewards": {
+  "coins": 200,
+  "items": [
+   {
+    "item": "ssbleach:reishi_dust",
+    "count": 24
+   }
+  ]
+ }
 }
