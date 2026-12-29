@@ -118,7 +118,7 @@ public final class Conjured extends Entity {
     }
 
     /** The shapes of an ART, and how it comes: out of the ground, down from the sky, or spinning flat or upright. */
-    public static final String[] ARTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone", "ring", "lantern", "grave", "kite", "bell", "scales", "page", "star", "guillotine", "boil", "wail", "hole", "maw", "legs", "web"};
+    public static final String[] ARTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone", "ring", "lantern", "grave", "kite", "bell", "scales", "page", "star", "guillotine", "boil", "wail", "hole", "maw", "legs", "web", "spikes", "sword", "serpents", "puppet", "ribs", "bonehand", "claw", "eye"};
     public static final int RISE = 0, FALL = 1, FLAT = 2, SPIN = 3, STRIKE = 4, LAND = 5, DROP = 6;
     /** How many ticks a piece that LANDs is in the air. It comes down at a slant, and then it stays where it fell. */
     public static final int LANDS = 12, DROPS = 5;

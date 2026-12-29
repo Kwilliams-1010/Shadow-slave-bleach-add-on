@@ -177,14 +177,17 @@ public final class Scenes {
             Map.entry("gravekeeper", new Role(Element.BLOOD, 17, 8, 0xA8D83E, 2, "the_yard_remembers")), Map.entry("kite_runner", new Role(Element.STONE, 16, 8, 0xE2505A, 1, "a_hundred_strings")),
             Map.entry("bell_ringer", new Role(Element.SHADOW, 18, 8, 0x9FEFE6, 2, "one_note_forever")), Map.entry("thornwright", new Role(Element.BLOOD, 21, 8, 0xE0405C, 0, "the_house_that_grew")),
             Map.entry("wirewalker", new Role(Element.STORM, 2, 2, 0xF5E663, 1, "city_without_a_switch")), Map.entry("tidewright", new Role(Element.MOON, 5, 5, 0x8FC6FF, 0, "the_second_moon")),
-            Map.entry("weighmaster", new Role(Element.MOON, 19, 8, 0xA488FF, 2, "court_of_even_hands")), Map.entry("wordless", new Role(Element.SHADOW, 20, 8, 0xE8479E, 3, "a_page_with_nothing_on_it")));
+            Map.entry("weighmaster", new Role(Element.MOON, 19, 8, 0xA488FF, 2, "court_of_even_hands")), Map.entry("wordless", new Role(Element.SHADOW, 20, 8, 0xE8479E, 3, "a_page_with_nothing_on_it")),
+            Map.entry("impaler", new Role(Element.STONE, 23, 8, 0xD8705A, 0, "field_of_iron")), Map.entry("swordstorm", new Role(Element.STONE, 24, 8, 0xA9CBFF, 1, "sky_full_of_swords")),
+            Map.entry("hydra", new Role(Element.BLOOD, 25, 8, 0x4FE093, 2, "swamp_that_breathes")), Map.entry("puppeteer", new Role(Element.SHADOW, 26, 8, 0xFF93A8, 3, "everybodys_strings")),
+            Map.entry("bone_colossus", new Role(Element.STONE, 27, 8, 0xF0DFB8, 2, "giant_underneath")), Map.entry("night_terror", new Role(Element.SHADOW, 29, 8, 0x8088FF, 3, "one_that_doesnt_sleep")));
 
     public static java.util.Set<String> aspects() {
         return ROLES.keySet();
     }
 
     /** In this order everywhere: what an Aspect's world is counted by, from 1. The pictures and outfits are named after them. */
-    public static final String[] CALLINGS = {"ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless"};
+    public static final String[] CALLINGS = {"ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless", "impaler", "swordstorm", "hydra", "puppeteer", "bone_colossus", "night_terror"};
     private static final Map<String, Integer> FORMS = new java.util.HashMap<>();
     private static final java.util.Set<UUID> FILMED = new java.util.HashSet<>();
 
@@ -327,7 +330,7 @@ public final class Scenes {
 
     private static void piece(ServerLevel level, Vec3 at, Act z, int how, int life, double size) {
         int light = z.art == Element.FLAME.ordinal() ? 0xFFD98A : 0xFFFFFF;
-        Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(z.art, how != Conjured.RISE ? how : z.art == 15 ? Conjured.LAND : z.art == 16 ? Conjured.DROP : how, z.pale(), light); // stars and blades don't grow, they fall
+        Conjured.make(level, Conjured.Kind.ART, at, level.random.nextFloat() * 360, null, life, (float) size, null).art(z.art, how != Conjured.RISE ? how : z.art == 15 ? Conjured.LAND : z.art == 16 || z.art == 24 ? Conjured.DROP : how, z.pale(), light); // stars and blades don't grow, they fall
     }
 
     private static void sound(ServerPlayer sp, SoundEvent s, float loud, float pitch) {

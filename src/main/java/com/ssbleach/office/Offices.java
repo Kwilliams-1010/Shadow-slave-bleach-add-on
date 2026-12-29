@@ -17,13 +17,14 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** The nine Aspects that belong to the town's own trades, from the lowest rank to the highest. */
+/** The add-on's own Aspects: whoever has one fights with their own zanpakutō. */
 @Mod.EventBusSubscriber(modid = SsBleach.ID)
 public final class Offices {
     private static final Banshee BELL = new Banshee();
     private static final Bloodspinner THORN = new Bloodspinner();
     private static final Wirewalker WIRE = new Wirewalker();
-    public static final List<Calling> ALL = List.of(new Starcaller(), new Plaguekeeper(), new Headtaker(), BELL, THORN, WIRE, new Tidewright(), new Singularity(), new VoidEater());
+    public static final List<Calling> ALL = List.of(new Starcaller(), new Plaguekeeper(), new Headtaker(), BELL, THORN, WIRE, new Tidewright(), new Singularity(), new VoidEater(),
+            new Impaler(), new Swordstorm(), new Hydra(), new Puppeteer(), new BoneColossus(), new NightTerror()); // new ones go at the end
     /** Whom somebody swung their sword at, and when: their powers count as blows of the player too, and those aren't meant. */
     private static final Map<UUID, int[]> SWUNG = new HashMap<>();
 

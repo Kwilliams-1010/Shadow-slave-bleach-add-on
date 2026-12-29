@@ -19,7 +19,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /** Choosing who the nameless blade makes you. Nothing happens until you've picked one and said yes. */
 final class AsauchiScreen extends Screen {
-    private static final int GAP = 4, TOP = 32, HIGH = 46, BELOW = TOP + 2 * HIGH + 13;
+    private static final int GAP = 4, TOP = 32, TEXT = 104;
     private int picked = -1;
 
     AsauchiScreen() {
@@ -38,7 +38,24 @@ final class AsauchiScreen extends Screen {
         return Component.translatable("aspect." + aspect.getNamespace() + "." + aspect.getPath());
     }
 
-    /** Two to a rank, lowest on the left. */
+    private static int rows() {
+        int most = 1;
+        for (int c = 0; c < 7; c++) {
+            most = Math.max(most, column(c).size());
+        }
+        return most;
+    }
+
+    /** As tall as they can be with everything still on the screen. */
+    private int high() {
+        return Math.max(20, Math.min(46, (height - TOP - TEXT) / rows() - GAP));
+    }
+
+    private int below() {
+        return TOP + rows() * (high() + GAP) + 4;
+    }
+
+    /** One column to a rank, lowest on the left. */
     private static List<Integer> column(int c) {
         List<Integer> in = new ArrayList<>();
         for (int i = 0; i < Asauchi.PATHS.size(); i++) {
@@ -66,10 +83,10 @@ final class AsauchiScreen extends Screen {
         for (int c = 0; c < 7; c++) {
             List<Integer> in = column(c);
             for (int i = 0; i < in.size(); i++) {
-                addRenderableWidget(new Card(left(c), TOP + i * (HIGH + 5), wide(), HIGH, in.get(i)));
+                addRenderableWidget(new Card(left(c), TOP + i * (high() + GAP), wide(), high(), in.get(i)));
             }
         }
-        int y = BELOW + 82;
+        int y = Math.min(height - 22, below() + 78);
         Button yes = addRenderableWidget(Button.builder(Component.translatable("item.ssbleach.asauchi.take"), b -> {
             onClose();
             Net.chooseAsauchi(picked);
@@ -104,8 +121,8 @@ final class AsauchiScreen extends Screen {
             }
         }
         if (shown >= 0) {
-            g.drawCenteredString(font, name(Asauchi.PATHS.get(shown).aspect()), width / 2, BELOW, 0xFF000000 | Asauchi.PATHS.get(shown).color());
-            int ty = BELOW + 12;
+            g.drawCenteredString(font, name(Asauchi.PATHS.get(shown).aspect()), width / 2, below(), 0xFF000000 | Asauchi.PATHS.get(shown).color());
+            int ty = below() + 12;
             for (FormattedCharSequence line : font.split(Component.translatable("item.ssbleach.asauchi.path." + Asauchi.PATHS.get(shown).aspect().getPath()), Math.min(width - 40, 330))) {
                 g.drawCenteredString(font, line, width / 2, ty, 0xE2E4EE);
                 ty += 11;
@@ -113,7 +130,7 @@ final class AsauchiScreen extends Screen {
         }
         Component warning = picked < 0 ? Component.translatable("item.ssbleach.asauchi.pick") : already() ? Component.translatable("item.ssbleach.asauchi.same") : tooWeak(picked) ? Component.translatable("item.ssbleach.asauchi.weak", Component.translatable("aspect_rank.shadowslave." + Asauchi.PATHS.get(picked).rank().id()), Component.translatable(Asauchi.PATHS.get(picked).needs().translationKey()))
                 : now == null ? Component.translatable("item.ssbleach.asauchi.ask.none" + own()) : Component.translatable("item.ssbleach.asauchi.ask.lose" + own(), name(now));
-        int y = BELOW + 48;
+        int y = below() + 46;
         for (FormattedCharSequence line : font.split(warning, Math.min(width - 20, 400))) {
             g.drawCenteredString(font, line, width / 2, y, picked < 0 ? 0xA0A6B8 : 0xFFB070);
             y += 10;
@@ -151,18 +168,19 @@ final class AsauchiScreen extends Screen {
             g.fillGradient(x, y, x + width, y + height, on ? 0xFF000000 | mix(color, 0.30f) : 0xFF1C1F2A, 0xFF0D0E15);
             float dim = tooWeak(path) ? 0.35f : 1;
             g.setColor(dim, dim, dim, 1);
+            int side = Math.min(28, height - 13); // the picture gets what the name leaves
             if (blade != null) {
                 g.pose().pushPose();
-                g.pose().translate(x + width / 2f - 14, y + 4, 0);
-                g.pose().scale(1.75f, 1.75f, 1);
+                g.pose().translate(x + (width - side) / 2f, y + Math.max(1, (height - 14 - side) / 2f), 0);
+                g.pose().scale(side / 16f, side / 16f, 1);
                 g.renderItem(blade, 0, 0);
                 g.pose().popPose();
             } else {
                 com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-                g.blit(com.ssbleach.SsBleach.id("textures/gui/office_" + Asauchi.PATHS.get(path).aspect().getPath() + ".png"), x + width / 2 - 14, y + 4, 28, 28, 0, 0, 128, 128, 128, 128);
+                g.blit(com.ssbleach.SsBleach.id("textures/gui/office_" + Asauchi.PATHS.get(path).aspect().getPath() + ".png"), x + (width - side) / 2, y + Math.max(1, (height - 14 - side) / 2), side, side, 0, 0, 128, 128, 128, 128);
             }
             g.setColor(1, 1, 1, 1);
-            fit(g, getMessage(), x + width / 2, y + 35, width - 4, dim < 1 ? 0xFF6A7080 : 0xFF000000 | color);
+            fit(g, getMessage(), x + width / 2, y + height - 10, width - 4, dim < 1 ? 0xFF6A7080 : 0xFF000000 | color);
         }
 
         private static int mix(int rgb, float k) {

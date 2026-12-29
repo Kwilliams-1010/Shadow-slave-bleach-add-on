@@ -10,7 +10,7 @@
      "lines": [
       "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
       "",
-      "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, fourteen Aspects with their Bankai, two for each rank, and a zanpakutō of your own that lives in your Soul Sea. More realms come later.",
+      "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, 20 Aspects with their Bankai, two for each rank, and a zanpakutō of your own that lives in your Soul Sea. More realms come later.",
       "",
       "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
      ]
@@ -190,7 +190,7 @@
       "The camera leaves you for a few seconds at big moments. Nothing can hurt you while it lasts, and you can't hurt anything either.",
       "",
       "- your blade's **naming**, and the first time you release it",
-      "- every **Bankai**: your blade's, and that of all fourteen Aspects",
+      "- every **Bankai**: your blade's, and that of every Aspect",
       "- the first time you meet each of the six **bosses**",
       "",
       "- **Sneak** or **jump:** skip it",
@@ -271,7 +271,7 @@
     {
      "title": "What an Aspect's Bankai Changes",
      "lines": [
-      "The fourteen Aspects have a sky and an outfit of their own too. If you've opened both, the Aspect's is what shows.",
+      "Every Aspect has a sky and an outfit of its own too. If you've opened both, the Aspect's is what shows.",
       "",
       "- **Ichigo:** **Nagai Kudari** (the Long Way Down), under a sky that's cracked open",
       "- **Byakuya:** **Akiya** (the Empty House), and paper screens as tall as towers",
@@ -287,6 +287,12 @@
       "- **Tidewright:** **Shizunda Koromo** (the Drowned Coat), two moons and the sea",
       "- **Singularity:** **Kuzureta Kanmuri** (the Collapsed Crown), in front of a black hole",
       "- **Void Eater:** **Kuchi Aru Koromo** (the Coat With a Mouth), under a bigger one",
+      "- **Impaler:** **Tetsu no Yabu** (the Iron Thicket), and even the moon got caught",
+      "- **Swordstorm:** **Bukigura** (the Armoury), under more swords than you can count",
+      "- **Hydra:** **Kokonoe no Eri** (the Nine-Collared Coat), in a swamp that's mostly heads",
+      "- **Puppeteer:** **Kuroko** (the Stagehand's Black), on a stage with somebody very large above it",
+      "- **Bone Colossus:** **Karimono no Hone** (the Borrowed Ribs), and whoever they were borrowed from",
+      "- **Night Terror:** **Sumi no Nanika** (the Thing in the Corner), and everything looking at you",
       "",
       "The first time you use its fifth ability in each Bankai, it's filmed."
      ]
@@ -1475,27 +1481,27 @@
    "icon": "ssbleach:asauchi",
    "entries": [
     {
-     "title": "Fourteen Aspects",
+     "title": "Every Aspect",
      "lines": [
-      "This add-on has fourteen Aspects, two for each of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.",
+      "This add-on has 20 Aspects, spread over all of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.",
       "",
-      "- **Dormant:** Starcaller, Plaguekeeper",
-      "- **Awakened:** Headtaker, Banshee",
-      "- **Ascended:** Bloodspinner, Wirewalker",
+      "- **Dormant:** Starcaller, Plaguekeeper, Impaler",
+      "- **Awakened:** Headtaker, Banshee, Swordstorm",
+      "- **Ascended:** Bloodspinner, Wirewalker, Hydra, Puppeteer",
       "- **Transcendent:** Byakuya, Hitsugaya",
       "- **Supreme:** Ichigo, Tidewright",
-      "- **Sacred:** Yamamoto, Singularity",
-      "- **Divine:** Aizen, Void Eater",
+      "- **Sacred:** Yamamoto, Singularity, Bone Colossus",
+      "- **Divine:** Aizen, Void Eater, Night Terror",
       "",
-      "Of the nine below, the higher ones also hit a little harder. If you already have an Aspect, nothing changes."
+      "Of the ones below, the higher ones also hit a little harder. If you already have an Aspect, nothing changes."
      ]
     },
     {
      "title": "Choosing One",
      "lines": [
-      "An **Asauchi** lets you choose, and so does a **Grain of Zero** if you already have one of the fourteen. Either can give you an Aspect up to two ranks above your own soul: at Dormant that's anything up to Ascended, and at Supreme it's all of them.",
+      "An **Asauchi** lets you choose, and so does a **Grain of Zero** if you already have one of these. Either can give you an Aspect up to two ranks above your own soul: at Dormant that's anything up to Ascended, and at Supreme it's all of them.",
       "",
-      "Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen each come with a sword. The other nine fight with **your own zanpakutō**: all their abilities hit 15% harder while you hold it."
+      "Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen each come with a sword. All the others fight with **your own zanpakutō**: all their abilities hit 15% harder while you hold it."
      ]
     },
     {
@@ -1669,6 +1675,116 @@
       "",
       "**Flaw, Hard to Fill:** Your essence comes back 35% slower."
      ]
+    },
+    {
+     "title": "Impaler (Dormant)",
+     "lines": [
+      "Iron comes up under people. That's all it is, and it's enough.",
+      "",
+      "1. **Kushizashi** (Skewer; Dormant): A cluster of spikes comes up where you look, and throws whoever was there into the air.",
+      "2. **Toge Tobi** (Up on a Spike; Awakened): One comes up under you and throws you forward. Where you land, a whole ring of them comes up.",
+      "3. **Tetsugaki** (Iron Fence; Ascended): A ring of spikes around you for 5 seconds. It hurts and pushes back whoever comes near, and you take less damage inside.",
+      "4. **Kushi Narabi** (Row After Row; Transcendent): Three rows of spikes run out in front of you for 16 blocks.",
+      "5. **Kui no Mori** (Forest of Stakes; Supreme): Five rings of spikes, and then one more each, for everybody.",
+      "",
+      "**Bankai, Kurogane no Hara** (Field of Iron; Transcendent):",
+      "- Every second, spikes come up under the 2 nearest enemies",
+      "- 9 more armor and 4 more attack damage",
+      "- You're hard to push",
+      "",
+      "**Flaw, It Only Reaches So Far:** Enemies who are up in the air take 25% less damage from you. Your Bankai lifts this."
+     ]
+    },
+    {
+     "title": "Swordstorm (Awakened)",
+     "lines": [
+      "It was only ever a question of having enough swords.",
+      "",
+      "1. **Ichijin** (First Volley; Dormant): Three swords come out of the air beside you and into whoever's in front of you.",
+      "2. **Yaiba Nori** (Ride the Blade; Awakened): Dash 14 blocks. Swords come down the whole way behind you.",
+      "3. **Meguri Yaiba** (Circling Steel; Ascended): Five swords go round you for 6 seconds and cut whoever comes close.",
+      "4. **Kakurega Nashi** (Nowhere to Hide; Transcendent): Swords rain on up to 6 enemies within 18 blocks. Walls don't matter.",
+      "5. **Manbon no Ken** (Ten Thousand Swords; Supreme): It rains swords all around you, and then the big ones come down.",
+      "",
+      "**Bankai, Tsurugi no Sora** (A Sky Full of Swords; Transcendent):",
+      "- Two swords a second fall on enemies near you",
+      "- 30% faster swings, 20% faster and 4 more attack damage",
+      "",
+      "**Flaw, Not One Shield:** Arrows and everything else that's shot at you hurt 40% more."
+     ]
+    },
+    {
+     "title": "Hydra (Ascended)",
+     "lines": [
+      "Cut one off, and see what happens.",
+      "",
+      "1. **Dokutsuba** (Spit; Dormant): Acid where you look. It goes on burning whoever stands in it for 4 seconds.",
+      "2. **Nugegara** (Shed Skin; Awakened): Dash 12 blocks out of your own skin, and leave everything bad you had behind in it. Then the skin bursts.",
+      "3. **Nido Haeru** (Two Grow Back; Ascended): For 8 seconds you take 20% less damage, and everybody who hits you is bitten by a new head and heals you.",
+      "4. **Yatsugami** (Every Head Bites; Transcendent): Eight bites, shared out between the 4 nearest enemies.",
+      "5. **Kokonotsu Kubi** (Nine Heads; Supreme): All nine come up around you and bite, and then they drown the place in acid.",
+      "",
+      "**Bankai, Iki Suru Numa** (The Swamp That Breathes; Transcendent):",
+      "- A head bites an enemy near you every second or less",
+      "- You heal a heart every 2 seconds",
+      "- 10 more hearts, 6 more armor and 4 more attack damage",
+      "",
+      "**Flaw, Burn the Stumps:** Fire hurts you 50% more."
+     ]
+    },
+    {
+     "title": "Puppeteer (Ascended)",
+     "lines": [
+      "Nobody's fighting you. They only think they are.",
+      "",
+      "1. **Hitosuji** (One String; Dormant): Yanks the enemy you look at off its feet, and into whoever's next to it.",
+      "2. **Tachiba Gae** (Change Places; Awakened): You and the enemy you look at swap places. It's stuck there for a second. The biggest enemies stay put, and you go behind them.",
+      "3. **Odore** (Dance; Ascended): Up to 4 enemies in front of you dance for 2 and a half seconds, and it hurts.",
+      "4. **Dōshiuchi** (Fight Each Other; Transcendent): For 6 seconds, enemies within 13 blocks go for each other and not for you. Bosses don't, but the others still go for them.",
+      "5. **Shūmaku** (Last Act; Supreme): Everyone within 14 blocks is hauled up on strings. Then somebody cuts them.",
+      "",
+      "**Bankai, Subete no Ito** (Everybody's Strings; Transcendent):",
+      "- Every second, two enemies are thrown at each other",
+      "- 20% faster, 4 more attack damage and 6 more armor",
+      "",
+      "**Flaw, An Empty Stage:** With only one enemy near you, you deal 12% less damage. Your Bankai lifts this."
+     ]
+    },
+    {
+     "title": "Bone Colossus (Sacred)",
+     "lines": [
+      "Whatever's buried under here is enormous, and it's on your side.",
+      "",
+      "1. **Hone no Te** (Bone Hand; Dormant): A giant hand comes up and closes on the enemy you look at, and holds it for a second.",
+      "2. **Hitomatagi** (One Stride; Awakened): Dash 11 blocks, and land the way something that size would.",
+      "3. **Abara no Ori** (Rib Cage; Ascended): Ribs close around you for 6 seconds. You take half damage while you stay inside, and enemies in there are hurt.",
+      "4. **Tenohira Gaeshi** (Back of the Hand; Transcendent): It sweeps everybody in front of you away.",
+      "5. **Tachiagaru Mono** (It Stands Up; Supreme): Three blows from below, and then both hands.",
+      "",
+      "**Bankai, Chitei no Kyojin** (The Giant Underneath; Transcendent):",
+      "- Every 2 seconds or less, a hand comes down where the most enemies are",
+      "- 14 more armor and 7 more attack damage, and nothing knocks you back",
+      "",
+      "**Flaw, Old Bones:** One blow that takes more than a quarter of your health takes 25% more."
+     ]
+    },
+    {
+     "title": "Night Terror (Divine)",
+     "lines": [
+      "Everybody's had this one. Nobody's ever managed to say what it was.",
+      "",
+      "1. **Nanika ga Ugoita** (Something Moved; Dormant): A claw comes out of the dark behind the enemy you look at. It can't see for a while.",
+      "2. **Tobira no Ura** (Behind the Door; Awakened): You're behind the enemy you look at, up to 24 blocks away, and nobody sees you for 2 seconds.",
+      "3. **Samenai Yume** (Can't Wake Up; Ascended): A dark place around you for 6 seconds. Enemies in it are blind, slow and hurt, and lose track of who they were after.",
+      "4. **Hyakume** (Everything Is Looking; Transcendent): An eye opens in front of each of the 6 nearest enemies. They can't move. Then the claws come.",
+      "5. **Saiaku no Yoru** (The Worst Night of Your Life; Supreme): The lights go out for everyone within 15 blocks. Five times something goes past, and then it stops going past.",
+      "",
+      "**Bankai, Nemuranu Mono** (The One That Doesn't Sleep; Transcendent):",
+      "- Every second, a claw takes an enemy within 14 blocks from behind",
+      "- 30% faster, 20% faster swings, 8 more attack damage and 6 more armor",
+      "",
+      "**Flaw, Somebody Turned the Light On:** In very bright light, you deal 12% less damage. Your Bankai lifts this."
+     ]
     }
    ]
   },
@@ -1829,7 +1945,7 @@
      "lines": [
       "A white coat worn in place of the robe, made in the Soul Forge from a robe, an Intact Mask and Menos Cloth.",
       "",
-      "- The Bankai of all fourteen Aspects drains half as much essence",
+      "- The Bankai of every Aspect drains half as much essence",
       "- Your own zanpakutō's Bankai lasts half again as long",
       "- It counts as the robe for the full set"
      ]

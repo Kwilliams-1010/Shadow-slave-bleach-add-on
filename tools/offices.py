@@ -1,4 +1,4 @@
-"""The nine Aspects of the town's own trades, and the zanpakutō as a Memory: their text and guide pages. All original."""
+"""The add-on's own Aspects, and the zanpakutō as a Memory: their text and guide pages. All original."""
 import os
 from world import entry
 RANKS = ["Dormant", "Awakened", "Ascended", "Transcendent", "Supreme"]
@@ -77,6 +77,54 @@ ASPECTS = {
    ("borrowed_names", "What It Ate", "All eight elements come back up, one after another, on whoever is nearest."),
    ("full_stop", "Swallow Whole", "A mouth opens under everyone within 15 blocks. Then it shuts.")],
   ("a_page_with_nothing_on_it", "It Eats the Sky", "It starts at the top and works down.", ["Every second or so it bites somebody, and hits them with an element it ate", "30% faster, 20% faster swings, 7 more attack damage and 8 more armor"])),
+ "impaler": ("Impaler", "Dormant", "Iron comes up under people. That's all it is, and it's enough.",
+  "It Only Reaches So Far", "Enemies who are up in the air take 25% less damage from you. Your Bankai lifts this.", "you deal less damage to enemies in the air.", "Iron spikes, wherever somebody happens to be standing. Weaker against whatever flies.",
+  [("skewer", "Skewer", "A cluster of spikes comes up where you look, and throws whoever was there into the air."),
+   ("up_on_a_spike", "Up on a Spike", "One comes up under you and throws you forward. Where you land, a whole ring of them comes up."),
+   ("iron_fence", "Iron Fence", "A ring of spikes around you for 5 seconds. It hurts and pushes back whoever comes near, and you take less damage inside."),
+   ("row_after_row", "Row After Row", "Three rows of spikes run out in front of you for 16 blocks."),
+   ("forest_of_stakes", "Forest of Stakes", "Five rings of spikes, and then one more each, for everybody.")],
+  ("field_of_iron", "Field of Iron", "There isn't a safe place to put a foot.", ["Every second, spikes come up under the 2 nearest enemies", "9 more armor and 4 more attack damage", "You're hard to push"])),
+ "swordstorm": ("Swordstorm", "Awakened", "It was only ever a question of having enough swords.",
+  "Not One Shield", "Arrows and everything else that's shot at you hurt 40% more.", "arrows and other shots hurt you more.", "Flying swords, and a lot of them. They find people behind walls. Keep away from archers.",
+  [("first_volley", "First Volley", "Three swords come out of the air beside you and into whoever's in front of you."),
+   ("ride_the_blade", "Ride the Blade", "Dash 14 blocks. Swords come down the whole way behind you."),
+   ("circling_steel", "Circling Steel", "Five swords go round you for 6 seconds and cut whoever comes close."),
+   ("nowhere_to_hide", "Nowhere to Hide", "Swords rain on up to 6 enemies within 18 blocks. Walls don't matter."),
+   ("ten_thousand_swords", "Ten Thousand Swords", "It rains swords all around you, and then the big ones come down.")],
+  ("sky_full_of_swords", "A Sky Full of Swords", "They come down by themselves now.", ["Two swords a second fall on enemies near you", "30% faster swings, 20% faster and 4 more attack damage"])),
+ "hydra": ("Hydra", "Ascended", "Cut one off, and see what happens.",
+  "Burn the Stumps", "Fire hurts you 50% more.", "fire hurts you more.", "Acid, fangs and too many heads. The more they hit it, the more it bites. Keep away from fire.",
+  [("spit", "Spit", "Acid where you look. It goes on burning whoever stands in it for 4 seconds."),
+   ("shed_skin", "Shed Skin", "Dash 12 blocks out of your own skin, and leave everything bad you had behind in it. Then the skin bursts."),
+   ("two_grow_back", "Two Grow Back", "For 8 seconds you take 20% less damage, and everybody who hits you is bitten by a new head and heals you."),
+   ("every_head_bites", "Every Head Bites", "Eight bites, shared out between the 4 nearest enemies."),
+   ("nine_heads", "Nine Heads", "All nine come up around you and bite, and then they drown the place in acid.")],
+  ("swamp_that_breathes", "The Swamp That Breathes", "One of them is always hungry.", ["A head bites an enemy near you every second or less", "You heal a heart every 2 seconds", "10 more hearts, 6 more armor and 4 more attack damage"])),
+ "puppeteer": ("Puppeteer", "Ascended", "Nobody's fighting you. They only think they are.",
+  "An Empty Stage", "With only one enemy near you, you deal 12% less damage. Your Bankai lifts this.", "you deal less damage when there's only one enemy.", "Strings people up and has them fight each other. It needs a crowd.",
+  [("one_string", "One String", "Yanks the enemy you look at off its feet, and into whoever's next to it."),
+   ("change_places", "Change Places", "You and the enemy you look at swap places. It's stuck there for a second. The biggest enemies stay put, and you go behind them."),
+   ("dance", "Dance", "Up to 4 enemies in front of you dance for 2 and a half seconds, and it hurts."),
+   ("fight_each_other", "Fight Each Other", "For 6 seconds, enemies within 13 blocks go for each other and not for you. Bosses don't, but the others still go for them."),
+   ("last_act", "Last Act", "Everyone within 14 blocks is hauled up on strings. Then somebody cuts them.")],
+  ("everybodys_strings", "Everybody's Strings", "The whole place is a stage, and it's yours.", ["Every second, two enemies are thrown at each other", "20% faster, 4 more attack damage and 6 more armor"])),
+ "bone_colossus": ("Bone Colossus", "Sacred", "Whatever's buried under here is enormous, and it's on your side.",
+  "Old Bones", "One blow that takes more than a quarter of your health takes 25% more.", "very hard blows hurt you even more.", "Giant hands and giant ribs out of the ground. Very hard to kill, unless it's all at once.",
+  [("bone_hand", "Bone Hand", "A giant hand comes up and closes on the enemy you look at, and holds it for a second."),
+   ("one_stride", "One Stride", "Dash 11 blocks, and land the way something that size would."),
+   ("rib_cage", "Rib Cage", "Ribs close around you for 6 seconds. You take half damage while you stay inside, and enemies in there are hurt."),
+   ("back_of_the_hand", "Back of the Hand", "It sweeps everybody in front of you away."),
+   ("it_stands_up", "It Stands Up", "Three blows from below, and then both hands.")],
+  ("giant_underneath", "The Giant Underneath", "It's awake.", ["Every 2 seconds or less, a hand comes down where the most enemies are", "14 more armor and 7 more attack damage, and nothing knocks you back"])),
+ "night_terror": ("Night Terror", "Divine", "Everybody's had this one. Nobody's ever managed to say what it was.",
+  "Somebody Turned the Light On", "In very bright light, you deal 12% less damage. Your Bankai lifts this.", "you deal less damage in very bright light.", "Claws and eyes out of the dark. It blinds people, and they forget who they were after.",
+  [("something_moved", "Something Moved", "A claw comes out of the dark behind the enemy you look at. It can't see for a while."),
+   ("behind_the_door", "Behind the Door", "You're behind the enemy you look at, up to 24 blocks away, and nobody sees you for 2 seconds."),
+   ("cant_wake_up", "Can't Wake Up", "A dark place around you for 6 seconds. Enemies in it are blind, slow and hurt, and lose track of who they were after."),
+   ("every_eye_open_now", "Everything Is Looking", "An eye opens in front of each of the 6 nearest enemies. They can't move. Then the claws come."),
+   ("worst_night", "The Worst Night of Your Life", "The lights go out for everyone within 15 blocks. Five times something goes past, and then it stops going past.")],
+  ("one_that_doesnt_sleep", "The One That Doesn't Sleep", "It's behind one of them. It was behind the last one too.", ["Every second, a claw takes an enemy within 14 blocks from behind", "30% faster, 20% faster swings, 8 more attack damage and 6 more armor"])),
 }
 OLD = {"Byakuya": "Transcendent", "Hitsugaya": "Transcendent", "Ichigo": "Supreme", "Yamamoto": "Sacred", "Aizen": "Divine"}
 TEXT = {"ability.ssbleach.follow_the_light.none": "None of your stars have fallen nearby.",
@@ -94,8 +142,8 @@ for k, (name, rank, desc, fn, ft, fs, path, ab, (b, bn, bt, bl)) in ASPECTS.item
     for i, n, t in ab: TEXT[f"ability.ssbleach.{i}"] = n; TEXT[f"ability.ssbleach.{i}.desc"] = t
 def ranked(r): return ", ".join([n for n, q in OLD.items() if q == r] + [v[0] for v in ASPECTS.values() if v[1] == r])
 CHAPTER = {"id": "ssbleach_offices", "title": "Aspects by Rank", "icon": "ssbleach:asauchi", "entries": [
-  entry("Fourteen Aspects", "This add-on has fourteen Aspects, two for each of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.", "", *[f"- **{r}:** {ranked(r)}" for r in RANKS + ["Sacred", "Divine"]], "", "Of the nine below, the higher ones also hit a little harder. If you already have an Aspect, nothing changes."),
-  entry("Choosing One", "An **Asauchi** lets you choose, and so does a **Grain of Zero** if you already have one of the fourteen. Either can give you an Aspect up to two ranks above your own soul: at Dormant that's anything up to Ascended, and at Supreme it's all of them.", "", "Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen each come with a sword. The other nine fight with **your own zanpakutō**: all their abilities hit 15% harder while you hold it."),
+  entry("Every Aspect", f"This add-on has {len(OLD) + len(ASPECTS)} Aspects, spread over all of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.", "", *[f"- **{r}:** {ranked(r)}" for r in RANKS + ["Sacred", "Divine"]], "", "Of the ones below, the higher ones also hit a little harder. If you already have an Aspect, nothing changes."),
+  entry("Choosing One", "An **Asauchi** lets you choose, and so does a **Grain of Zero** if you already have one of these. Either can give you an Aspect up to two ranks above your own soul: at Dormant that's anything up to Ascended, and at Supreme it's all of them.", "", "Ichigo, Byakuya, Hitsugaya, Yamamoto and Aizen each come with a sword. All the others fight with **your own zanpakutō**: all their abilities hit 15% harder while you hold it."),
   *[entry(f"{name} ({rank})", desc, "", *[f"{j + 1}. **{n}** ({RANKS[j]}): {t}" for j, (i, n, t) in enumerate(ab)], "", f"**Bankai, {bn}** (Transcendent):", *[f"- {l}" for l in bl], "", f"**Flaw, {fn}:** {ft}") for k, (name, rank, desc, fn, ft, fs, path, ab, (b, bn, bt, bl)) in ASPECTS.items()],
 ]}
 MEMORY = entry("A Memory of Your Own", "Once you're part of the Spell, your zanpakutō is one of your **Memories**. Open your **Soul Sea** to summon it or put it away. You don't have to carry it, you can't drop it, and nobody can take it.", "", "- **It levels up.** Defeat things with it in your hand, or feed it soul shards in the Soul Sea. At level 5 you can reforge it to the next tier, and there are eight. Each new tier has to be opened by a chapter of the story first: see **The Road**.", "- **Every level** gives it 0.6 more damage, and its Shikai, Bankai and arts hit 2% harder. Tiers count as five levels. It gains enchantments and small bonuses too, like any other Memory.", "- Everything it could do before, it still does.", "- It can't be traded or broken up.", "- It takes one Memory slot. If your soul is full, it waits in your vault, and you carry the sword as before until you make room.", "", "**/ssbleach zanpakuto** calls it too.")
@@ -114,7 +162,8 @@ def hole(path):
     y, x = (np.mgrid[0:512, 0:512] + 0.5) / 256 - 1; u, v = x * 0.95 + y * 0.31, y * 0.95 - x * 0.31; R = np.hypot(x, y); d = np.hypot(u, v / 0.24); st = 0.7 + 0.3 * np.sin(d * 34); disc = np.clip((d - 0.50) * 14, 0, 1) * np.clip((0.97 - d) * 5, 0, 1) * st; ring = np.exp(-((R - 0.47) / 0.045) ** 2); front = (v > 0) | (R > 0.43); disc = disc * front; black = np.clip((0.44 - R) * 60, 0, 1); halo = 0.55 * np.exp(-((R - 0.45) / 0.16) ** 2)
     heat = np.clip(1.25 - (d - 0.45) * 2.1 - 0.35 * u, 0, 1)[..., None]; hot = np.array((230.0, 90, 40)) * (1 - heat) + np.array((255.0, 238, 206)) * heat; c = np.full((512, 512, 3), (150.0, 100, 255)); mix = lambda p, q, k: p + (np.asarray(q, float) - p) * np.clip(k, 0, 1)[..., None]; c = mix(c, (255, 214, 160), ring); c = mix(c, (6, 4, 12), black); c = mix(c, hot, disc * 1.2); al = np.clip(np.maximum.reduce([halo, ring, black, disc * 1.2]), 0, 1)
     p = cv2.resize(np.dstack([c * al[..., None], al * 255]).astype(np.float32), (128, 128), interpolation=cv2.INTER_AREA); k = np.maximum(p[..., 3:] / 255, 1e-3); cv2.imwrite(path, np.dstack([np.clip(p[..., 2::-1] / k, 0, 255), p[..., 3]]).astype(np.uint8))
-PICTURE = {"lamplighter": ("star", (255, 198, 90)), "gravekeeper": ("boil", (150, 176, 66)), "kite_runner": ("guillotine", (206, 214, 226)), "bell_ringer": ("wail", (166, 236, 230)), "thornwright": ("legs", (200, 44, 66)), "wirewalker": ("storm", (247, 226, 107)), "tidewright": ("moon", (196, 210, 255)), "weighmaster": ("hole", (64, 48, 116)), "wordless": ("maw", (226, 78, 156))}
+PICTURE = {"lamplighter": ("star", (255, 198, 90)), "gravekeeper": ("boil", (150, 176, 66)), "kite_runner": ("guillotine", (206, 214, 226)), "bell_ringer": ("wail", (166, 236, 230)), "thornwright": ("legs", (200, 44, 66)), "wirewalker": ("storm", (247, 226, 107)), "tidewright": ("moon", (196, 210, 255)), "weighmaster": ("hole", (64, 48, 116)), "wordless": ("maw", (226, 78, 156)),
+ "impaler": ("spikes", (176, 178, 190)), "swordstorm": ("sword", (190, 212, 245)), "hydra": ("serpents", (72, 176, 120)), "puppeteer": ("puppet", (240, 188, 132)), "bone_colossus": ("bonehand", (240, 228, 196)), "night_terror": ("eye", (74, 66, 130))}
 def icons(seen, out):
     """Little pictures of what each one is known for, cut out of the views of the sculpts that shapes.py leaves behind."""
     import cv2, numpy as np

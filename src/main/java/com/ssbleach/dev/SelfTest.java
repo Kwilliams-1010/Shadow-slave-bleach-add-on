@@ -1774,7 +1774,7 @@ public final class SelfTest {
                 check("everything about " + p.aspect().getPath() + " is written down", words.has(k) && words.has(k + ".desc") && words.has(k + ".flaw") && words.has(k + ".flaw.desc") && words.has("flaw.ssbleach." + p.aspect().getPath()) && words.has("item.ssbleach.asauchi.path." + p.aspect().getPath()) && d.abilities().size() == 5
                         && d.abilities().stream().allMatch(a -> words.has("ability.ssbleach." + a.getPath()) && words.has("ability.ssbleach." + a.getPath() + ".desc")) && words.has("transformation.ssbleach." + d.transformation().getPath() + ".desc"), d.abilities());
             }
-            check("two Aspects to each of the seven ranks", by.size() == 7 && by.values().stream().allMatch(n -> n == 2), by);
+            check("at least two Aspects to each of the seven ranks", by.size() == 7 && by.values().stream().allMatch(n -> n >= 2 && n <= 4), by);
             java.util.Map<Rank, Integer> rolled = new java.util.EnumMap<>(Rank.class);
             java.util.Set<String> ours = new java.util.HashSet<>();
             for (int i = 0; i < 60000; i++) {
@@ -1784,14 +1784,14 @@ public final class SelfTest {
                     rolled.merge(AspectRegistryApi.rankOf(got), 1, Integer::sum);
                 }
             }
-            check("the Spell can give every one of them", ours.size() == 14, ours.size() + " " + rolled);
+            check("the Spell can give every one of them", ours.size() == Asauchi.PATHS.size(), ours.size() + " " + rolled);
         });
         step(2, () -> { // who may choose what
             fresh();
             PlayerSoulApi.setRank(sp, Rank.SLEEPER);
             PlayerSoulApi.setAspect(sp, new net.minecraft.resources.ResourceLocation("shadowslave", "ember_heart"));
             inHand(new ItemStack(ModItems.ASAUCHI.get(), 1));
-            int high = Asauchi.PATHS.size() - 1, low = 5;
+            int high = Asauchi.PATHS.stream().map(p -> p.aspect().getPath()).toList().indexOf("wordless"), low = 5;
             check("a Sleeper can't take a Divine Aspect", !Asauchi.choose(sp, high) && sp.getMainHandItem().is(ModItems.ASAUCHI.get()), PlayerSoulApi.aspect(sp));
             check("but a Dormant one is fine", Asauchi.choose(sp, low) && Asauchi.PATHS.get(low).aspect().equals(PlayerSoulApi.aspect(sp)) && sp.getMainHandItem().isEmpty(), PlayerSoulApi.aspect(sp));
             PlayerSoulApi.setRank(sp, Rank.SUPREME);

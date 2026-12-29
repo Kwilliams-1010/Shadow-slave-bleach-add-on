@@ -173,7 +173,7 @@ final class OfficeShots {
             mc.options.hideGui = true;
         });
         // ---- the Aspects
-        /* when each looks its best */ int[][] when = {{15, 6, 40, 7, 63}, {5, 6, 30, 22, 47}, {5, 14, 14, 14, 47}, {4, 40, 5, 5, 31}, {8, 8, 25, 12, 38}, {4, 5, 24, 74, 40}, {6, 9, 30, 40, 40}, {10, 6, 8, 16, 32}, {6, 8, 40, 18, 40}};
+        /* when each looks its best */ int[][] when = {{15, 6, 40, 7, 63}, {5, 6, 30, 22, 47}, {5, 14, 14, 14, 47}, {4, 40, 5, 5, 31}, {8, 8, 25, 12, 38}, {4, 5, 24, 74, 40}, {6, 9, 30, 40, 40}, {10, 6, 8, 16, 32}, {6, 8, 40, 18, 40}, {5, 9, 40, 9, 59}, {8, 7, 40, 14, 55}, {6, 5, 20, 12, 46}, {5, 6, 14, 14, 30}, {6, 6, 40, 6, 64}, {6, 5, 40, 34, 66}};
         for (int k = 0; k < Offices.ALL.size(); k++) {
             Calling c = Offices.ALL.get(k);
             int[] at = when[k];
@@ -207,7 +207,7 @@ final class OfficeShots {
                 });
                 shot(at[slot], n + "_" + slot);
                 server(150 - at[slot], sp -> {
-                    boolean harmless = n.equals("lamplighter") && s == 2 || n.equals("kite_runner") && s == 1 || n.equals("tidewright") && s == 1;
+                    boolean harmless = n.equals("lamplighter") && s == 2 || n.equals("kite_runner") && s == 1 || n.equals("tidewright") && s == 1 || n.equals("swordstorm") && s == 2 || n.equals("hydra") && (s == 1 || s == 2);
                     say(n + " " + s + " hurts", harmless || OfficeShots.had - total() > 5, Math.round(OfficeShots.had - total()) + " on " + struck() + ", self " + own + " -> " + sp.getHealth());
                 });
             }
