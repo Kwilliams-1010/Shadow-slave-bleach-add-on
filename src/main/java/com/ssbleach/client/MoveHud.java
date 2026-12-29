@@ -81,6 +81,12 @@ public final class MoveHud {
         if (e.phase != TickEvent.Phase.START || !ready(mc)) {
             return;
         }
+        if (!mended) {
+            mended = true;
+            if (mend(mc)) {
+                mc.player.displayClientMessage(Component.translatable("move.ssbleach.mended", ClientKin.ART.getTranslatedKeyMessage(), SWITCH.getTranslatedKeyMessage()), false);
+            }
+        }
         while (SWITCH.consumeClick()) {
             turn(mc);
         }
@@ -111,6 +117,22 @@ public final class MoveHud {
         }
     }
 
+    private static boolean mended;
+
+    /**
+     * The key that's held used to be the one that's Shikai's now, and the game keeps what it once wrote down. For anybody who played back then, the new key
+     * did nothing and the old one did two things at once. If both are still on one key, this one goes to where it belongs.
+     */
+    static boolean mend(Minecraft mc) {
+        if (ClientKin.ART.isUnbound() || !ClientKin.ART.getKey().equals(SHIKAI.getKey()) || ClientKin.ART.getKeyModifier() != SHIKAI.getKeyModifier()) {
+            return false;
+        }
+        (ClientKin.ART.isDefault() ? SHIKAI : ClientKin.ART).setToDefault();
+        KeyMapping.resetMapping();
+        mc.options.save();
+        return true;
+    }
+
     static void turn(Minecraft mc) {
         spells = !spells;
         switched = mc.player.tickCount;
@@ -126,7 +148,7 @@ public final class MoveHud {
         public static void onOverlays(RegisterGuiOverlaysEvent e) {
             e.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "moves", (gui, g, partial, w, h) -> {
                 Minecraft mc = Minecraft.getInstance();
-                if (mc.player != null && !mc.options.hideGui && !mc.player.isSpectator() && !SceneView.running() && !mc.options.renderDebug && (sword(mc) || mc.player.tickCount - switched < 50 && mc.player.tickCount >= switched)) {
+                if (mc.player != null && !mc.options.hideGui && !mc.player.isSpectator() && !SceneView.running() && !mc.options.renderDebug && (sword(mc) || spells && SpellHud.any() || mc.player.tickCount - switched < 50 && mc.player.tickCount >= switched)) {
                     draw(mc, g, partial, w, h);
                 }
             });
@@ -138,7 +160,7 @@ public final class MoveHud {
     }
 
     /** Cut to fit, with dots if anything had to go. */
-    private static String fit(Font f, String s, int wide) {
+    static String fit(Font f, String s, int wide) {
         return f.width(s) <= wide ? s : f.plainSubstrByWidth(s, wide - f.width("..")) + "..";
     }
 
@@ -167,8 +189,8 @@ public final class MoveHud {
         boolean list = !spells && z != null && v.length > 7;
         int state = list ? (int) Mth.clamp(v[0], 0, 2) : 0;
         List<Moves.Move> set = Moves.set(state);
-        int rows = list ? Math.min(set.size(), v.length - 7) : 0;
-        int y = Math.max(59, bottom() + 7), tall = 11 + (rows + (list ? 1 : 0)) * ROW; // under what Shadow Slave says about the core and the Aspect, and clear of its quests on the right
+        int rows = list ? Math.min(set.size(), v.length - 7) : 0, said = spells ? SpellHud.rows() + 1 : 0;
+        int y = Math.max(59, bottom() + 7), tall = 11 + (rows + said + (list ? 1 : 0)) * ROW; // under what Shadow Slave says about the core and the Aspect, and clear of its quests on the right
         if (y > 59 && y + tall > (w / 2 < 232 ? h - 94 : h - 4)) { // no room under it in a small window: beside it, then
             x = 142;
             y = 59;
@@ -183,6 +205,9 @@ public final class MoveHud {
         String side = list && v[5] > now ? (int) ((v[5] - now + 19) / 20) + "s" : "[" + name(SWITCH).getString() + "] " + Component.translatable(spells ? "move.ssbleach.sword" : "move.ssbleach.spells").getString();
         side = fit(f, side, WIDE - 12 - f.width(title));
         g.drawString(f, side, x + WIDE - 4 - f.width(side), y, 0xFFA8B2C4);
+        if (spells) {
+            SpellHud.list(g, f, x, y + 11, WIDE, ROW, strong);
+        }
         for (int i = 0; i < rows; i++) {
             int top = y + 11 + i * ROW;
             boolean open = (v[2] >> i & 1) == 1;

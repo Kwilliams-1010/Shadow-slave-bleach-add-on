@@ -20,6 +20,10 @@ Everything in Shadow Slave: Bleach, newest first. Each version gets an entry her
 - It's gone after one minute instead of five.
 - Bosses still leave what they always did.
 
+**Spells and sword moves work on Left Alt for everybody.** If you'd played before 2.5, the game had kept the old key for them, and Left Alt did nothing. It's put right the next time you join.
+
+- In spell mode, the list on the left shows the spells you know, which one is chosen, and how to say it. It used to be empty.
+
 **Six more Aspects.** Six new Aspects, on top of the fourteen. Each has five abilities, a Flaw, an outfit, a Bankai world of its own and a filmed fifth ability, and fights with your own zanpakutō.
 
 - **Impaler** (Dormant): iron spikes, wherever somebody's standing. Bankai **Kurogane no Hara** (Field of Iron).

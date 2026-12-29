@@ -18,6 +18,19 @@ public final class MoveHudProbe {
         KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(glfw));
     }
 
+    /** As it was for somebody who has played since the beginning. @return whether it was put right, and the key works */
+    public static boolean old() {
+        Minecraft mc = Minecraft.getInstance();
+        ClientKin.ART.setKey(MoveHud.SHIKAI.getKey());
+        KeyMapping.resetMapping();
+        KeyMapping.set(InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT), true);
+        boolean dead = !ClientKin.ART.isDown(), did = MoveHud.mend(mc);
+        KeyMapping.set(InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT), true);
+        boolean works = ClientKin.ART.isDown();
+        KeyMapping.releaseAll();
+        return dead && did && works && ClientKin.ART.isDefault() && !MoveHud.mend(mc);
+    }
+
     public static boolean spells() {
         return MoveHud.spells;
     }

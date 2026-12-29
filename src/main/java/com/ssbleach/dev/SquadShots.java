@@ -856,6 +856,8 @@ final class SquadShots {
         // the switch, and what the numbers do when nothing is held
         server(10, sp -> com.ssbleach.magic.SpellProbe.learn(sp, com.ssbleach.magic.Spell.NEEDLE));
         tap(10, 74, false);
+        client(4, mc -> say("a key from long ago is put right", com.ssbleach.client.MoveHudProbe.old(), ""));
+        shot(4, "spell_list");
         client(4, mc -> say("the switch means spells", com.ssbleach.client.MoveHudProbe.spells(), ""));
         client(2, mc -> com.ssbleach.client.MoveHudProbe.hold(true));
         shot(12, "move_spells");

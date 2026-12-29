@@ -264,6 +264,13 @@ public final class Spells {
     }
 
     @SubscribeEvent
+    public static void onTravel(PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            sync(sp);
+        }
+    }
+
+    @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp) {
             stop(sp);

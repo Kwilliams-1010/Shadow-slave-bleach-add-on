@@ -122,6 +122,39 @@ public final class SpellHud {
 
     // ---- what's seen
 
+    /** How many are listed at once. */
+    private static final int LISTED = 7;
+
+    static boolean any() {
+        return !known().isEmpty();
+    }
+
+    static int rows() {
+        return Math.min(LISTED, known().size());
+    }
+
+    /** Beside the sword's moves, in the same place: everything they know, and how to say it. */
+    static void list(GuiGraphics g, Font f, int x, int y, int wide, int row, float strong) {
+        List<Spell> all = known();
+        int n = rows(), at = Math.max(0, all.indexOf(picked)), first = Mth.clamp(at - n / 2, 0, all.size() - n);
+        for (int i = 0; i < n; i++) {
+            Spell s = all.get(first + i);
+            int top = y + i * row, left = rest(s);
+            boolean on = first + i == at;
+            int color = net.minecraft.util.FastColor.ARGB32.lerp(0.5f, 0xFF000000 | s.color, 0xFFFFFFFF);
+            g.fill(x, top, x + wide, top + row - 1, (int) ((on ? 0xB0 : 0x78) * strong) << 24 | 0x060810);
+            if (on) {
+                g.fill(x, top, x + 2, top + row - 1, color);
+            }
+            String end = left > 0 ? (left + 19) / 20 + "s" : "";
+            g.drawString(f, MoveHud.fit(f, Component.translatable(s.key()).getString(), wide - 14 - f.width(end)), x + 6, top + 2, left > 0 ? 0xFF7C8492 : on ? 0xFFFFFFFF : color);
+            g.drawString(f, end, x + wide - 4 - f.width(end), top + 2, 0xFFC8D0E0);
+        }
+        int top = y + n * row;
+        g.fill(x, top, x + wide, top + row - 1, (int) (0x90 * strong) << 24 | 0x060810);
+        g.drawString(f, MoveHud.fit(f, Component.translatable(n == 0 ? "move.ssbleach.spells.none" : "move.ssbleach.spells.how", ClientKin.ART.getTranslatedKeyMessage()).getString(), wide - 8), x + 4, top + 2, 0xFFA8B2C4);
+    }
+
     @Mod.EventBusSubscriber(modid = SsBleach.ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     static final class Setup {
         @SubscribeEvent
