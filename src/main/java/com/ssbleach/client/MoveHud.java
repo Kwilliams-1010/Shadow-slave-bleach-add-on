@@ -148,7 +148,7 @@ public final class MoveHud {
         public static void onOverlays(RegisterGuiOverlaysEvent e) {
             e.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "moves", (gui, g, partial, w, h) -> {
                 Minecraft mc = Minecraft.getInstance();
-                if (mc.player != null && !mc.options.hideGui && !mc.player.isSpectator() && !SceneView.running() && !mc.options.renderDebug && (sword(mc) || spells && SpellHud.any() || mc.player.tickCount - switched < 50 && mc.player.tickCount >= switched)) {
+                if (mc.player != null && !mc.options.hideGui && !mc.player.isSpectator() && !SceneView.running() && !mc.options.renderDebug && !(spells && SpellHud.speaking()) && (sword(mc) || spells && SpellHud.any() || mc.player.tickCount - switched < 50 && mc.player.tickCount >= switched)) {
                     draw(mc, g, partial, w, h);
                 }
             });

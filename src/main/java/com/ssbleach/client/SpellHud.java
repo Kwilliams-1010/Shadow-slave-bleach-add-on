@@ -123,7 +123,12 @@ public final class SpellHud {
     // ---- what's seen
 
     /** How many are listed at once. */
-    private static final int LISTED = 7;
+    private static final int LISTED = 5;
+
+    /** Then the words are on the screen, and the list only gets in the way of whoever they're for. */
+    static boolean speaking() {
+        return held && picked != null;
+    }
 
     static boolean any() {
         return !known().isEmpty();
