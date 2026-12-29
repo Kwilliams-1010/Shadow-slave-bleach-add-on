@@ -94,7 +94,9 @@ final class BoneColossus extends Calling {
             default -> { // three times, and then with both
                 mark(sp, mid, 66, 14);
                 sound(sp, mid, SoundEvents.WARDEN_EMERGE, 2, 0.6f);
-                rise(sp, RIBS, floor(sp, mid), 92, 5);
+                for (int i = 0; i < 5; i++) { // most of it is still down there
+                    facing(sp, RIBS, round(mid, i * Math.PI * 2 / 5 + 0.6, 11), 72 * i, 92, 2.6);
+                }
                 lasting(sp, "stands", t -> {
                     if (t % 14 == 6 && t < 40) {
                         Vec3 p = floor(sp, round(mid, sp.getRandom().nextDouble() * Math.PI * 2, 6));

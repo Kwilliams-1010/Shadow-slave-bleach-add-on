@@ -83,7 +83,7 @@ final class NightTerror extends Calling {
             case 2 -> {
                 double r = 7;
                 mark(sp, mid, 124, r);
-                show(sp, EYE, Conjured.RISE, mid.add(Arts.flat(sp.getLookAngle()).scale(4)), 124, 1.2);
+                facing(sp, EYE, mid.add(Arts.flat(sp.getLookAngle()).scale(4)), sp.getYRot(), 124, 1.2);
                 sound(sp, mid, SoundEvents.WARDEN_HEARTBEAT, 2, 0.7f);
                 lasting(sp, "asleep", t -> {
                     if (t % 10 == 2) {
@@ -105,7 +105,7 @@ final class NightTerror extends Calling {
                     return false;
                 }
                 who.forEach(e -> {
-                    show(sp, EYE, Conjured.RISE, e.position().add(Arts.flat(e.getLookAngle()).scale(1.6 + e.getBbWidth())), 44, Math.max(0.8, e.getBbWidth()));
+                    facing(sp, EYE, e.position().add(Arts.flat(e.getLookAngle()).scale(1.6 + e.getBbWidth())), e.getYRot(), 44, Math.max(0.8, e.getBbWidth()));
                     Captains.bind(sp, e, 34);
                 });
                 sound(sp, mid, SoundEvents.ENDERMAN_STARE, 1.4f, 0.6f);
@@ -123,7 +123,7 @@ final class NightTerror extends Calling {
             }
             default -> {
                 mark(sp, mid, 74, 15);
-                show(sp, EYE, Conjured.RISE, mid.add(Arts.flat(sp.getLookAngle()).scale(6)), 80, 3.2);
+                facing(sp, EYE, mid.add(Arts.flat(sp.getLookAngle()).scale(6)), sp.getYRot(), 80, 3.2);
                 sound(sp, mid, SoundEvents.WARDEN_ROAR, 1.6f, 0.5f);
                 frighten(foes(sp, mid, 15), 80);
                 lasting(sp, "worst", t -> {

@@ -2,6 +2,19 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.12.0 (2026-12-29): Six more
+
+Six new Aspects, on top of the fourteen. Each has five abilities, a Flaw, an outfit, a Bankai world of its own and a filmed fifth ability, and fights with your own zanpakutō.
+
+- **Impaler** (Dormant): iron spikes, wherever somebody's standing. Bankai **Kurogane no Hara** (Field of Iron).
+- **Swordstorm** (Awakened): flying swords that find people behind walls. Bankai **Tsurugi no Sora** (A Sky Full of Swords).
+- **Hydra** (Ascended): acid and fangs, and every blow it takes grows another head. Bankai **Iki Suru Numa** (The Swamp That Breathes).
+- **Puppeteer** (Ascended): strings enemies up, swaps places with them and makes them fight each other. Bankai **Subete no Ito** (Everybody's Strings).
+- **Bone Colossus** (Sacred): giant hands and ribs out of the ground. Bankai **Chitei no Kyojin** (The Giant Underneath).
+- **Night Terror** (Divine): claws and eyes out of the dark. Bankai **Nemuranu Mono** (The One That Doesn't Sleep).
+- The Asauchi's screen makes room for as many Aspects as there are.
+- With more of them about, the Spell gives you one of this add-on's Aspects a little more often than before.
+
 ## 2.11.0 (2026-12-29): Seven deadlier Aspects
 
 Seven Aspects are gone, and something worse has moved in. Each has five new-looking abilities, a new outfit, a new Bankai world, new names and a new icon.

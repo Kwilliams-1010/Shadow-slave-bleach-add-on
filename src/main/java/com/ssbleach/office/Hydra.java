@@ -54,7 +54,7 @@ final class Hydra extends Calling {
                 sound(sp, mid, SoundEvents.LLAMA_SPIT, 1.6f, 0.6f);
                 sound(sp, p, SoundEvents.LAVA_EXTINGUISH, 0.9f, 1.3f);
                 dust(sp, p.add(0, 0.6, 0), 36, 1.1, 2.4f);
-                strike(sp, foes(sp, p, 2.7), 8.5f);
+                strike(sp, foes(sp, p, 2.7), 10);
                 pool(sp, p, 2.7, 80, 1.1f);
             }
             case 1 -> {
@@ -111,7 +111,7 @@ final class Hydra extends Calling {
             default -> {
                 sound(sp, mid, SoundEvents.ENDER_DRAGON_GROWL, 2, 0.7f);
                 for (int i = 0; i < 9; i++) {
-                    head(sp, i == 0 ? mid.add(Arts.flat(sp.getLookAngle()).scale(3.4)) : round(mid, i * Math.PI / 4, 8), 82, i == 0 ? 2.6 : 1.7);
+                    facing(sp, SERPENTS, i == 0 ? mid.add(Arts.flat(sp.getLookAngle()).scale(4.5)) : round(mid, i * Math.PI / 4, 8), i == 0 ? sp.getYRot() : 45 * i - 90, 82, i == 0 ? 2.4 : 1.7);
                 }
                 mark(sp, mid, 80, 13);
                 lasting(sp, "nine", t -> {
@@ -150,7 +150,7 @@ final class Hydra extends Calling {
                 LivingEntity e = who.get(sp.getRandom().nextInt(who.size()));
                 head(sp, e.position().add(Arts.flat(sp.position().subtract(e.position())).scale(1.2)), 20, Math.max(0.7, e.getBbWidth() * 0.8));
                 sound(sp, e.position(), SoundEvents.PHANTOM_BITE, 1.2f, 0.8f);
-                strike(sp, List.of(e), 4.6f);
+                strike(sp, List.of(e), 6.6f);
             }
         }
         if (ticks % 40 == 0) {

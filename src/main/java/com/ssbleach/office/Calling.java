@@ -185,6 +185,11 @@ public abstract class Calling implements AspectPassive {
         return Conjured.make(sp.serverLevel(), Conjured.Kind.ART, at, sp.getRandom().nextFloat() * 360, null, life, (float) size, null).art(which, how, color, 0xFFFFFF);
     }
 
+    /** Out of the ground, with its face to whoever is looking that way. */
+    Conjured facing(ServerPlayer sp, int which, Vec3 at, float looking, int life, double size) {
+        return Conjured.make(sp.serverLevel(), Conjured.Kind.ART, floor(sp, at), looking, null, life, (float) size, null).art(which, Conjured.RISE, color, 0xFFFFFF);
+    }
+
     Conjured rise(ServerPlayer sp, int which, Vec3 at, int life, double size) {
         return show(sp, which, Conjured.RISE, at, life, size);
     }
