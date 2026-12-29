@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import com.ssbleach.zanpakuto.ZanpakutoEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,6 +124,9 @@ public final class Talk {
                 out.add(ask(r, "way"));
             }
             case SMITH -> {
+                if (ZanpakutoEvents.missing(sp)) {
+                    out.add(new Option("lost", Component.translatable("talk.ssbleach.smith.ask.lost")));
+                }
                 out.add(new Option("temper", Smith.temperLabel(sp)));
                 out.add(new Option("look", Smith.lookLabel(sp)));
                 out.add(new Option("teach", Smith.teachLabel(sp)));
@@ -218,6 +222,7 @@ public final class Talk {
             }
             case "patrol" -> page(sp, r, Patrol.ask(sp));
             case "next" -> page(sp, r, line(r, "next." + step(sp)));
+            case "lost" -> page(sp, r, Smith.lost(sp, who));
             case "temper" -> page(sp, r, Smith.temper(sp, who));
             case "rivet" -> page(sp, r, Smith.rivet(sp, who));
             case "teach" -> page(sp, r, Smith.teach(sp, who));

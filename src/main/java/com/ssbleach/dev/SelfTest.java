@@ -205,6 +205,10 @@ public final class SelfTest {
             HeftTest.plan();
             return;
         }
+        if (Boolean.getBoolean("ssbleach.fixes")) {
+            FixTest.plan();
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.admin")) {
             AdminTest.plan();
             RematchTest.plan();
@@ -495,6 +499,7 @@ public final class SelfTest {
         StudyTest.plan();
         DomainTest.plan();
         HeftTest.plan();
+        FixTest.plan();
         AdminTest.plan();
         FormTest.plan();
         ClashTest.plan();

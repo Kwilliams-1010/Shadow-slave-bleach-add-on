@@ -38,7 +38,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> DEAD_QUARTZ = add("dead_quartz", () -> new DeadQuartz(Properties.of().mapColor(MapColor.QUARTZ).strength(1.6f, 3).sound(SoundType.CALCITE).noOcclusion()));
 
     // The Forest of Menos
-    public static final RegistryObject<Block> MENOS_WOOD = add("menos_wood", () -> new Block(Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.5f, 4).sound(SoundType.NETHER_WOOD)));
+    public static final RegistryObject<Block> MENOS_WOOD = add("menos_wood", () -> new com.ssbleach.forest.MenosTrunk.Heart(Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.5f, 4).sound(SoundType.NETHER_WOOD)));
     public static final RegistryObject<Block> MENOS_TRUNK = BLOCKS.register("menos_trunk", () -> new com.ssbleach.forest.MenosTrunk(Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.5f, 4).sound(SoundType.NETHER_WOOD).noOcclusion()));
     public static final RegistryObject<Block> ASHEN_SOIL = add("ashen_soil", () -> new Block(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6f).sound(SoundType.SOUL_SOIL)));
     public static final RegistryObject<Block> REISHI_CLUSTER = add("reishi_cluster", () -> new com.ssbleach.forest.ReishiCluster(Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.8f).sound(SoundType.AMETHYST_CLUSTER).noOcclusion().noCollission().lightLevel(s -> 12)));
@@ -141,6 +141,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> EMBER_LAMP = add("ember_lamp", () -> new Block(stone().mapColor(MapColor.METAL).sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> 15)));
     public static final RegistryObject<Block> HOT_CINDER = add("hot_cinder", () -> new com.ssbleach.plummet.HotCinder(stone().mapColor(MapColor.COLOR_ORANGE).lightLevel(s -> 13)));
     public static final RegistryObject<Block> FETTER_BARS = BLOCKS.register("fetter_bars", () -> new Block(Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.CHAIN).noOcclusion().lightLevel(s -> 5)));
+    public static final RegistryObject<Block> FETTER_RAIL = BLOCKS.register("fetter_rail", () -> new net.minecraft.world.level.block.IronBarsBlock(Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.CHAIN).noOcclusion()));
     public static final RegistryObject<Block> IRON_WEIGHT = BLOCKS.register("iron_weight", () -> new com.ssbleach.plummet.Laden(false, Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.ANVIL).noOcclusion().lightLevel(s -> 7)));
     public static final RegistryObject<Block> SCALES = BLOCKS.register("scales", () -> new com.ssbleach.plummet.Laden(true, Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).noLootTable().sound(SoundType.ANVIL).noOcclusion().lightLevel(s -> 7)));
 

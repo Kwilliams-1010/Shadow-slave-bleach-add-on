@@ -46,6 +46,11 @@ public final class Adjuchas extends Fighter {
     }
 
     @Override
+    public int wildness() {
+        return 3;
+    }
+
+    @Override
     protected void registerGoals() {
         goalSelector.addGoal(6, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.55) {
             @Override

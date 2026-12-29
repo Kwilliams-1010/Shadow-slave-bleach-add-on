@@ -32,7 +32,7 @@ import org.lwjgl.glfw.GLFW;
  */
 @Mod.EventBusSubscriber(modid = SsBleach.ID, value = Dist.CLIENT)
 public final class MoveHud {
-    static final KeyMapping SHIKAI = key("shikai", GLFW.GLFW_KEY_GRAVE_ACCENT), BANKAI = key("bankai", GLFW.GLFW_KEY_Y), SWITCH = key("switch", GLFW.GLFW_KEY_J);
+    static final KeyMapping SHIKAI = key("shikai", GLFW.GLFW_KEY_GRAVE_ACCENT), BANKAI = key("bankai", GLFW.GLFW_KEY_Y), SWITCH = key("switch", GLFW.GLFW_KEY_J), AWAY = key("away", GLFW.GLFW_KEY_APOSTROPHE);
     /** For anybody who'd rather have a key for each. Nothing until they choose. */
     static final KeyMapping[] OWN = {key("move_1", GLFW.GLFW_KEY_UNKNOWN), key("move_2", GLFW.GLFW_KEY_UNKNOWN), key("move_3", GLFW.GLFW_KEY_UNKNOWN), key("move_4", GLFW.GLFW_KEY_UNKNOWN), key("move_5", GLFW.GLFW_KEY_UNKNOWN)};
     private static final int WIDE = 136, ROW = 13;
@@ -53,6 +53,7 @@ public final class MoveHud {
         e.register(SHIKAI);
         e.register(BANKAI);
         e.register(SWITCH);
+        e.register(AWAY);
         for (KeyMapping k : OWN) {
             e.register(k);
         }
@@ -111,6 +112,9 @@ public final class MoveHud {
         }
         while (SHIKAI.consumeClick()) {
             Net.press(Moves.KEY_SHIKAI);
+        }
+        while (AWAY.consumeClick()) {
+            Net.press(Moves.KEY_AWAY);
         }
         while (BANKAI.consumeClick()) {
             Net.press(Moves.KEY_BANKAI);

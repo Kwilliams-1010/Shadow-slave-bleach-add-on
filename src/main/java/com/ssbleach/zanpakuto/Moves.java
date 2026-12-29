@@ -39,7 +39,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class Moves {
     public static final int ASLEEP = 0, SHIKAI = 1, BANKAI = 2;
     /** Not moves, but they come through the same door. */
-    public static final int KEY_SHIKAI = 8, KEY_BANKAI = 9;
+    public static final int KEY_SHIKAI = 8, KEY_BANKAI = 9, KEY_AWAY = 101;
 
     /** @param after chapters of the story it waits for; @param rest ticks until it can be done again */
     public record Move(String id, Rank rank, int after, int cost, int rest) {
@@ -104,6 +104,8 @@ public final class Moves {
         PRESSED.put(sp.getUUID(), sp.tickCount);
         if (what == KEY_SHIKAI) {
             Release.toggle(sp);
+        } else if (what == KEY_AWAY) {
+            ZanpakutoEvents.drawOrPutAway(sp);
         } else if (what == Forms.KEY) {
             Forms.press(sp);
         } else if (what == KEY_BANKAI) {

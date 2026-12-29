@@ -175,6 +175,34 @@ public final class ShaftShape {
         return false;
     }
 
+    /** The rail runs along the edge of the drop. It has no gaps at the corners, and it's higher than anyone can jump, even from the step above. */
+    static final int RAIL = 3;
+
+    private static boolean rail(int x, int z) {
+        double r = 26.2;
+        if (x * x + z * z >= r * r) {
+            return false;
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if ((x + dx) * (x + dx) + (z + dz) * (z + dz) >= r * r) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The very start has its back to a drop as well: past the first gate, straight down. */
+    private static boolean behind(int x, int z) {
+        return z == 0 && x >= 25 && x <= 42;
+    }
+
+    private static BlockState railing(int x, int z, boolean first) {
+        return of(ModBlocks.FETTER_RAIL).setValue(net.minecraft.world.level.block.IronBarsBlock.NORTH, rail(x, z - 1) || first && behind(x, z - 1)).setValue(net.minecraft.world.level.block.IronBarsBlock.SOUTH, rail(x, z + 1) || first && behind(x, z + 1))
+                .setValue(net.minecraft.world.level.block.IronBarsBlock.WEST, rail(x - 1, z) || first && behind(x - 1, z)).setValue(net.minecraft.world.level.block.IronBarsBlock.EAST, rail(x + 1, z) || first && behind(x + 1, z));
+    }
+
     /** What's in this column from LOW up to HIGH: air where nothing is. */
     public static BlockState[] column(int x, int z) {
         BlockState[] out = new BlockState[HIGH - LOW];
@@ -216,6 +244,9 @@ public final class ShaftShape {
                     if (at < 0.7 && r > 24.9 && r < 25.9 && y == f + 3) {
                         s = of(ModBlocks.EMBER_LAMP);
                     }
+                }
+                if (s.isAir() && y >= f && y < f + RAIL && f >= FLOOR + 3 && (rail(x, z) || n == 0 && behind(x, z))) {
+                    s = railing(x, z, n == 0);
                 }
                 s = gate(s, x, y, z, r, u, f, n);
                 // the chambers: one for the weight, and a smaller one

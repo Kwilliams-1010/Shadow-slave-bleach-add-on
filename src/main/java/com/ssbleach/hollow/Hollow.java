@@ -60,14 +60,72 @@ public class Hollow extends Monster {
 
     protected final void targets() {
         // Hollows don't turn on each other over a stray claw.
-        targetSelector.addGoal(1, new HurtByTargetGoal(this, Hollow.class).setAlertOthers());
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, Hollow.class) {
+            @Override
+            public boolean canUse() {
+                return getLastHurtByMob() instanceof Hollow h && preyOn(h) ? bite(h) : super.canUse();
+            }
+
+            private boolean bite(Hollow h) {
+                if (getTarget() != null || !h.isAlive()) {
+                    return false;
+                }
+                targetMob = h;
+                return true;
+            }
+
+            @Override
+            public void start() {
+                if (targetMob instanceof Hollow) {
+                    setTarget(targetMob);
+                }
+                super.start();
+            }
+        }.setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, com.ssbleach.squad.Comrade.class, true));
+        if (wildness() > 0) {
+            targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Hollow.class, 60, true, false, h -> preys((Hollow) h)) {
+                @Override
+                protected double getFollowDistance() {
+                    return 14;
+                }
+            });
+        }
+    }
+
+    /** How far up the ladder a wild Hollow is. 0 for everyone who isn't one: guards, giants, and things that only look like it. */
+    public int wildness() {
+        return getType() == ModEntities.LESSER_HOLLOW.get() ? 1 : 0;
+    }
+
+    private boolean echo() {
+        return getTags().contains("shadowslave.echo");
+    }
+
+    /** They eat each other, but only at home. Anywhere else they hunt together. */
+    private boolean preyOn(Hollow h) {
+        return h != this && level().dimension() == com.ssbleach.hueco.HuecoMundo.LEVEL && wildness() > 0 && h.wildness() > 0 && !echo() && !h.echo() && (wildness() != h.wildness() || lineage() != h.lineage());
+    }
+
+    /** Kinds of the same strength, told apart. */
+    protected int lineage() {
+        return 0;
+    }
+
+    /** What it goes after without being asked: anything weaker, and now and then its equal. */
+    private boolean preys(Hollow h) {
+        return preyOn(h) && h.wildness() <= wildness();
     }
 
     @Override
     public boolean isAlliedTo(Entity e) {
-        return e instanceof Hollow || super.isAlliedTo(e);
+        return e instanceof Hollow h && !preyOn(h) && echo() == h.echo() || super.isAlliedTo(e);
+    }
+
+    /** Killed by another of them, with no player having had a hand in it: there's nothing left to pick up. */
+    boolean eaten(DamageSource s) {
+        return s.getEntity() instanceof Hollow h && !h.echo() && lastHurtByPlayerTime <= 0;
     }
 
     @Override

@@ -23,7 +23,7 @@ def radii(size, form):
     return w(form - 1), w(form)
 def curve(path, name, size, form, cell, step):
     """Writes the piece of the trunk inside one block. step picks which quarter of the four-block bark picture it shows."""
-    a, b = radii(size, form); cx, cz = cell; r = SIZES[size][0]; n = 48 if size == 0 else 72; v, t, nn, f = [], [], [], []; rows = 1 if form == 0 else 3
+    a, b = radii(size, form); cx, cz = cell; r = SIZES[size][0]; n = 6 if size == 0 else 9; v, t, nn, f = [], [], [], []; rows = 1 if form == 0 else 3 # sides to a quarter: at this many the corners are under 1/40 of a block
     for row in range(rows):
         y0, y1 = row / rows, (row + 1) / rows; r0, r1 = a + (b - a) * y0, a + (b - a) * y1; mid = (r0 + r1) / 2
         edges = {i / n * math.pi / 2 for i in range(-3, n + 4)}

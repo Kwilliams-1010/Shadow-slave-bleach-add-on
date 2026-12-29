@@ -128,6 +128,11 @@ def textures(out):
     for cx in (0.125, 0.375, 0.625, 0.875): d = np.abs(x - cx); m = d < 0.062; col_[m] = (base * (0.45 + 0.85 * np.sqrt(np.clip(1 - (d / 0.062) ** 2, 0, 1)))[..., None])[m]; bars[m] = 1
     for cy in (0.20, 0.70): d = np.abs(y - cy); m = d < 0.055; col_[m] = (base * (1.15 - 6 * np.abs(y - cy + 0.012))[..., None])[m]; bars[m] = 1
     lk = (np.hypot(x - .5, y - .45) < 0.13); col_[lk] = (base * 1.1)[lk]; bars[lk] = 1; kh = (np.hypot(x - .5, y - .43) < 0.035) | ((np.abs(x - .5) < 0.016) & (y > .43) & (y < .52)); col_[kh] = (255, 190, 100); save(out + "fetter_bars.png", col_, bars)
+    rail = np.zeros((N, N)); rc = np.zeros((N, N, 3)); rb = rusty(H, 0.60 + 0.8 * n1, 693)                                  # two chains, and an upright where two panes meet
+    for cy in (0.27, 0.77):
+        for k in range(-1, 5):
+            c = (k + 0.5) / 4; flat = k % 2 == 0; d = np.abs(np.hypot((x - c) / (0.155 if flat else 0.15), (y - cy) / (0.085 if flat else 0.030)) - 0.80); m = d < (0.24 if flat else 0.9); rc[m] = (rb * (1.25 - 1.6 * d)[..., None])[m]; rail[m] = 1
+    d = np.abs(x - 0.5); m = d < 0.063; rc[m] = (rb * (0.55 + 0.75 * np.sqrt(np.clip(1 - (d / 0.063) ** 2, 0, 1)))[..., None])[m]; rail[m] = 1; save(out + "fetter_rail.png", rc, rail)
     tr = rusty(H, 0.56 + 0.7 * n1 + 0.18 * np.sin(t2 * 2 * x), 701)
     for v, w in ((0.30, 0.02), (0.36, 0.01), (0.80, 0.02), (0.88, 0.01)): tr *= (1 - 0.45 * line(y - v, w))[..., None]
     ey_ = np.exp(-((((x * 4) % 1 - 0.5) / 0.13) ** 2 + ((y - 0.58) / 0.05) ** 2)); tr = tr + (np.array((255, 184, 92)) - tr) * np.clip(ey_ * 1.3, 0, 1)[..., None]; save(out + "iron_weight.png", tr); save(out + "scales.png", rusty(H, 0.60 + 0.7 * n1 + 0.14 * np.sin(t2 * 2 * x), 711, 0.05) * (1 - 0.3 * line((y * 5) % 1 - 0.5, 0.05))[..., None])
@@ -143,6 +148,7 @@ def chain_tex(path):
     ring_(W / 4, 3 * H2, False); ring_(3 * W / 4, 3 * H2, False); ring_(0, 3 * H2, True, 100); ring_(W / 2, 3 * H2, True, 100); save(path, out, al)
 
 TEXT = {
+ "block.ssbleach.fetter_rail": "Fetter Rail", "dimension.ssbleach.the_plummet.caught": "The chains catch you. There are still gates to open.",
  "block.ssbleach.cinder_rock": "Cinder Rock", "block.ssbleach.bone_rock": "Bone Rock", "block.ssbleach.ember_vein": "Ember Vein", "block.ssbleach.packed_ash": "Packed Ash", "block.ssbleach.cinder_bricks": "Cinder Bricks", "block.ssbleach.old_bone": "Old Bone", "block.ssbleach.fetter_iron_block": "Block of Fetter Iron", "block.ssbleach.fetter_plate": "Fetter Plate", "block.ssbleach.ember_lamp": "Ember Lamp", "block.ssbleach.hot_cinder": "Hot Cinder", "block.ssbleach.fetter_bars": "Fetter Bars", "block.ssbleach.iron_weight": "Iron Weight", "block.ssbleach.scales": "Scales",
  "block.ssbleach.iron_weight.kept": "They won't let you take it while they're still up.", "block.ssbleach.iron_weight.taken": "It's as heavy as it looks. Drag it down to the scales.", "block.ssbleach.iron_weight.one": "You can't manage two.", "block.ssbleach.iron_weight.back": "The weight slides off its chain. It's gone back to where you found it.",
  "block.ssbleach.scales.empty": "The scales are up. They want something heavy.", "block.ssbleach.scales.open": "The scales go down, and the gate comes up. Gates left: %s", "block.ssbleach.scales.last": "The last gate opens. A long way down, something shifts its grip.",
@@ -193,6 +199,8 @@ def build(res):
     for n in ("cinder_bricks", "fetter_iron_block", "fetter_plate", "ember_lamp"): cube(n, every(n))
     face = lambda t: {f: {"texture": t, "cullface": f} for f in ("north", "south", "east", "west", "up", "down")}
     for n in ("ember_vein", "hot_cinder"): cube(n, {"parent": "minecraft:block/block", "render_type": "minecraft:cutout_mipped", "textures": {"all": B(n), "glow": B(n + "_glow"), "particle": B(n)}, "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": face("#all")}, {"from": [0, 0, 0], "to": [16, 16, 16], "shade": False, "faces": face("#glow"), "forge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}]}, turns(n))
+    for part in ("post", "post_ends", "cap", "cap_alt", "side", "side_alt"): put(A_, f"models/block/plummet/rail_{part}.json", {"parent": f"minecraft:block/iron_bars_{part}", "render_type": "minecraft:cutout_mipped", "textures": {"bars": B("fetter_rail"), "edge": B("fetter_rail"), "particle": B("fetter_rail")}})
+    W = lambda p, **k: {"model": "ssbleach:block/plummet/rail_" + p, **k}; no = dict(north="false", south="false", east="false", west="false"); put(A_, "blockstates/fetter_rail.json", {"multipart": [{"apply": W("post_ends")}, {"when": no, "apply": W("post")}] + [{"when": {**no, d: "true"}, "apply": W(p, **k)} for d, p, k in (("north", "cap", {}), ("east", "cap", {"y": 90}), ("south", "cap_alt", {}), ("west", "cap_alt", {"y": 90}))] + [{"when": {d: "true"}, "apply": W(p, **k)} for d, p, k in (("north", "side", {}), ("east", "side", {"y": 90}), ("south", "side_alt", {}), ("west", "side_alt", {"y": 90}))]})
     cube("fetter_bars", {**every("fetter_bars"), "render_type": "minecraft:cutout_mipped"})
     mesh = os.path.join(A_, "models/block/plummet"); os.makedirs(mesh, exist_ok=True); lathes(mesh)
     for n, skin in (("iron_weight", "iron_weight"), ("iron_weight_gone", "iron_weight"), ("scales", "scales"), ("scales_full", "iron_weight")): put(A_, f"models/block/plummet/{n}.json", {"parent": "minecraft:block/block", "loader": "forge:obj", "model": f"ssbleach:models/block/plummet/{n}.obj", "flip_v": False, "automatic_culling": False, "shade_quads": False, "ambientocclusion": False, "textures": {"skin": B(skin), "particle": B("fetter_plate")}})

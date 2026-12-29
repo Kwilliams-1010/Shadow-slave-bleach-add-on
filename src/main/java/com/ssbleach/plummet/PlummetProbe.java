@@ -26,6 +26,93 @@ public final class PlummetProbe {
         return -999;
     }
 
+    /** Everywhere somebody could get to from the way in, on foot, with every gate shut: a jump up is one block, and a drop is any height. */
+    public static int[] wander() {
+        java.util.ArrayDeque<BlockPos> go = new java.util.ArrayDeque<>();
+        java.util.Set<BlockPos> been = new java.util.HashSet<>();
+        java.util.Map<Long, BlockState[]> columns = new java.util.HashMap<>();
+        BlockPos from = BlockPos.containing(ShaftShape.arrival());
+        go.add(from);
+        been.add(from);
+        boolean[] told = new boolean[1];
+        java.util.Map<BlockPos, BlockPos> via = new java.util.HashMap<>();
+        int over = 0, past = 0, gate = ShaftShape.ledge(ShaftShape.GATE);
+        java.util.function.BiFunction<BlockPos, Integer, Boolean> full = (p, up) -> p.getY() + up < ShaftShape.LOW || p.getY() + up < ShaftShape.HIGH && !columns.computeIfAbsent(BlockPos.asLong(p.getX(), 0, p.getZ()), k -> ShaftShape.column(p.getX(), p.getZ()))[p.getY() + up - ShaftShape.LOW].isAir();
+        while (!go.isEmpty()) {
+            BlockPos p = go.poll();
+            over += Math.hypot(p.getX(), p.getZ()) < 24.5 ? 1 : 0;
+            past += p.getY() < gate - 3 ? 1 : 0;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos q = p.relative(d);
+                if (full.apply(q, 0)) {
+                    if (full.apply(p, 2)) {
+                        continue;
+                    }
+                    q = q.above();
+                }
+                if (full.apply(q, 0) || full.apply(q, 1)) {
+                    continue;
+                }
+                while (q.getY() > ShaftShape.LOW && !full.apply(q, -1)) {
+                    q = q.below();
+                }
+                if (been.add(q)) {
+                    via.put(q, p);
+                    if (q.getY() < gate - 3 && past == 0 && !told[0]) {
+                        told[0] = true;
+                        StringBuilder b = new StringBuilder();
+                        for (BlockPos k = q; k != null && b.length() < 900; k = via.get(k)) {
+                            b.append(k.toShortString()).append(" | ");
+                        }
+                        com.ssbleach.SsBleach.LOG.info("[dbg] round it by {}", b);
+                    }
+                    go.add(q);
+                }
+            }
+        }
+        return new int[] {been.size(), over, past};
+    }
+
+    /** One that was made before there were rails. */
+    public static int[] oldOne(ServerLevel w) {
+        int before = 0, after = 0;
+        java.util.List<BlockPos> all = new java.util.ArrayList<>();
+        for (int x = -27; x <= 42; x++) {
+            for (int z = -27; z <= 27; z++) {
+                BlockState[] c = ShaftShape.column(x, z);
+                for (int i = 0; i < c.length; i++) {
+                    if (c[i].is(ModBlocks.FETTER_RAIL.get())) {
+                        all.add(new BlockPos(x, ShaftShape.LOW + i, z));
+                    }
+                }
+            }
+        }
+        for (BlockPos p : all) {
+            w.getChunk(p);
+            before += w.getBlockState(p).is(ModBlocks.FETTER_RAIL.get()) ? 1 : 0;
+            w.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+        }
+        Plummet.rails(w);
+        for (BlockPos p : all) {
+            after += w.getBlockState(p).equals(ShaftShape.at(p.getX(), p.getY(), p.getZ())) ? 1 : 0;
+        }
+        return new int[] {all.size(), before, after};
+    }
+
+    /** @return where somebody ends up who goes over the edge */
+    public static Vec3 fall(net.minecraft.server.level.ServerPlayer sp, int open) {
+        ShaftState.of(sp.serverLevel()).out = open;
+        Vec3 at = ShaftShape.on(0.3, 30);
+        sp.setPos(at);
+        sp.setOnGround(true);
+        Plummet.mind(sp);
+        sp.setOnGround(false);
+        sp.setPos(20, at.y - 9, 0);
+        Plummet.mind(sp);
+        ShaftState.of(sp.serverLevel()).out = 0;
+        return sp.position().subtract(at);
+    }
+
     public static void run(BiConsumer<String, Boolean> check, ServerLevel w) {
         // the whole ledge, a step at a time
         int blocked = 0, steep = 0, was = ShaftShape.START;

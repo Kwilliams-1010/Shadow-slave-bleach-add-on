@@ -91,4 +91,16 @@ public class MenosTrunk extends Block {
     public boolean isPathfindable(BlockState s, BlockGetter level, BlockPos pos, PathComputationType type) {
         return false;
     }
+
+    /** What's inside a trunk. Nobody can see where it touches the bark, so that isn't drawn. */
+    public static final class Heart extends Block {
+        public Heart(Properties p) {
+            super(p);
+        }
+
+        @Override
+        public boolean skipRendering(BlockState s, BlockState other, net.minecraft.core.Direction d) {
+            return d.getAxis().isHorizontal() && other.getBlock() instanceof MenosTrunk || super.skipRendering(s, other, d);
+        }
+    }
 }

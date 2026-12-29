@@ -10,6 +10,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 final class ShaftState extends SavedData {
     int out;
     boolean beaten;
+    /** Whether the rails are up. They weren't, once. */
+    boolean railed;
     int quiet;
     long seen;
     final Map<String, Long> since = new HashMap<>();
@@ -22,6 +24,7 @@ final class ShaftState extends SavedData {
         ShaftState s = new ShaftState();
         s.out = t.getInt("out");
         s.beaten = t.getBoolean("beaten");
+        s.railed = t.getBoolean("railed");
         s.quiet = t.getInt("quiet");
         s.seen = t.getLong("seen");
         CompoundTag k = t.getCompound("since");
@@ -33,6 +36,7 @@ final class ShaftState extends SavedData {
     public CompoundTag save(CompoundTag t) {
         t.putInt("out", out);
         t.putBoolean("beaten", beaten);
+        t.putBoolean("railed", railed);
         t.putInt("quiet", quiet);
         t.putLong("seen", seen);
         CompoundTag k = new CompoundTag();

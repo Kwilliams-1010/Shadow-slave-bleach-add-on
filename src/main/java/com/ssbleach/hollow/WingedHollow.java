@@ -36,6 +36,16 @@ public final class WingedHollow extends Hollow {
     }
 
     @Override
+    public int wildness() {
+        return 1;
+    }
+
+    @Override
+    protected int lineage() {
+        return 1;
+    }
+
+    @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new Hunt());
         targets();

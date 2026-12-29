@@ -112,6 +112,11 @@ public final class ZanpakutoEvents {
         }
     }
 
+    /** They have a blade, and it isn't on them. */
+    public static boolean missing(ServerPlayer sp) {
+        return !carries(sp) && ZanpakutoStore.get(sp.server).of(sp.getUUID()).isPresent();
+    }
+
     public static boolean carries(ServerPlayer sp) {
         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
             ItemStack s = sp.getInventory().getItem(i);
@@ -120,6 +125,47 @@ public final class ZanpakutoEvents {
             }
         }
         return false;
+    }
+
+    /** Set when somebody dies without their blade on them: it was put away, or it's in a chest, and that's where it stays. */
+    private static final String LEFT = "ssbleach_blade_left";
+
+    /** Sends the blade away until its owner calls it. Nothing else brings it back. @return false if they haven't got it with them */
+    public static boolean putAway(ServerPlayer sp) {
+        if (!carries(sp)) {
+            return false;
+        }
+        Release.sleep(sp);
+        if (!Bond.dismiss(sp)) {
+            for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+                if (ZanpakutoItem.ownedBy(sp.getInventory().getItem(i), sp)) {
+                    sp.getInventory().setItem(i, ItemStack.EMPTY);
+                }
+            }
+            ZanpakutoStore.get(sp.server).nextSerial(sp.getUUID());
+        }
+        sp.serverLevel().playSound(null, sp.getX(), sp.getY(), sp.getZ(), Sounds.DRAW_STEEL.get(), SoundSource.PLAYERS, 0.6f, 0.7f);
+        return true;
+    }
+
+    /** The key for it: away if it's here, here if it's away. */
+    static void drawOrPutAway(ServerPlayer sp) {
+        if (Forms.on(sp) != null) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.not_now"), true);
+        } else if (putAway(sp)) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.away"), true);
+        } else if (recall(sp)) {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.drawn"), true);
+        } else {
+            sp.displayClientMessage(Component.translatable("zanpakuto.ssbleach.none"), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDeath(net.minecraftforge.event.entity.living.LivingDeathEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            com.ssbleach.realm.Realms.kept(sp).putBoolean(LEFT, !carries(sp));
+        }
     }
 
     /** Brings the blade back to its owner's hands. Any copy left elsewhere fades. */
@@ -191,7 +237,9 @@ public final class ZanpakutoEvents {
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp && !e.isEndConquered()) {
             Release.sleep(sp);
-            recall(sp);
+            if (!com.ssbleach.realm.Realms.kept(sp).getBoolean(LEFT)) {
+                recall(sp);
+            }
         }
     }
 
@@ -220,7 +268,14 @@ public final class ZanpakutoEvents {
                     c.getSource().sendSuccess(() -> Component.translatable(had ? "quiz.ssbleach.reset" : "quiz.ssbleach.reset.none", who.getDisplayName()), true);
                     return had ? 1 : 0;
                 }))))
-                .then(Commands.literal("zanpakuto").executes(c -> {
+                .then(Commands.literal("zanpakuto").then(Commands.literal("away").executes(c -> {
+                    if (putAway(c.getSource().getPlayerOrException())) {
+                        c.getSource().sendSuccess(() -> Component.translatable("zanpakuto.ssbleach.away"), false);
+                        return 1;
+                    }
+                    c.getSource().sendFailure(Component.translatable("zanpakuto.ssbleach.not_here"));
+                    return 0;
+                })).executes(c -> {
                     ServerPlayer sp = c.getSource().getPlayerOrException();
                     if (recall(sp)) {
                         return 1;

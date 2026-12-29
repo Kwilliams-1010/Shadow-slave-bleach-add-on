@@ -54,6 +54,15 @@ final class Smith {
         return Component.translatable(K + "temper.done", z.name(), z.temper() + 1, Zanpakuto.SMITH_LIMIT);
     }
 
+    /** Wherever the last one is, he makes it again, and the last one fades. He doesn't ask for anything. */
+    static Component lost(ServerPlayer sp, Townsfolk smith) {
+        if (!ZanpakutoEvents.recall(sp)) {
+            return Component.translatable(K + "lost.no");
+        }
+        work(smith);
+        return Component.translatable(K + "lost.done");
+    }
+
     static Component lookLabel(ServerPlayer sp) {
         return Component.translatable(K + "ask.look", LOOK);
     }

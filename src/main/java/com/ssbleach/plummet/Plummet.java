@@ -296,6 +296,11 @@ public final class Plummet {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && sp.level().dimension() == LEVEL) {
+            mind(sp);
+        } else if (e.phase == TickEvent.Phase.END && !STOOD.isEmpty()) {
+            STOOD.remove(e.player.getUUID());
+        }
         if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer sp && burden(sp) >= 0) {
             if (sp.level().dimension() != LEVEL) {
                 drop(sp, true);
@@ -316,6 +321,7 @@ public final class Plummet {
     public static void onStopped(ServerStoppedEvent e) {
         DRAGGED.clear();
         CHAINS.clear();
+        STOOD.clear();
     }
 
     static void shut(ServerLevel w) {
@@ -342,8 +348,59 @@ public final class Plummet {
         s.setDirty();
     }
 
+    /** Where each of them last stood on the way down. */
+    private static final Map<UUID, Vec3> STOOD = new HashMap<>();
+    private static final double FALL = 6;
+
+    /** Puts the rails up in a Plummet that was made before there were any. */
+    static void rails(ServerLevel w) {
+        for (int x = -27; x <= 42; x++) {
+            for (int z = -27; z <= 27; z++) {
+                double r = Math.hypot(x, z);
+                if (r < 24 || r > 27 && z != 0) {
+                    continue;
+                }
+                BlockState[] all = ShaftShape.column(x, z);
+                for (int i = 0; i < all.length; i++) {
+                    BlockPos p = new BlockPos(x, ShaftShape.LOW + i, z);
+                    if (all[i].is(ModBlocks.FETTER_RAIL.get()) && w.getBlockState(p).isAir()) {
+                        w.setBlock(p, all[i], Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                }
+            }
+        }
+    }
+
+    /** While there's still a gate to open, the chains catch anybody who goes over the edge. After that it's their own business. */
+    static void mind(ServerPlayer sp) {
+        if (sp.isCreative() || sp.isSpectator() || !sp.isAlive()) {
+            STOOD.remove(sp.getUUID());
+            return;
+        }
+        double r = Math.hypot(sp.getX() - 0.5, sp.getZ() - 0.5);
+        if (sp.onGround() && r > 27 && sp.getY() > ShaftShape.FLOOR + 3) {
+            STOOD.put(sp.getUUID(), sp.position());
+            return;
+        }
+        Vec3 at = STOOD.get(sp.getUUID());
+        if (at == null || sp.getY() > at.y - FALL || r > 27 || Integer.bitCount(ShaftState.of(sp.serverLevel()).out) == ShaftShape.TURNS) {
+            return;
+        }
+        sp.setDeltaMovement(Vec3.ZERO);
+        sp.hurtMarked = true;
+        sp.fallDistance = 0;
+        sp.teleportTo(at.x, at.y + 0.05, at.z);
+        sp.serverLevel().playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 2, 0.6f);
+        sp.serverLevel().sendParticles(Spark.glow(EMBER, 1.2f), at.x, at.y + 1, at.z, 24, 0.4, 0.8, 0.4, 0.05);
+        tell(sp, "dimension.ssbleach.the_plummet.caught");
+    }
+
     static void look(ServerLevel w) {
         ShaftState s = ShaftState.of(w);
+        if (!s.railed) {
+            s.railed = true;
+            rails(w);
+        }
         long now = w.getGameTime();
         if (s.out != 0 && s.seen > 0 && now - s.seen > RESET) {
             shut(w);

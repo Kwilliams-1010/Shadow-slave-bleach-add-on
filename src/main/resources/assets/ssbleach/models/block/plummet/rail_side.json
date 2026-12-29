@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/iron_bars_side",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "bars": "ssbleach:block/fetter_rail",
+    "edge": "ssbleach:block/fetter_rail",
+    "particle": "ssbleach:block/fetter_rail"
+  }
+}

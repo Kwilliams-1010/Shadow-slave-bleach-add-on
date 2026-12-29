@@ -272,4 +272,12 @@ public final class DevAccess {
     public static void endForm(ServerPlayer sp) {
         Forms.shatter(sp);
     }
+
+    /** A blade of their own, wherever they'd got to with the last one. */
+    public static void own(ServerPlayer sp) {
+        ZanpakutoStore store = ZanpakutoStore.get(sp.server);
+        if (store.of(sp.getUUID()).isEmpty()) {
+            store.put(sp.getUUID(), oneOfEach().get(1));
+        }
+    }
 }

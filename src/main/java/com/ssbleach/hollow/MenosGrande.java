@@ -43,6 +43,11 @@ public final class MenosGrande extends Fighter {
     }
 
     @Override
+    public int wildness() {
+        return 2;
+    }
+
+    @Override
     protected void registerGoals() {
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8) {
             @Override

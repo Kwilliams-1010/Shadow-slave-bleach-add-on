@@ -204,6 +204,17 @@ public final class Bond {
         return e == null ? 0 : e.tier * 10 + e.level;
     }
 
+    /** Back into the soul. @return false if that isn't where it's kept */
+    static boolean dismiss(ServerPlayer sp) {
+        SoulData d = soul(sp);
+        int i = d == null ? -1 : index(d);
+        if (i < 0 || !Memories.isPresent(sp, d.getMemories().get(i))) {
+            return false;
+        }
+        Memories.dismiss(sp, i);
+        return true;
+    }
+
     /** @return true if it came */
     static boolean call(ServerPlayer sp) {
         SoulData d = soul(sp);

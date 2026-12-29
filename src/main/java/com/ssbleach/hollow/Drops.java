@@ -31,6 +31,10 @@ public final class Drops {
         if (e.getEntity() instanceof Player || !id.getNamespace().equals(SsBleach.ID) || Scenes.bosses().contains(id.getPath())) {
             return;
         }
+        if (e.getEntity() instanceof Hollow h && h.eaten(e.getSource())) {
+            e.getDrops().clear();
+            return;
+        }
         // Shadow Slave adds its shards, bones and parts to everything it counts as a creature, each in a pile of its own
         List<ItemEntity> plain = new ArrayList<>(e.getDrops().stream().filter(Drops::plain).toList());
         if (plain.isEmpty()) {

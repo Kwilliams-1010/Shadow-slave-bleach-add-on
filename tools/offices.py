@@ -129,6 +129,7 @@ ASPECTS = {
 OLD = {"Byakuya": "Transcendent", "Hitsugaya": "Transcendent", "Ichigo": "Supreme", "Yamamoto": "Sacred", "Aizen": "Divine"}
 TEXT = {"ability.ssbleach.follow_the_light.none": "None of your stars have fallen nearby.",
  "memory.ssbleach.relic_zanpakuto": "Your Zanpakutō", "memory.ssbleach.relic_zanpakuto.desc": "Your own blade, kept in your soul. Summon it when you need it. It grows as you use it, like any other Memory, and it can't be traded or broken up.",
+ "zanpakuto.ssbleach.away": "You put your zanpakutō away. It stays away until you call it.", "zanpakuto.ssbleach.drawn": "Your zanpakutō answers.", "zanpakuto.ssbleach.not_here": "You don't have it with you.", "zanpakuto.ssbleach.not_now": "Not in this form.",
  "zanpakuto.ssbleach.memory": "Your zanpakutō is a Memory now. Open your Soul Sea to summon it or put it away.",
  "zanpakuto.ssbleach.memory.full": "Your zanpakutō is a Memory now, but your soul has no room, so it's waiting in your vault. Until you make room and take it out, the sword stays a sword you carry.",
  "zanpakuto.ssbleach.grown": "Grown: %1$s more damage, and its Shikai, Bankai and arts hit %2$s%% harder",
