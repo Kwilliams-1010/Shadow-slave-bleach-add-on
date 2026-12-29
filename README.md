@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.15.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.16.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -111,6 +111,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `gradle test`: checks the quiz and the blade maker.
 - `gradle runServer -Pselftest`: plays through the add-on on a real server, then stops. Create `run-selftest/eula.txt` with `eula=true` first.
 - `gradle runServer -Pselftest -Pbalance`: measures how much damage each Aspect does in a minute, next to some of Shadow Slave's own.
+- `gradle runServer -Pselftest -Pfixes`: putting the sword away, the Plummet's rails, and Hollows hunting each other.
 - `gradle runClient -Pscreens -Pspawns`: counts how many monsters turn up around a player in Hueco Mundo and the Forest of Menos.
 - `gradle runClient -Pscreens`: takes pictures of the add-on's screens.
 - `python3 tools/gen_assets.py src/main/resources`: rewrites the text, guide pages, recipes and textures (needs numpy, opencv-python and cairocffi). The words are in `gen_assets.py`, Yamamoto's and Aizen's words, fire and glass in `elders.py` (run it the same way for the pictures), the inventory drawings in `art.py`, and the 3D models and worn cloth in `mesh.py`.
@@ -128,6 +129,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `court/`: the Court of Zero. `Court.java` is its drawing, and `CourtOfZero.java` has the way in, the lamps, the door, the guards' posts and how long everything takes to come back. Its pictures, bodies, land, text and quests are written by `tools/court.py`.
 - `seam/`: the timed run. `SeamShape.java` is the tunnel, and `Seam.java` has the rules, the Mender's pace and the rewards.
 - `watch/`: the Long Watch. `Watch.java` is its drawing, and `LongWatch.java` has the way in, the searchlight, the bell, the door and the archers' posts. Its pictures, bodies, text and quests, and the Seam's, are written by `tools/watch.py`.
+- `tools/held.py`: what people and creatures carry, sculpted apart from them.
 - `plummet/`: the Plummet. `ShaftShape.java` is its drawing, worked out a column at a time, and `Plummet.java` has the way in, the weights, the scales, the gates and the posts. Its pictures, bodies, text and quests are written by `tools/plummet.py`.
 - `zanpakuto/Arts.java`: what a blade can do besides Shikai: element arts, weapon arts, every fourth cut and the last act of a Bankai. Their shapes (`art_*`) are sculpted by `tools/shapes.py`.
 - `zanpakuto/Bond.java`: the zanpakutō as a Memory: how it gets into the Soul Sea, and what its levels are worth.

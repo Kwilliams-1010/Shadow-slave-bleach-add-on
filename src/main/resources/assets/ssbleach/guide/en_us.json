@@ -32,6 +32,7 @@
      "lines": [
       "Everything your zanpakutō does has a key. You can change them all in Controls, under Shadow Slave: Bleach.",
       "",
+      "- **'**: puts your sword away, or draws it. It stays away until you want it. Or leave it in a chest or a backpack.",
       "- **`** (left of 1): **Shikai**, on or off. 10 essence. You need to be Dormant or higher. It stays released until you press it again.",
       "- **Y:** **Bankai**, 60 essence, for 30 seconds. You need to be Transcendent and to have beaten Kazoe.",
       "- **Hold Left Alt and press 1 to 5:** its moves. The list on the left of your screen shows them, and when each is ready again.",
@@ -1238,6 +1239,7 @@
       "",
       "- **Reishi Clusters** glow blue. Break one for Reishi Dust.",
       "- **Lost camps** belonged to people who came down before you. Each has a chest.",
+      "- Hollows down here hunt together. Up in the desert they hunt each other, and the strong eat the weak. One that's eaten leaves you nothing.",
       "- The trunks go all the way up to the roof. Keep one between you and anything that's charging up."
      ]
     },
@@ -1463,7 +1465,7 @@
     {
      "title": "The Way Down",
      "lines": [
-      "One ledge winds down the wall **three times**. There's no rail, and it's a long drop. Each turn ends in a gate.",
+      "One ledge winds down the wall **three times**. A rail of chains runs along the edge, and if you go over it while a gate is still shut, the chains catch you. Each turn ends in a gate.",
       "",
       "**Two chambers** open off each turn. The big one has an **iron weight** and a chest, and the small one has a chest. An emptied chest fills again after about two and a half days. Nobody can build or break anything here."
      ]

@@ -2,6 +2,16 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.16.0 (2026-12-29): Put right
+
+A list of fixes from somebody who has played it on the server.
+
+- **You can put your zanpakutō away.** Press **'** (apostrophe) to send it away, and again to call it. It fits in chests and backpacks, and nothing puts it back in your hands: before, every death did. Lost it? Tetsu makes it again for nothing, or use `/ssbleach zanpakuto`. `/ssbleach zanpakuto away` works too.
+- **Rails in the Plummet.** Chains run along the whole edge, and they go up in Plummets that already exist. If you still go over while a gate is shut, the chains catch you and put you back. Stepping off the back of the entrance doesn't skip the first gate any more.
+- **The Forest of Menos runs better.** Its trunks take about a quarter of the drawing they did, and look the same. So do the columns in the Court, the Watch and the Palace.
+- **Hollows hunt each other in Hueco Mundo:** the strong go after the weak. Anywhere else they stay together. A Hollow that's killed by another one drops nothing. You, or an Echo of yours, still get the drops.
+- **Weapons aren't part of the arm any more.** What the Countsworn, the Wakeful, the Tethered, Kazoe, Meridian and the townsfolk hold is now a thing of its own, with sharper edges and a cleaner picture.
+
 ## 2.15.0 (2026-12-29): New weapons
 
 **Every zanpakutō weapon has been made again from nothing.** They're sculpted in 3D now, with ground edges, dark forged steel, wrapped grips and iron fittings, instead of raised drawings.
