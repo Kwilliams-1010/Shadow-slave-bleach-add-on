@@ -73,6 +73,18 @@ final class EvolveTest {
     }
 
     static void plan() {
+        step(1, () -> { // opening the creative inventory
+            String what = "";
+            int n = 0;
+            try {
+                var tab = ModItems.TAB.get();
+                tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), true, level.registryAccess()));
+                n = tab.getDisplayItems().size();
+            } catch (RuntimeException x) {
+                what = x.toString();
+            }
+            check("our creative tab opens", what.isEmpty() && n > 60, n + " " + what);
+        });
         step(3, () -> {
             boolean was = sp.getAbilities().instabuild;
             as(Kin.REAPER, Rank.SLEEPER, 0);

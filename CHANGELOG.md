@@ -2,6 +2,10 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.19.1 (2026-12-30): Creative inventory crash
+
+- **Fixed:** the game crashed when you opened the creative inventory. The add-on's tab tried to list three blocks that nobody can hold: the Plummet's rail, the crystal core and the hole down to the forest. This was in every version from 2.16.0 to 2.19.0.
+
 ## 2.19.0 (2026-12-30): The Hōgyoku
 
 **You can evolve your race now, three times over.** Collect **Hōgyoku Fragments**, put nine together on a crafting table for a **Hōgyoku**, and right-click with it. It shows you what you'd get, and asks if you're sure.

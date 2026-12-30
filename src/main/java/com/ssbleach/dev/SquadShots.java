@@ -878,6 +878,25 @@ final class SquadShots {
             server(40, sp -> say(n + " is over", com.ssbleach.zanpakuto.Scenes.worn(sp) == 0, ""));
             client(10, mc -> say(n + ": and the sky's as it was", com.ssbleach.client.GlassProbe.sky() < 0.01f, com.ssbleach.client.GlassProbe.sky()));
         }
+        if (only.contains("creative")) { // the way somebody would open it: with E
+            server(10, sp -> sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+            client(10, mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+            client(10, mc -> {
+                say("it opens", mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen, mc.screen);
+                for (var m : net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredMethods()) {
+                    if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == net.minecraft.world.item.CreativeModeTab.class && m.getReturnType() == void.class) {
+                        try {
+                            m.setAccessible(true);
+                            m.invoke(mc.screen, com.ssbleach.item.ModItems.TAB.get());
+                        } catch (ReflectiveOperationException x) {
+                            say("our tab", false, x);
+                        }
+                    }
+                }
+            });
+            shot(20, "creative");
+            client(5, mc -> mc.setScreen(null));
+        }
         if (only.contains("evolve")) {
             Object[][] who = {{Kin.REAPER, 0}, {Kin.REAPER, 1}, {Kin.REAPER, 2}, {Kin.REAPER, 3}, {Kin.HOLLOW, 3}, {Kin.UNMASKED, 3}, {Kin.WAKEFUL, 3}, {Kin.KEEPSAKER, 3}, {Kin.BEARER, 3}};
             for (int i = 0; i < who.length; i++) {
