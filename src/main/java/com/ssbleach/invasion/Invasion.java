@@ -348,6 +348,7 @@ final class Invasion {
         Squads.give(p, com.ssbleach.item.ModItems.MASK_SHARD.get(), shards);
         Squads.give(p, com.ssbleach.item.ModItems.REISHI_DUST.get(), dust);
         Squads.give(p, com.ssbleach.item.ModItems.RIFT_SPLINTER.get(), splinters);
+        com.ssbleach.kin.Evolution.found(p, 1 + tier / 3);
         p.giveExperiencePoints(60 + 60 * tier);
         p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(K + "shut.sub").withStyle(ChatFormatting.GRAY)));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(K + "shut").withStyle(s -> s.withColor(0xFFE2A8))));

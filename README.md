@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.18.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.19.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -10,6 +10,7 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 - **Sixteen weapons a blade can turn into, each with a second shape in Bankai**, and its own damage, speed, reach, stance, swing and special hit.
 - **Bankai that changes the world**: each of the eight elements and each of the 20 Aspects has its own outfit, sky, ground and cutscene.
 - **Three forms past Bankai**: Vasto Lorde, which gets up when you ought to have died; the Shape of Hell, from the bottom of the Plummet; and Segunda Etapa, the second mask under the first. Each is a whole new body that grows over you in under a second.
+- **The Hōgyoku**: collect fragments from bosses and strong Hollows, make one, and evolve your race three times. Each race gets something different, and it shows.
 - **Four forms that come once**, one for each kind of player, after the last question at the top of the palace: the Last Shape, White Wings, the Two as One and the Butterfly of the Dream. One minute, and then not again for three hours.
 - **20 Aspects**: five captains and fighters you'll recognise, and fifteen of our own, with falling stars, plague, guillotines, a banshee, a blood spider, lightning, the tide, black holes, something that eats the sky, iron spikes, a storm of swords, a hydra, a puppeteer, a giant made of bones and a nightmare.
 - **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
@@ -139,6 +140,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `office/`: the add-on's own Aspects. `Calling.java` is what they share, `Offices.java` lists them, and each has its own file with its damage, costs and cooldowns. Their words are in `tools/offices.py`.
 - `zanpakuto/Ace.java`: everybody's ultimate, true Bankai included; its words are in `tools/ace.py`.
 - `kin/`: the five races. `Kin.java` lists them and their deeds, `Kindred.java` has what each is worth, the powers and the choosing, and `Keepsake.java` has the Keepsaker's item. What they wear is drawn by `client/KinLayer.java`. `Inside.java` is the Still Water, where a Hollow breaks its mask and a Reaper becomes a Maskbearer, and `Within.java` is who they meet there. Their art, text, quests and books are written by `tools/kin.py`. What makes each player's form their own (four masks, eight crests, eight pairs of wings) is sculpted by `tools/shapes.py`, and the weapons a blade turns into are drawn by `tools/arms.py`; `client/KinLayer.java` and `client/BladeModels.java` put them together from the blade's element, style and colours.
+- `kin/Evolution.java`: the Hōgyoku, its fragments, and what each race gets from it. Its words, pages, item art and the crystals on people come from `tools/hogyoku.py` (the crystals are run by hand).
 - `palace/`: the Falling Palace. `Skyhold.java` is its drawing, `Palace.java` has the way up, the door, the posts and the keepers, `Trials.java` runs the five trials, and `Voice.java` has what Toi takes and what the keepers give. Its pictures, bodies, text and quests are written by `tools/palace.py`.
 - `hollow/Might.java`: how tough each boss is, and how much each extra player adds.
 - `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py`, `tools/plummet.py` and `tools/palace.py`. Health, damage and timing are at the top of each one.

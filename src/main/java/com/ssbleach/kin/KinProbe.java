@@ -17,6 +17,10 @@ public final class KinProbe {
         Kindred.forget(sp);
     }
 
+    public static int look(ServerPlayer sp) {
+        return Kindred.look(sp);
+    }
+
     public static void rested(ServerPlayer sp) {
         Realms.kept(sp).getCompound("ssbleach_kin").remove("rest");
     }

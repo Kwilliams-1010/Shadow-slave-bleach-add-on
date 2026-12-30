@@ -257,6 +257,7 @@
       "- **/bleach spell learn|master <players> <spell|all>**",
       "- **/bleach rematch <players> <0-5>** (every boss beaten at that level)",
       "- **/bleach form give|take <players> vasto_lorde|hell|segunda|saigo|hakuyoku|gattai|cho**",
+      "- **/bleach evolve <players> <0-3>** (how far their race has evolved)",
       "- **/bleach rest <players>** (no cooldowns, full essence)",
       "- **/bleach max <players>** (all of the above)",
       "- **/bleach info <player>** (where they stand)",
@@ -644,6 +645,103 @@
       "An **Unwritten Name** lets you choose again. It's only used up if you go through with it. Make one on the Soul Forge from a Grain of Zero, 2 Intact Masks, 4 paper and 2 Reishi Dust, or finish all three deeds for a free one.",
       "",
       "Your deeds for each race are remembered if you come back to it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ssbleach_hogyoku",
+   "title": "The Hōgyoku",
+   "icon": "ssbleach:hogyoku",
+   "entries": [
+    {
+     "title": "The Hōgyoku",
+     "lines": [
+      "Somebody made one of these once, broke it, and was sorry about both. The pieces are in anything that ever ate well.",
+      "",
+      "A **Hōgyoku** makes more of whatever you already are. It **evolves your race**, three times over.",
+      "",
+      "**Fragments**",
+      "",
+      "- **Every boss:** 3 the first time you beat it, and 1 every time after that. Rematches at level 2 and up give more.",
+      "- **A wild Vasto Lorde:** 2, for everybody near",
+      "- **An invasion you drive back:** 1, or 2 from the big ones",
+      "- **Any other Hollow**, now and then. The bigger it is, the likelier.",
+      "",
+      "They go straight into your bag. Put **nine** together on a crafting table for one Hōgyoku."
+     ]
+    },
+    {
+     "title": "Evolving",
+     "lines": [
+      "Hold it and **right-click**. It tells you what you'd get, and asks if you're sure.",
+      "",
+      "1. **Mezame (Waking Up):** 1 Hōgyoku, from **Awakened** on",
+      "2. **Shinka (Growing Past It):** 1 Hōgyoku, from **Ascended** on",
+      "3. **Kyokuchi (The Far End):** 2 Hōgyoku, from **Transcendent** on",
+      "",
+      "**Everybody gets, by the last step:** 7 more hearts, 7 more attack damage, 6 armor, and a race power that's ready a third sooner. The rest depends on your race.",
+      "",
+      "Crystal grows on you with each step, in your race's color. You keep it if you ever change race, and get the new race's gains instead."
+     ]
+    },
+    {
+     "title": "Evolving: Soul Reaper",
+     "lines": [
+      "1. **Mezame:** the blow after Stillness hits 90% harder instead of 50%.",
+      "2. **Shinka:** you do 20% more damage with your own zanpakutō instead of 10%.",
+      "3. **Kyokuchi:** the blow after Stillness also hits everybody standing near."
+     ]
+    },
+    {
+     "title": "Evolving: Hollow",
+     "lines": [
+      "1. **Mezame:** defeating enemies heals you 75% more.",
+      "2. **Shinka:** Howl reaches 3 blocks further and hits 60% harder.",
+      "3. **Kyokuchi:** your wounds close by themselves: 1% of your health every second."
+     ]
+    },
+    {
+     "title": "Evolving: Unmasked",
+     "lines": [
+      "1. **Mezame:** Unfold lasts 10 seconds longer.",
+      "2. **Shinka:** you take 12% less damage, always.",
+      "3. **Kyokuchi:** while unfolded you do 45% more damage instead of 25%."
+     ]
+    },
+    {
+     "title": "Evolving: Wakeful",
+     "lines": [
+      "1. **Mezame:** your essence comes back two and a half times as fast.",
+      "2. **Shinka:** Hollows don't hurt you more than anybody else any longer.",
+      "3. **Kyokuchi:** you do 30% more damage to anyone 12 blocks away or further."
+     ]
+    },
+    {
+     "title": "Evolving: Keepsaker",
+     "lines": [
+      "1. **Mezame:** Bright Step is ready 40% sooner.",
+      "2. **Shinka:** Whole Heart makes you hit 45% harder instead of 25%.",
+      "3. **Kyokuchi:** once every 10 minutes, a blow that would kill you doesn't, and you're back at 40% health."
+     ]
+    },
+    {
+     "title": "Evolving: Maskbearer",
+     "lines": [
+      "1. **Mezame:** your mask stays on half again as long.",
+      "2. **Shinka:** with your mask on you do 45% more damage instead of 30%.",
+      "3. **Kyokuchi:** with your mask on you take 30% less damage instead of 15%, and heal twice as much from your hits."
+     ]
+    },
+    {
+     "title": "Crossing Over",
+     "lines": [
+      "There's another thing it can do. It takes down walls.",
+      "",
+      "- A **Soul Reaper** who sneaks and right-clicks becomes a **Maskbearer**",
+      "- A **Hollow** who sneaks and right-clicks becomes an **Unmasked**",
+      "",
+      "It takes one Hōgyoku, and you have to be **Ascended**. It's the short way: you can still go inside your own sword and do it by hand."
      ]
     }
    ]

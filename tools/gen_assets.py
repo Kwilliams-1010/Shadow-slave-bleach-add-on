@@ -118,10 +118,10 @@ L["item.ssbleach.captains_haori.of"] = "Captain's Haori: %s"; L["item.ssbleach.c
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, admin, heft, drops, wide
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, admin, heft, drops, wide, hogyoku
 L.update(clash.TEXT)
 L.update(wide.TEXT); world.CHAPTER["entries"][3:3] = wide.PAGES
-L.update(forms.TEXT)
+L.update(forms.TEXT); L.update(hogyoku.TEXT)
 L.update(admin.TEXT)
 L.update(heft.TEXT)
 L.update(squads.TEXT); L.update(spells.TEXT); L.update(invasion.TEXT); L.update(study.TEXT); L.update(rematch.TEXT); L.update({"domain.ssbleach.on": "The sky and the ground change around people in Bankai again.", "domain.ssbleach.off": "The sky and the ground stay as they are, whoever is in Bankai. (/bankaiworld on)"})
@@ -153,6 +153,7 @@ dump("guide/en_us.json", {"chapters": [
  ]},
  story.CHAPTER,
  kin.CHAPTER,
+ hogyoku.CHAPTER,
  ace.CHAPTER,
  forms.CHAPTER,
  town.CHAPTER,
@@ -260,7 +261,7 @@ MAUL={"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,5.5,1.2],"
 METALS={"hourglass_steel","watch_silver","fetter_iron","deadweight","sleepless","sleepless_drawn_0","sleepless_drawn_1","plumb_line"}
 for n in mesh.ITEMS:
     more={"overrides":[{"predicate":{"ssbleach:pull":0.01},"model":"ssbleach:item/sleepless_drawn_0"},{"predicate":{"ssbleach:pull":0.95},"model":"ssbleach:item/sleepless_drawn_1"}]} if n=="sleepless" else {}
-    model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("garganta_key", "hell_butterfly", "soul_phone", "squad_badge", "sky_pin", "rift_splinter", "hollow_bait", "plumb_line", "remembering_glass") else PLAIN, {"skin"} if n in METALS else (), skin="mesh/"+n), n, **more)
+    model(n, obj(n, BOW if n.startswith("sleepless") else MAUL if n=="deadweight" else KEY if n in ("hogyoku", "hogyoku_fragment", "garganta_key", "hell_butterfly", "soul_phone", "squad_badge", "sky_pin", "rift_splinter", "hollow_bait", "plumb_line", "remembering_glass") else PLAIN, {"skin"} if n in METALS else (), skin="mesh/"+n), n, **more)
 
 # Every picture the items use, moved out of the shared sheet. Colour runs on under the see-through parts, so smoothing never pulls a dark line in.
 def settle(a, b):
@@ -300,7 +301,7 @@ captains.build(sys.argv[1])
 elders.build(sys.argv[1])
 forest.build(sys.argv[1])
 wide.build(sys.argv[1])
-court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1]); squads.build(sys.argv[1]); spells.build(sys.argv[1]); invasion.build(sys.argv[1]); forms.build(sys.argv[1]); rematch.build(sys.argv[1]); drops.build(sys.argv[1])
+court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1]); squads.build(sys.argv[1]); spells.build(sys.argv[1]); invasion.build(sys.argv[1]); forms.build(sys.argv[1]); hogyoku.build(sys.argv[1]); rematch.build(sys.argv[1]); drops.build(sys.argv[1])
 for b, m in (("seireitei", "seireitei"), ("white_desert", "white_desert")):                       # what's heard there when nothing is happening
     p = os.path.join(sys.argv[1], f"data/ssbleach/worldgen/biome/{b}.json"); j = json.load(open(p)); j["effects"]["music"] = {"sound": "ssbleach:music." + m, "min_delay": 300 if b == "seireitei" else 600, "max_delay": 1200 if b == "seireitei" else 2400, "replace_current_music": True}; json.dump(j, open(p, "w"), indent=2)
 

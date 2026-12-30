@@ -327,7 +327,7 @@ public final class SceneView {
     /** Is this their own sword's doing, rather than an Aspect's? Then it has a sky. */
     private static boolean ours(Minecraft mc) {
         int k = ClientKin.of(mc.player.getUUID())[1];
-        return (k & com.ssbleach.kin.Kindred.BANKAI) != 0 || k >= com.ssbleach.kin.Kindred.WORLD;
+        return (k & com.ssbleach.kin.Kindred.BANKAI) != 0 || com.ssbleach.kin.Kindred.world(k) > 0;
     }
 
     private static double room(Minecraft mc, Scene s, Vec3 way) {

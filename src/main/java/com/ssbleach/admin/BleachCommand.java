@@ -143,6 +143,7 @@ public final class BleachCommand {
         if (Kindred.of(sp) == Kin.BEARER) {
             Mastery.set(sp, Mastery.LAST);
         }
+        com.ssbleach.kin.Evolution.set(sp, com.ssbleach.kin.Evolution.LAST);
         Forms.give(sp, Forms.Form.HELL, true);
         if (Forms.once(Kindred.of(sp)) != null) {
             Forms.give(sp, Forms.once(Kindred.of(sp)), true);
@@ -165,7 +166,7 @@ public final class BleachCommand {
         }
         List<Component> lines = List.of(name(sp).withStyle(ChatFormatting.GOLD), say("info.race", k == Kin.NONE ? say("info.nothing") : k.title(), Kindred.deed(sp, 0), k.needs(0), Kindred.deed(sp, 1), k.needs(1), Kindred.deed(sp, 2), k.needs(2)),
                 q == null ? say("info.squad.none", Squads.honour(sp)) : say("info.squad", q.title(), Squads.seatName(Squads.seat(sp)), Squads.honour(sp)), say("info.story", Ladder.chapter(sp), Ladder.CHAPTERS.size()),
-                b == 0 ? say("info.blade.none") : say("info.blade", b / 10, b % 10), say("info.mask", Mastery.level(sp), Mastery.LAST), say("info.spells", spells, Spell.values().length),
+                b == 0 ? say("info.blade.none") : say("info.blade", b / 10, b % 10), say("info.mask", Mastery.level(sp), Mastery.LAST), say("info.evolve", com.ssbleach.kin.Evolution.of(sp), com.ssbleach.kin.Evolution.LAST), say("info.spells", spells, Spell.values().length),
                 say("info.rematch", java.util.Arrays.stream(best).mapToObj(Integer::toString).collect(java.util.stream.Collectors.joining(" "))), forms.getSiblings().isEmpty() ? say("info.forms.none") : say("info.forms", forms));
         lines.forEach(l -> to.sendSuccess(() -> l, false));
         return 1;
@@ -188,7 +189,7 @@ public final class BleachCommand {
 
     private static Component help() {
         MutableComponent out = say("help.head").withStyle(ChatFormatting.GOLD);
-        for (String s : new String[] {"honor", "seat", "squad", "race", "deeds", "story", "blade", "mask", "spell", "rematch", "form", "rest", "max", "info"}) {
+        for (String s : new String[] {"honor", "seat", "squad", "race", "deeds", "story", "blade", "mask", "spell", "rematch", "form", "evolve", "rest", "max", "info"}) {
             out.append(Component.literal("\n").append(say("help." + s).withStyle(ChatFormatting.WHITE)));
         }
         return out;
@@ -241,6 +242,13 @@ public final class BleachCommand {
                     Rematches.grant(sp, num(c, "level"));
                     return say("rematch", num(c, "level"));
                 })))))
+                .then(pick("evolve", List.of(0, 1, 2, 3), i -> Integer.toString(i), (sp, i) -> {
+                    if (Kindred.of(sp) == Kin.NONE) {
+                        throw new Cannot("race.none");
+                    }
+                    com.ssbleach.kin.Evolution.set(sp, i);
+                    return i == 0 ? say("evolve.none") : say("evolve", com.ssbleach.kin.Evolution.name(i));
+                }))
                 .then(literal("form").then(pick("give", forms, Forms.Form::id, (sp, f) -> form(sp, f, true))).then(pick("take", forms, Forms.Form::id, (sp, f) -> form(sp, f, false))))
                 .then(literal("rest").then(who().executes(c -> each(c, BleachCommand::rest))))
                 .then(literal("max").then(who().executes(c -> each(c, BleachCommand::max))))

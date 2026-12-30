@@ -241,6 +241,7 @@ public final class Rematches {
         int k = which(m), level = level(m);
         for (ServerPlayer p : near(m)) {
             if (com.ssbleach.hollow.Study.fought(m, p)) {
+                com.ssbleach.kin.Evolution.beaten(p, k, level);
                 if (level > 0) {
                     won(p, k, level, (int) (m.level().getGameTime() - on(m).getLong("began")));
                 } else {

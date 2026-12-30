@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9067,
+ "requires": [
+  "ssbleach:more_of_you"
+ ],
+ "min_rank": "transcendent",
+ "icon": "ssbleach:hogyoku",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "evolved_3",
+   "text": "Evolve your race three times"
+  }
+ ],
+ "rewards": {
+  "coins": 1500,
+  "items": [
+   {
+    "item": "ssbleach:soul_candy",
+    "count": 32
+   }
+  ]
+ }
+}

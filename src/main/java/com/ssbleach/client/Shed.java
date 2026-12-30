@@ -30,7 +30,7 @@ final class Shed {
 
     /** Which form somebody who looks like this is in, or null. */
     static String form(int[] k) {
-        int world = k[1] / Kindred.WORLD;
+        int world = Kindred.world(k[1]);
         return world > Scenes.CALLINGS.length && world <= Scenes.WORLDS.length ? Scenes.WORLDS[world - 1] : null;
     }
 
@@ -62,7 +62,7 @@ final class Shed {
     /** Whether they have a coat of their own Bankai's on, and their robes ought to lie flat. */
     static boolean coat(UUID who) {
         int look = ClientKin.of(who)[1];
-        return (look & Kindred.BANKAI) != 0 || look >= Kindred.WORLD;
+        return (look & Kindred.BANKAI) != 0 || Kindred.world(look) > 0;
     }
 
     /** What was taken off for one player, until they've been drawn. */

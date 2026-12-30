@@ -181,7 +181,7 @@ def puffed(folder, name, icon, half=1.5, reach=3.2, N=88, over=(), lens=False, r
     N3 /= np.linalg.norm(N3, axis=-1, keepdims=True); uv = np.stack([X / 32, Y / 32], -1); m = Mesh()
     m.grid("skin", np.stack([X, Y, Z], -1), uv, flip=False, keep=keep, normals=N3); m.grid("skin", np.stack([X, Y, -Z], -1), uv, flip=True, keep=keep, normals=N3 * (1, 1, -1)); m.trim().save(folder, name, {"skin": None})
 
-MATERIAL = {"intact_mask": "bone", "mask_shard": "bone", "garganta_key": "bone", "menos_cloth": "cloth", "cloak_of_threads": "cloth", "hell_butterfly": "wing", "soul_candy": "glass", "grain_of_zero": "glass", "reishi_dust": "glass", "remembering_glass": "glass", "dawn_thread": "thread"}
+MATERIAL = {"intact_mask": "bone", "mask_shard": "bone", "garganta_key": "bone", "menos_cloth": "cloth", "cloak_of_threads": "cloth", "hell_butterfly": "wing", "soul_candy": "glass", "grain_of_zero": "glass", "reishi_dust": "glass", "remembering_glass": "glass", "hogyoku": "glass", "hogyoku_fragment": "glass", "dawn_thread": "thread"}
 def fine(kind, S=512, seed=3):
     """The surface of a thing seen close: about -1 to 1."""
     r = np.random.default_rng(seed); n = lambda sx, sy, k=1.0: (lambda g: g / max(1e-6, np.abs(g).max()) * k)(cv2.GaussianBlur(r.standard_normal((S, S)).astype(np.float32), (0, 0), sigmaX=sx, sigmaY=sy)); y, x = np.mgrid[0:S, 0:S].astype(np.float32)
@@ -336,7 +336,7 @@ def icons(out):
     turn = np.arcsin(np.clip(s / GRIP, -1, 1)) / (2 * math.pi) * 3.2
     for k in range(WEAVES): m, v = weave(k, (u - 0.9) * 0.62, turn + 1.6); keep(f"wrap_{k}", art.down(np.repeat(np.clip(v * cyl, 0, 1)[..., None], 3, 2), m * grip))
     for g in art.STYLES: keep("metal_" + g, art.rim(art.hilt(g, metal=((250,250,250),(130,130,134)), collar=((240,240,240),(120,120,124)), bare=True)))
-ITEMS = {"unwritten_name": 1.2, "dawn_thread": 2.2, "remembering_glass": 1.3, "cloak_of_threads": 1.4, "garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "squad_badge": 1.5, "rift_splinter": 1.8, "hollow_bait": 2.6, "sky_pin": 1.4, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "watch_silver": 2.2, "fetter_iron": 1.7, "plumb_line": 1.3, "deadweight": 1.7, "sleepless": 0.9, "sleepless_drawn_0": 0.9, "sleepless_drawn_1": 0.9, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
+ITEMS = {"hogyoku": 13.0, "hogyoku_fragment": 2.6, "unwritten_name": 1.2, "dawn_thread": 2.2, "remembering_glass": 1.3, "cloak_of_threads": 1.4, "garganta_key": 1.3, "hell_butterfly": 0.7, "soul_phone": 1.5, "squad_badge": 1.5, "rift_splinter": 1.8, "hollow_bait": 2.6, "sky_pin": 1.4, "mask_shard": 1.1, "reishi_dust": 1.6, "menos_cloth": 1.9, "intact_mask": 1.8, "hourglass_steel": 2.0, "grain_of_zero": 2.4, "watch_silver": 2.2, "fetter_iron": 1.7, "plumb_line": 1.3, "deadweight": 1.7, "sleepless": 0.9, "sleepless_drawn_0": 0.9, "sleepless_drawn_1": 0.9, "soul_candy": 2.6, "shihakusho_robe": 1.4, "shihakusho_hakama": 1.2, "shihakusho_sandals": 1.0, "captains_haori": 1.4}
 def build(root):
     t = os.path.join(root, "textures/item/mesh/"); f = os.path.join(root, "models/item/mesh/"); os.makedirs(t, exist_ok=True); os.makedirs(f, exist_ok=True)
     for i, g in enumerate(art.STYLES):
@@ -375,7 +375,7 @@ def build(root):
     for n, h in ITEMS.items():
         flat = t + "flat_" + n + ".png"; thin = os.path.exists(flat); src = flat if thin else os.path.join(root, f"textures/item/{n}.png")      # a drawing without its ink, for things too thin to lose their edges
         big = t + "big_" + n + ".png"; src = big if os.path.exists(big) else src
-        solid_tex(src, t + n + ".png", MATERIAL.get(n, "metal")); puffed(f, n, src, h, **(dict(reach=1.6, N=120) if thin else {}))
+        solid_tex(src, t + n + ".png", MATERIAL.get(n, "metal")); puffed(f, n, src, h, **(dict(reach=1.6, N=120) if thin else dict(reach=13.2, N=120) if n == "hogyoku" else {}))
         for q in (flat, big):
             if os.path.exists(q): os.remove(q)
 

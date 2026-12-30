@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9065,
+ "requires": [
+  "ssbleach:thin_them_out"
+ ],
+ "min_rank": "awakened",
+ "icon": "ssbleach:hogyoku_fragment",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "fragment",
+   "text": "Find a Hōgyoku Fragment"
+  }
+ ],
+ "rewards": {
+  "coins": 150,
+  "items": [
+   {
+    "item": "ssbleach:hogyoku_fragment",
+    "count": 2
+   }
+  ]
+ }
+}

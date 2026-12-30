@@ -343,7 +343,7 @@ public final class Kindred {
         if (!sp.isCreative()) {
             PlayerSoulApi.setEssence(sp, PlayerSoulApi.essence(sp) - cost);
         }
-        tag(sp).putLong("rest", now(sp) + Math.round(REST[k.ordinal()] * (master(sp) ? MASTERY : 1) * (k == Kin.KEEPSAKER && formed(sp) ? 0.5f : 1)));
+        tag(sp).putLong("rest", now(sp) + Math.round(REST[k.ordinal()] * (master(sp) ? MASTERY : 1) * Evolution.RESTS[Evolution.of(sp)] * (Evolution.is(sp, Kin.KEEPSAKER, 1) ? 0.6f : 1) * (k == Kin.KEEPSAKER && formed(sp) ? 0.5f : 1)));
         if (sp.level().dimension() == com.ssbleach.palace.Palace.LEVEL) {
             Voice.used(sp, POWER);
         }
@@ -460,11 +460,12 @@ public final class Kindred {
 
     private static boolean howl(ServerPlayer sp) {
         int st = stage(sp);
-        double r = 4 + st;
+        boolean far = Evolution.is(sp, Kin.HOLLOW, 2);
+        double r = 4 + st + (far ? 3 : 0);
         ServerLevel w = sp.serverLevel();
         List<LivingEntity> near = Foes.around(sp, sp.position(), r);
         for (LivingEntity e : near) {
-            e.hurt(sp.damageSources().playerAttack(sp), (3 + 2 * st) * Power.scale(sp));
+            e.hurt(sp.damageSources().playerAttack(sp), (3 + 2 * st) * (far ? 1.6f : 1) * Power.scale(sp));
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, st - 1), sp);
             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0), sp);
             e.knockback(0.6 + 0.2 * st, sp.getX() - e.getX(), sp.getZ() - e.getZ());
@@ -476,7 +477,7 @@ public final class Kindred {
     }
 
     private static boolean release(ServerPlayer sp) {
-        tag(sp).putLong("released", now(sp) + RELEASE + (own(sp) ? RELEASE / 2 : 0));
+        tag(sp).putLong("released", now(sp) + RELEASE + (own(sp) ? RELEASE / 2 : 0) + (Evolution.is(sp, Kin.UNMASKED, 1) ? RELEASE / 2 : 0));
         did(sp, Kin.UNMASKED, 0, 1);
         ServerLevel w = sp.serverLevel();
         w.sendParticles(Spark.glow(Kin.UNMASKED.color, 3), sp.getX(), sp.getY() + 1, sp.getZ(), 70, 0.7, 1, 0.7, 0.14);
@@ -523,6 +524,7 @@ public final class Kindred {
         set(sp, Attributes.ARMOR, (hard ? loose ? 9 : 4 : whole ? 5 : coat ? 4 : 0) + (ace ? hard ? 12 : 6 : 0), Operation.ADDITION);
         set(sp, Attributes.ARMOR_TOUGHNESS, (hard ? loose ? 5 : 2 : whole || coat ? 2 : 0) + (ace ? 4 : 0), Operation.ADDITION);
         set(sp, Attributes.KNOCKBACK_RESISTANCE, ace ? hard ? 1 : 0.6 : loose ? 0.4 : 0, Operation.ADDITION);
+        Evolution.refresh(sp);
         if (sp.getHealth() > sp.getMaxHealth()) {
             sp.setHealth(sp.getMaxHealth());
         }
@@ -535,7 +537,7 @@ public final class Kindred {
 
     /** What to draw: a Hollow's stage, or 1 for an open mask or a keepsake that's awake. */
     static int look(ServerPlayer sp) {
-        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0) + (com.ssbleach.zanpakuto.Ace.on(sp) ? ACE : 0) + (com.ssbleach.ichigo.HollowState.masked(sp) ? FACE : 0) + PART * Mastery.part(sp) + WORLD * tag(sp).getInt("world");
+        return shape(sp) + (com.ssbleach.zanpakuto.Release.inBankai(sp) ? BANKAI : 0) + (com.ssbleach.zanpakuto.Ace.on(sp) ? ACE : 0) + (com.ssbleach.ichigo.HollowState.masked(sp) ? FACE : 0) + PART * Mastery.part(sp) + WORLD * tag(sp).getInt("world") + EVOLVED * (of(sp) == Kin.NONE ? 0 : Evolution.of(sp));
     }
 
     /** Added to a look while their own Bankai lasts. */
@@ -548,6 +550,13 @@ public final class Kindred {
     public static final int PART = 128;
     /** While an Aspect's Bankai lasts: this many times {@link com.ssbleach.zanpakuto.Scenes#worn}. */
     public static final int WORLD = 1024;
+    /** How far they've evolved: this many times {@link Evolution#of}. */
+    public static final int EVOLVED = WORLD * 64;
+
+    /** Whose world somebody who looks like this has round them, from 1, or 0. */
+    public static int world(int look) {
+        return look / WORLD % 64;
+    }
 
     private static int shape(ServerPlayer sp) {
         return switch (of(sp)) {
@@ -576,7 +585,7 @@ public final class Kindred {
             }
         }
         if (sp.tickCount % 5 == 0) {
-            int seen = of(sp).ordinal() * 1000 + look(sp);
+            int seen = of(sp).ordinal() * EVOLVED * 8 + look(sp);
             if (seen != tag(sp).getInt("seen")) { // grew up, sealed itself again, or put the keepsake away
                 tag(sp).putInt("seen", seen);
                 refresh(sp);
@@ -598,6 +607,7 @@ public final class Kindred {
             return;
         }
         refresh(sp);
+        Evolution.each(sp);
         Kin k = of(sp);
         if (k == Kin.HOLLOW) {
             grew(sp);
@@ -628,7 +638,7 @@ public final class Kindred {
             }
         }
         if (k == Kin.WAKEFUL) {
-            float most = PlayerSoulApi.maxEssence(sp), more = most * 0.004f;
+            float most = PlayerSoulApi.maxEssence(sp), more = most * (Evolution.is(sp, Kin.WAKEFUL, 1) ? 0.01f : 0.004f);
             int g = t.getInt("gather");
             if (g > 0) {
                 t.putInt("gather", g - 1);
@@ -652,30 +662,36 @@ public final class Kindred {
         if (e.getSource().getEntity() instanceof ServerPlayer sp && e.getEntity() != sp) {
             Kin k = of(sp);
             if (reaper(k) && ZanpakutoItem.ownedBy(sp.getMainHandItem(), sp)) {
-                float by = OWN;
+                float by = Evolution.is(sp, Kin.REAPER, 2) ? 1.2f : OWN;
+                boolean felt = false;
                 if (tag(sp).getLong("still") > now(sp)) {
                     tag(sp).remove("still");
-                    by *= STILL;
+                    by *= Evolution.is(sp, Kin.REAPER, 1) ? 1.9f : STILL;
+                    felt = true;
                     did(sp, Kin.REAPER, 1, 1);
                     Vec3 at = e.getEntity().getBoundingBox().getCenter();
                     sp.serverLevel().sendParticles(Spark.glow(k.color, 2.2f), at.x, at.y, at.z, 24, 0.3, 0.4, 0.3, 0.12);
                     sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1, 0.7f);
                 }
                 e.setAmount(e.getAmount() * by);
+                if (felt) {
+                    Evolution.around(sp, e.getEntity(), e.getAmount());
+                }
             } else if (released(sp)) {
-                e.setAmount(e.getAmount() * LOOSED);
+                e.setAmount(e.getAmount() * (Evolution.is(sp, Kin.UNMASKED, 3) ? 1.45f : LOOSED));
             } else if (k == Kin.KEEPSAKER && formed(sp)) {
-                e.setAmount(e.getAmount() * WHOLE);
+                e.setAmount(e.getAmount() * (Evolution.is(sp, Kin.KEEPSAKER, 2) ? 1.45f : WHOLE));
             }
             if (masked(sp)) {
-                e.setAmount(e.getAmount() * MASK_HITS);
-                sp.heal(Math.min(3, e.getAmount() * MASK_HEALS));
+                boolean deep = Evolution.is(sp, Kin.BEARER, 3);
+                e.setAmount(e.getAmount() * (Evolution.is(sp, Kin.BEARER, 2) ? 1.45f : MASK_HITS));
+                sp.heal(Math.min(deep ? 6 : 3, e.getAmount() * MASK_HEALS * (deep ? 2 : 1)));
             }
         }
         if (e.getEntity() instanceof ServerPlayer sp && masked(sp)) {
-            e.setAmount(e.getAmount() * MASK_TAKES);
+            e.setAmount(e.getAmount() * (Evolution.is(sp, Kin.BEARER, 3) ? 0.7f : MASK_TAKES));
         }
-        if (e.getEntity() instanceof ServerPlayer sp && of(sp) == Kin.WAKEFUL && e.getSource().getEntity() instanceof Hollow) {
+        if (e.getEntity() instanceof ServerPlayer sp && of(sp) == Kin.WAKEFUL && Evolution.of(sp) < 2 && e.getSource().getEntity() instanceof Hollow) {
             e.setAmount(e.getAmount() * FRAIL);
         }
     }
@@ -697,7 +713,7 @@ public final class Kindred {
                 did(sp, Kin.REAPER, 2, own && boss(dead) ? 1 : 0);
             }
             case HOLLOW -> {
-                sp.heal(Math.min(2 + 2 * stage(sp), dead.getMaxHealth() * 0.1f));
+                sp.heal(Math.min(2 + 2 * stage(sp), dead.getMaxHealth() * 0.1f) * (Evolution.is(sp, Kin.HOLLOW, 1) ? 1.75f : 1));
                 Vec3 at = dead.getBoundingBox().getCenter(), way = sp.getBoundingBox().getCenter().subtract(at);
                 for (int i = 1; i <= 8; i++) {
                     Vec3 p = at.add(way.scale(i / 8.0));

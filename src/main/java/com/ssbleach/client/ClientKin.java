@@ -78,6 +78,9 @@ public final class ClientKin {
             if (was != null && mc.level != null && (masked(was) != masked(is) || masked(is) && (was[1] / com.ssbleach.kin.Kindred.PART & 7) != (look / com.ssbleach.kin.Kindred.PART & 7))) {
                 CHANGING.put(who, new Change(was, mc.level.getGameTime(), masked(is) ? FORMS : ROTS));
             }
+            if (was != null && mc.level != null && look / com.ssbleach.kin.Kindred.EVOLVED > was[1] / com.ssbleach.kin.Kindred.EVOLVED) {
+                CHANGING.put(who, new Change(was, mc.level.getGameTime() + 20, FORMS)); // once the light has gone in
+            }
             String form = Shed.form(is);
             if (was != null && mc.level != null && !java.util.Objects.equals(Shed.form(was), form)) { // over them, or off them again
                 CHANGING.put(who, new Change(was, mc.level.getGameTime(), form != null ? java.util.Objects.requireNonNull(com.ssbleach.zanpakuto.Forms.named(form)).gathers() : ROTS));

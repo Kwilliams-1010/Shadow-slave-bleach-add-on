@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9066,
+ "requires": [
+  "ssbleach:warm_to_the_touch"
+ ],
+ "min_rank": "awakened",
+ "icon": "ssbleach:hogyoku",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "evolved_1",
+   "text": "Evolve your race"
+  }
+ ],
+ "rewards": {
+  "coins": 400,
+  "items": [
+   {
+    "item": "ssbleach:hogyoku_fragment",
+    "count": 3
+   }
+  ]
+ }
+}

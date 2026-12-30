@@ -131,6 +131,11 @@ public final class KinScreen extends Screen {
         y = text(g, Component.translatable(k.key() + ".always"), y, 0x9FD8A8) + 2;
         y = text(g, Component.translatable(k.key() + ".power", ClientKin.KEY.getTranslatedKeyMessage()), y, 0xFFD890) + 3;
         y = text(g, Component.translatable("ace.ssbleach.sheet", ClientKin.ACE.getTranslatedKeyMessage(), Component.translatable("ace.ssbleach." + k.id())), y, 0xE0B8FF) + 3;
+        int evolved = minecraft.player == null ? 0 : ClientKin.of(minecraft.player.getUUID())[1] / com.ssbleach.kin.Kindred.EVOLVED;
+        if (at == place(is) && evolved > 0) {
+            Component line = Component.translatable("evolve.ssbleach.sheet", com.ssbleach.kin.Evolution.name(evolved), evolved, com.ssbleach.kin.Evolution.LAST);
+            g.drawString(font, line, left + wide - 12 - font.width(line), top + 24 + CARD, 0xB79CFF);
+        }
         if (at == place(is)) {
             for (int n = 0; n < 3; n++) {
                 boolean done = deeds[n] >= k.needs(n);

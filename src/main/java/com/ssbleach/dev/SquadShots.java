@@ -10,6 +10,7 @@ import com.ssbleach.realm.Realms;
 import com.ssbleach.seireitei.Role;
 import com.ssbleach.seireitei.Seireitei;
 import com.ssbleach.seireitei.Townsfolk;
+import com.ssbleach.kin.Kin;
 import com.ssbleach.squad.Squad;
 import com.ssbleach.squad.SquadProbe;
 import com.ssbleach.squad.Squads;
@@ -876,6 +877,52 @@ final class SquadShots {
             server(60, sp -> com.shadowslavemod.api.transform.TransformationApi.end(sp, "test"));
             server(40, sp -> say(n + " is over", com.ssbleach.zanpakuto.Scenes.worn(sp) == 0, ""));
             client(10, mc -> say(n + ": and the sky's as it was", com.ssbleach.client.GlassProbe.sky() < 0.01f, com.ssbleach.client.GlassProbe.sky()));
+        }
+        if (only.contains("evolve")) {
+            Object[][] who = {{Kin.REAPER, 0}, {Kin.REAPER, 1}, {Kin.REAPER, 2}, {Kin.REAPER, 3}, {Kin.HOLLOW, 3}, {Kin.UNMASKED, 3}, {Kin.WAKEFUL, 3}, {Kin.KEEPSAKER, 3}, {Kin.BEARER, 3}};
+            for (int i = 0; i < who.length; i++) {
+                Object[] v = who[i];
+                String n = "evo_" + i;
+                server(20, sp -> {
+                    husks(sp);
+                    sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(90)).forEach(net.minecraft.world.entity.Entity::discard);
+                    PlayerSoulApi.setAspect(sp, null);
+                    PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+                    com.ssbleach.kin.KinProbe.become(sp, (Kin) v[0]);
+                    com.ssbleach.kin.Evolution.set(sp, (int) v[1]);
+                    sp.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(v[1].equals(0) ? com.ssbleach.item.ModItems.HOGYOKU.get() : com.ssbleach.item.ModItems.HOGYOKU_FRAGMENT.get()));
+                });
+                client(1, mc -> {
+                    mc.setScreen(null);
+                    mc.options.fov().set(34);
+                    mc.options.hideGui = true;
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                });
+                shot(40, n + "_front");
+                client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                shot(6, n + "_back");
+                if (i == 0) {
+                    server(1, sp -> {
+                        com.ssbleach.kin.Evolution.use(sp, sp.getMainHandItem());
+                        com.ssbleach.kin.Evolution.use(sp, sp.getMainHandItem());
+                    });
+                    client(1, mc -> {
+                        mc.options.fov().set(60);
+                        mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                    });
+                    shot(16, n + "_go1");
+                    shot(18, n + "_go2");
+                    shot(8, n + "_go3");
+                }
+            }
+            client(1, mc -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.fov().set(70);
+                mc.options.hideGui = false;
+            });
+            shot(10, "evo_hand");
+            server(5, com.ssbleach.kin.Kindred::open);
+            shot(10, "evo_sheet");
         }
         for (Form f : Form.values()) {
             String n = f.id();

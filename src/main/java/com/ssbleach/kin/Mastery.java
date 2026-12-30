@@ -65,6 +65,10 @@ public final class Mastery {
 
     /** Ticks it stays on, if it's put on now. */
     public static int lasts(Player p) {
+        return Evolution.is(p, Kin.BEARER, 1) ? plain(p) * 3 / 2 : plain(p);
+    }
+
+    private static int plain(Player p) {
         int l = level(p);
         if (l == LAST) {
             return LASTS[LAST - 1] * 20;

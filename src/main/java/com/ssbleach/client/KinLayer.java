@@ -134,7 +134,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             crest = crest == 0 ? 1 : 1.3f;
             back = true;
         }
-        int world = k[1] / Kindred.WORLD;
+        int world = Kindred.world(k[1]);
         String form = Shed.form(k);
         if (form != null) { // nothing over them: this is them
             out.removeIf(p -> !Shed.OPEN.contains(form) || com.ssbleach.zanpakuto.Forms.named(form).once() || p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
@@ -152,6 +152,10 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             out.removeIf(p -> p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
             out.add(new Piece("garb_" + element, WHITE, eyes, 1));
             crest = Math.max(crest, 0.9f);
+        }
+        int evolved = k[1] / Kindred.EVOLVED;
+        if (evolved > 0 && form == null && world == 0 && !bankai) { // what the stone left
+            out.add(new Piece("evolved_" + Math.min(3, evolved), soft(Kin.at(k[0]).color, 0.9f), bright(Kin.at(k[0]).color), 1));
         }
         if (crest > 0) {
             out.add(new Piece("crest_" + element, own, eyes, crest));
@@ -231,7 +235,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         List<Piece> was = pieces(c.was()), is = pieces(kin);
         float far = c.far(partial);
         if ("cho".equals(Shed.form(kin))) { // it spins something round itself first, and comes out of that
-            Piece shell = new Piece("garb_cho_cocoon", WHITE, bright(com.ssbleach.zanpakuto.Scenes.color(kin[1] / Kindred.WORLD)), 1);
+            Piece shell = new Piece("garb_cho_cocoon", WHITE, bright(com.ssbleach.zanpakuto.Scenes.color(Kindred.world(kin[1]))), 1);
             float beat = far < OUT ? 1 : 0;
             pose.pushPose();
             if (beat > 0 && far > SPUN) {

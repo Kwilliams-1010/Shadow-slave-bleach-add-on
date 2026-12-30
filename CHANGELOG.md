@@ -2,6 +2,36 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.19.0 (2026-12-30): The Hōgyoku
+
+**You can evolve your race now, three times over.** Collect **Hōgyoku Fragments**, put nine together on a crafting table for a **Hōgyoku**, and right-click with it. It shows you what you'd get, and asks if you're sure.
+
+**Where fragments come from**
+
+- Every boss: 3 the first time you beat it, 1 every time after, and more from hard rematches
+- A wild Vasto Lorde: 2 for everybody near
+- An invasion you drive back: 1, or 2 from the big ones
+- Any other Hollow, now and then. The bigger it is, the likelier
+
+They go straight into your bag, so there's nothing extra lying about on the ground.
+
+**The three steps:** Mezame (Awakened, 1 Hōgyoku), Shinka (Ascended, 1) and Kyokuchi (Transcendent, 2). By the last one everybody has 7 more hearts, 7 more attack damage, 6 armor and a race power that's ready a third sooner. On top of that:
+
+- **Soul Reaper:** a much harder blow after Stillness that also hits everybody near, and 20% more damage with your own zanpakutō
+- **Hollow:** more healing from defeated enemies, a bigger Howl, and wounds that close by themselves
+- **Unmasked:** Unfold lasts longer and hits harder, and you always take 12% less damage
+- **Wakeful:** essence comes back much faster, Hollows lose their extra damage against you, and you hit 30% harder from far away
+- **Keepsaker:** Bright Step is ready sooner, Whole Heart hits harder, and once every 10 minutes a blow that would kill you doesn't
+- **Maskbearer:** your mask stays on longer, hits harder, protects you more and heals you more
+
+**Crossing over:** a Soul Reaper or a Hollow can sneak and right-click with a Hōgyoku to become a Maskbearer or an Unmasked straight away.
+
+- Crystal grows on you with each step, in your race's color. You keep how far you've evolved if you change race.
+- Three new quests, a new handbook chapter and a lore book. Your race sheet shows how far you've evolved.
+- For server owners: `/bleach evolve <players> <0-3>`
+
+Everybody on a server needs the same version as the server.
+
 ## 2.18.0 (2026-12-30): Only once
 
 **Four new forms, one for each kind of player.** You get yours for hearing the last question at the top of the Soul King's Palace. They're the strongest thing in the add-on, so each lasts one minute and then won't come back for **three hours**. It asks if you're sure first, and everybody on the server hears about it.

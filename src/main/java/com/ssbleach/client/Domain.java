@@ -109,7 +109,7 @@ final class Domain {
 
     /** Which of {@link #ELEMENTS} somebody who looks like this has round them, or -1. An Aspect's comes before a sword's. */
     static int world(int[] k) {
-        return k[1] >= Kindred.WORLD ? Math.min(ELEMENTS.length - 1, 7 + k[1] / Kindred.WORLD) : (k[1] & (Kindred.BANKAI | Kindred.ACE)) != 0 ? Math.floorMod(k[2], 8) : -1;
+        return Kindred.world(k[1]) > 0 ? Math.min(ELEMENTS.length - 1, 7 + Kindred.world(k[1])) : (k[1] & (Kindred.BANKAI | Kindred.ACE)) != 0 ? Math.floorMod(k[2], 8) : -1;
     }
 
     private static boolean in(State s, int... these) {
