@@ -201,5 +201,137 @@ final class FixTest {
             }
             fresh();
         });
+        wide();
     }
+
+    private static void wide() {
+        com.ssbleach.hollow.WildHollow[] w = new com.ssbleach.hollow.WildHollow[4];
+        com.ssbleach.hollow.VastoLorde[] lord = new com.ssbleach.hollow.VastoLorde[1];
+        java.util.Set<String> did = new java.util.HashSet<>();
+        step(1, () -> {
+            fresh();
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            var h = sp.server.getLevel(HuecoMundo.LEVEL);
+            var src = h.getChunkSource().getGenerator().getBiomeSource();
+            var lands = new java.util.TreeMap<String, Integer>();
+            for (int x = -5000; x <= 5000; x += 250) {
+                for (int z = -5000; z <= 5000; z += 250) {
+                    lands.merge(src.getNoiseBiome(x >> 2, 20, z >> 2, h.getChunkSource().randomState().sampler()).unwrapKey().get().location().getPath(), 1, Integer::sum);
+                }
+            }
+            check("three lands in Hueco Mundo, and mostly desert", lands.size() == 3 && lands.get("white_desert") > 700 && lands.get("crystal_valley") > 100 && lands.get("menos_wood") > 100, lands);
+            for (var t : List.of(ModEntities.PROWLER, ModEntities.CRUSHER, ModEntities.COILER, ModEntities.SKITTER, ModEntities.VASTO_LORDE)) {
+                String n = t.getId().getPath();
+                Mob m = t.get().create(sp.serverLevel());
+                check(n + " is whole", m != null && m.getMaxHealth() > 20 && !m.getName().getString().contains("ssbleach") && !sp.server.getLootData().getLootTable(m.getLootTable()).equals(net.minecraft.world.level.storage.loot.LootTable.EMPTY), m == null ? null : m.getName().getString());
+                for (int i = 0; i < (n.equals("vasto_lorde") ? 1 : 3); i++) {
+                    String f = "/assets/ssbleach/meshes/" + n + (i == 0 ? "" : "_" + i) + ".bin", g = "/assets/ssbleach/textures/entity/" + n + (i == 0 ? "" : "_" + i) + ".png";
+                    check("its face number " + i, FixTest.class.getResource(f) != null && FixTest.class.getResource(g) != null, f);
+                }
+            }
+            // a squad's coat
+            com.ssbleach.squad.SquadProbe.leave(sp);
+            sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(2), "bleach squad @s fire");
+            sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(2), "bleach seat @s captain");
+            ItemStack coat = new ItemStack(com.ssbleach.item.ModItems.CAPTAINS_HAORI.get());
+            boolean plain = com.ssbleach.item.Shihakusho.squad(coat) == null && coat.isDamageableItem();
+            for (int i = 0; i < 41; i++) {
+                sp.tickCount++;
+                ((com.ssbleach.item.Shihakusho) coat.getItem()).onArmorTick(coat, sp.level(), sp);
+            }
+            check("a captain's coat takes their squad's colors", plain && com.ssbleach.item.Shihakusho.squad(coat) == com.ssbleach.squad.Squad.FIRE && coat.getItem().getArmorTexture(coat, sp, net.minecraft.world.entity.EquipmentSlot.CHEST, null).endsWith("haori_fire.png"), coat.getHoverName().getString());
+            coat.hurtAndBreak(5000, sp, x -> { });
+            check("and doesn't wear out", coat.getCount() == 1 && !coat.isDamageableItem(), coat);
+            // two swords
+            var pair = DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.MOON, com.ssbleach.zanpakuto.Style.ECHO, 0);
+            boolean asleep = com.ssbleach.zanpakuto.Heft.of(pair).pair();
+            pair.getTag().putInt("released", 1);
+            check("one zanpakuto is two swords, once it's awake", !asleep && com.ssbleach.zanpakuto.Heft.of(pair).pair(), "");
+            // a crystal, and what's in the way of somebody walking into it
+            var at = sp.blockPosition().offset(12, 0, 12);
+            var l = sp.serverLevel();
+            for (int k = 0; k < com.ssbleach.wide.GreatCrystal.KINDS; k++) {
+                var c = ModBlocks.GREAT_CRYSTAL.get().defaultBlockState().setValue(com.ssbleach.wide.GreatCrystal.KIND, k).setValue(com.ssbleach.wide.GreatCrystal.TURN, k);
+                l.setBlock(at, c, 3);
+                c.getBlock().setPlacedBy(l, at, c, sp, ItemStack.EMPTY);
+                int cores = 0;
+                for (var p : net.minecraft.core.BlockPos.betweenClosed(at.offset(-3, 0, -3), at.offset(3, 8, 3))) {
+                    cores += l.getBlockState(p).is(ModBlocks.CRYSTAL_CORE.get()) ? 1 : 0;
+                }
+                l.destroyBlock(at, false);
+                int left = 0;
+                for (var p : net.minecraft.core.BlockPos.betweenClosed(at.offset(-3, 0, -3), at.offset(3, 8, 3))) {
+                    left += l.getBlockState(p).is(ModBlocks.CRYSTAL_CORE.get()) ? 1 : 0;
+                }
+                check("a great crystal comes down whole", cores >= 5 && left == 0, cores + " " + left);
+            }
+        });
+        for (int k = 0; k < 4; k++) {
+            int n = k;
+            step(1, () -> {
+                fresh();
+                var t = List.of(ModEntities.PROWLER, ModEntities.CRUSHER, ModEntities.COILER, ModEntities.SKITTER).get(n).get();
+                sp.serverLevel().setBlock(sp.blockPosition().offset(7, -1, 0), ModBlocks.PALE_SAND.get().defaultBlockState(), 2);
+                for (var p : net.minecraft.core.BlockPos.betweenClosed(sp.blockPosition().offset(-3, -1, -3), sp.blockPosition().offset(9, -1, 3))) {
+                    sp.serverLevel().setBlock(p, ModBlocks.PALE_SAND.get().defaultBlockState(), 2);
+                }
+                w[n] = (com.ssbleach.hollow.WildHollow) put(sp.serverLevel(), t, sp.getX() + (n == 1 ? 3 : 7), sp.getZ());
+                hurt[0] = 0;
+                victim = put(sp.serverLevel(), EntityType.IRON_GOLEM, sp.getX(), sp.getZ() + 0.1);
+                victim.setNoAi(true);
+                victim.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(5000);
+                victim.setHealth(5000);
+                sp.setPos(sp.getX(), sp.getY(), sp.getZ() + 30);
+            });
+            for (int i = 0; i < 60; i++) {
+                step(2, () -> {
+                    if (w[n].getTarget() != victim) {
+                        w[n].setTarget(victim);
+                    }
+                    if (w[n].state() != com.ssbleach.hollow.WildHollow.Move.HUNT) {
+                        did.add(n + " " + w[n].state());
+                    }
+                });
+            }
+            step(1, () -> check(w[n].kind() + " does what it does, and it hurts", did.contains(n + " READY") && did.contains(n + " REST") && victim.getHealth() < 4999, did + " " + victim.getHealth()));
+        }
+        step(1, () -> {
+            fresh();
+            lord[0] = (com.ssbleach.hollow.VastoLorde) put(sp.serverLevel(), ModEntities.VASTO_LORDE.get(), sp.getX() + 9, sp.getZ());
+            PlayerSoulApi.setRank(sp, Rank.AWAKENED);
+            check("it doesn't look twice at somebody who's beneath it", !lord[0].canAttack(sp), "");
+            lord[0].setLastHurtByMob(sp);
+            check("unless they start it", lord[0].canAttack(sp), "");
+            lord[0].setLastHurtByMob(null);
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            check("or they're worth it", lord[0].canAttack(sp), "");
+            check("there's never two of them", !com.ssbleach.hollow.VastoLorde.maySpawn(ModEntities.VASTO_LORDE.get(), sp.serverLevel(), net.minecraft.world.entity.MobSpawnType.NATURAL, sp.blockPosition(), sp.getRandom()), "");
+            victim = put(sp.serverLevel(), EntityType.IRON_GOLEM, sp.getX(), sp.getZ() + 0.1);
+            victim.setNoAi(true);
+            victim.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(9000);
+            victim.setHealth(9000);
+            sp.setPos(sp.getX(), sp.getY(), sp.getZ() + 40);
+            did.clear();
+        });
+        for (int i = 0; i < 300; i++) {
+            int now = i;
+            step(2, () -> {
+                if (lord[0].getTarget() != victim) {
+                    lord[0].setTarget(victim);
+                }
+                if (now == 150) {
+                    lord[0].setHealth(300);
+                    lord[0].teleportTo(victim.getX() + 14, victim.getY(), victim.getZ());
+                }
+                did.add("" + lord[0].state());
+            });
+        }
+        step(3, () -> {
+            check("the Vasto Lorde uses everything it has", did.size() == 6 && victim.getHealth() < 8900, did + " " + victim.getHealth());
+            fresh();
+        });
+    }
+
+    private static final float[] hurt = new float[1];
+    private static Mob victim;
 }

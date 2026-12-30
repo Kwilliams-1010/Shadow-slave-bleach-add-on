@@ -468,7 +468,7 @@ def robes(root):
             return draw
         region(img, 512, 0, 512, 512, fabric(512, 512, *B, 14, 0.1) if black else fabric(512, 512, *W, 31, 0.09), seams(496) if black else edge(446, 512, 512))
         def back(d, two=two, dk=dk, qn=qn, qc=qc):
-            edge(336, 384, 512)(d); d.c.save(); d.c.translate(256, 150); d.c.scale(0.92, 0.92); sign(d, qn, qc, dk); d.c.restore()
+            edge(336, 384, 512)(d); d.c.save(); d.c.translate(256, 150); d.c.scale(1.62, 0.98); sign(d, qn, qc, dk); d.c.restore()
             for x, m in ((0, 1), (512, -1)): d.path(f"M {x+m*9} 0 L {x+m*9} 384").pen(two[0], 18); d.path(f"M {x+m*19} 0 L {x+m*19} 384").pen(dk, 2.5)
         region(img, 0, 640, 512, 384, fabric(512, 384, *W, 32, 0.1), back); region(img, 640, 512, 64, 64, flat(64, 64, two[1], two[1])); finish(img, f"haori_{qn}.png")
     # the Cloak of Five Threads: ivory, a lapis edge, and five colours woven round the hem

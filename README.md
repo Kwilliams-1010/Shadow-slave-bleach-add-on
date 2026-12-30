@@ -17,6 +17,7 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 - **Squads and missions**: six squads, new missions every day, and seats up to captain.
 - **Invasions**: some nights the sky over the Overworld opens, and Hollows come through in waves.
 - **Boss rematches**: use the Remembering Glass to fight any boss you've beaten again, at five levels, with new attacks and lasting bonuses.
+- **A Hueco Mundo to walk around in**: the White Desert, the Crystalline Valley and the Wood of Menos, with six kinds of wild Hollow that hunt each other, three faces each, and a rare Vasto Lorde.
 - **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses that learn how you fight.
 - **Bankai clashes**: two Bankai near each other push until one goes through, with the sky split between them.
 - **Original music and sounds**, cutscenes, quests, lore and a handbook inside Shadow Slave's own.
@@ -129,6 +130,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `court/`: the Court of Zero. `Court.java` is its drawing, and `CourtOfZero.java` has the way in, the lamps, the door, the guards' posts and how long everything takes to come back. Its pictures, bodies, land, text and quests are written by `tools/court.py`.
 - `seam/`: the timed run. `SeamShape.java` is the tunnel, and `Seam.java` has the rules, the Mender's pace and the rewards.
 - `watch/`: the Long Watch. `Watch.java` is its drawing, and `LongWatch.java` has the way in, the searchlight, the bell, the door and the archers' posts. Its pictures, bodies, text and quests, and the Seam's, are written by `tools/watch.py`.
+- `wide/`, `hollow/WildHollow.java`, `hollow/VastoLorde.java`: the two lands past the desert and who lives there. Text and world data come from `tools/wide.py`, bodies from `tools/wilds.py` (run by hand).
 - `tools/held.py`: what people and creatures carry, sculpted apart from them.
 - `plummet/`: the Plummet. `ShaftShape.java` is its drawing, worked out a column at a time, and `Plummet.java` has the way in, the weights, the scales, the gates and the posts. Its pictures, bodies, text and quests are written by `tools/plummet.py`.
 - `zanpakuto/Arts.java`: what a blade can do besides Shikai: element arts, weapon arts, every fourth cut and the last act of a Bankai. Their shapes (`art_*`) are sculpted by `tools/shapes.py`.

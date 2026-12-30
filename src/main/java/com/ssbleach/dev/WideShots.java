@@ -66,6 +66,10 @@ final class WideShots {
             mc.setScreen(null);
         }
         mc.options.hideGui = true;
+        if (Boolean.getBoolean("ssbleach.wide2")) {
+            close(mc, t);
+            return;
+        }
         switch (t) {
             case 5 -> run(mc, sp -> {
                 mc.execute(() -> mc.options.renderDistance().set(8));
@@ -127,6 +131,92 @@ final class WideShots {
             case 1680 -> mc.stop();
             default -> {
             }
+        }
+    }
+
+    private static void stage(Minecraft mc, int t, int at, String name, double back, List<EntityType<? extends Mob>> who, double gap) {
+        if (t == at) {
+            run(mc, sp -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, sp.server);
+                sp.server.getLevel(Level.OVERWORLD).setDayTime(5000);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.teleportTo(sp.server.getLevel(Level.OVERWORLD), 0.5, Y, back, 0, 0);
+                line(sp, who, gap);
+            });
+        } else if (t == at + 330) {
+            ScreenShots.shot(mc, name);
+        }
+    }
+
+    private static void wear(Minecraft mc, com.ssbleach.squad.Squad q, int out) {
+        run(mc, sp -> {
+            sp.serverLevel().getEntitiesOfClass(Mob.class, sp.getBoundingBox().inflate(80)).forEach(e -> e.discard());
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.teleportTo(sp.serverLevel(), 0.5, Y, 1, 180, 0);
+            var s = com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, com.ssbleach.zanpakuto.Element.MOON, com.ssbleach.zanpakuto.Style.ECHO, 0);
+            if (out > 0) {
+                PlayerSoulHelp.awake(sp, out);
+            }
+            s.getTag().putInt("released", out);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, s);
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, com.ssbleach.item.Shihakusho.of(new net.minecraft.world.item.ItemStack(com.ssbleach.item.ModItems.CAPTAINS_HAORI.get()), q));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(com.ssbleach.item.ModItems.HAKAMA.get()));
+        });
+    }
+
+    private static final class PlayerSoulHelp {
+        static void awake(ServerPlayer sp, int out) {
+            var t = com.shadowslavemod.api.soul.PlayerSoulApi.addonData(sp, SsBleach.ID);
+            long now = sp.server.overworld().getGameTime() + 100000;
+            for (String k : new String[] {"own_shikai_until", out > 1 ? "own_bankai_until" : "x"}) {
+                t.putLong(k, now);
+            }
+        }
+    }
+
+    private static void close(Minecraft mc, int t) {
+        if (t == 3) {
+            mc.options.renderDistance().set(4);
+        }
+        stage(mc, t, 5, "w_a", -1.2, List.of(ModEntities.PROWLER.get(), ModEntities.CRUSHER.get()), 3.4);
+        stage(mc, t, 340, "w_b", -1.0, List.of(ModEntities.COILER.get(), ModEntities.SKITTER.get()), 3.0);
+        stage(mc, t, 675, "w_c", -1.6, List.of(ModEntities.LESSER_HOLLOW.get(), ModEntities.WINGED_HOLLOW.get(), ModEntities.LESSER_HOLLOW.get()), 2.6);
+        stage(mc, t, 1010, "w_d", -0.4, List.of(ModEntities.VASTO_LORDE.get()), 1);
+        com.ssbleach.squad.Squad[] q = com.ssbleach.squad.Squad.values();
+        for (int i = 0; i < 6; i++) {
+            int at = 1350 + i * 70;
+            if (t == at) {
+                wear(mc, q[i], 1);
+                mc.options.setCameraType(i % 2 == 0 ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            } else if (t == at + 68) {
+                ScreenShots.shot(mc, "w_coat_" + i);
+            }
+        }
+        if (t == 1775) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        }
+        if (t > 1775) {
+            mc.options.hideGui = false;
+        }
+        if (t == 1800) {
+            ScreenShots.shot(mc, "w_eye_0");
+            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        }
+        if (t == 1803) {
+            ScreenShots.shot(mc, "w_eye_1");
+        }
+        if (t == 1830) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        }
+        if (t == 1833) {
+            ScreenShots.shot(mc, "w_eye_2");
+        }
+        if (t == 1845) {
+            mc.stop();
         }
     }
 }

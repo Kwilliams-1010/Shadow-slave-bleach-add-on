@@ -2,7 +2,7 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
-## 2.16.0 (2026-12-29): Put right
+## 2.16.0 (2026-12-29): The wide desert, and a list of fixes
 
 A list of fixes from somebody who has played it on the server.
 
@@ -11,6 +11,15 @@ A list of fixes from somebody who has played it on the server.
 - **The Forest of Menos runs better.** Its trunks take about a quarter of the drawing they did, and look the same. So do the columns in the Court, the Watch and the Palace.
 - **Hollows hunt each other in Hueco Mundo:** the strong go after the weak. Anywhere else they stay together. A Hollow that's killed by another one drops nothing. You, or an Echo of yours, still get the drops.
 - **Weapons aren't part of the arm any more.** What the Countsworn, the Wakeful, the Tethered, Kazoe, Meridian and the townsfolk hold is now a thing of its own, with sharper edges and a cleaner picture.
+
+**And what was on the same list to add:**
+
+- **Two new lands in Hueco Mundo.** Walk far enough from the White Desert and you'll come to the **Crystalline Valley** or the **Wood of Menos**. In the Wood, the sand has fallen through in places: step into one of these **Hollow Ways** and you come down in the Forest of Menos without a key. The key still works too. In a world that's already been played in, look past where people have been.
+- **Four new Hollows**, each with its own mask, body and way of fighting: the **Prowler**, the **Skitter**, the **Coiler** and the **Crusher**. Each comes in three colors. Lesser and Winged Hollows have two new faces each.
+- **The Vasto Lorde.** Very rare, only in the Crystalline Valley, and never two near each other. It ignores anybody below Ascended who doesn't hit it first.
+- **A zanpakutō that's two swords.** The Twin blade is now the **Twin swords**: a long sword and a short one, one in each hand, in Shikai and Bankai.
+- **Captains' coats.** Each of the six squads has its own: its color, its own sign on the back, and a pattern round the hem. They never wear out. A captain who puts on a plain haori makes it their squad's.
+- Three handbook pages about all of this, and two new books to find.
 
 ## 2.15.0 (2026-12-29): New weapons
 

@@ -61,7 +61,7 @@ public final class WildHollow extends Fighter {
     }
 
     private static final int SPIT = 0xC46BFF;
-    private int next = 40;
+    private int next = 12;
     private Vec3 where;
     private final java.util.Set<Integer> hit = new java.util.HashSet<>();
 
@@ -143,6 +143,11 @@ public final class WildHollow extends Fighter {
                     return;
                 }
                 double far = horizontal(t);
+                if ((k == Kind.PROWLER || k == Kind.SKITTER) && far <= 4 && onGround()) { // too close for it: back off, and then
+                    springBack(t, 0.85);
+                    next = 14;
+                    return;
+                }
                 boolean now = switch (k) {
                     case PROWLER -> far > 4 && far < 11 && onGround();
                     case CRUSHER -> far < 5 && onGround();
