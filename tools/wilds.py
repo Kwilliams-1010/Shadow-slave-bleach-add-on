@@ -102,38 +102,6 @@ def flat_plate(a, b, ra, rb, thin=.24):
     a, b = A(*a), A(*b); up = unit((b - a)[None])[0]; L = np.linalg.norm(b - a); out = unit(np.cross(up, A(1, 0, 0))[None])[0]; side = np.cross(out, up)
     def f(p): q = p - a; t = np.clip(q @ up / L, 0, 1); w = ra + (rb - ra) * t; return np.maximum(np.maximum(np.abs(q @ side) - w, np.abs(q @ out + .10 * (q @ side) ** 2) - thin), np.maximum(-(q @ up), q @ up - L)) * .8
     return f
-def lord():
-    """A Vasto Lorde: no bigger than you are. White armour grown out of the skin, a crown of thin horns, half a ring of bone behind it, and a cape that was wings once."""
-    f = Figure(0.42); B = f.bone; root = B("root", None, (0, 16.4, 0)); chest = B("chest", root, (0, 20, 0)); head = B("head", chest, (0, 28.2, 0)); jaw = B("jaw", head, (0, 28.2, -1.2))
-    f.flesh(root, ball((0, 16.4, 0), (2.7, 2.2, 2))); f.flesh(chest, cone((0, 17, 0), 1.9, (0, 21, 0), 2.3)); f.flesh(chest, ball((0, 24.2, .1), (4.2, 3.6, 2.6))); f.flesh(chest, cone((0, 26.4, .2), 1.4, (0, 29, 0), 1.15)); f.flesh(head, ball((0, 30.6, 0), (2.1, 2.7, 2.4)))
-    plate = minus(flat(ball((0, 24.5, 0), (4.8, 4.0, 3.9)), .82), lambda p: 21.4 + .30 * np.abs(p[:, 0]) - p[:, 1]) if False else flat(ball((0, 24.8, -.1), (4.7, 3.4, 3.8)), .82); f.horn(chest, both(plate, lambda p: 22.6 + .34 * np.abs(p[:, 0]) - p[:, 1])); f.horn(chest, both(flat(cone((0, 28.6, .3), 2.6, (0, 26.2, .3), 3.9), .85), minus(lambda p: -np.ones(len(p)), cone((0, 26, .2), 1.5, (0, 33, -.1), 2.0))))
-    for k in range(4): f.horn(chest, minus(flat(cone((0, 21.6 - 1.15 * k, 0), 2.62, (0, 21.0 - 1.15 * k, 0), 2.45), .86), lambda p: 1.0 * np.abs(p[:, 0]) - 1.6 + 0 * p[:, 1]))
-    f.horn(root, flat(cone((0, 17.0, 0), 3.0, (0, 15.6, 0), 3.1), .82)); f.horn(root, sheet([(-1.5, 16.6, -2.7), (1.5, 16.6, -2.7), (.9, 9.6, -3.5), (0, 7.6, -3.7), (-.9, 9.6, -3.5)], .26))
-    for s, m in SIDES:
-        M = limbs(m); ua, fa, hd = B(s + "_arm", chest, M(4.4, 26, 0)), B(s + "_fore", s + "_arm", M(5.6, 20.6, .4)), B(s + "_hand", s + "_fore", M(6, 15.4, -.5)); f.flesh(ua, ball(M(4.6, 25.8, 0), (1.5, 1.6, 1.5))); f.flesh(ua, cone(M(4.7, 25.6, 0), 1.2, M(5.6, 20.6, .4), .9)); f.flesh(fa, cone(M(5.6, 20.6, .4), .95, M(6, 15.6, -.4), .7)); f.flesh(hd, ball(M(6.05, 14.5, -.7), (.7, 1.0, .9)))
-        for k in range(3): f.horn(ua, minus(both(ball(M(5.0 + .35 * k, 26.4 - 1.25 * k, 0), (2.5 - .2 * k, 1.8, 2.3 - .15 * k), (0, 0, -24 * m)), above(25.4 - 1.35 * k)), ball(M(4.8 + .35 * k, 25.9 - 1.25 * k, 0), (1.9 - .2 * k, 1.3, 1.75 - .15 * k), (0, 0, -24 * m))))
-        f.horn(ua, cone(M(6.2, 27.4, 0), .6, M(9.0, 31.4, .8), .05)); f.horn(fa, minus(cone(M(5.65, 20.2, .3), 1.5, M(5.98, 16.0, -.4), 1.05), lambda p: 3 - np.abs(p[:, 1] - 18) if False else -np.ones(len(p)) * 9 + 0 * p[:, 0] - 1 * 0)); f.horn(fa, cone(M(5.9, 19.6, 1.3), .6, M(7.0, 23.4, 4.4), .05))
-        for k in range(4): z = -1.35 + .46 * k; f.flesh(hd, cone(M(6.3, 14.1, z), .3, M(6.2, 12.9, z - .1), .24)); f.horn(hd, cone(M(6.2, 13.1, z - .1), .3, M(5.9, 11.2, z - .5), .04))
-        th, sh, ft = B(s + "_thigh", root, M(1.7, 16, 0)), B(s + "_shin", s + "_thigh", M(2.2, 9.2, -.5)), B(s + "_foot", s + "_shin", M(2.3, 2.4, .7)); f.flesh(th, cone(M(1.7, 16, 0), 1.7, M(2.2, 9.2, -.5), 1.1)); f.flesh(sh, cone(M(2.2, 9.2, -.5), 1.05, M(2.3, 2.4, .6), .75)); f.flesh(ft, cone(M(2.3, 1.9, .6), .85, M(2.4, 1.0, -2), .75)); f.horn(th, minus(both(cone(M(1.9, 15.8, 0), 2.1, M(2.25, 9.6, -.45), 1.45), lambda p, m=m: 1.7 - p[:, 0] * m), lambda p: 11 + 0 * p[:, 0] - p[:, 1])); f.horn(sh, both(cone(M(2.2, 9.6, -.6), 1.45, M(2.3, 2.6, .5), 1.05), below(9.8))); f.horn(sh, cone(M(2.2, 9.6, -1.4), .75, M(2.4, 12.4, -2.6), .06)); f.horn(ft, both(ball(M(2.35, 1.2, -.8), (1.15, 1.1, 2.3)), above(.05)))
-        for k in (-1, 0, 1): f.horn(ft, cone(M(2.35 + .5 * k, .8, -2.7), .32, M(2.4 + .7 * k, .15, -4.0), .05))
-        for x, h, z in ((.7, 39.4, -1.0), (1.5, 37.6, .2), (2.1, 35.6, 1.4)): f.horn(head, cone(M(x, 33.0 - .3 * x, z - .6), .42, M(x * 1.55, h, z + .5), .05))
-        f.light(head, ball(M(.95, 30.9, -2.62), (.62, .13, .3), (0, 0, 12 * m))); f.cut(ball(M(1.0, 30.9, -3.2), (.80, .22, .8), (0, 0, 12 * m)))
-        for k in range(4): f.horn(head, cone(M(.28 + .42 * k, 29.0 + .06 * k, -2.75 + .16 * k), .16, M(.28 + .42 * k, 28.35, -2.7 + .16 * k), .04)); f.horn(jaw, cone(M(.28 + .4 * k, 27.8, -2.6 + .16 * k), .15, M(.28 + .4 * k, 28.4, -2.6 + .16 * k), .04))
-    f.horn(head, both(ball((0, 31, -.1), (2.55, 3.1, 2.95)), above(28.9))); f.horn(jaw, both(ball((0, 28.3, -.9), (1.75, 1.3, 2.0)), below(27.95))); f.horn(head, cone((0, 33.4, -2), .5, (0, 36.2, .6), .06))
-    halo = lambda p: np.maximum(np.hypot(np.hypot(p[:, 0], p[:, 1] - 32.0) - 5.2, (p[:, 2] - 3.0) * 1.3) - .34, np.sin(np.arctan2(p[:, 1] - 32.0, p[:, 0]) + .5) * -5 - 1.6); f.horn(head, halo); f.horn(head, cone((0, 31.4, 1.6), .5, (0, 31.0, 3.0), .3)); f.horn(head, cone((0, 31, 3), .3, (4.3, 29.2, 3), .22))
-    for k in range(6): a = math.radians(-20 + 34 * k); f.horn(head, cone((5.3 * math.cos(a), 32 + 5.3 * math.sin(a), 3), .32, (7.4 * math.cos(a), 32 + 7.4 * math.sin(a), 3.3), .04))
-    for s, m in SIDES:                                                                       # the cape: long plates, one over another
-        M = limbs(m); w1 = B(s + "_cape", chest, M(1.6, 26.6, 2.4)); w2 = B(s + "_cape2", s + "_cape", M(3.4, 16.5, 4.4))
-        for k in range(5):
-            x = .5 + 1.35 * k; y = 26.8 - .35 * k; low = 6.4 + 1.5 * k - 2.4 * (k % 2); mid = (x * 1.35, 16.5, 4.5 + .12 * k); f.horn(w1, flat_plate(M(x * .9, y, 2.4 - .2 * k), M(*mid), .95, 1.05)); f.horn(w2, flat_plate(M(*mid), M(x * 1.55, low, 5.8 + .1 * k), 1.05, .10))
-    f.cut(cone((0, 23.0, -8), 1.05, (0, 23.0, 8), 1.05), None)
-    def paint(p, n, kind, edge):
-        c = skin_paint(p, n, (18, 16, 22), (62, 56, 68), (120, 18, 28), 181); up = np.clip(.55 + .4 * n[:, 1] + .1 * noise3(p, 1.4, 182), 0, 1); b = mix(np.broadcast_to(A(166, 160, 164), p.shape), WHITE, up); ax = np.abs(p[:, 0]); y = p[:, 1]
-        crack = np.abs(noise3(p, 3.4, 183, 2)); b = mix(b, (92, 84, 92), .4 * (1 - smooth(0, .035, crack))); face = (y > 27) & (y < 34.4) & (p[:, 2] < -1); m = face * (stripe(p[:, 0], .13) * (y > 31.8) + stripe(np.hypot(ax - .95, (y - 30.9) * 1.6) - 1.0, .10)); breast = (p[:, 2] < -1.6) & (y > 21.5) & (y < 27.6); m += breast * (stripe(np.hypot(p[:, 0], y - 23.0) - 1.9, .16) + stripe(ax - .45 * (y - 23.4), .14) * (y > 24.8)); b = mix(b, SEAM, np.clip(m, 0, 1) * .92)
-        h = np.hypot(p[:, 0], y - 23.0); hole = (np.abs(p[:, 2]) < 4.4) & (h < 1.12); b[hole] *= .16; c[hole] *= .3; b = mix(b, (60, 46, 52), .75 * smooth(13.2, 11.4, y) * (ax > 5))
-        c = np.where((kind == 1)[:, None], b, c); eye = (kind == 2) & (p[:, 2] < -1.4) & (y > 29) & (y < 32); cape = (kind == 1) & (p[:, 2] > 2.1) & (y < 27.4) & (y > 5); b = mix(b, (58, 54, 92), .82 * cape * smooth(24, 9, y)); c = np.where((kind == 1)[:, None], b, c); hair = (kind == 2) & ~eye; st = noise3(p * A(2.4, .3, 2.4), 1.6, 184, 2); c[hair] = (A(196, 40, 44) * (.78 + .34 * st + .25 * n[:, 1])[:, None])[hair]; g = np.zeros_like(c); g[eye] = (150, 120, 255); c[eye] = (226, 214, 255); return c, g
-    f.matte = False; f.tidy = True; return f, paint, (-11, -.5, -6), (11, 40.4, 8.5), 0.17, 15000, 2048
-
 def faces(which, c):
     """The two Hollows everybody knows, with another face and another colour."""
     f, _, *rest = {"lesser": lesser, "winged": winged}[which[0]](); n = which[1]; head = "head"; keep = []
@@ -162,8 +130,7 @@ def faces(which, c):
     hole = lambda p: np.hypot(p[:, 0], p[:, 2] + 3.2) - 1.4 + 9 * (np.abs(p[:, 1] - 14.5) > 4.5); ax = lambda p: np.abs(p[:, 0]); marks = lambda p: (stripe(ax(p) - 1.1, .2) * (p[:, 1] > 18.8) + stripe(p[:, 1] - 17 - .2 * ax(p), .18)) * (p[:, 2] < -13)
     return (f, coat(c, 221 + n, marks, hole), *rest)
 
-ALL = {"lesser_hollow_1": lambda: faces(("lesser", 1), "moss"), "lesser_hollow_2": lambda: faces(("lesser", 2), "rust"), "winged_hollow_1": lambda: faces(("winged", 1), "night"), "winged_hollow_2": lambda: faces(("winged", 2), "sand"),
- "vasto_lorde": lord}
+ALL = {"lesser_hollow_1": lambda: faces(("lesser", 1), "moss"), "lesser_hollow_2": lambda: faces(("lesser", 2), "rust"), "winged_hollow_1": lambda: faces(("winged", 1), "night"), "winged_hollow_2": lambda: faces(("winged", 2), "sand")}
 for n, make, coats in (("prowler", prowler, ("ash", "rust", "sand")), ("crusher", crusher, ("moss", "coal", "plum")), ("coiler", coiler, ("sand", "night", "rust")), ("skitter", skitter, ("plum", "moss", "coal"))):
     for i, c in enumerate(coats): ALL[n + (f"_{i}" if i else "")] = lambda make=make, c=c: make(c)
 if __name__ == "__main__":

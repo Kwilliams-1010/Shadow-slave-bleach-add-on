@@ -1,6 +1,6 @@
 """What somebody is while they're in a form past Bankai: not clothes over them, but the body itself, in two pieces on a player's own joints. All our own designs.
 "garb_<form>" is the trunk, with whatever hangs from it; "garb_<form>_limbs" is head, arms and legs, whose round ends sit inside the trunk, so nothing tears and nothing pokes through.
-python3 tools/bodies.py src/main/resources [names]"""
+python3 tools/bodies.py src/main/resources [names]      ("wild" makes the Vasto Lorde of Hueco Mundo)"""
 import math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -153,7 +153,7 @@ def paint(e, f, seed):
         up = .56 + .36 * n[:, 1] - .10 * n[:, 2]; big = noise3(p, 2.6, seed, 2); fine = noise3(p * A(1, .3, 1), .7, seed + 1, 3); s = f.stuff(p); g = np.zeros_like(p); rim = np.clip(-(f.dist(p - n * .16) + .16) / .16 + .35, 0, 1); c = ramp(0, up + .10 * big + .06 * fine)
         for k in range(4): m = (kind == 1) & (s == k); q = ramp(k + 1, up + .10 * big + (.12 if k in (1, 3) else .06) * fine); q = mix(q, L[k + 1][1], .5 * rim); c[m] = q[m]
         pale = (kind == 0) | (kind == 1) & (s == 0); y = p[:, 1]; ax = np.abs(p[:, 0]); crack = np.abs(noise3(p, 2.5, seed + 5, 2)); lit = np.zeros(len(p))
-        if e == "vasto_lorde":
+        if e in ("vasto_lorde", "wild"):
             far = np.maximum(smooth(15.4, 11.6, y) * (ax > 4.6) * (y > 8), smooth(4.4, .6, y) * (ax < 4.4)); c = np.where(pale[:, None], mix(c, (46, 52, 52), .86 * far), c); c = np.where(pale[:, None], mix(c, (104, 108, 108), .5 * (1 - smooth(0, .03, crack))), c)
             h = np.hypot(p[:, 0], y - 19.9); c = np.where((pale & (h < 2.1) & (y > 14) & (y < 24) & (ax < 3))[:, None], mix(c, (16, 24, 22), smooth(1.9, 1.2, h)), c); scar = np.exp(-((p[:, 0] - 1.45 - .22 * (y - 29) - .12 * np.sin(y * 3)) / .13) ** 2) * (y > 26.6) * (y < 32.2) * (p[:, 2] < -.5) * (kind == 1) * (s == 0); lit = scar
             face = (kind == 1) & (s == 0) & (y > 24.4) & (y < 32) & (p[:, 2] < -.8) & (ax < 3.6); eye = np.hypot((ax - 1.5) / 1.35, (y - 29.25) / .85); dark = np.maximum(smooth(1.55, .85, eye), .9 * np.exp(-((ax - 1.75 - .28 * (28.4 - y)) / .2) ** 2) * (y < 28.6) * (y > 25.6))      # sockets, and what runs down from them
@@ -161,10 +161,49 @@ def paint(e, f, seed):
         elif e == "hell": lit = pale * (1 - smooth(0, .05, crack)) * smooth(-.6, .5, big + .3)
         else:
             lit = .8 * (kind == 0) * (1 - smooth(0, .03, crack)) * (big > .1); h = np.hypot(p[:, 0], y - 17.4); c = np.where(((kind == 0) & (h < 1.9) & (ax < 2.4) & (y > 14) & (y < 21))[:, None], mix(c, (6, 8, 18), smooth(1.7, 1.0, h)), c)
-        c = mix(c, L[5], .85 * lit); g += (lit * 235)[:, None]; m = kind == 2; c[m] = 255; g[m] = 255; return c, g
+        c = mix(c, L[5], .85 * lit); g += (lit * 235)[:, None]; m = kind == 2; c[m] = 255; g[m] = L[5] if e == "wild" else 255; return c, g
     return go
 BOX = {"vasto_lorde": ((-5.6, .5, -5.2), (5.6, 29, 23)), "hell": ((-16, .5, -5.4), (16, 28.6, 12.5)), "segunda": ((-27, .5, -5.2), (27, 37.5, 13)),
  "vasto_lorde_limbs": ((-11, -.4, -6.8), (11, 42.4, 9.4)), "hell_limbs": ((-12, -.4, -6.8), (12, 38.6, 6)), "segunda_limbs": ((-11.6, -.4, -6.6), (11.6, 43.6, 14.6))}
+def wild(out):
+    """The one that lives in Hueco Mundo: the same body in one piece, on the joints WildRenderers.Lord moves (elbows and knees too), with violet light in it instead of green. Its "right" is where x is above 0."""
+    import struct, rerig
+    f = Dressed(.5); f.bone("body", None, (0, 24, 0)); f.bone("head", "body", (0, 24, 0)); f.bone("mane", "head", (0, 30, 3.0)); B = {"tail1": ("body", (0, 13.4, 2.4)), "tail2": ("tail1", (0, 10.0, 7.2)), "tail3": ("tail2", (0, 6.6, 12.0)), "coat_l": ("body", (2.4, 13.5, 0)), "coat_r": ("body", (-2.4, 13.5, 0)), "coat_b": ("body", (0, 13.5, 2))}
+    for n, (q, v) in B.items(): f.bone(n, q, v)
+    for s, m in SIDES: f.bone(s + "_arm", "body", (5 * m, 22, 0)); f.bone(s + "_leg", "body", (1.9 * m, 12, 0))
+    f.apart = {"right_arm", "left_arm", "right_leg", "left_leg"}; global frame; out_ = lambda y: 1.7 * smooth(20.5, 16.0, y)                 # sculpted with its arms held away from it, or the claws would grow into the rags
+    def away(q):
+        bone, g = q; m = {"right_arm": -1, "left_arm": 1}.get(bone)
+        return q if m is None else (bone, lambda p: g(p - np.stack([m * out_(p[:, 1]), 0 * p[:, 1], 0 * p[:, 1]], 1)))
+    was, frame = frame, lambda t: f; vasto_lorde(True); f.cuts[-1] = (cone((0, 19.9, -8), 1.15, (0, 19.9, 3.1), 1.15), None); vasto_lorde(False); frame = was; f.of = [(away((b, g))[1], w) for (b, _), (g, w) in zip(f.hard, f.of)]; f.soft, f.hard = [away(q) for q in f.soft], [away(q) for q in f.hard]
+    LOOK["wild"] = LOOK["vasto_lorde"][:4] + (((34, 24, 78), (166, 136, 255)), (156, 123, 255)); f.tidy = True; f.matte = False; go = paint("wild", f, 2951)
+    d = sculpt(f, go, (-12.4, -.4, -6.8), (12.4, 42.4, 23), .118, 20000, 1280, out, "vasto_lorde"); path = out + "meshes/vasto_lorde.bin"; print(rerig.do(path))
+    b = open(path, "rb").read(); n = struct.unpack_from(">i", b)[0]; o = 4; old = []
+    for _ in range(n): l = struct.unpack_from(">H", b, o)[0]; old.append(b[o + 2:o + 2 + l].decode()); o += l + 18
+    c = struct.unpack_from(">i", b, o)[0]; a = np.frombuffer(b, rerig.ROW, c, o + 4).copy(); rest = b[o + 4 + c * rerig.ROW.itemsize:]; W = np.zeros((c, n)); [np.add.at(W, (np.arange(c), a["b"][:, k]), a["w"][:, k]) for k in range(3)]
+    y = 24 - a["p"][:, 1].astype(float); hung = W[:, [i for i, k in enumerate(old) if k.endswith("_arm")]].sum(1); a["p"][:, 0] -= np.sign(a["p"][:, 0]) * out_(y) * hung; new = [("root", None, (0, 12.6, 0)), ("chest", "root", (0, 15, 0)), ("head", "chest", (0, 24, 0)), ("mane", "head", (0, 30, 3))] + [(k, "root" if q == "body" else q, v) for k, (q, v) in B.items() if k[:4] == "tail" or k == "coat_b"]
+    for s, m in (("right", 1), ("left", -1)): new += [(s + "_arm", "chest", (5 * m, 22, 0)), (s + "_fore", s + "_arm", (5.97 * m, 16.6, .1)), (s + "_hand", s + "_fore", (6 * m, 13.1, -.2)), (s + "_thigh", "root", (1.9 * m, 12, 0)), (s + "_shin", s + "_thigh", (2.05 * m, 6.6, -.3)), (s + "_foot", s + "_shin", (2.05 * m, 1.8, .4)), (s + "_front", "root", (1.9 * m, 12.6, 0)), (s + "_back", "root", (1.9 * m, 12.6, 0))]
+    at = {q[0]: i for i, q in enumerate(new)}; V = np.zeros((c, len(new)))
+    for i, k in enumerate(old):
+        w = W[:, i]; side = "right" if k.startswith("left") or k in ("coat_l", "cloth_lf", "cloth_lb") else "left"
+        def split(names, cuts):                                                                  # from the top down, a little soft at each joint
+            left = w
+            for q, (h, r) in zip(names, cuts): t = smooth(h + r, h - r, y); V[:, at[q]] += left * (1 - t); left = left * t
+            V[:, at[names[-1]]] += left
+        if k == "body": split(["chest", "root"], [(14.4, 1.6)])
+        elif k.endswith("_arm"): split([side + "_arm", side + "_fore", side + "_hand"], [(16.6, .8), (13.1, .45)])
+        elif k.endswith("_leg"): split([side + "_thigh", side + "_shin", side + "_foot"], [(6.6, .8), (1.8, .5)])
+        elif k.startswith("cloth"): V[:, at[side + ("_front" if k.endswith("f") else "_back")]] += w
+        elif k in at: V[:, at[k]] += w
+        else: V[:, at["root"]] += w
+    I = np.argsort(-V, 1)[:, :3]; v = np.take_along_axis(V, I, 1); v[v < .03] = 0; a["b"] = I; a["w"] = v / np.maximum(v.sum(1, keepdims=True), 1e-9)
+    with open(path, "wb") as w:
+        w.write(struct.pack(">i", len(new)))
+        for k, q, v in new: e = k.encode(); w.write(struct.pack(">H", len(e)) + e + struct.pack(">ifff", at[q] if q else -1, v[0], 24 - v[1], v[2]))
+        w.write(struct.pack(">i", c) + a.tobytes() + rest)
+    [preview(d, f"/tmp/body_wild_{q}.png", q, 640) for q in (24, 205)]
+
 if __name__ == "__main__":
+    if sys.argv[2:] == ["wild"]: wild(sys.argv[1] + "/assets/ssbleach/"); sys.exit()
     for a in sys.argv[2:] or BOX:
         e = a.replace("_limbs", ""); t = e == a; f = globals()[e](t); f.tidy = True; f.matte = False; span = max(np.subtract(*BOX[a][::-1])); d = sculpt(f, paint(e, f, 2300 + sum(map(ord, e))), *BOX[a], max(.12, span / 330), 13000, 1280, sys.argv[1] + "/assets/ssbleach/", "garb_" + a); [preview(d, f"/tmp/body_{a}_{y}.png", y, 460) for y in (24, 205)]

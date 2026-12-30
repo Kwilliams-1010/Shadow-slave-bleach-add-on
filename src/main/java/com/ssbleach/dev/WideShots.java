@@ -66,6 +66,10 @@ final class WideShots {
             mc.setScreen(null);
         }
         mc.options.hideGui = true;
+        if (Boolean.getBoolean("ssbleach.lord")) {
+            lord(mc, t);
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.wide2")) {
             close(mc, t);
             return;
@@ -173,6 +177,49 @@ final class WideShots {
             long now = sp.server.overworld().getGameTime() + 100000;
             for (String k : new String[] {"own_shikai_until", out > 1 ? "own_bankai_until" : "x"}) {
                 t.putLong(k, now);
+            }
+        }
+    }
+
+    /** The Vasto Lorde from every side, walking, and in the middle of everything it does. */
+    private static void lord(Minecraft mc, int t) {
+        if (t == 3) {
+            mc.options.renderDistance().set(4);
+        }
+        mc.options.fov().set(38);
+        stage(mc, t, 5, "l_stand", -2.6, List.of(ModEntities.VASTO_LORDE.get()), 1);
+        if (t == 780) {
+            mc.stop();
+        }
+        if (t < 340 || mc.level == null) {
+            return;
+        }
+        for (var e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof com.ssbleach.hollow.VastoLorde v)) {
+                continue;
+            }
+            int k = (t - 340) / 60, n = (t - 340) % 60;
+            float yaw = new float[] {180, 270, 0, 205, 205, 235, 205}[Math.min(k, 6)];
+            v.yBodyRot = v.yBodyRotO = v.yHeadRot = v.yHeadRotO = yaw;
+            if (k < 3) {
+                v.walkAnimation.update(0.9f, 0.4f);
+            } else {
+                v.walkAnimation.setSpeed(0);
+            }
+            if (n == 5) {
+                com.ssbleach.hollow.VastoLorde.Move m = k < 3 ? null : com.ssbleach.hollow.VastoLorde.Move.values()[new int[] {1, 1, 4, 5}[Math.min(k - 3, 3)]];
+                try {
+                    var go = com.ssbleach.hollow.Fighter.class.getDeclaredMethod("go", Enum.class);
+                    go.setAccessible(true);
+                    if (m != null) {
+                        go.invoke(v, m);
+                    }
+                } catch (ReflectiveOperationException x) {
+                    throw new IllegalStateException(x);
+                }
+            }
+            if (k < 7 && n == new int[] {30, 30, 30, 12, 27, 17, 30}[k]) {
+                ScreenShots.shot(mc, "l_" + new String[] {"front", "side", "back", "cut", "cut3", "cero", "rain"}[k]);
             }
         }
     }

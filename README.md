@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.17.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.17.1, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -130,7 +130,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `court/`: the Court of Zero. `Court.java` is its drawing, and `CourtOfZero.java` has the way in, the lamps, the door, the guards' posts and how long everything takes to come back. Its pictures, bodies, land, text and quests are written by `tools/court.py`.
 - `seam/`: the timed run. `SeamShape.java` is the tunnel, and `Seam.java` has the rules, the Mender's pace and the rewards.
 - `watch/`: the Long Watch. `Watch.java` is its drawing, and `LongWatch.java` has the way in, the searchlight, the bell, the door and the archers' posts. Its pictures, bodies, text and quests, and the Seam's, are written by `tools/watch.py`.
-- `wide/`, `hollow/WildHollow.java`, `hollow/VastoLorde.java`: the two lands past the desert and who lives there. Text and world data come from `tools/wide.py`, bodies from `tools/wilds.py` (run by hand).
+- `wide/`, `hollow/WildHollow.java`, `hollow/VastoLorde.java`: the two lands past the desert and who lives there. Text and world data come from `tools/wide.py`, bodies from `tools/wilds.py`, and the Vasto Lorde from `tools/bodies.py` with `wild` (both run by hand).
 - `tools/held.py`: what people and creatures carry, sculpted apart from them.
 - `plummet/`: the Plummet. `ShaftShape.java` is its drawing, worked out a column at a time, and `Plummet.java` has the way in, the weights, the scales, the gates and the posts. Its pictures, bodies, text and quests are written by `tools/plummet.py`.
 - `zanpakuto/Arts.java`: what a blade can do besides Shikai: element arts, weapon arts, every fourth cut and the last act of a Bankai. Their shapes (`art_*`) are sculpted by `tools/shapes.py`.

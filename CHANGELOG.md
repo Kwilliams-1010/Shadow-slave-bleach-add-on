@@ -2,6 +2,12 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.17.1 (2026-12-30): The wild Vasto Lorde
+
+- **The Vasto Lorde in Hueco Mundo has the new body too:** white armor, a horned skull, a long mane, claws, a tail, and a hole through the chest. The light in it is violet, where a player's is green, and it stands a little taller, so you can tell which one you're looking at.
+- Its elbows, knees, mane, tail and rags all move, when it walks and when it attacks.
+- It fights exactly as it did before.
+
 ## 2.17.0 (2026-12-29): New bodies
 
 **The three forms past Bankai have been made again: Vasto Lorde, Jigoku no Sugata (The Shape of Hell) and Segunda Etapa.**

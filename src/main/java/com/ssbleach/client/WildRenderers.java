@@ -206,14 +206,21 @@ final class WildRenderers {
                         m.bone(SIDES[s] + "_arm").xRot = -Mth.sin(p) * 0.3f * speed;
                         m.bone(SIDES[s] + "_arm").zRot = -out * (0.07f + breath * 0.015f);
                         m.bone(SIDES[s] + "_fore").xRot = -0.12f;
-                        m.bone(SIDES[s] + "_cape").xRot = 0.05f + 0.35f * speed + breath * 0.02f;
-                        m.bone(SIDES[s] + "_cape").zRot = -out * (0.04f + 0.02f * breath);
-                        m.bone(SIDES[s] + "_cape2").xRot = 0.05f + 0.25f * speed + Mth.sin(age * 0.09f + s) * (0.04f + 0.06f * speed);
+                        float leg = m.bone(SIDES[s] + "_thigh").xRot, stir = Mth.sin(age * 0.11f + s * 2) * 0.03f;
+                        m.bone(SIDES[s] + "_front").xRot = Math.min(leg, 0) * 0.98f + Math.max(leg, 0) * 0.12f + stir; // cloth: the leg pushes what's on its side
+                        m.bone(SIDES[s] + "_back").xRot = Math.max(leg, 0) * 0.98f + 0.1f * speed + stir;
                     }
                     root.y = -Math.abs(Mth.sin(w)) * 0.6f * speed;
                     chest.xRot = 0.03f + breath * 0.012f;
                     m.bone("head").yRot = yaw * 0.85f;
                     m.bone("head").xRot = pitch * 0.75f;
+                    m.bone("coat_b").xRot = Math.max(m.bone("right_thigh").xRot, m.bone("left_thigh").xRot) * 0.9f + 0.12f * speed + breath * 0.02f;
+                    m.bone("tail1").yRot = Mth.sin(age * 0.07f) * 0.16f;
+                    m.bone("tail2").yRot = Mth.sin(age * 0.07f - 0.9f) * 0.24f;
+                    m.bone("tail3").yRot = Mth.sin(age * 0.07f - 1.8f) * 0.3f;
+                    m.bone("tail1").xRot = 0.2f * speed + breath * 0.03f;
+                    Bone mane = m.bone("mane");
+                    mane.zRot = Mth.sin(w) * 0.05f * speed + Mth.sin(age * 0.037f) * 0.02f;
                     switch (e.state()) {
                         case CUT -> {
                             cut(m, 0, t, 0, VastoLorde.CUT_ONE);
@@ -250,15 +257,19 @@ final class WildRenderers {
                         default -> {
                         }
                     }
+                    mane.xRot += Mth.clamp(-m.bone("head").xRot - chest.xRot, -0.5f, 1.1f) + 0.3f * speed + 0.03f; // hair hangs down, wherever it looks
                 }
 
-                /** The cape lifts. */
+                /** Hair, tail and rags lift. */
                 private void capes(SkinnedMesh m, float k) {
                     for (int s = 0; s < 2; s++) {
-                        m.bone(SIDES[s] + "_cape").xRot += 0.5f * k;
-                        m.bone(SIDES[s] + "_cape").zRot += (s == 0 ? -1 : 1) * 0.45f * k;
-                        m.bone(SIDES[s] + "_cape2").xRot += 0.45f * k;
+                        m.bone(SIDES[s] + "_back").xRot += 0.5f * k;
+                        m.bone(SIDES[s] + "_front").xRot -= 0.35f * k;
                     }
+                    m.bone("mane").xRot += 0.55f * k;
+                    m.bone("coat_b").xRot += 0.6f * k;
+                    m.bone("tail1").xRot += 0.35f * k;
+                    m.bone("tail2").xRot += 0.2f * k;
                 }
 
                 private void cut(SkinnedMesh m, int s, float t, float from, float hit) {
@@ -268,6 +279,11 @@ final class WildRenderers {
                     m.bone("chest").yRot += out * k * (0.5f - 1.0f * down);
                 }
             }, 0.5f);
+        }
+
+        @Override
+        protected void scale(VastoLorde e, com.mojang.blaze3d.vertex.PoseStack pose, float partial) {
+            pose.scale(1.1f, 1.1f, 1.1f); // a head taller than anybody who turns into one
         }
 
         @Override
