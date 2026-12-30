@@ -113,6 +113,9 @@ public final class Talk {
                 out.add(ask(r, "squads"));
                 out.add(ask(r, "sky"));
                 out.add(ask(r, "place"));
+                if (Realms.done(sp, "king")) {
+                    out.add(ask(r, "line"));
+                }
                 out.add(ask(r, "spell"));
                 if (Realms.done(sp, "fisher")) {
                     out.add(ask(r, "watch"));
@@ -136,6 +139,9 @@ public final class Talk {
                 out.add(new Option("mend", Smith.mendLabel(sp)));
                 out.add(ask(r, "forge"));
                 out.add(ask(r, "blade"));
+                if (Realms.done(sp, "fragment")) {
+                    out.add(ask(r, Realms.done(sp, "side_tetsu_done") ? "pieces" : Realms.done(sp, "side_tetsu") ? "bring" : "piece"));
+                }
             }
             case ARCHIVIST -> {
                 out.add(ask(r, "spells"));
@@ -154,6 +160,9 @@ public final class Talk {
                 if (Realms.done(sp, "meridian")) {
                     out.add(ask(r, "below"));
                 }
+                if (Realms.done(sp, "hitotsu")) {
+                    out.add(ask(r, "nine"));
+                }
                 out.add(ask(r, "add"));
             }
             case GATEKEEPER -> {
@@ -163,6 +172,9 @@ public final class Talk {
                 }
                 out.add(ask(r, "times"));
                 out.add(ask(r, "what"));
+                if (Realms.done(sp, "king")) {
+                    out.add(ask(r, Realms.done(sp, "side_ren") && Realms.done(sp, "hall_name") && !Realms.done(sp, "side_ren_done") ? "found" : "ren"));
+                }
             }
             case SPRINGS, FEAST, FORGE, LOOM, QUIET -> {
                 out.add(ask(r, Realms.done(sp, com.ssbleach.palace.Trials.flag(r.isle())) ? "again" : "start"));
@@ -232,12 +244,54 @@ public final class Talk {
             case "run" -> through(sp, Seam.refuses(sp), Seam::enter);
             case "far" -> through(sp, LongWatch.refuses(sp), LongWatch::enter);
             case "times" -> times(sp);
+            case "line" -> page(sp, r, line(r, "line." + (Realms.done(sp, "kudaki") ? 4 : Realms.done(sp, "hitotsu") ? Realms.done(sp, "omoshi") ? 3 : 2 : Realms.done(sp, "hall") ? 1 : 0)));
+            case "ren" -> {
+                Realms.mark(sp, "side_ren");
+                yield page(sp, r, line(r, Realms.done(sp, "side_ren_done") ? "ren.after" : "ren"));
+            }
+            case "found" -> {
+                Realms.mark(sp, "side_ren_done");
+                yield page(sp, r, line(r, "found"));
+            }
+            case "piece" -> {
+                Realms.mark(sp, "side_tetsu");
+                yield page(sp, r, line(r, "piece", TETSU));
+            }
+            case "bring" -> page(sp, r, line(r, bring(sp) ? "bring" : "bring.none", TETSU));
+            case "nine" -> {
+                boolean all = Realms.done(sp, "room_memories");
+                Realms.mark(sp, all ? "side_fumi_done" : "side_fumi");
+                if (all) {
+                    com.ssbleach.nine.Nine.book(sp, "kudaki/the_night_i_made_it");
+                }
+                yield page(sp, r, line(r, all ? "nine.all" : "nine"));
+            }
             case "reading" -> {
                 LoreBooks.giveNext(sp, LENDS);
                 yield page(sp, r, line(r, id));
             }
             default -> page(sp, r, line(r, id));
         };
+    }
+
+    /** How many pieces he wants to look at. */
+    static final int TETSU = 5;
+
+    private static boolean bring(ServerPlayer sp) {
+        var what = com.ssbleach.item.ModItems.HOGYOKU_FRAGMENT.get();
+        if (sp.getInventory().countItem(what) < TETSU) {
+            return false;
+        }
+        int n = TETSU;
+        for (ItemStack s : sp.getInventory().items) {
+            if (s.is(what) && n > 0) {
+                int k = Math.min(n, s.getCount());
+                s.shrink(k);
+                n -= k;
+            }
+        }
+        Realms.mark(sp, "side_tetsu_done");
+        return true;
     }
 
     /** The gate opens, or its keeper says why it doesn't. */

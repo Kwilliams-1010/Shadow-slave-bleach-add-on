@@ -1,0 +1,11 @@
+{
+ "type": "ssbleach:broken_room",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "ssbleach:broken_room",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "ssbleach:broken_room"
+  }
+ }
+}

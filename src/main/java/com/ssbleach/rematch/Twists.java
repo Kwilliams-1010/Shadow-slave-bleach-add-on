@@ -33,9 +33,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = SsBleach.ID)
 public final class Twists {
     public static final int FIRST = 2, SECOND = 4;
-    private static final int[] COLOR = {0x7FE8F0, 0xFF5A48, 0xF0B45A, 0xC8D2FF, 0xD08A5A, 0xFFE28A};
+    private static final int[] COLOR = {0x7FE8F0, 0xFF5A48, 0xF0B45A, 0xC8D2FF, 0xD08A5A, 0xFFE28A, 0xB48CFF, 0xC8B4FF};
     /** Which element each of them borrows the look of. */
-    private static final int[] ART = {4, 6, 0, 5, 7, 2};
+    private static final int[] ART = {4, 6, 0, 5, 7, 2, 28, 1};
     private static final int LIGHT = 0x9CFFB0;
 
     /** One place on the ground: when it shows, when it lands, and how hard. */
@@ -225,6 +225,46 @@ public final class Twists {
                     Conjured.make(w, Conjured.Kind.MARK, s.add(0, 0.07, 0), 0, null, in, 2.6f, null).painted(LIGHT, 0xFFFFFF, 0);
                 }
                 Conjured.make(w, Conjured.Kind.MARK, Arts.floor(w, one.position(), 8).add(0, 0.04, 0), 0, null, in, 15, null).painted(0xFF5A48, 0xFFFFFF, 0);
+            }
+            case 12 -> { // Room for One More: hands come up in a line behind everybody, and then where they'd run to
+                for (ServerPlayer p : who) {
+                    Vec3 back = p.position().subtract(mid).multiply(1, 0, 1);
+                    back = back.lengthSqr() < 0.01 ? way : back.normalize();
+                    Vec3 over = back.yRot((float) Math.PI / 2);
+                    for (int i = -2; i <= 2; i++) {
+                        mark(m, p.position().add(back.scale(3.4)).add(over.scale(i * 3)), 1.9, 0, tell, f);
+                        mark(m, p.position().add(over.scale(i * 3)), 1.9, 16, tell, f);
+                    }
+                }
+            }
+            case 13 -> { // They All Want to Go Home: outwards along nine roads
+                double from = rnd.nextDouble() * Math.PI * 2;
+                for (int road = 0; road < 9; road++) {
+                    double a = from + road * Math.PI * 2 / 9;
+                    for (int i = 0; i < 7; i++) {
+                        mark(m, mid.add(Math.cos(a) * (3 + 3 * i), 0, Math.sin(a) * (3 + 3 * i)), 1.7, i * 4, tell, f);
+                    }
+                }
+            }
+            case 14 -> { // Four Walls: a square round somebody, shut, and then the floor of it
+                Vec3 c = one.position();
+                for (int s = 0; s < 4; s++) {
+                    Vec3 o = way.yRot((float) (s * Math.PI / 2)), l = o.yRot((float) Math.PI / 2);
+                    for (int i = -2; i <= 2; i++) {
+                        mark(m, c.add(o.scale(6.5)).add(l.scale(i * 2.8)), 1.7, s * 5, tell, f);
+                    }
+                }
+                mark(m, c, 4, 30, tell + 6, f * 1.3f);
+            }
+            case 15 -> { // It Asked Me First: rings of three, each somewhere else
+                for (int n = 0; n < 5; n++) {
+                    double a = rnd.nextDouble() * Math.PI * 2, d = n == 0 ? 0 : 3 + rnd.nextDouble() * 5;
+                    Vec3 c = one.position().add(Math.cos(a) * d, 0, Math.sin(a) * d);
+                    for (int i = 0; i < 3; i++) {
+                        double b = a + i * Math.PI * 2 / 3;
+                        mark(m, c.add(Math.cos(b) * 2.6, 0, Math.sin(b) * 2.6), 1.8, n * 9 + i * 2, tell, f);
+                    }
+                }
             }
             default -> { // Every Answer You've Given: outwards, like a spring
                 double from = rnd.nextDouble() * Math.PI * 2;

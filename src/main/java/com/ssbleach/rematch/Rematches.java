@@ -242,6 +242,7 @@ public final class Rematches {
         for (ServerPlayer p : near(m)) {
             if (com.ssbleach.hollow.Study.fought(m, p)) {
                 com.ssbleach.kin.Evolution.beaten(p, k, level);
+                com.ssbleach.zanpakuto.Forms.felled(p);
                 if (level > 0) {
                     won(p, k, level, (int) (m.level().getGameTime() - on(m).getLong("began")));
                 } else {

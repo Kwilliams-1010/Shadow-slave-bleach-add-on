@@ -114,14 +114,14 @@ final class RematchTest {
             check("the next opens the next", Rematches.best(sp, 0) == 2 && Rematches.open(sp, 0) == 3 && Realms.done(sp, "rematch"), "");
             // what's kept
             double hits = sp.getAttributeValue(Attributes.ATTACK_DAMAGE), armor = sp.getAttributeValue(Attributes.ARMOR), speed = sp.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            for (int b = 0; b < 6; b++) {
+            for (int b = 0; b < RememberingGlass.ALL.size(); b++) {
                 Realms.mark(sp, RememberingGlass.ALL.get(b)[0]);
                 RematchProbe.tag(sp).putInt("best_" + b, 2);
                 RematchProbe.won(sp, b, 3, 100);
             }
             check("at the third, something stays", Math.abs(sp.getAttributeValue(Attributes.ATTACK_DAMAGE) / hits - 1.04) < 0.001 && sp.getAttributeValue(Attributes.ARMOR) == armor + 2 && sp.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed, sp.getAttributeValue(Attributes.ATTACK_DAMAGE) + " " + hits);
-            check("and all six is a quest", Realms.done(sp, "rematch_all") && !Realms.done(sp, "rematch_worst"), "");
-            for (int b = 0; b < 6; b++) {
+            check("and all of them is a quest", Realms.done(sp, "rematch_all") && !Realms.done(sp, "rematch_worst"), "");
+            for (int b = 0; b < RememberingGlass.ALL.size(); b++) {
                 RematchProbe.won(sp, b, 4, 100);
                 RematchProbe.won(sp, b, 5, 100);
             }

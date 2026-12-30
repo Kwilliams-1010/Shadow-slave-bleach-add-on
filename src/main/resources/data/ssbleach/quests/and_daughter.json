@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9437,
+ "requires": [
+  "ssbleach:eight_things"
+ ],
+ "min_rank": "supreme",
+ "icon": "minecraft:writable_book",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "side_fumi_done",
+   "text": "Tell Fumi what he remembered"
+  }
+ ],
+ "rewards": {
+  "coins": 300,
+  "items": [
+   {
+    "item": "ssbleach:unwritten_name",
+    "count": 1
+   }
+  ]
+ }
+}

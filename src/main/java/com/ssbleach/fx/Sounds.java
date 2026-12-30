@@ -68,6 +68,8 @@ public final class Sounds {
             music("meridian"),
             music("omoshi"),
             music("toi"),
+            music("hitotsu"),
+            music("kudaki"),
             music("the_line"),
             music("within"),
             music("the_opening"),

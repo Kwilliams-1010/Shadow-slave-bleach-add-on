@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9541,
+ "requires": [
+  "ssbleach:only_once"
+ ],
+ "min_rank": "sacred",
+ "icon": "minecraft:nether_star",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "path_once",
+   "text": "Finish the path of a shape that comes once"
+  }
+ ],
+ "rewards": {
+  "coins": 2000,
+  "items": [
+   {
+    "item": "ssbleach:hogyoku",
+    "count": 1
+   }
+  ]
+ }
+}

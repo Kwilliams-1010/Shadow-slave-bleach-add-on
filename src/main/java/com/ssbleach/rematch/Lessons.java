@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = SsBleach.ID)
 public final class Lessons {
     public static final int FIRST = 3, SECOND = 5;
-    static final int FISHER = 0, KING = 1, KAZOE = 2, MERIDIAN = 3, OMOSHI = 4, TOI = 5;
+    static final int FISHER = 0, KING = 1, KAZOE = 2, MERIDIAN = 3, OMOSHI = 4, TOI = 5, HITOTSU = 6, KUDAKI = 7;
 
     private Lessons() {
     }
@@ -57,6 +57,7 @@ public final class Lessons {
     static void apply(ServerPlayer sp) {
         set(sp, Attributes.ATTACK_DAMAGE, "king", 0.04 * of(sp, KING), AttributeModifier.Operation.MULTIPLY_TOTAL);
         set(sp, Attributes.MOVEMENT_SPEED, "meridian", 0.04 * of(sp, MERIDIAN), AttributeModifier.Operation.MULTIPLY_BASE);
+        set(sp, Attributes.MAX_HEALTH, "hitotsu", 0.05 * of(sp, HITOTSU), AttributeModifier.Operation.MULTIPLY_BASE);
         set(sp, Attributes.ARMOR, "omoshi", 2 * of(sp, OMOSHI), AttributeModifier.Operation.ADDITION);
         set(sp, Attributes.KNOCKBACK_RESISTANCE, "omoshi stands", 0.15 * of(sp, OMOSHI), AttributeModifier.Operation.ADDITION);
     }
@@ -64,6 +65,11 @@ public final class Lessons {
     /** How much of a sword move's rest is left out. */
     public static float sooner(ServerPlayer sp) {
         return 0.075f * of(sp, KAZOE);
+    }
+
+    /** How much sooner a form is ready again. */
+    public static float again(ServerPlayer sp) {
+        return 0.1f * of(sp, KUDAKI);
     }
 
     /** How much of what a sword move costs comes back. */

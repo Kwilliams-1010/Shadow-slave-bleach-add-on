@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9435,
+ "requires": [
+  "ssbleach:further_down"
+ ],
+ "min_rank": "supreme",
+ "icon": "ssbleach:scroll_shelf",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "room_memories",
+   "text": "Find all eight"
+  }
+ ],
+ "rewards": {
+  "coins": 600,
+  "items": [
+   {
+    "item": "ssbleach:fetter_iron",
+    "count": 8
+   }
+  ]
+ }
+}

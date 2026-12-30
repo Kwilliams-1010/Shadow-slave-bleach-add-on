@@ -881,6 +881,20 @@
      ]
     },
     {
+     "title": "The Path of Each Form",
+     "lines": [
+      "Each form has three things it wants done **while you're in it**:",
+      "",
+      "- Use its great attack **6 times**",
+      "- Beat **30 enemies**",
+      "- Beat **a boss**",
+      "",
+      "The four that come once want less: 2, 15 and a boss.",
+      "",
+      "Then it has **settled**: it lasts a quarter longer and comes back a quarter sooner, for good. **/ssbleach forms** shows how far you've got."
+     ]
+    },
+    {
      "title": "Vasto Lorde",
      "lines": [
       "For a **Hollow**, or a **Maskbearer**, from **Transcendent** on. It isn't yours to call.",
@@ -979,6 +993,113 @@
       "- **You can fly**",
       "- The dust off your wings slows and weakens the nearest enemies, and turns them on each other",
       "- **Yume no Owari (The End of the Dream):** everything within 18 blocks falls asleep for three seconds. Then you wake them up."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ssbleach_nine",
+   "title": "The Nine Pieces",
+   "icon": "ssbleach:gathered_faces",
+   "entries": [
+    {
+     "title": "The Nine Pieces",
+     "lines": [
+      "A story in two halves, about who made the Hōgyoku and who's been eating what's left of it. It's **optional**: it stands beside the main road, and nothing on the road waits for it.",
+      "",
+      "1. **The Crowded Hall**, from Hueco Mundo: you've beaten Shirotsuno and you're **Transcendent**",
+      "2. **The Broken Room**, under the Plummet: you've beaten Hitotsu and Omoshi, and you're **Supreme**",
+      "",
+      "Ask **Captain Amane** about *the ones who walk* whenever you're not sure what's next."
+     ]
+    },
+    {
+     "title": "Getting to the Hall",
+     "lines": [
+      "Hold **right-click** with an **Intact Mask** in Hueco Mundo. You're taken for one of them, and walk where they walk. That uses up the mask.",
+      "",
+      "Hold it again in the Hall to go home. That one you keep. Masks drop from Hollows, and squads pay in them."
+     ]
+    },
+    {
+     "title": "The Line",
+     "lines": [
+      "Walk into the Hall and they start coming, out of the side doors, in **three lots**. They don't look at you. They want one of the **nine seats** at the far end.",
+      "",
+      "- **Every one that sits down makes Hitotsu tougher.** The seats light up, so you can count them.",
+      "- A few come with them who do look at you.",
+      "- If everybody leaves for half a minute, it starts again from nothing.",
+      "",
+      "Two or fewer seated is a good day's work, and somebody will notice."
+     ]
+    },
+    {
+     "title": "Hitotsu",
+     "lines": [
+      "He was many. He's quick, and he has four hands.",
+      "",
+      "- **Claws:** three, and the third is all four at once, with a ring to jump.",
+      "- **The leap:** get out of the circle, then jump the ring.",
+      "- **Nine faces:** they turn after you, but slowly.",
+      "- **The beam:** it follows you slower than you can run. Go sideways.",
+      "- **He calls:** three times in the fight he kneels, and they come to feed him. **Beat all of them before they reach him** and he falls over for seven seconds, and takes 60% more damage. Each one he eats heals him.",
+      "- **Below half health:** hands come up out of the floor, in rings, and then under you.",
+      "",
+      "He leaves **Gathered Faces**."
+     ]
+    },
+    {
+     "title": "Getting to the Room",
+     "lines": [
+      "Beat Omoshi, stay at the **bottom of the Plummet**, and use the **Plumb Line** without sneaking. It has further to go.",
+      "",
+      "It's a house in **nine pieces**, hung on chains over nothing. Fall off and you're put back where you stood, a little worse for it."
+     ]
+    },
+    {
+     "title": "Eight Things",
+     "lines": [
+      "On each of the eight outer pieces lies something he remembers. Beat whoever's keeping it (the **Tethered**, from the Plummet) and walk up to it. Friends share what's found.",
+      "",
+      "Now and then a **ring shows under you**: that's Hell, reaching up. Step out of it.",
+      "",
+      "With all eight, the way to the middle opens."
+     ]
+    },
+    {
+     "title": "Kudaki",
+     "lines": [
+      "Nine pieces go round him. While they're whole, he takes **half damage**. One breaks with every tenth of his health.",
+      "",
+      "- **For every three that break, Hell grabs him.** He's held down for eight seconds and takes 45% more damage.",
+      "- **The pieces fly out** along lines on the floor, wait, and come **back** along the same lines.",
+      "- **The wall:** rows of crystal come at you, each with one gap.",
+      "- **Hooks:** Hell pulls at you, five times. Keep moving.",
+      "- **He asks what you want.** Two circles. Stand in the **violet** one and you're healed and stronger for ten seconds. The **gold** one is the worst place to be, and nowhere is nearly as bad.",
+      "- **From five pieces down:** three rings. Jump them.",
+      "",
+      "He leaves **the Tenth Piece**."
+     ]
+    },
+    {
+     "title": "What They Leave",
+     "lines": [
+      "Both are Memories, and both do something small just by being in your **other hand**.",
+      "",
+      "- **Gathered Faces:** right-click for 25 essence. Nine faces circle you and go for whoever comes within 14 blocks. Every 45 seconds. In your other hand: 2 more hearts.",
+      "- **The Tenth Piece:** right-click and everything that's resting is ready: sword moves, Aspect powers, your race's power, your forms. The shapes that come once are an hour nearer. Every 10 minutes. In your other hand: 6% more damage."
+     ]
+    },
+    {
+     "title": "In Town",
+     "lines": [
+      "Three people have something to ask, or to tell:",
+      "",
+      "- **The gate guard** had a partner, once. Look on the walls of the Hall.",
+      "- **Old Tetsu** wants to look at five Hōgyoku Fragments. He gives you a whole Hōgyoku for them.",
+      "- **Fumi** wonders who kept the archive before her. Ask her again when you've been to the Room.",
+      "",
+      "Squads have two new kinds of mission as well: **Stop the line**, once you've seen the Hall, and **Something's come up**, once you've beaten Omoshi."
      ]
     }
    ]
@@ -1105,6 +1226,8 @@
       "- **Walk the round:** four places to look at. The last one isn't empty.",
       "- **Relieve the outpost:** four waves next to Sergeant Kuma, out in the open.",
       "- **Hold the gate:** the same, in the Seireitei's square.",
+      "- **Stop the line:** a line of Hollows only wants to get past you. If three do, you've lost it. (Once you've seen the Crowded Hall.)",
+      "- **Something's come up:** the Plummet's chained dead, in the wrong place. (Once you've beaten Omoshi.)",
       "- **The stores are short:** bring Ume what she needs.",
       "",
       "They get harder, and pay better, as you get further in the story. **Anyone who helps gets all of the honor** and half of the rest, as long as they're in a squad."
@@ -1262,7 +1385,7 @@
      "lines": [
       "The first boss you beat leaves a hand mirror behind. **Right-click it** in open ground and choose somebody you've beaten.",
       "",
-      "Each of the six has **five levels**. Beat one and the next opens.",
+      "Each of the eight has **five levels**. Beat one and the next opens.",
       "",
       "- **1. As They Were**",
       "- **2. Clearer**: 30% more health, 18% more damage and a new attack",
@@ -1292,7 +1415,9 @@
       "- **Kazoe:** **The Long Hand**, a line of blows that goes round it once, like a clock. **Every Hour at Once**, six lines out from it, then six more between them.",
       "- **Meridian:** **Bars of Daylight**, five rows of light with room between. **The Night Closes**, three rings that close in, and then the middle.",
       "- **Omoshi:** **Come Down Here**, it pulls everybody close, and then it lands. **Loose Weights**, weights fall all round you.",
-      "- **Toi:** **Where Will You Stand?**, everything is struck except two green circles. **Every Answer You've Given**, three arms that wind outwards."
+      "- **Toi:** **Where Will You Stand?**, everything is struck except two green circles. **Every Answer You've Given**, three arms that wind outwards.",
+      "- **Hitotsu:** **Room for One More**, hands come up behind you, and then where you're standing. **They All Want to Go Home**, nine lines run outwards from him.",
+      "- **Kudaki:** **Four Walls**, crystal shuts you in on four sides, and then the floor goes. **It Asked Me First**, threes of crystal, one after another, all round you."
      ]
     },
     {
@@ -1305,7 +1430,9 @@
       "- **Kazoe: Time to Spare**, sword moves are ready 7.5% sooner.",
       "- **Meridian: First Light**, you're 4% faster.",
       "- **Omoshi: Dead Weight**, you have 2 more armor, and you're harder to push.",
-      "- **Toi: The Short Answer**, sword moves give back 7.5% of what they cost."
+      "- **Toi: The Short Answer**, sword moves give back 7.5% of what they cost.",
+      "- **Hitotsu: Good Appetite**, you have 5% more health.",
+      "- **Kudaki: Sooner Than You Think**, your forms are ready 10% sooner."
      ]
     }
    ]

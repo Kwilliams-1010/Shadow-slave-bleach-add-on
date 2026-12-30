@@ -1,0 +1,32 @@
+{
+ "type": "story",
+ "order": 9068,
+ "requires": [
+  "ssbleach:warm_to_the_touch"
+ ],
+ "min_rank": "awakened",
+ "icon": "ssbleach:hogyoku_fragment",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "side_tetsu",
+   "text": "Show Old Tetsu a fragment"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "side_tetsu_done",
+   "text": "Bring him five"
+  }
+ ],
+ "rewards": {
+  "coins": 100,
+  "items": [
+   {
+    "item": "ssbleach:hogyoku",
+    "count": 1
+   }
+  ]
+ }
+}

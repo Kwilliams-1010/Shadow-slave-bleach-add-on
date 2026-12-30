@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9032,
+ "requires": [
+  "ssbleach:what_it_wants"
+ ],
+ "min_rank": "transcendent",
+ "icon": "minecraft:nether_star",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "path_done",
+   "text": "Finish the path of a form"
+  }
+ ],
+ "rewards": {
+  "coins": 800,
+  "items": [
+   {
+    "item": "ssbleach:hogyoku_fragment",
+    "count": 5
+   }
+  ]
+ }
+}

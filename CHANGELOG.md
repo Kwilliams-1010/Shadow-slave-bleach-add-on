@@ -2,6 +2,39 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.20.0 (2026-12-30): The Nine Pieces
+
+**A new side story in two halves:** who made the Hōgyoku, why he broke it into nine, and who's been eating the pieces. It stands beside the main story, so nothing you've already done changes. Ask Captain Amane about *the ones who walk* to begin.
+
+**The Crowded Hall** (from Hueco Mundo; beat Shirotsuno first, and be Transcendent)
+
+- Hold right-click with an **Intact Mask** in Hueco Mundo and you're taken for one of them
+- Hollows come in three waves, all walking to nine seats at the far end. **Every one that sits down makes the boss tougher**, so stop as many as you can
+- **Hitotsu, Who Was Many**: four arms, nine eyes, and everybody he's eaten on his back. When he calls them to feed him, beat them all before they reach him and he falls over
+
+**The Broken Room** (under the bottom of the Plummet; beat Hitotsu and Omoshi first, and be Supreme)
+
+- Somebody's house in nine pieces, hung on chains over nothing. Eight of them each hold something he remembers, and that's the story
+- **Kudaki, Who Broke It**: nine crystals protect him. For every three that break, Hell drags him down and you can hit him. When he asks what you want, stand in the violet circle, not the gold one
+
+**What they leave**
+
+- **Gathered Faces**: right-click and nine faces hunt for whoever's near. 2 more hearts in your other hand
+- **The Tenth Piece**: right-click and everything that's resting is ready, every 10 minutes. The forms that come once are an hour nearer. 6% more damage in your other hand
+
+**A path for each form.** In every form past Bankai you can use its great attack, beat enemies and beat a boss. Do all three and it **settles**: it lasts a quarter longer and comes back a quarter sooner, for good. `/ssbleach forms` shows how far you've got.
+
+**In town and in squads**
+
+- Side stories for the gate guard, Old Tetsu and Fumi
+- Two new kinds of mission: **Stop the line** and **Something's come up**
+
+**Also:** both bosses are in the Remembering Glass with new attacks and lessons of their own, two new boss tunes, 12 quests, 7 lore books and a handbook chapter.
+
+- **Changed:** "The Whole Gallery" now asks for all eight bosses at level 3
+
+Everybody on a server needs the same version as the server.
+
 ## 2.19.1 (2026-12-30): Creative inventory crash
 
 - **Fixed:** the game crashed when you opened the creative inventory. The add-on's tab tried to list three blocks that nobody can hold: the Plummet's rail, the crystal core and the hole down to the forest. This was in every version from 2.16.0 to 2.19.0.

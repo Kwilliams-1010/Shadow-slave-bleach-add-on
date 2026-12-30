@@ -50,17 +50,21 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** What a squad is for: ten kinds of mission, a new one every few minutes, and a fight at the end of most of them. */
+/** what a squad is for: twelve kinds of mission, a new one every few minutes, and a fight at the end of most of them. */
 @Mod.EventBusSubscriber(modid = SsBleach.ID)
 public final class Missions {
     static final int OFFERS = 4, DAY = 24000, TIERS = 4, EVERY = 6000;
-    static final List<String> KINDS = List.of("hunt", "marked", "rescue", "gate", "tears", "patrol", "twins", "clock", "outpost", "supplies");
+    static final List<String> KINDS = List.of("hunt", "marked", "rescue", "gate", "tears", "patrol", "twins", "clock", "outpost", "supplies", "line", "chained");
+    /** Nobody's sent after these until they've seen what they are. */
+    private static final java.util.Map<String, String> AFTER = java.util.Map.of("line", "hall", "chained", "omoshi");
+    /** How many of a line may get to where they're going. */
+    static final int PAST = 3;
     /** These happen somewhere out there. */
-    private static final java.util.Set<String> FIELD = java.util.Set.of("marked", "rescue", "tears", "patrol", "twins", "outpost");
+    private static final java.util.Set<String> FIELD = java.util.Set.of("marked", "rescue", "tears", "patrol", "twins", "outpost", "line", "chained");
     /** How many tears there are, how many places on a round, and how long a hunt against the clock has. */
     static final int TEARS = 3, POINTS = 4, CLOCK = 6000;
     /** Honour for each kind, before how hard it is. */
-    static final int HUNT = 12, MARKED = 18, RESCUE = 20, GATE = 25, TORN = 28, PATROL = 22, TWINS = 26, TIMED = 18, OUTPOST = 24, SUPPLIES = 12;
+    static final int HUNT = 12, MARKED = 18, RESCUE = 20, GATE = 25, TORN = 28, PATROL = 22, TWINS = 26, TIMED = 18, OUTPOST = 24, SUPPLIES = 12, LINED = 26, CHAINED = 30;
     /** How far away it happens, how near they have to come, and how far anybody may stray from it. */
     private static final int LEAST = 52, MOST = 78, FURTHER = 85, FURTHEST = 135, NEAR = 24, FAR = 60;
     private static final int PAUSE = 60, GLOW = 700, NAMES = 12, PEOPLE = 8;
@@ -151,6 +155,7 @@ public final class Missions {
             kinds.remove(((CompoundTag) g).getString("type"));
         }
         kinds.remove(tag(sp).getString("last"));
+        kinds.removeIf(k -> AFTER.containsKey(k) && !com.ssbleach.realm.Realms.done(sp, AFTER.get(k)));
         RandomSource r = sp.getRandom();
         return make(kinds.get(r.nextInt(kinds.size())), Math.max(1, top(sp) - r.nextInt(2)), r);
     }
@@ -272,7 +277,7 @@ public final class Missions {
             case "hunt", "clock" -> Component.translatable(K + t, m.getInt("need"), prey(m));
             case "supplies" -> Component.translatable(K + t, m.getInt("need"), wanted(m).getDescription());
             case "twins" -> Component.translatable(K + t, marked(m), other(m));
-            case "tears", "patrol", "outpost" -> Component.translatable(K + t);
+            case "tears", "patrol", "outpost", "line", "chained" -> Component.translatable(K + t);
             case "marked" -> Component.translatable(K + "mark", marked(m));
             case "rescue" -> Component.translatable(K + "rescue", lost(m));
             default -> Component.translatable(K + (t.equals("gate") ? "hold" : t));
@@ -289,6 +294,8 @@ public final class Missions {
             case "tears" -> Component.translatable(K + "tears.brief", TEARS, place(m));
             case "patrol" -> Component.translatable(K + "patrol.brief", POINTS, place(m));
             case "outpost" -> Component.translatable(K + "outpost.brief", place(m));
+            case "line" -> Component.translatable(K + "line.brief", place(m), PAST);
+            case "chained" -> Component.translatable(K + "chained.brief", place(m));
             case "marked" -> Component.translatable(K + "mark.brief", marked(m), place(m));
             case "rescue" -> Component.translatable(K + "rescue.brief", lost(m), place(m));
             default -> Component.translatable(K + t + ".brief");
@@ -350,6 +357,8 @@ public final class Missions {
             case "clock" -> TIMED;
             case "outpost" -> OUTPOST;
             case "supplies" -> SUPPLIES;
+            case "line" -> LINED;
+            case "chained" -> CHAINED;
             default -> 0;
         };
         return Math.round(base * (1 + 0.15f * (m.getInt("tier") - 1)));
@@ -537,7 +546,7 @@ public final class Missions {
         final java.util.Set<Mob> leaders = new java.util.HashSet<>();
         final ServerBossEvent bar;
         Comrade person;
-        int wave, rest = 40, age, sent, since;
+        int wave, rest = 40, age, sent, since, past;
 
         Fight(ServerPlayer sp, CompoundTag m, ServerLevel w, Vec3 at) {
             this.owner = sp.getUUID();
@@ -547,7 +556,7 @@ public final class Missions {
             this.type = m.getString("type");
             this.tier = Mth.clamp(m.getInt("tier"), 1, TIERS);
             this.waves = switch (type) {
-                case "marked", "twins", "tears", "patrol" -> 1;
+                case "marked", "twins", "tears", "patrol", "line", "chained" -> 1;
                 case "rescue" -> 3;
                 case "outpost" -> 4;
                 case "gate" -> 3 + (tier + 1) / 2;
@@ -665,6 +674,10 @@ public final class Missions {
         f.wave++;
         f.since = f.age;
         int more = Math.min(3, Math.max(0, f.here().size() - 1));
+        if (f.type.equals("line") || f.type.equals("chained")) {
+            ours(f, more);
+            return;
+        }
         float health = 1 + 0.55f * (f.tier - 1), hits = 1 + 0.22f * (f.tier - 1);
         boolean last = f.wave == f.waves, exam = f.type.equals("exam"), twins = f.type.equals("twins"), leads = twins || f.type.equals("marked") || exam && last || f.type.equals("gate") && last;
         int small = switch (f.type) {
@@ -706,6 +719,50 @@ public final class Missions {
         f.w.playSound(null, BlockPos.containing(f.at), Sounds.HOLLOW_ROAR.get(), SoundSource.HOSTILE, 1, 1);
     }
 
+    /** The two that came out of the nine pieces: a line of them that only wants to get past, and some of the dead who've found a way up. */
+    private static void ours(Fight f, int more) {
+        boolean line = f.type.equals("line");
+        int n = line ? 7 + f.tier + 3 * more : 1 + f.tier + 2 * more;
+        for (int i = 0; i < n; i++) {
+            if (!line) {
+                Mob e = spawn(f, ModEntities.TETHERED.get(), 0.45f + 0.15f * f.tier, 0.5f + 0.1f * f.tier, false);
+                if (e instanceof com.ssbleach.hollow.Tethered t) {
+                    t.stray();
+                    t.rise();
+                }
+                continue;
+            }
+            Mob e = spawn(f, i % 3 == 1 ? ModEntities.SKITTER.get() : ModEntities.LESSER_HOLLOW.get(), 1, 1, false);
+            if (e instanceof Hollow h) { // they come from one side, and they're all going to the same place
+                double a = f.m.getInt("x") * 0.7 + f.m.getInt("z") + (i - n / 2.0) * 0.07, d = 30 + (i % 4) * 2.5;
+                h.moveTo(Vec3.atBottomCenterOf(f.w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(f.at.add(Math.cos(a) * d, 0, Math.sin(a) * d)))));
+                com.ssbleach.nine.Nine.walks(h, f.w, 0.8f + 0.35f * f.tier);
+            }
+        }
+        f.sent = f.foes.size();
+        Conjured.make(f.w, Conjured.Kind.MARK, f.at.add(0, 0.06, 0), 0, null, 1600, 3, k -> FIGHTS.contains(f)).painted(line ? 0xB48CFF : 0xFF9A3C, 0xFFFFFF, 0);
+        f.w.playSound(null, BlockPos.containing(f.at), line ? Sounds.HOLLOW_ROAR.get() : net.minecraft.sounds.SoundEvents.CHAIN_FALL, SoundSource.HOSTILE, 2, 0.6f);
+    }
+
+    /** @return whether too many have got there */
+    private static boolean through(Fight f) {
+        for (Mob e : List.copyOf(f.foes)) {
+            if (e instanceof Hollow h && e.isAlive()) {
+                if (f.age % 5 == 0) {
+                    com.ssbleach.nine.Nine.on(h, f.at, 0.6);
+                }
+                if (e.position().subtract(f.at).horizontalDistance() < 3) {
+                    f.w.sendParticles(Spark.glow(0xB48CFF, 2.4f), e.getX(), e.getY(0.5), e.getZ(), 24, 0.4, 0.6, 0.4, 0.05);
+                    f.w.playSound(null, e.blockPosition(), Sounds.TEAR.get(), SoundSource.HOSTILE, 1, 0.8f);
+                    e.discard();
+                    f.past++;
+                    f.here().forEach(p -> p.displayClientMessage(Component.translatable(K + "line.past", f.past, PAST).withStyle(ChatFormatting.RED), true));
+                }
+            }
+        }
+        return f.past >= PAST;
+    }
+
     /** @return false once it's over */
     private static boolean go(Fight f) {
         f.age++;
@@ -719,6 +776,10 @@ public final class Missions {
         }
         if (f.person != null && !f.person.isAlive()) {
             return lose(f, "fell");
+        }
+        boolean line = f.type.equals("line");
+        if (line && through(f)) {
+            return lose(f, "past");
         }
         f.foes.removeIf(e -> !e.isAlive());
         if (f.person != null) {
@@ -737,7 +798,7 @@ public final class Missions {
                 if (e.position().distanceToSqr(f.at) > 46 * 46) { // nobody has to go looking for the last one
                     e.moveTo(f.at.x + f.w.random.nextInt(9) - 4, f.at.y + 0.5, f.at.z + f.w.random.nextInt(9) - 4, e.getYRot(), 0);
                 }
-                if (e.getTarget() == null || !e.getTarget().isAlive()) {
+                if (!line && (e.getTarget() == null || !e.getTarget().isAlive())) {
                     List<ServerPlayer> p = f.here().stream().filter(x -> !x.isCreative()).toList();
                     e.setTarget(f.person != null && (p.isEmpty() || f.w.random.nextInt(2) == 0) ? f.person : p.isEmpty() ? null : p.get(f.w.random.nextInt(p.size())));
                 }

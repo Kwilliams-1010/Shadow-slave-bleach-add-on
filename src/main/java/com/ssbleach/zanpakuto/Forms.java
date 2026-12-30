@@ -228,6 +228,106 @@ public final class Forms {
         tag(sp).remove("silent");
     }
 
+    // ---- the path of each: three deeds, and then it's settled
+
+    /** What each form wants done in it: its great attack so many times, so many enemies, and somebody who matters. Less, for those that hardly ever come. */
+    public static int wants(Form f, int deed) {
+        return deed == 2 ? 1 : deed == 0 ? f.once() ? 2 : 6 : f.once() ? 15 : 30;
+    }
+
+    public static int deed(ServerPlayer sp, Form f, int deed) {
+        return Math.min(wants(f, deed), tag(sp).getInt("deed_" + f.id() + "_" + deed));
+    }
+
+    public static boolean settled(ServerPlayer sp, Form f) {
+        return deed(sp, f, 0) >= wants(f, 0) && deed(sp, f, 1) >= wants(f, 1) && deed(sp, f, 2) >= wants(f, 2);
+    }
+
+    /** A quarter longer, once it has settled. */
+    public static int lasts(ServerPlayer sp, Form f) {
+        return settled(sp, f) ? f.lasts * 5 / 4 : f.lasts;
+    }
+
+    /** And a quarter sooner, on top of whatever Kudaki taught them. */
+    public static int rests(ServerPlayer sp, Form f) {
+        return Math.round(f.rests * (settled(sp, f) ? 0.75f : 1) * (1 - com.ssbleach.rematch.Lessons.again(sp)));
+    }
+
+    static void did(ServerPlayer sp, Form f, int deed) {
+        int had = deed(sp, f, deed), of = wants(f, deed);
+        if (had >= of) {
+            return;
+        }
+        tag(sp).putInt("deed_" + f.id() + "_" + deed, had + 1);
+        if (had + 1 < of) {
+            if (deed == 1 && (had + 1) % 5 != 0) {
+                return;
+            }
+            sp.sendSystemMessage(Component.translatable("form.ssbleach.deed.on", f.title(), Component.translatable("form.ssbleach.deed." + deed), had + 1, of).withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        Realms.mark(sp, "path_deed");
+        sp.sendSystemMessage(Component.translatable("form.ssbleach.deed.done", f.title(), Component.translatable("form.ssbleach.deed." + deed)).withStyle(s -> s.withColor(f.color)));
+        if (settled(sp, f)) {
+            Realms.mark(sp, "path_done");
+            if (f.once()) {
+                Realms.mark(sp, "path_once");
+            }
+            sp.sendSystemMessage(Component.translatable("form.ssbleach.settled", f.title()).withStyle(s -> s.withColor(f.color).withBold(true)));
+            sp.sendSystemMessage(Component.translatable(f.key() + ".settled").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            sp.playNotifySound(Sounds.PROMOTED.get(), SoundSource.PLAYERS, 1.2f, 0.8f);
+        }
+    }
+
+    /** Somebody who matters has been beaten, and this is who was there. */
+    public static void felled(ServerPlayer sp) {
+        Form f = on(sp);
+        if (f != null && !coming(sp)) {
+            did(sp, f, 2);
+        }
+    }
+
+    /** For an operator, or a test. */
+    public static void settle(ServerPlayer sp, Form f, boolean yes) {
+        for (int i = 0; i < 3; i++) {
+            tag(sp).putInt("deed_" + f.id() + "_" + i, yes ? wants(f, i) : 0);
+        }
+    }
+
+    /** Whatever's resting is ready. The ones that hardly ever come are only a little nearer. */
+    public static void sooner(ServerPlayer sp, int ticks) {
+        for (Form f : Form.values()) {
+            if (!f.once()) {
+                tag(sp).remove("rest_" + f.id());
+            } else if (rest(sp, f) > 0) {
+                tag(sp).putLong("rest_" + f.id(), tag(sp).getLong("rest_" + f.id()) - ticks);
+            }
+        }
+        tag(sp).remove("silent");
+    }
+
+    private static int paths(ServerPlayer sp) {
+        int n = 0;
+        for (Form f : Form.values()) {
+            if (has(sp, f)) {
+                n++;
+                net.minecraft.network.chat.MutableComponent c = Component.empty().append(f.title().copy().withStyle(s -> s.withColor(f.color)));
+                if (settled(sp, f)) {
+                    c.append(Component.literal(": ")).append(Component.translatable("form.ssbleach.settled.short"));
+                } else {
+                    for (int i = 0; i < 3; i++) {
+                        c.append(Component.literal(i == 0 ? ": " : ", ")).append(Component.translatable("form.ssbleach.deed." + i)).append(Component.literal(" " + deed(sp, f, i) + "/" + wants(f, i)));
+                    }
+                }
+                sp.sendSystemMessage(c);
+            }
+        }
+        if (n == 0) {
+            sp.sendSystemMessage(Component.translatable("form.ssbleach.none"));
+        }
+        return n;
+    }
+
     // ---- the key
 
     public static boolean press(ServerPlayer sp) {
@@ -316,7 +416,7 @@ public final class Forms {
     static void begin(ServerPlayer sp, Form f) {
         COMING.put(sp.getUUID(), f);
         ASKED.remove(sp.getUUID());
-        tag(sp).putLong("rest_" + f.id(), now(sp) + f.rests);
+        tag(sp).putLong("rest_" + f.id(), now(sp) + rests(sp, f));
         Ongoing.stop(sp, WORK);
         if (gather <= 0) {
             open(sp, f);
@@ -379,7 +479,7 @@ public final class Forms {
         ServerLevel w = sp.serverLevel();
         Ongoing.stop(sp, WORK);
         t.putString(IS, f.id());
-        t.putLong(UNTIL, now(sp) + f.lasts);
+        t.putLong(UNTIL, now(sp) + lasts(sp, f));
         t.putLong(NEXT, now(sp) + 20);
         body(sp, f);
         for (var bad : List.of(MobEffects.WEAKNESS, MobEffects.MOVEMENT_SLOWDOWN, MobEffects.BLINDNESS, MobEffects.WITHER, MobEffects.POISON, MobEffects.DARKNESS)) {
@@ -412,7 +512,7 @@ public final class Forms {
         if (f.once()) {
             Realms.mark(sp, "form_once");
         }
-        Conjured aura = Conjured.make(w, Conjured.Kind.AURA, sp.position(), 0, sp, f.lasts, 1, null).painted(f.color, 0xFFFFFF, -1); // only what's under their feet: the rest they're wearing
+        Conjured aura = Conjured.make(w, Conjured.Kind.AURA, sp.position(), 0, sp, lasts(sp, f), 1, null).painted(f.color, 0xFFFFFF, -1); // only what's under their feet: the rest they're wearing
         Ongoing.start(sp, WORK, n -> {
             if (n > 2 && on(sp) != f) {
                 return false;
@@ -704,6 +804,7 @@ public final class Forms {
         }
         tag(sp).putLong(NEXT, now(sp) + AGAIN);
         sp.displayClientMessage(f.blow().copy().withStyle(s -> s.withColor(f.color).withBold(true)), true);
+        did(sp, f, 0);
         String work = "form blow";
         Ongoing.stop(sp, work);
         ServerLevel w = sp.serverLevel();
@@ -1039,6 +1140,11 @@ public final class Forms {
     public static void onDeath(net.minecraftforge.event.entity.living.LivingDeathEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp && !e.isCanceled()) {
             drop(sp);
+        } else if (!e.isCanceled() && e.getSource().getEntity() instanceof ServerPlayer by && e.getEntity() instanceof net.minecraft.world.entity.monster.Enemy) {
+            Form f = on(by);
+            if (f != null && !coming(by)) {
+                did(by, f, 1);
+            }
         }
     }
 
@@ -1057,6 +1163,7 @@ public final class Forms {
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
+        e.getDispatcher().register(Commands.literal("ssbleach").then(Commands.literal("forms").executes(c -> paths(c.getSource().getPlayerOrException()))));
         var give = Commands.literal("form").requires(s -> s.hasPermission(2));
         for (Form f : Form.values()) {
             give.then(Commands.literal(f.id()).then(Commands.argument("player", EntityArgument.player()).executes(c -> {

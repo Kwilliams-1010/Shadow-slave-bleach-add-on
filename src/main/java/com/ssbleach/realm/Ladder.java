@@ -7,6 +7,8 @@ import com.ssbleach.SsBleach;
 import com.ssbleach.court.CourtOfZero;
 import com.ssbleach.forest.MenosForest;
 import com.ssbleach.hueco.HuecoMundo;
+import com.ssbleach.nine.Hall;
+import com.ssbleach.nine.Room;
 import com.ssbleach.palace.Palace;
 import com.ssbleach.plummet.Plummet;
 import com.ssbleach.seam.Seam;
@@ -69,7 +71,10 @@ public final class Ladder {
                     new Area(Seam.LEVEL, Rank.TRANSCENDENT, 3, null, "seam", "talk.ssbleach.gatekeeper.run.zero", null, "talk.ssbleach.gatekeeper.run.rank"),
                     new Area(LongWatch.LEVEL, Rank.SUPREME, 3, "seam", "watch", "talk.ssbleach.gatekeeper.far.zero", "talk.ssbleach.gatekeeper.far.seam", "talk.ssbleach.gatekeeper.far.rank"),
                     new Area(Plummet.LEVEL, Rank.SUPREME, 4, null, "plummet", "item.ssbleach.plumb_line.awake", null, "item.ssbleach.plumb_line.rank"),
-                    new Area(Palace.LEVEL, Rank.SACRED, 5, null, "palace", "item.ssbleach.plumb_line.held", null, "item.ssbleach.plumb_line.sacred"));
+                    new Area(Palace.LEVEL, Rank.SACRED, 5, null, "palace", "item.ssbleach.plumb_line.held", null, "item.ssbleach.plumb_line.sacred"),
+                    // beside the road, not on it
+                    new Area(Hall.LEVEL, Rank.TRANSCENDENT, 2, null, "hall", "item.ssbleach.intact_mask.king", null, "item.ssbleach.intact_mask.rank"),
+                    new Area(Room.LEVEL, Rank.SUPREME, 5, "hitotsu", "room", "item.ssbleach.plumb_line.awake", "item.ssbleach.plumb_line.hall", "item.ssbleach.plumb_line.rank"));
         }
         return areas;
     }

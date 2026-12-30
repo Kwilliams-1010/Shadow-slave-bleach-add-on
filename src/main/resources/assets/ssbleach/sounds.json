@@ -638,5 +638,21 @@
     "stream": true
    }
   ]
+ },
+ "music.hitotsu": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/hitotsu",
+    "stream": true
+   }
+  ]
+ },
+ "music.kudaki": {
+  "sounds": [
+   {
+    "name": "ssbleach:music/kudaki",
+    "stream": true
+   }
+  ]
  }
 }

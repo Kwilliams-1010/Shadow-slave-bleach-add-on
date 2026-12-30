@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Mob;
  * What a boss loses when its weak spot breaks doesn't come through here: that stays worth going for.
  */
 public final class Might {
-    public static final float FISHER = 2.7f, SHIROTSUNO = 3, KAZOE = 3.3f, MERIDIAN = 3.4f, OMOSHI = 3.6f, TOI = 3.9f, MIRRORED = 1.6f;
+    public static final float FISHER = 2.7f, SHIROTSUNO = 3, KAZOE = 3.3f, MERIDIAN = 3.4f, OMOSHI = 3.6f, TOI = 3.9f, HITOTSU = 3.35f, KUDAKI = 3.75f, MIRRORED = 1.6f;
     /** Each player after the first makes it this much harder again. */
     static final float FRIEND = 0.35f;
     static final double NEAR = 64;

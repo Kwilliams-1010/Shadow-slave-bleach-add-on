@@ -178,7 +178,7 @@ final class SquadTest {
             l.forEach(c -> c.discard());
         });
         board();
-        for (String kind : new String[]{"tears", "patrol", "twins", "outpost"}) {
+        for (String kind : new String[]{"tears", "patrol", "twins", "outpost", "line", "chained"}) {
             field(kind, kind.equals("twins") ? 1 : 3);
         }
         for (String kind : new String[]{"marked", "rescue"}) {

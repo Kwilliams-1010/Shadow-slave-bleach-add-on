@@ -197,6 +197,10 @@ public final class SelfTest {
             check("rank set", PlayerSoulApi.setRank(sp, Rank.SUPREME), PlayerSoulApi.rank(sp));
             check("Aspect set", PlayerSoulApi.setAspect(sp, Ichigo.ASPECT), PlayerSoulApi.aspect(sp));
         });
+        if (Boolean.getBoolean("ssbleach.nine")) {
+            NineTest.plan();
+            return;
+        }
         if (Boolean.getBoolean("ssbleach.rematch")) {
             RematchTest.plan();
             return;
@@ -217,6 +221,8 @@ public final class SelfTest {
         if (Boolean.getBoolean("ssbleach.forms")) {
             FormTest.plan();
             EvolveTest.plan();
+            NineTest.plan();
+            NineTest.plan();
             return;
         }
         if (Boolean.getBoolean("ssbleach.clash")) {
@@ -504,6 +510,7 @@ public final class SelfTest {
         AdminTest.plan();
         FormTest.plan();
             EvolveTest.plan();
+            NineTest.plan();
         ClashTest.plan();
         RematchTest.plan();
         ladder();

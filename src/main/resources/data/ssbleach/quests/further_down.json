@@ -1,0 +1,27 @@
+{
+ "type": "story",
+ "order": 9434,
+ "requires": [
+  "ssbleach:who_was_many",
+  "ssbleach:who_holds_it_up"
+ ],
+ "min_rank": "supreme",
+ "icon": "ssbleach:plumb_line",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "room",
+   "text": "Reach the Broken Room"
+  }
+ ],
+ "rewards": {
+  "coins": 400,
+  "items": [
+   {
+    "item": "ssbleach:soul_candy",
+    "count": 24
+   }
+  ]
+ }
+}

@@ -37,7 +37,7 @@ public final class RememberingGlass extends Item {
     public static final float COST = 40;
     public static final int REST = 1200;
     /** What each fight leaves on a player, and who it was. */
-    public static final List<String[]> ALL = List.of(new String[] {"fisher", "grand_fisher"}, new String[] {"king", "shirotsuno"}, new String[] {"zero", "kazoe"}, new String[] {"meridian", "meridian"}, new String[] {"omoshi", "omoshi"}, new String[] {"toi", "toi"});
+    public static final List<String[]> ALL = List.of(new String[] {"fisher", "grand_fisher"}, new String[] {"king", "shirotsuno"}, new String[] {"zero", "kazoe"}, new String[] {"meridian", "meridian"}, new String[] {"omoshi", "omoshi"}, new String[] {"toi", "toi"}, new String[] {"hitotsu", "hitotsu"}, new String[] {"kudaki", "kudaki"});
     public RememberingGlass(Properties p) {
         super(p);
     }
@@ -120,6 +120,8 @@ public final class RememberingGlass extends Item {
             case "zero" -> CourtOfZero.summon(w, at, sp);
             case "meridian" -> LongWatch.summon(w, at, sp);
             case "omoshi" -> Plummet.summon(w, sp);
+            case "hitotsu" -> com.ssbleach.nine.Hall.summon(w, at, sp, 0);
+            case "kudaki" -> com.ssbleach.nine.Room.summon(w, at, sp);
             default -> Palace.summon(w, sp);
         };
     }

@@ -203,7 +203,7 @@ def items(out):
     for x_, y_, r_ in ((18.8,10.4,0.55), (14.6,17.4,0.5), (17.6,19.6,0.38), (15.2,11.6,0.34)): d.circle(x_, y_, r_).fill((255,250,255), (214,180,255))
     d.path("M 26.6 5.2 L 28 8.4 L 26.4 10.4 L 25.2 7.6 Z").fill((190,140,255), (70,36,140), a=(25,5), b=(28,10), line=(24,12,48), lw=0.35); d.path("M 5.6 25.4 L 8.2 27 L 7 29.8 L 4.6 28.2 Z").fill((190,140,255), (70,36,140), a=(5,25), b=(8,30), line=(24,12,48), lw=0.35)
     keep(out + "rift_splinter.png", d.rgba())
-    import hogyoku; hogyoku.draw(lambda: Draw(SIZE * FINE, SIZE * FINE, SIZE * FINE / 32), keep, out)
+    import hogyoku, nine; [m_.draw(lambda: Draw(SIZE * FINE, SIZE * FINE, SIZE * FINE / 32), keep, out) for m_ in (hogyoku, nine)]
     d = Draw(SIZE * FINE, SIZE * FINE, SIZE * FINE / 32)                                                                       # Hollow Bait: a cloth bundle tied with red cord, with teeth in it and something glowing
     d.path("M 16 12.6 C 11 12 5.6 15.4 4.4 21.4 C 3.6 26.6 8.4 30.4 16 30.4 C 23.6 30.4 28.4 26.6 27.6 21.4 C 26.4 15.4 21 12 16 12.6 Z").fill((232,220,196), (178,158,128), (104,84,70), a=(12,18), r=17, line=INK, lw=0.6)
     d.path("M 16 13 C 12.4 9.6 9.4 7.6 6.8 3.4 C 10.4 4 12.2 3 14 5.4 C 14.8 2.6 17.4 2.4 18.4 5.2 C 20.6 3 22.6 4.2 25.4 3.2 C 23 7.8 19.6 9.8 16 13 Z").fill((240,230,208), (168,148,118), a=(12,3), b=(19,13), line=INK, lw=0.55)

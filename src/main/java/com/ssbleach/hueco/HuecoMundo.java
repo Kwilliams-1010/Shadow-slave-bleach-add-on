@@ -62,6 +62,10 @@ public final class HuecoMundo {
                     out.add("ssbleach:the_seam"); // nobody leaves books in a tunnel that's sewn shut behind you
                 } else if (level.dimension() == com.ssbleach.plummet.Plummet.LEVEL) {
                     out.add("ssbleach:the_plummet");
+                } else if (level.dimension() == com.ssbleach.nine.Hall.LEVEL) {
+                    out.add("ssbleach:crowded_hall");
+                } else if (level.dimension() == com.ssbleach.nine.Room.LEVEL) {
+                    out.add("ssbleach:broken_room");
                 } else if (level.dimension() == com.ssbleach.palace.Palace.LEVEL) {
                     out.add("ssbleach:falling_palace");
                 }

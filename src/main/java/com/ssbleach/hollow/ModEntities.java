@@ -58,6 +58,10 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Tethered>> TETHERED = TYPES.register("tethered", () -> EntityType.Builder.<Tethered>of(Tethered::new, MobCategory.MONSTER).sized(0.9f, 2.45f).clientTrackingRange(10).updateInterval(2).fireImmune().build("tethered"));
     public static final RegistryObject<EntityType<Omoshi>> OMOSHI = TYPES.register("omoshi", () -> EntityType.Builder.<Omoshi>of(Omoshi::new, MobCategory.MONSTER).sized(6.5f, 11).clientTrackingRange(14).updateInterval(1).fireImmune().build("omoshi"));
 
+    // The nine pieces
+    public static final RegistryObject<EntityType<Hitotsu>> HITOTSU = TYPES.register("hitotsu", () -> EntityType.Builder.<Hitotsu>of(Hitotsu::new, MobCategory.MONSTER).sized(1.8f, 4.7f).clientTrackingRange(12).updateInterval(1).fireImmune().build("hitotsu"));
+    public static final RegistryObject<EntityType<Kudaki>> KUDAKI = TYPES.register("kudaki", () -> EntityType.Builder.<Kudaki>of(Kudaki::new, MobCategory.MONSTER).sized(1.5f, 4.5f).clientTrackingRange(12).updateInterval(1).fireImmune().build("kudaki"));
+
     public static final RegistryObject<EntityType<Townsfolk>> TOWNSFOLK = TYPES.register("townsfolk", () -> EntityType.Builder.<Townsfolk>of(Townsfolk::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).fireImmune().build("townsfolk"));
     public static final RegistryObject<EntityType<com.ssbleach.squad.Comrade>> COMRADE = TYPES.register("comrade", () -> EntityType.Builder.<com.ssbleach.squad.Comrade>of(com.ssbleach.squad.Comrade::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).noSave().noSummon().build("comrade"));
     public static final RegistryObject<EntityType<StrawDummy>> STRAW_DUMMY = TYPES.register("straw_dummy", () -> EntityType.Builder.<StrawDummy>of(StrawDummy::new, MobCategory.MISC).sized(0.9f, 2.1f).clientTrackingRange(8).fireImmune().build("straw_dummy"));
@@ -87,6 +91,8 @@ public final class ModEntities {
             e.put(MERIDIAN.get(), Meridian.attributes().build());
             e.put(TETHERED.get(), Tethered.attributes().build());
             e.put(OMOSHI.get(), Omoshi.attributes().build());
+            e.put(HITOTSU.get(), Hitotsu.attributes().build());
+            e.put(KUDAKI.get(), Kudaki.attributes().build());
             e.put(MURMUR.get(), Murmur.attributes().build());
             e.put(REFLECTION.get(), Reflection.attributes().build());
             e.put(WITHIN.get(), com.ssbleach.kin.Within.attributes().build());

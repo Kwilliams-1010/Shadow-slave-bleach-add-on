@@ -116,7 +116,8 @@ public final class BleachCommand {
         return say("blade", tier, level);
     }
 
-    private static Component rest(ServerPlayer sp) {
+    /** Every one of our cooldowns that belongs to the soul. */
+    public static void ready(ServerPlayer sp) {
         SoulDataHelper.modify(sp, d -> {
             d.apiCooldowns().keySet().removeIf(k -> k.getNamespace().equals(SsBleach.ID) || k.getPath().equals("addon_form"));
             for (int i = 0; i < 5; i++) {
@@ -124,6 +125,10 @@ public final class BleachCommand {
             }
         });
         SoulDataHelper.refresh(sp);
+    }
+
+    private static Component rest(ServerPlayer sp) {
+        ready(sp);
         PlayerSoulApi.setEssence(sp, PlayerSoulApi.maxEssence(sp));
         Kindred.rested(sp);
         Forms.rested(sp);

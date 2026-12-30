@@ -137,7 +137,7 @@ final class Domain {
     /** Is there any sky to change? */
     private static boolean sky(Level w) {
         String at = w.dimension().location().toString();
-        return !at.equals("ssbleach:menos_forest") && !at.equals("ssbleach:the_plummet") && !at.equals("ssbleach:the_seam");
+        return !at.equals("ssbleach:menos_forest") && !at.equals("ssbleach:the_plummet") && !at.equals("ssbleach:the_seam") && !at.equals("ssbleach:crowded_hall");
     }
 
     private static float ease(float t) {

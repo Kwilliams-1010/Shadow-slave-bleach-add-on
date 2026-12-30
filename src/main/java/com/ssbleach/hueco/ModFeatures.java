@@ -47,6 +47,7 @@ public final class ModFeatures {
 
     public static final RegistryObject<Feature<?>> PALACE = FEATURES.register("falling_palace", com.ssbleach.palace.SkyFeature::new);
     public static final RegistryObject<Feature<?>> PLUMMET = FEATURES.register("the_plummet", com.ssbleach.plummet.ShaftFeature::new);
+    public static final RegistryObject<Feature<?>> HALL = FEATURES.register("crowded_hall", com.ssbleach.nine.NineFeature::hall), ROOM = FEATURES.register("broken_room", com.ssbleach.nine.NineFeature::room);
 
     private ModFeatures() {
     }

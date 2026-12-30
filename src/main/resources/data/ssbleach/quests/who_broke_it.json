@@ -1,0 +1,30 @@
+{
+ "type": "story",
+ "order": 9436,
+ "requires": [
+  "ssbleach:eight_things"
+ ],
+ "min_rank": "supreme",
+ "icon": "ssbleach:tenth_piece",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "kudaki",
+   "text": "Defeat Kudaki"
+  }
+ ],
+ "rewards": {
+  "coins": 1500,
+  "items": [
+   {
+    "item": "ssbleach:hogyoku",
+    "count": 1
+   },
+   {
+    "item": "ssbleach:grain_of_zero",
+    "count": 3
+   }
+  ]
+ }
+}

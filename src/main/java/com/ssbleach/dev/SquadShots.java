@@ -533,6 +533,264 @@ final class SquadShots {
     }
 
     /** Only them, and nothing of what the player has is touched. */
+    private static void look(double x, double y, double z, float yaw, float pitch) {
+        server(1, sp -> {
+            sp.setGameMode(GameType.SPECTATOR);
+            sp.connection.teleport(x, y, z, yaw, pitch);
+        });
+    }
+
+    private static net.minecraft.world.entity.LivingEntity prey;
+
+    private static void bait(ServerPlayer sp, double x, double y, double z) {
+        var h = net.minecraft.world.entity.EntityType.HUSK.create(sp.serverLevel());
+        h.setNoAi(true);
+        h.setInvisible(true);
+        h.setSilent(true);
+        h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        h.setHealth(1000);
+        h.moveTo(x, y, z, 0, 0);
+        sp.serverLevel().addFreshEntity(h);
+        prey = h;
+    }
+
+    /** The two places, and everything that happens in them, with somebody really there. */
+    private static void nine(String only) {
+        var hall = com.ssbleach.nine.Hall.LEVEL;
+        var room = com.ssbleach.nine.Room.LEVEL;
+        client(5, mc -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(75);
+            mc.options.renderDistance().set(10);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        if (!only.contains("ninroom")) {
+            server(120, sp -> {
+                com.ssbleach.zanpakuto.DevAccess.scenes(false);
+                for (String f : new String[] {"hall", "hall_few", "hitotsu", "hall_name", "side_ren"}) {
+                    Realms.kept(sp).getCompound("ssbleach").remove(f);
+                }
+                Realms.mark(sp, "side_ren");
+                PlayerSoulApi.setRank(sp, Rank.TRANSCENDENT);
+                Realms.mark(sp, "fisher");
+                Realms.mark(sp, "king");
+                sp.setGameMode(GameType.CREATIVE);
+                com.ssbleach.nine.NineProbe.shut(sp.server.getLevel(hall));
+                say("into the hall", com.ssbleach.nine.Hall.enter(sp) && sp.level().dimension() == hall, sp.position());
+            });
+            client(60, mc -> mc.setScreen(null));
+            shot(160, "hall_door");
+            Object[][] v = {{"way", 0.5, 64.0, 74.0, 180f, 2f}, {"round", 0.5, 66.0, 22.0, 180f, 8f}, {"seats", 0.5, 72.0, 14.0, 180f, 22f}, {"back", 0.5, 63.0, -14.0, 0f, -4f}, {"names", -19.5, 61.6, 30.5, 90f, 4f}};
+            for (Object[] a : v) {
+                look((double) a[1], (double) a[2], (double) a[3], (float) a[4], (float) a[5]);
+                shot(16, "hall_" + a[0]);
+            }
+            server(10, sp -> {
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.setInvulnerable(true);
+                sp.connection.teleport(0.5, 60, 40.5, 0, 0);
+                say("nobody's walking yet", com.ssbleach.nine.Hall.stage(sp.serverLevel()) == 0, "");
+            });
+            server(60, sp -> say("they start when somebody comes in", com.ssbleach.nine.Hall.stage(sp.serverLevel()) == 1 && com.ssbleach.nine.Hall.walkers(sp.serverLevel()).size() == 6, com.ssbleach.nine.Hall.walkers(sp.serverLevel()).size()));
+            shot(1, "hall_line");
+            server(1, sp -> sp.connection.teleport(8.5, 62, 60.5, 60, 10));
+            shot(8, "hall_line2");
+            for (int i = 0; i < 26; i++) {
+                server(40, sp -> { });
+            }
+            server(1, sp -> say("the first of them sit down", com.ssbleach.nine.Hall.seated(sp.serverLevel()) >= 3, com.ssbleach.nine.Hall.seated(sp.serverLevel()) + " " + com.ssbleach.nine.Hall.walkers(sp.serverLevel()).stream().map(h -> h.blockPosition().toShortString()).toList()));
+            look(0.5, 68, 12, 180, 14);
+            shot(12, "hall_seated");
+            server(2, sp -> {
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.connection.teleport(0.5, 60, 14.5, 180, 0);
+            });
+            for (int i = 0; i < 30; i++) { // and the rest don't
+                server(30, sp -> {
+                    var w = sp.serverLevel();
+                    if (com.ssbleach.nine.Hall.stage(w) < 4) {
+                        w.getEntitiesOfClass(com.ssbleach.hollow.Hollow.class, new net.minecraft.world.phys.AABB(-40, 50, -40, 40, 100, 110)).forEach(h -> h.hurt(sp.damageSources().playerAttack(sp), 1e6f));
+                    }
+                });
+            }
+            server(5, sp -> {
+                var he = sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Hitotsu.class, new net.minecraft.world.phys.AABB(-40, 50, -40, 40, 100, 110));
+                say("then he gets up, as big as he's been fed", he.size() == 1 && he.get(0).fed() == com.ssbleach.nine.Hall.seated(sp.serverLevel()), he.size() + " fed " + (he.isEmpty() ? 0 : he.get(0).fed()));
+                he.forEach(h -> h.discard());
+                sp.setGameMode(GameType.SPECTATOR);
+                bait(sp, 0.5, 60, 4.5);
+            });
+            var M = com.ssbleach.hollow.Hitotsu.Move.values();
+            int[][] when = {{0, 10}, {1, 20}, {2, 13, 12, 14}, {3, 20, 8, 10}, {4, 22, 10}, {5, 24, 24}, {6, 20, 40}, {7, 30}, {8, 24, 18}};
+            for (int[] k : when) {
+                server(8, sp -> {
+                    sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Hollow.class, new net.minecraft.world.phys.AABB(-40, 50, -40, 40, 100, 110)).forEach(net.minecraft.world.entity.Entity::discard);
+                });
+                server(6, sp -> {
+                    var he = com.ssbleach.hollow.ModEntities.HITOTSU.get().create(sp.serverLevel());
+                    he.moveTo(0.5, 60, -5.5, 0, 0);
+                    he.setTarget(prey);
+                    sp.serverLevel().addFreshEntity(he);
+                    sp.connection.teleport(4.5, 60.6, 1.5, 150, -8);
+                    if (k[0] > 0) {
+                        he.now(M[k[0]]);
+                    }
+                });
+                for (int i = 1; i < k.length; i++) {
+                    shot(k[i], "hito_" + M[k[0]].name().toLowerCase() + "_" + i);
+                }
+            }
+            server(5, sp -> sp.connection.teleport(4.5, 60.6, -12.5, 30, -2));
+            shot(5, "hito_back");
+            server(5, sp -> {
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.connection.teleport(0.5, 60, 3.5, 180, 0);
+                var he = sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Hitotsu.class, sp.getBoundingBox().inflate(60)).get(0);
+                he.now(com.ssbleach.hollow.Hitotsu.Move.IDLE);
+                he.hurt(sp.damageSources().playerAttack(sp), 5);
+                he.setHealth(1);
+                he.invulnerableTime = 0;
+                he.hurt(sp.damageSources().playerAttack(sp), 5000);
+                say("he can be beaten, and it's noted", Realms.done(sp, "hitotsu") && !he.isAlive(), he.getHealth());
+            });
+            shot(50, "hito_dying");
+            server(2, sp -> sp.connection.teleport(com.ssbleach.nine.NineProbe.names().x + 2, 60, com.ssbleach.nine.NineProbe.names().z, 90, 0));
+            server(12, sp -> { });
+            server(1, sp -> {
+                say("there's a name on the wall", Realms.done(sp, "hall_name"), "");
+                sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.ssbleach.item.ModItems.INTACT_MASK.get(), 2));
+                sp.getMainHandItem().finishUsingItem(sp.level(), sp);
+                say("a mask takes them home, and they keep it", sp.level().dimension() != hall && sp.getMainHandItem().getCount() == 2, sp.level().dimension().location() + " " + sp.getMainHandItem());
+            });
+        }
+        if (only.contains("ninhall")) {
+            return;
+        }
+        server(100, sp -> {
+            com.ssbleach.zanpakuto.DevAccess.scenes(false);
+            for (String f : new String[] {"room", "room_piece", "room_memories", "kudaki"}) {
+                Realms.kept(sp).getCompound("ssbleach").remove(f);
+            }
+            for (String f : new String[] {"fisher", "king", "zero", "meridian", "omoshi", "hitotsu"}) {
+                Realms.mark(sp, f);
+            }
+            PlayerSoulApi.setRank(sp, Rank.SUPREME);
+            sp.setGameMode(GameType.CREATIVE);
+            sp.setInvulnerable(true);
+            com.ssbleach.nine.NineProbe.shut(sp.server.getLevel(room));
+            com.ssbleach.realm.Ladder.invite(sp);
+            com.ssbleach.plummet.Plummet.enter(sp);
+        });
+        server(60, sp -> sp.connection.teleport(18.5, 52, 0.5, 90, 0));
+        server(20, sp -> {
+            say("the line goes on from the bottom", com.ssbleach.nine.Room.below(sp), sp.position());
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.ssbleach.item.ModItems.PLUMB_LINE.get()));
+            sp.setShiftKeyDown(false);
+            sp.getMainHandItem().finishUsingItem(sp.level(), sp);
+            say("into the room", sp.level().dimension() == room, sp.level().dimension().location());
+        });
+        client(80, mc -> mc.setScreen(null));
+        shot(160, "room_in");
+        Object[][] v = {{"all", 62.0, 124.0, 62.0, 135f, 28f}, {"under", 40.0, 70.0, 58.0, 145f, -22f}, {"middle", 0.5, 112.0, 22.0, 180f, 24f}};
+        for (Object[] a : v) {
+            look((double) a[1], (double) a[2], (double) a[3], (float) a[4], (float) a[5]);
+            shot(90, "room_" + a[0]);
+        }
+        for (int k = 0; k < 8; k++) {
+            int n = k;
+            server(1, sp -> {
+                var p = com.ssbleach.nine.NineProbe.piece(n);
+                double a = Math.toRadians(90 + 45 * n);
+                sp.setGameMode(GameType.SPECTATOR);
+                sp.connection.teleport(p.x - Math.cos(a) * 13, p.y + 4, p.z - Math.sin(a) * 13, (float) Math.toDegrees(Math.atan2(-Math.cos(a), Math.sin(a))), 14);
+            });
+            shot(26, "room_p" + k);
+        }
+        server(4, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.connection.teleport(com.ssbleach.nine.NineProbe.piece(1).x, com.ssbleach.nine.NineProbe.height(1), com.ssbleach.nine.NineProbe.piece(1).z, 0, 0);
+        });
+        server(30, sp -> {
+            say("it's kept", com.ssbleach.nine.Room.found(sp.serverLevel()) == 0 && !sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Tethered.class, sp.getBoundingBox().inflate(14)).isEmpty(), com.ssbleach.nine.Room.found(sp.serverLevel()));
+        });
+        for (int k = 0; k < 8; k++) {
+            int n = k;
+            server(24, sp -> {
+                var p = com.ssbleach.nine.NineProbe.piece(n);
+                sp.connection.teleport(p.x, p.y, p.z, 0, 0);
+            });
+            server(24, sp -> sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Tethered.class, sp.getBoundingBox().inflate(30)).forEach(net.minecraft.world.entity.Entity::discard));
+            server(14, sp -> say("piece " + (n + 1) + " is picked up", com.ssbleach.nine.Room.found(sp.serverLevel()) == n + 1, com.ssbleach.nine.Room.found(sp.serverLevel())));
+        }
+        server(10, sp -> say("all eight, and it's noted", Realms.done(sp, "room_memories"), ""));
+        look(20, 112, -10, 100, 28);
+        shot(24, "room_bridge");
+        server(4, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.connection.teleport(0.5, 102, 0.5, 0, 0);
+        });
+        server(6, sp -> sp.connection.teleport(28.5, 101, 2.5, 0, 0));
+        server(50, sp -> say("whoever falls is put back", sp.getY() > 95, sp.position()));
+        server(6, sp -> sp.connection.teleport(0.5, 102, 10.5, 180, 0));
+        server(20, sp -> {
+            var it = sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Kudaki.class, sp.getBoundingBox().inflate(60));
+            say("he's in the middle", it.size() == 1, it.size());
+            it.forEach(net.minecraft.world.entity.Entity::discard);
+            sp.setGameMode(GameType.SPECTATOR);
+            bait(sp, 0.5, 102, 8.5);
+        });
+        var K = com.ssbleach.hollow.Kudaki.Move.values();
+        int[][] when = {{0, 12}, {1, 30}, {2, 20, 12, 12}, {3, 24, 14}, {4, 40, 36}, {5, 14, 10}, {6, 36, 14}, {8, 30, 20}};
+        for (int[] k : when) {
+            server(8, sp -> sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Kudaki.class, sp.getBoundingBox().inflate(80)).forEach(net.minecraft.world.entity.Entity::discard));
+            server(6, sp -> {
+                var it = com.ssbleach.hollow.ModEntities.KUDAKI.get().create(sp.serverLevel());
+                it.moveTo(0.5, 103.3, -4.5, 0, 0);
+                it.setTarget(prey);
+                sp.serverLevel().addFreshEntity(it);
+                boolean wide = k[0] == 2 || k[0] == 3 || k[0] == 4 || k[0] == 6;
+                sp.connection.teleport(wide ? 8.5 : 4.5, wide ? 106.5 : 103, wide ? 9.5 : 1.5, wide ? 149 : 146, wide ? 17 : -8);
+                if (k[0] > 0) {
+                    it.now(K[k[0]]);
+                }
+            });
+            for (int i = 1; i < k.length; i++) {
+                shot(k[i], "kuda_" + K[k[0]].name().toLowerCase() + "_" + i);
+            }
+        }
+        server(5, sp -> sp.connection.teleport(4.5, 103, -11.5, 30, 0));
+        shot(5, "kuda_back");
+        server(5, sp -> {
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.connection.teleport(0.5, 102, 3.5, 180, 0);
+            var it = sp.serverLevel().getEntitiesOfClass(com.ssbleach.hollow.Kudaki.class, sp.getBoundingBox().inflate(60)).get(0);
+            it.hurt(sp.damageSources().playerAttack(sp), 5);
+            it.setHealth(1);
+            it.invulnerableTime = 0;
+            it.hurt(sp.damageSources().playerAttack(sp), 5000);
+            say("he can be let go, and it's noted", Realms.done(sp, "kudaki") && !it.isAlive(), it.getHealth());
+        });
+        shot(90, "kuda_dying");
+        server(60, sp -> {
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.ssbleach.item.ModItems.GATHERED_FACES.get()));
+            sp.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(com.ssbleach.item.ModItems.TENTH_PIECE.get()));
+        });
+        client(1, mc -> mc.options.hideGui = false);
+        shot(10, "nine_hands");
+        client(1, mc -> mc.options.hideGui = true);
+        client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        server(1, com.ssbleach.nine.Gathered::call);
+        shot(14, "nine_faces");
+        client(1, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        server(5, sp -> {
+            com.ssbleach.rematch.Rematches.grant(sp, 3);
+            com.ssbleach.net.Net.glass(sp, com.ssbleach.rematch.Rematches.look(sp));
+        });
+        client(20, mc -> mc.options.hideGui = false);
+        shot(10, "nine_glass");
+        client(1, mc -> mc.setScreen(null));
+    }
+
     private static void targets(ServerPlayer sp) {
         int y = sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900);
         for (double[] p : new double[][]{{0, 3.4}, {-2.4, 7}, {2.4, 7}, {-1, 11}, {3.6, 6}}) {
@@ -896,6 +1154,9 @@ final class SquadShots {
             });
             shot(20, "creative");
             client(5, mc -> mc.setScreen(null));
+        }
+        if (only.contains("nine")) {
+            nine(only);
         }
         if (only.contains("evolve")) {
             Object[][] who = {{Kin.REAPER, 0}, {Kin.REAPER, 1}, {Kin.REAPER, 2}, {Kin.REAPER, 3}, {Kin.HOLLOW, 3}, {Kin.UNMASKED, 3}, {Kin.WAKEFUL, 3}, {Kin.KEEPSAKER, 3}, {Kin.BEARER, 3}};

@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9228,
+ "requires": [
+  "ssbleach:the_ones_who_walk"
+ ],
+ "min_rank": "transcendent",
+ "icon": "ssbleach:gathered_faces",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "hitotsu",
+   "text": "Defeat Hitotsu"
+  }
+ ],
+ "rewards": {
+  "coins": 700,
+  "items": [
+   {
+    "item": "ssbleach:grain_of_zero",
+    "count": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "type": "story",
+ "order": 9229,
+ "requires": [
+  "ssbleach:the_ones_who_walk"
+ ],
+ "min_rank": "transcendent",
+ "icon": "minecraft:name_tag",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "side_ren",
+   "text": "Ask the gate guard about Ren"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "hall_name",
+   "text": "Look on the walls of the Hall"
+  },
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "side_ren_done",
+   "text": "Tell the gate guard"
+  }
+ ],
+ "rewards": {
+  "coins": 300,
+  "items": [
+   {
+    "item": "ssbleach:menos_cloth",
+    "count": 8
+   }
+  ]
+ }
+}

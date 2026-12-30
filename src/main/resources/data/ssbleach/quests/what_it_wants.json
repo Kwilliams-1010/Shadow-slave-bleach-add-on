@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9031,
+ "requires": [
+  "ssbleach:past_the_last_door"
+ ],
+ "min_rank": "transcendent",
+ "icon": "minecraft:nether_star",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "path_deed",
+   "text": "Do one of the three things a form wants"
+  }
+ ],
+ "rewards": {
+  "coins": 250,
+  "items": [
+   {
+    "item": "ssbleach:reishi_dust",
+    "count": 16
+   }
+  ]
+ }
+}

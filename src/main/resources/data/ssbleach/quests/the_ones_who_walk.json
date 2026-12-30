@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9226,
+ "requires": [
+  "ssbleach:the_king"
+ ],
+ "min_rank": "transcendent",
+ "icon": "ssbleach:intact_mask",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "hall",
+   "text": "Reach the Crowded Hall"
+  }
+ ],
+ "rewards": {
+  "coins": 200,
+  "items": [
+   {
+    "item": "ssbleach:soul_candy",
+    "count": 12
+   }
+  ]
+ }
+}

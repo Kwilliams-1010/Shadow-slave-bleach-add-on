@@ -50,6 +50,7 @@ public final class SsBleach {
             com.ssbleach.court.CourtOfZero.register();
             com.ssbleach.watch.LongWatch.register();
             com.ssbleach.plummet.Plummet.register();
+            com.ssbleach.nine.Nine.register();
             com.ssbleach.palace.Palace.register();
         });
         Net.register();

@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9227,
+ "requires": [
+  "ssbleach:the_ones_who_walk"
+ ],
+ "min_rank": "transcendent",
+ "icon": "ssbleach:great_crystal",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "hall_few",
+   "text": "Let two or fewer sit down"
+  }
+ ],
+ "rewards": {
+  "coins": 400,
+  "items": [
+   {
+    "item": "ssbleach:hogyoku_fragment",
+    "count": 3
+   }
+  ]
+ }
+}

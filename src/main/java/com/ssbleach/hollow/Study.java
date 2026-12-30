@@ -63,7 +63,7 @@ public final class Study {
 
     private static final String K = "study.ssbleach.";
     /** How long each of them means to last, in seconds, against one person who is as strong as they should be; and how much that person can take, next to somebody bare. */
-    private static final Map<String, float[]> MEANS = Map.of("grand_fisher", new float[] {90, 1.8f}, "shirotsuno", new float[] {110, 2.4f}, "kazoe", new float[] {130, 3.2f}, "meridian", new float[] {145, 4}, "omoshi", new float[] {160, 5}, "toi", new float[] {180, 6});
+    private static final Map<String, float[]> MEANS = Map.of("grand_fisher", new float[] {90, 1.8f}, "shirotsuno", new float[] {110, 2.4f}, "kazoe", new float[] {130, 3.2f}, "meridian", new float[] {145, 4}, "omoshi", new float[] {160, 5}, "toi", new float[] {180, 6}, "hitotsu", new float[] {135, 3.4f}, "kudaki", new float[] {165, 5.2f});
     /** The most that can be known, how much of its health it takes to learn most of that, and what it has to know before it does anything about it. */
     static final float MOST = 0.5f, QUICK = 0.13f, KNOWS = 0.27f, FORGOT = 0.12f;
     /** In ticks: how fast what it knows fades, and over how long it judges how fast it's losing. */

@@ -52,8 +52,8 @@ public final class PlumbLine extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack s = p.getItemInHand(hand);
         if (p instanceof ServerPlayer sp) {
-            boolean up = goesUp(sp);
-            String no = up ? com.ssbleach.palace.Palace.refuses(sp) : Plummet.refuses(sp);
+            boolean up = goesUp(sp), room = !up && (sp.level().dimension() == com.ssbleach.nine.Room.LEVEL || com.ssbleach.nine.Room.below(sp));
+            String no = room ? null : up ? com.ssbleach.palace.Palace.refuses(sp) : Plummet.refuses(sp);
             s.getOrCreateTag().putBoolean("up", up && sp.level().dimension() == Plummet.LEVEL);
             if (no != null) {
                 sp.displayClientMessage(Component.translatable(no), true);
@@ -85,6 +85,8 @@ public final class PlumbLine extends Item {
             sp.getCooldowns().addCooldown(this, REST);
             if (s.hasTag() && s.getTag().getBoolean("up") || goesUp(sp)) {
                 com.ssbleach.palace.Palace.climb(sp);
+            } else if (sp.level().dimension() == com.ssbleach.nine.Room.LEVEL || com.ssbleach.nine.Room.below(sp)) { // it hadn't got to the end
+                com.ssbleach.nine.Room.cross(sp);
             } else {
                 Plummet.cross(sp);
             }
@@ -103,5 +105,6 @@ public final class PlumbLine extends Item {
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
         out.add(Component.translatable("item.ssbleach.plumb_line.desc").withStyle(ChatFormatting.GRAY));
+        out.add(Component.translatable("item.ssbleach.plumb_line.further").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,0 +1,11 @@
+{
+ "type": "ssbleach:crowded_hall",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "ssbleach:crowded_hall",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "ssbleach:crowded_hall"
+  }
+ }
+}

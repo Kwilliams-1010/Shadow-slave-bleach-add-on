@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.19.1, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.20.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -16,11 +16,12 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 - **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
 - **Masks** that grow as you get used to them, until they stay on for good.
 - **Spells**: 14 to learn and say out loud.
+- **The Nine Pieces**: a two-part side story about who made the Hōgyoku and who's been eating what's left of it, with two new places, two new bosses and two new Memories.
 - **Squads and missions**: six squads, new missions every day, and seats up to captain.
 - **Invasions**: some nights the sky over the Overworld opens, and Hollows come through in waves.
 - **Boss rematches**: use the Remembering Glass to fight any boss you've beaten again, at five levels, with new attacks and lasting bonuses.
 - **A Hueco Mundo to walk around in**: the White Desert, the Crystalline Valley and the Wood of Menos, with six kinds of wild Hollow that hunt each other, three faces each, and a rare Vasto Lorde.
-- **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet and the Falling Palace, with six bosses that learn how you fight.
+- **Realms**: Hueco Mundo, the Seireitei, the Forest of Menos, the Court of Zero, the Seam, the Long Watch, the Plummet, the Falling Palace, the Crowded Hall and the Broken Room, with eight bosses that learn how you fight.
 - **Bankai clashes**: two Bankai near each other push until one goes through, with the sky split between them.
 - **Original music and sounds**, cutscenes, quests, lore and a handbook inside Shadow Slave's own.
 
@@ -71,6 +72,10 @@ On a server, both the server and every player need the add-on.
     /ssbleach within     (at Ascended: a Reaper or Hollow goes into their own sword)
     /ssbleach palace     (go to the Falling Palace, or home)
     /ssbleach toi        (call the last boss)
+    /ssbleach hall       (in and out of the Crowded Hall)
+    /ssbleach hitotsu    (call its boss)
+    /ssbleach room       (in and out of the Broken Room)
+    /ssbleach kudaki     (call its boss)
     /ssbleach trial <springs|feast|forge|loom|quiet>    (pass a trial)
     /ssbleach omoshi     (call Omoshi)
     /ssbleach fisher     (call Grand Fisher, in Hueco Mundo)
@@ -103,7 +108,7 @@ On a server, both the server and every player need the add-on.
     /ssbleach rematch start <boss> <1-5>
     /gamerule ssbleachInvasions false    (no invasions, except with bait)
 
-Anyone can use `/bleachgraphics low|medium|high|auto` (how much is drawn on your own screen; it starts on auto, which gives way on a slow computer), `/bankaiworld off` (your own sky and ground stay as they are in Bankai; `on` to undo), `/ssbleach rematch` (your best level and time against each boss), `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
+Anyone can use `/bleachgraphics low|medium|high|auto` (how much is drawn on your own screen; it starts on auto, which gives way on a slow computer), `/bankaiworld off` (your own sky and ground stay as they are in Bankai; `on` to undo), `/ssbleach rematch` (your best level and time against each boss), `/ssbleach invasion` (how many you've driven back), `/ssbleach spells`, `/ssbleach mask` and `/ssbleach squad` (how you're doing), `/ssbleach story` (how far you are), `/ssbleach forms` (what each of your forms still wants done), `/ssbleach quiz` (once) and `/ssbleach zanpakuto` (calls a lost blade back).
 Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <place>`, `list` and `remove` to put their own signed books into the world.
 
 ## Build
@@ -142,6 +147,7 @@ Operators can use `/ssbleach quiz reset <player>`, and `/ssbleach lore add <plac
 - `kin/`: the five races. `Kin.java` lists them and their deeds, `Kindred.java` has what each is worth, the powers and the choosing, and `Keepsake.java` has the Keepsaker's item. What they wear is drawn by `client/KinLayer.java`. `Inside.java` is the Still Water, where a Hollow breaks its mask and a Reaper becomes a Maskbearer, and `Within.java` is who they meet there. Their art, text, quests and books are written by `tools/kin.py`. What makes each player's form their own (four masks, eight crests, eight pairs of wings) is sculpted by `tools/shapes.py`, and the weapons a blade turns into are drawn by `tools/arms.py`; `client/KinLayer.java` and `client/BladeModels.java` put them together from the blade's element, style and colours.
 - `kin/Evolution.java`: the Hōgyoku, its fragments, and what each race gets from it. Its words, pages, item art and the crystals on people come from `tools/hogyoku.py` (the crystals are run by hand).
 - `palace/`: the Falling Palace. `Skyhold.java` is its drawing, `Palace.java` has the way up, the door, the posts and the keepers, `Trials.java` runs the five trials, and `Voice.java` has what Toi takes and what the keepers give. Its pictures, bodies, text and quests are written by `tools/palace.py`.
+- `nine/`: the Crowded Hall and the Broken Room, and what their bosses leave. The words, art and data come from `tools/nine.py`.
 - `hollow/Might.java`: how tough each boss is, and how much each extra player adds.
 - `hollow/`: the Hollows, the Countsworn, the archers and the bosses. Their bodies come from `tools/sculpt.py`, `tools/menos.py`, `tools/court.py`, `tools/watch.py`, `tools/plummet.py` and `tools/palace.py`. Health, damage and timing are at the top of each one.
 - `item/`: Zangetsu, Meridian's bow, Omoshi's weight, the robes, the Captain's Haori, Soul Candy and the materials.

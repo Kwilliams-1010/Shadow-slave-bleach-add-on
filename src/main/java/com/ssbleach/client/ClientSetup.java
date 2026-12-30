@@ -50,6 +50,8 @@ public final class ClientSetup {
             e.register(SsBleach.id("the_seam"), new SeamSky());
             e.register(SsBleach.id("long_watch"), new WatchSky());
             e.register(SsBleach.id("the_plummet"), new ShaftSky());
+            e.register(SsBleach.id("crowded_hall"), new NineRenderers.HallSky());
+            e.register(SsBleach.id("broken_room"), new NineRenderers.RoomSky());
             e.register(SsBleach.id("falling_palace"), new DawnSky());
             e.register(SsBleach.id("still_water"), new StillSky());
         });
@@ -76,6 +78,8 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.MERIDIAN.get(), WatchRenderers.Captain::new);
             e.registerEntityRenderer(ModEntities.TETHERED.get(), PlummetRenderers.Chained::new);
             e.registerEntityRenderer(ModEntities.OMOSHI.get(), PlummetRenderers.Giant::new);
+            e.registerEntityRenderer(ModEntities.HITOTSU.get(), NineRenderers.Many::new);
+            e.registerEntityRenderer(ModEntities.KUDAKI.get(), NineRenderers.Maker::new);
             e.registerEntityRenderer(ModEntities.MURMUR.get(), PalaceRenderers.Whisper::new);
             e.registerEntityRenderer(ModEntities.REFLECTION.get(), PalaceRenderers.Mirror::new);
             e.registerEntityRenderer(ModEntities.WITHIN.get(), WithinRenderer::new);

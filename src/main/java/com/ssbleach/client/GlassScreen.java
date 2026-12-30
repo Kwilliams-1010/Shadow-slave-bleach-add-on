@@ -85,15 +85,15 @@ public final class GlassScreen extends Screen {
         top = Math.max(4, (height - HIGH) / 2);
         for (int k = 0; k < RememberingGlass.ALL.size(); k++) {
             int n = k;
-            addRenderableWidget(new Row(left + 8, top + 26 + k * 29, LIST - 8, 27, () -> open(n) > 0, () -> {
+            addRenderableWidget(new Row(left + 8, top + 26 + k * 23, LIST - 8, 21, () -> open(n) > 0, () -> {
                 boss = n;
                 level = Mth.clamp(open(n), 1, Rematches.LEVELS);
             }, (g, b, on) -> {
                 boolean can = open(n) > 0;
-                g.drawString(font, font.plainSubstrByWidth(can ? name(n).getString().split(",")[0] : "?", LIST - 20), b.getX() + 6, b.getY() + 5, !can ? 0x5E6472 : boss == n ? 0xFFFFFF : 0xC9CCD8);
+                g.drawString(font, font.plainSubstrByWidth(can ? name(n).getString().split(",")[0] : "?", LIST - 20), b.getX() + 6, b.getY() + 3, !can ? 0x5E6472 : boss == n ? 0xFFFFFF : 0xC9CCD8);
                 for (int t = 1; t <= Rematches.LEVELS; t++) {
-                    int x = b.getX() + 6 + (t - 1) * 10, y = b.getY() + 17;
-                    g.fill(x, y, x + 8, y + 4, t <= best(n) ? 0xFF000000 | Rematches.color(t) : 0xFF30343F);
+                    int x = b.getX() + 6 + (t - 1) * 10, y = b.getY() + 13;
+                    g.fill(x, y, x + 8, y + 3, t <= best(n) ? 0xFF000000 | Rematches.color(t) : 0xFF30343F);
                 }
             }, () -> boss == n));
         }

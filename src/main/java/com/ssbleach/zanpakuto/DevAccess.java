@@ -276,6 +276,10 @@ public final class DevAccess {
         Forms.sure(sp);
     }
 
+    public static void resting(ServerPlayer sp, Forms.Form f, int ticks) {
+        Forms.tag(sp).putLong("rest_" + f.id(), sp.server.overworld().getGameTime() + ticks);
+    }
+
     public static void formsRest(ServerPlayer sp) {
         for (Forms.Form f : Forms.Form.values()) {
             Forms.tag(sp).remove("rest_" + f.id());

@@ -251,7 +251,8 @@ public final class Scenes {
     }
 
     private static final Map<String, Entrance> ENTRANCES = Map.of("grand_fisher", new Entrance(76, RISES, 0x7FA8E8, 26), "shirotsuno", new Entrance(80, CIRCLED, 0xE0503C, 24), "kazoe", new Entrance(80, FAR, 0xFFCE70, 24),
-            "meridian", new Entrance(80, CIRCLED, 0xFF9ED2, 28), "omoshi", new Entrance(90, RISES, 0xF0B24A, 40), "toi", new Entrance(96, FAR, 0xF2ECFF, 40));
+            "meridian", new Entrance(80, CIRCLED, 0xFF9ED2, 28), "omoshi", new Entrance(90, RISES, 0xF0B24A, 40), "toi", new Entrance(96, FAR, 0xF2ECFF, 40),
+            "hitotsu", new Entrance(84, RISES, 0xB48CFF, 34), "kudaki", new Entrance(90, CIRCLED, 0xD8C8FF, 34));
 
     public static int bossLength(String id) {
         return ENTRANCES.get(id).length;

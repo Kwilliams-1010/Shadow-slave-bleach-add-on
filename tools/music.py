@@ -221,7 +221,41 @@ def white_desert():
     s.line(flute, "A4:3 C5:1 B4:4", 28, .45, -.2, .9); s.line(flute, "E5:3 D5:1 A4:5", 60, .45, .2, .9); s.add(taiko(2.2, 2.5), 0, .5, 0, .9); s.add(taiko(2.2, 2.5), 48, .4, 0, .9)
     return s.mix(4.5, 3600, .085)
 
-SONGS = [grand_fisher, shirotsuno, kazoe, meridian, omoshi, toi, the_line, within, seireitei, white_desert, the_opening]
+def hitotsu():
+    """A crowd, walking in step, and all of it him."""
+    s = Song(116, 40); P = [('E3', MIN), ('C3', MAJ), ('A2', MIN), ('B2', MAJ), ('E3', MIN), ('G3', MAJ), ('F3', MAJ), ('B2', MAJ)]
+    tune = "E4:3 F4:1 E4:2 B3:2 C4:3 D4:1 C4:2 A3:2 E4:2 G4:2 A4:3 G4:1 F4:2 E4:2 D#4:4"; second = "B4:3 C5:1 B4:2 G4:2 C5:3 E5:1 D5:4 E5:2 D5:1 C5:1 B4:4 A4:2 C5:2 B4:4"
+    for b in range(40):
+        r, iv = P[b % 8]; n = chord(r, *iv); part = b // 8
+        for k in range(4): s.add(taiko(1.5, 1.2, k % 3), b * 4 + k, .62 if k % 2 == 0 else .40, -.25 + .5 * (k % 2), .35)                 # feet
+        if part != 3: pad(s, choir, n[:3], b * 4, 4, .8 if part else .55, v='oh')
+        if part in (1, 2, 4): g = {'E3': 'E2', 'C3': 'C2', 'A2': 'A2', 'B2': 'B2', 'G3': 'G2', 'F3': 'F2'}[r]; riff(s, b, f"{g}:1 {g}.:.5 {g}.:.5 {g}:1 {g}.:.5 {g}.:.5" if b % 2 == 0 else f"{g}.:.5 " * 6 + f"{g}:1", 0, .95)
+        if part in (2, 4): ostinato(s, stab, b, [n[2], n[2] + 1 if b % 4 == 3 else n[3], n[2], n[4]] * 2, .25, .40, .3, .3)
+        if part == 3: pad(s, strings, n[:4], b * 4, 4, .7, dark=1500); s.add(bell(n[2] + 12, 5), b * 4 + (b % 3), .42, .4 - .4 * (b % 3), .8)
+        if b % 8 == 7: s.add(swell(2), b * 4 + 4 - 2 / s.b, .8, 0, .3)
+    s.line(choir, tune, 32, .9, 0, .5, 0); s.line(lead, tune, 64, .8, .1, .4, 12); s.line(strings, tune, 64, 1.0, -.1, .5, 12); s.line(choir, second, 64, .6, 0, .5, 0); s.line(flute, tune, 96, .8, -.1, .8, 12); s.line(strings, second, 128, 1.2, .1, .4, 0); s.line(lead, second, 128, .7, -.1, .4, 0); s.line(choir, tune, 128, .8, 0, .5, 12)
+    rock(s, 8, 24, .85, half=True); rock(s, 32, 40, .95, ride=True); drums(s, 24, 32, ["X...x...X...x.x."], .7, 1.2)
+    return s.mix(3.0, 5200, .165)
+
+def kudaki():
+    """A child's tune on a broken box, and what he did with it."""
+    s = Song(136, 48); P = [('D3', MIN), ('A2', MIN), ('Bb2', MAJ), ('F3', MAJ), ('G2', MIN), ('D3', MIN), ('E3', DIM), ('A2', MAJ)]
+    tune = "D5:1 F5:1 A5:2 G5:1 F5:1 E5:2 F5:1 D5:1 Bb4:2 C5:1 D5:1 A4:2 Bb4:1 D5:1 G5:2 F5:1 E5:1 D5:2 E5:1 G5:1 Bb5:2 A5:1 G5:1 C#5:2"; low = "D4:4 E4:3 C4:1 D4:4 C4:2 A3:2 Bb3:4 A3:2 D4:2 G4:3 F4:1 E4:4"
+    for b in range(48):
+        r, iv = P[b % 8]; n = chord(r, *iv); part = b // 8
+        if part in (0, 3): pad(s, choir, [x + 12 for x in n[:2]], b * 4, 4, .45, v='oo'); s.add(box(n[2] + 12, 2.5), b * 4 + 1.5, .30, .5, .8)
+        else: pad(s, strings, n[:4], b * 4, 4, .62); ostinato(s, stab, b, [n[2], n[3], n[4], n[3], n[2] + 12, n[4], n[3], n[4]], .5 if part == 1 else .25, .40, -.35, .3)
+        if part in (2, 4, 5): g = {'D3': 'D2', 'A2': 'A2', 'Bb2': 'Bb2', 'F3': 'F2', 'G2': 'G2', 'E3': 'E2'}[r]; riff(s, b, f"{g}:1.5 {g}.:.5 {g}.:.5 {g}:1.5", 0, .85); pad(s, choir, n[1:], b * 4, 4, .7)
+        if b % 4 == 2: s.add(chain(1.3, b % 3), b * 4 + 2, .38, .5 if b % 8 == 2 else -.5, .6)
+        if b % 8 == 0: s.add(bell(n[0] + 12, 6), b * 4, .55, 0, .8)
+    for at, g in ((0, .8), (96, .9)): s.line(box, tune, at, g, .1, .9)
+    s.line(strings, low, 32, 1.1, 0, .5, 0); s.line(box, tune, 32, .5, .2, .7); s.line(strings, tune, 64, 1.15, .1, .4); s.line(lead, low, 64, .7, -.1, .4, 12); s.line(flute, low, 96, .6, -.2, .8, 12)
+    s.line(strings, tune, 128, 1.0, .1, .4); s.line(lead, tune, 128, .6, -.1, .4); s.line(choir, low, 128, .8, 0, .5, 12); s.line(strings, low, 160, 1.2, 0, .4, 12); s.line(lead, tune, 160, .7, .1, .4); s.line(box, tune, 160, .45, .3, .7)
+    drums(s, 8, 16, ["X..x..X.x..x..X."], .7); rock(s, 16, 24, .9); rock(s, 32, 48, .95, ride=True)
+    for b in (16, 32): s.add(swell(2.5), b * 4 - 2.5 / s.b, 1, 0, .3)
+    return s.mix(2.6, 5600, .165)
+
+SONGS = [grand_fisher, shirotsuno, kazoe, meridian, omoshi, toi, the_line, within, seireitei, white_desert, the_opening, hitotsu, kudaki]
 def write(path, x, q=4):
     os.makedirs(os.path.dirname(path), exist_ok=True); x = np.atleast_2d(x)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[0]), '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', str(q), path], input=x.T.astype('<f4').tobytes(), check=True)

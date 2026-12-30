@@ -120,6 +120,11 @@ public final class Plummet {
         return level.dimension() == LEVEL && ShaftShape.inside(at.getX(), at.getZ());
     }
 
+    /** Whether they're standing down there, with nothing left to stop them. */
+    public static boolean atTheBottom(ServerPlayer sp) {
+        return ShaftShape.atTheBottom(sp.position()) && sp.serverLevel().getEntitiesOfClass(Omoshi.class, WHOLE, Omoshi::isAlive).isEmpty();
+    }
+
     // ---- the weights
 
     /** @return which turn's weight they're dragging, or -1 */
