@@ -256,7 +256,7 @@
       "- **/bleach mask <players> <1-7>**",
       "- **/bleach spell learn|master <players> <spell|all>**",
       "- **/bleach rematch <players> <0-5>** (every boss beaten at that level)",
-      "- **/bleach form give|take <players> vasto_lorde|hell|segunda**",
+      "- **/bleach form give|take <players> vasto_lorde|hell|segunda|saigo|hakuyoku|gattai|cho**",
       "- **/bleach rest <players>** (no cooldowns, full essence)",
       "- **/bleach max <players>** (all of the above)",
       "- **/bleach info <player>** (where they stand)",
@@ -821,6 +821,66 @@
       "- **You can fly**",
       "- Black feathers fall like swords on the three nearest enemies",
       "- **Yoru no Yari (The Night's Spear):** a spear of light, thrown where you look. It goes through people, and where it lands, the sky comes down."
+     ]
+    },
+    {
+     "title": "The Ones That Come Once",
+     "lines": [
+      "Past all of those there's one more, and which one it is depends on what you are. It's yours once you've heard **the last question** at the top of the Soul King's Palace.",
+      "",
+      "- **Soul Reaper:** Saigo no Sugata",
+      "- **Wakeful:** Hakuyoku",
+      "- **Hollow** or **Maskbearer:** Gattai",
+      "- **Unmasked** or **Keepsaker:** Yume no Chō",
+      "",
+      "They work like the others (**I**, and **I** again for the great attack), but:",
+      "",
+      "- Each lasts **one minute** and then won't come back for **three hours**, so it asks if you're sure",
+      "- You start it at full health, take half damage, hit more than half as hard again, and can't be knocked back",
+      "- Everybody on the server hears about it",
+      "- You're very weak for 15 seconds afterwards"
+     ]
+    },
+    {
+     "title": "Saigo no Sugata (The Last Shape)",
+     "lines": [
+      "For a **Soul Reaper**. You stop holding the sword, because you're the sword.",
+      "",
+      "- Anything that comes within 9 blocks of you gets cut, over and over",
+      "- **Owari no Ittō (The Last Stroke):** one cut, 30 blocks wide, that goes on for 50 and through everybody on the way",
+      "",
+      "**It costs you something.** When it's over, your zanpakutō is silent for **ten minutes**: no Shikai, no Bankai, no moves and no other form."
+     ]
+    },
+    {
+     "title": "Hakuyoku (White Wings)",
+     "lines": [
+      "For a **Wakeful**. Four wings, and a broken ring of light.",
+      "",
+      "- **You can fly**",
+      "- The ring throws light at the five nearest enemies",
+      "- Friends near you heal the whole time",
+      "- **Shiroi Ame (White Rain):** it rains light where you look for three seconds, and then all of it comes down at once. Friends near you get back 30% of their health."
+     ]
+    },
+    {
+     "title": "Gattai (The Two as One)",
+     "lines": [
+      "For a **Hollow** or a **Maskbearer**. You and the other one, both at once, with one horn between you.",
+      "",
+      "- You heal the whole time",
+      "- You take turns: claws out of the ground, and then swords out of the air",
+      "- **Futatsu no Kizu (Two Wounds):** a white cut and a black one, one from each hand. Where they cross, it goes off."
+     ]
+    },
+    {
+     "title": "Yume no Chō (The Butterfly of the Dream)",
+     "lines": [
+      "For an **Unmasked** or a **Keepsaker**. First comes a **cocoon**, for five seconds: you can't move, almost nothing gets through it, and you heal. Then it opens.",
+      "",
+      "- **You can fly**",
+      "- The dust off your wings slows and weakens the nearest enemies, and turns them on each other",
+      "- **Yume no Owari (The End of the Dream):** everything within 18 blocks falls asleep for three seconds. Then you wake them up."
      ]
     }
    ]

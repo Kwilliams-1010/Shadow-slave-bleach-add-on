@@ -528,13 +528,19 @@ final class SquadShots {
         com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
         PlayerSoulApi.setEssence(sp, 5000);
         sp.setHealth(sp.getMaxHealth());
+        targets(sp);
+    }
+
+    /** Only them, and nothing of what the player has is touched. */
+    private static void targets(ServerPlayer sp) {
+        int y = sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 900, 900);
         for (double[] p : new double[][]{{0, 3.4}, {-2.4, 7}, {2.4, 7}, {-1, 11}, {3.6, 6}}) {
             var h = net.minecraft.world.entity.EntityType.HUSK.create(sp.serverLevel());
             h.goalSelector.removeAllGoals(g -> true);
             h.targetSelector.removeAllGoals(g -> true);
             h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(640);
             h.setHealth(640);
-            h.moveTo(900.5 + p[0], y, 900.5 + p[1], 180, 0);
+            h.moveTo(sp.getX() + p[0], y, sp.getZ() + p[1], 180, 0);
             sp.serverLevel().addFreshEntity(h);
         }
     }
@@ -873,24 +879,26 @@ final class SquadShots {
         }
         for (Form f : Form.values()) {
             String n = f.id();
-            if (!only.contains("forms") && !only.contains(n)) {
+            if (!only.contains("forms") && !(only.contains("once") && f.once()) && !only.contains(n)) {
                 continue;
             }
             server(30, sp -> {
                 sp.removeAllEffects();
                 PlayerSoulApi.setAspect(sp, null);
                 PlayerSoulApi.setRank(sp, Rank.SUPREME);
-                com.ssbleach.kin.KinProbe.become(sp, f == Form.VASTO_LORDE ? com.ssbleach.kin.Kin.HOLLOW : f == Form.SEGUNDA ? com.ssbleach.kin.Kin.UNMASKED : com.ssbleach.kin.Kin.REAPER);
+                com.ssbleach.kin.KinProbe.become(sp, f == Form.VASTO_LORDE ? com.ssbleach.kin.Kin.HOLLOW : f == Form.SEGUNDA || f == Form.CHO ? com.ssbleach.kin.Kin.UNMASKED : f == Form.HAKUYOKU ? com.ssbleach.kin.Kin.WAKEFUL : f == Form.GATTAI ? com.ssbleach.kin.Kin.BEARER : com.ssbleach.kin.Kin.REAPER);
                 com.ssbleach.kin.KinProbe.rested(sp);
                 com.ssbleach.zanpakuto.DevAccess.formsRest(sp);
                 com.ssbleach.zanpakuto.DevAccess.giveHell(sp, f == Form.HELL);
                 sp.setHealth(sp.getMaxHealth());
                 PlayerSoulApi.setEssence(sp, 9999);
-                sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.values()[f.ordinal() + 3], Style.values()[f.ordinal()], 0));
-                husks(sp);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, com.ssbleach.zanpakuto.DevAccess.bladeOf(sp, Element.values()[(f.ordinal() + 3) % 8], Style.values()[f.ordinal() % 3], 0));
+                sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(90)).forEach(net.minecraft.world.entity.Entity::discard);
                 com.ssbleach.zanpakuto.DevAccess.release(sp, 0);
                 sp.connection.teleport(900.5, sp.getY(), 900.5, 0, 0);
             });
+            client(40, mc -> mc.setScreen(null));
+            client(1, mc -> mc.setScreen(null));
             server(1, sp -> {
                 if (f == Form.SEGUNDA) {
                     com.ssbleach.kin.Kindred.power(sp);
@@ -901,6 +909,11 @@ final class SquadShots {
                     sp.hurt(sp.damageSources().generic(), 100000);
                     sp.setInvulnerable(true);
                 } else {
+                    if (f.once()) {
+                        com.ssbleach.zanpakuto.DevAccess.give(sp, f, true);
+                        com.ssbleach.zanpakuto.DevAccess.pick(sp, f);
+                        com.ssbleach.zanpakuto.DevAccess.sure(sp);
+                    }
                     Forms.press(sp);
                 }
                 say(n + " opens, with no scene", Forms.on(sp) == f && !com.ssbleach.zanpakuto.Scenes.in(sp), "");
@@ -910,12 +923,20 @@ final class SquadShots {
                 mc.options.hideGui = true;
                 mc.options.fov().set(40);
             });
+            client(1, mc -> com.ssbleach.SsBleach.LOG.info("[real] looking at {}", mc.screen));
+            client(1, mc -> mc.setScreen(null));
             shot(8, "form_" + n + "_a");
             shot(6, "form_" + n + "_b");
+            if (f == Form.CHO) {
+                shot(30, "form_" + n + "_c");
+                shot(50, "form_" + n + "_d");
+                shot(4, "form_" + n + "_e");
+            }
             server(20, sp -> say(n + " has its world", com.ssbleach.zanpakuto.Scenes.worn(sp) == com.ssbleach.zanpakuto.Scenes.CALLINGS.length + 1 + f.ordinal(), ""));
             poses("form_" + n);
+            server(12, SquadShots::targets);
             server(1, sp -> say(n + " strikes", Forms.press(sp), ""));
-            shot(f == Form.VASTO_LORDE ? 24 : f == Form.HELL ? 22 : 11, "form_" + n + "_blow");
+            shot(f == Form.VASTO_LORDE ? 24 : f == Form.HELL ? 22 : f == Form.HAKUYOKU ? 66 : f == Form.SAIGO ? 17 : f == Form.GATTAI ? 24 : f == Form.CHO ? 40 : 11, "form_" + n + "_blow");
             client(1, mc -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.options.hideGui = false;

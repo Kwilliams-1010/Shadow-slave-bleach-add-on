@@ -137,7 +137,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         int world = k[1] / Kindred.WORLD;
         String form = Shed.form(k);
         if (form != null) { // nothing over them: this is them
-            out.removeIf(p -> form.equals("vasto_lorde") || p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
+            out.removeIf(p -> !Shed.OPEN.contains(form) || com.ssbleach.zanpakuto.Forms.named(form).once() || p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
             int light = bright(com.ssbleach.zanpakuto.Scenes.color(world));
             out.add(new Piece("garb_" + form, WHITE, light, 1));
             out.add(new Piece("garb_" + form + "_limbs", WHITE, light, 1));
@@ -216,6 +216,9 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         }
     }
 
+    /** How far into it the cocoon's finished, and when it opens. */
+    static final float SPUN = 0.16f, OUT = 0.9f;
+
     /** All of it, on any body shaped like a player. */
     static void draw(int[] kin, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float shade) {
         for (Piece p : pieces(kin)) {
@@ -227,6 +230,26 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
     private static void change(ClientKin.Change c, int[] kin, PlayerModel<?> body, PoseStack pose, MultiBufferSource buffers, int light, int over, float walk, float speed, float age, float partial) {
         List<Piece> was = pieces(c.was()), is = pieces(kin);
         float far = c.far(partial);
+        if ("cho".equals(Shed.form(kin))) { // it spins something round itself first, and comes out of that
+            Piece shell = new Piece("garb_cho_cocoon", WHITE, bright(com.ssbleach.zanpakuto.Scenes.color(kin[1] / Kindred.WORLD)), 1);
+            float beat = far < OUT ? 1 : 0;
+            pose.pushPose();
+            if (beat > 0 && far > SPUN) {
+                float throb = Math.max(0, Mth.sin(age * 0.26f)) * 0.03f + (far - SPUN) * 0.03f;
+                pose.translate(0, 1.5, 0); // about where it stands
+                pose.scale(1 + throb, 1 - throb * 0.5f, 1 + throb);
+                pose.mulPose(com.mojang.math.Axis.ZP.rotation(Mth.sin(age * 1.7f) * 0.03f * Mth.clamp((far - 0.55f) / 0.3f, 0, 1)));
+                pose.translate(0, -1.5, 0);
+            }
+            draw(shell, body, pose, buffers, light, over, walk, 0, age, 1, far < SPUN ? far / SPUN : far < OUT ? 1 : 1 - (far - OUT) / (1 - OUT));
+            pose.popPose();
+            if (far < SPUN) {
+                was.forEach(p -> draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, 1, 1));
+            } else if (far >= OUT) {
+                is.forEach(p -> draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, 1, 1));
+            }
+            return;
+        }
         for (Piece p : is) {
             draw(p, body, pose, buffers, light, over, walk, Math.min(1, speed), age, 1, was.stream().anyMatch(o -> o.mesh.equals(p.mesh)) ? 1 : far);
         }
@@ -269,7 +292,8 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         Bone mane = m.bone("mane"); // hair hangs down, wherever they look
         mane.xRot = Mth.clamp(-body.head.xRot, -0.5f, 1.1f) + 0.3f * speed + 0.03f + Mth.sin(age * 0.05f) * 0.03f;
         mane.zRot = Mth.sin(walk * 0.6662f) * 0.06f * speed + Mth.sin(age * 0.037f) * 0.02f;
-        float beat = Mth.sin(age * 0.09f) * 0.07f + Mth.sin(walk * 0.4f) * 0.06f * speed, fold = 0.22f * speed;
+        float slow = p.mesh.equals("garb_cho") ? 3 : 1; // broad ones go further, all in one piece
+        float beat = slow * Mth.sin(age * (slow > 1 ? 0.13f : 0.09f)) * 0.07f + Mth.sin(walk * 0.4f) * 0.06f * speed, fold = 0.22f * speed;
         m.bone("wing_l").yRot = -beat - fold;
         m.bone("wing_r").yRot = beat + fold;
         m.bone("wing_l").zRot = beat * 0.7f;

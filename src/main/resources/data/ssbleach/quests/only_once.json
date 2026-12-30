@@ -1,0 +1,26 @@
+{
+ "type": "story",
+ "order": 9540,
+ "requires": [
+  "ssbleach:what_would_you_give"
+ ],
+ "min_rank": "sacred",
+ "icon": "minecraft:nether_star",
+ "objectives": [
+  {
+   "type": "flag",
+   "tag": "ssbleach",
+   "flag": "form_once",
+   "text": "Take the shape that comes once"
+  }
+ ],
+ "rewards": {
+  "coins": 1500,
+  "items": [
+   {
+    "item": "ssbleach:soul_candy",
+    "count": 48
+   }
+  ]
+ }
+}

@@ -18,6 +18,7 @@ import com.ssbleach.zanpakuto.DevAccess;
 import com.ssbleach.zanpakuto.Element;
 import com.ssbleach.zanpakuto.Forms;
 import com.ssbleach.zanpakuto.Forms.Form;
+import com.ssbleach.zanpakuto.Moves;
 import com.ssbleach.zanpakuto.Release;
 import com.ssbleach.zanpakuto.Scenes;
 import com.ssbleach.zanpakuto.Style;
@@ -81,6 +82,49 @@ final class FormTest {
     /** Nobody can hurt the one we test with, so this only asks. @return what would have got through */
     private static float blow(float amount) {
         return net.minecraftforge.common.ForgeHooks.onLivingDamage(sp, sp.damageSources().generic(), amount);
+    }
+
+    private static void pick(Form f) {
+        DevAccess.pick(sp, f);
+    }
+
+    /** One of the four: whose it is, that it asks, what it does by itself, what it does when it's told to, and how long until the next. */
+    private static void once(Form f) {
+        Kin whose = f == Form.SAIGO ? Kin.REAPER : f == Form.HAKUYOKU ? Kin.WAKEFUL : f == Form.GATTAI ? Kin.BEARER : Kin.KEEPSAKER;
+        String n = f.id();
+        step(34, () -> {
+            as(whose, Rank.SUPREME);
+            Realms.kept(sp).getCompound("ssbleach").remove("toi");
+            for (Form o : Form.values()) {
+                DevAccess.give(sp, o, false);
+            }
+            check(n + " isn't anybody's before the end", !Forms.has(sp, f), "");
+            Realms.mark(sp, "toi");
+            check(n + " is theirs after it, and nobody else's", Forms.has(sp, f) && java.util.Arrays.stream(Form.values()).filter(o -> o.once() && Forms.has(sp, o)).count() == 1, "");
+            foes(5, 7, 8);
+            pick(f);
+            sp.setHealth(10);
+            check(n + " asks first", !Forms.press(sp) && Forms.on(sp) == null, "");
+            check(n + " and then comes", Forms.press(sp) && Forms.on(sp) == f && Scenes.worn(sp) == Scenes.CALLINGS.length + 1 + f.ordinal(), Forms.on(sp));
+            check(n + ": all of them, and stronger", sp.getHealth() >= sp.getMaxHealth() && sp.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1 && Clash.power(sp) > 0, sp.getHealth());
+            check(n + ": wings", sp.getAbilities().mayfly == (f == Form.HAKUYOKU || f == Form.CHO), "");
+            before = lost(0);
+            FOES.get(0).setPos(sp.getX() + 5, sp.getY(), sp.getZ());
+            FOES.get(1).setPos(sp.getX() + 7, sp.getY(), sp.getZ() + 0.8);
+            FOES.get(2).setPos(sp.getX() + 8, sp.getY(), sp.getZ());
+        });
+        step(1, () -> {
+            check(n + " doesn't need telling", lost(0) > before, before + " -> " + lost(0));
+            sp.lookAt(EntityAnchorArgument.Anchor.EYES, FOES.get(0).position().add(0, 0.9, 0));
+            before = lost(2);
+        });
+        step(72, () -> check(n + "'s great attack", Forms.press(sp), ""));
+        step(3, () -> {
+            check(n + "'s great attack lands", lost(2) > before + 90, before + " -> " + lost(2));
+            DevAccess.endForm(sp);
+            check(n + " is over, and not again for hours", Forms.on(sp) == null && Forms.rest(sp, f) > 200000 && Realms.done(sp, "form_once") && !sp.getAbilities().mayfly, Forms.rest(sp, f));
+            check(n + ": the rest is remembered", !Forms.press(sp) && Forms.on(sp) == null, "");
+        });
     }
 
     static void plan() {
@@ -202,6 +246,52 @@ final class FormTest {
             check("which keeps them alive until it's there, and after", Forms.on(sp) == Form.VASTO_LORDE && !Forms.coming(sp) && sp.isAlive(), sp.getHealth());
             DevAccess.endForm(sp);
             DevAccess.gather(false);
+        });
+        for (Form f : Form.values()) { // the four that come once
+            if (f.once()) {
+                once(f);
+            }
+        }
+        step(2, () -> {
+            as(Kin.REAPER, Rank.SUPREME);
+            DevAccess.give(sp, Form.SAIGO, true);
+            DevAccess.sure(sp);
+            Forms.press(sp);
+            DevAccess.endForm(sp);
+            check("the last shape leaves a silent sword", Forms.silent(sp) > 11000 && !Release.inShikai(sp), Forms.silent(sp));
+        });
+        step(8, () -> {
+            Moves.press(sp, Moves.KEY_SHIKAI);
+            check("it doesn't answer", !Release.inShikai(sp), "");
+            DevAccess.formsRest(sp);
+        });
+        step(3, () -> {
+            Moves.press(sp, Moves.KEY_SHIKAI);
+            check("until it does", Release.inShikai(sp), "");
+        });
+        step(3, () -> { // and the slow one
+            as(Kin.UNMASKED, Rank.SUPREME);
+            DevAccess.gather(true);
+            Realms.mark(sp, "toi");
+            DevAccess.give(sp, Form.CHO, true);
+            pick(Form.CHO);
+            DevAccess.sure(sp);
+            sp.setHealth(20);
+            check("the butterfly spins something first", Forms.press(sp) && Forms.coming(sp) && Forms.on(sp) == Form.CHO, Forms.on(sp));
+        });
+        step(60, () -> {
+            float through = net.minecraftforge.common.ForgeHooks.onLivingHurt(sp, sp.damageSources().generic(), 100);
+            check("hardly anything gets in", through < 9, through);
+        });
+        step(50, () -> check("it heals in there", Forms.coming(sp) && sp.getHealth() > 40, sp.getHealth()));
+        step(3, () -> {
+            check("and then it opens", !Forms.coming(sp) && Forms.on(sp) == Form.CHO && sp.getAbilities().mayfly && sp.getHealth() >= sp.getMaxHealth(), Forms.on(sp));
+            DevAccess.endForm(sp);
+            DevAccess.gather(false);
+            Realms.kept(sp).getCompound("ssbleach").remove("toi");
+            for (Form f : Form.values()) {
+                DevAccess.give(sp, f, false);
+            }
         });
         step(3, () -> {
             as(Kin.REAPER, Rank.SUPREME);

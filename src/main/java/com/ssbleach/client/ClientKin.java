@@ -80,7 +80,7 @@ public final class ClientKin {
             }
             String form = Shed.form(is);
             if (was != null && mc.level != null && !java.util.Objects.equals(Shed.form(was), form)) { // over them, or off them again
-                CHANGING.put(who, new Change(was, mc.level.getGameTime(), form != null ? com.ssbleach.zanpakuto.Forms.GATHER : ROTS));
+                CHANGING.put(who, new Change(was, mc.level.getGameTime(), form != null ? java.util.Objects.requireNonNull(com.ssbleach.zanpakuto.Forms.named(form)).gathers() : ROTS));
             }
         }
     }

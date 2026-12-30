@@ -263,11 +263,25 @@ public final class DevAccess {
         Forms.gather = yes ? Forms.GATHER : 0;
     }
 
+    public static void give(ServerPlayer sp, Forms.Form f, boolean yes) {
+        Forms.give(sp, f, yes);
+    }
+
+    public static void pick(ServerPlayer sp, Forms.Form f) {
+        Forms.tag(sp).putString("pick", f.id());
+    }
+
+    /** As if they'd already been asked. */
+    public static void sure(ServerPlayer sp) {
+        Forms.sure(sp);
+    }
+
     public static void formsRest(ServerPlayer sp) {
         for (Forms.Form f : Forms.Form.values()) {
             Forms.tag(sp).remove("rest_" + f.id());
         }
         Forms.tag(sp).putLong("next", 0);
+        Forms.tag(sp).remove("silent");
     }
 
     public static void giveHell(ServerPlayer sp, boolean yes) {

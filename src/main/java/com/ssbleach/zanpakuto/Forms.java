@@ -31,6 +31,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,7 +59,9 @@ import net.minecraftforge.fml.common.Mod;
 public final class Forms {
     /** In the order {@link Scenes#WORLDS} has them, after the Aspects. */
     public enum Form {
-        VASTO_LORDE(0x9CFFB4, 800, 9600), HELL(0xFF7A2A, 900, 8400), SEGUNDA(0x7C9CFF, 900, 8400);
+        VASTO_LORDE(0x9CFFB4, 800, 9600), HELL(0xFF7A2A, 900, 8400), SEGUNDA(0x7C9CFF, 900, 8400),
+        // and one for each race that nobody sees twice in an evening: see once()
+        SAIGO(0xC4E6FF, 1200, Forms.ONCE), HAKUYOKU(0xFFECAA, 1200, Forms.ONCE), GATTAI(0xFFA84A, 1200, Forms.ONCE), CHO(0xFFAAF0, 1200, Forms.ONCE);
 
         public final int color, lasts, rests;
 
@@ -66,6 +69,16 @@ public final class Forms {
             this.color = color;
             this.lasts = lasts;
             this.rests = rests;
+        }
+
+        /** Whether it's one of the four that come once, at the end of everything, and then not again for hours. */
+        public boolean once() {
+            return rests == Forms.ONCE;
+        }
+
+        /** How many ticks it takes to grow over them. One of them has to make something to grow in first. */
+        public int gathers() {
+            return this == CHO ? COCOON : GATHER;
         }
 
         public String id() {
@@ -84,6 +97,43 @@ public final class Forms {
         public Component blow() {
             return Component.translatable(key() + ".blow");
         }
+    }
+
+    /** Three hours. */
+    static final int ONCE = 216000;
+    /** How long the butterfly takes: five seconds in a cocoon, and hardly anything gets through it. */
+    public static final int COCOON = 100;
+    private static final float SHELL = 0.08f;
+    /** How long a blade says nothing, after its last shape. */
+    static final int SILENCE = 12000;
+    /** How long somebody has to say they meant it. */
+    private static final int SURE = 120;
+    private static final Map<UUID, Long> ASKED = new HashMap<>();
+    static final float STROKE = 150, WOUND = 74, RAIN = 26, WAKING = 96;
+
+    /** Which of the four is theirs: everybody has one, by what they are. */
+    public static Form once(Kin k) {
+        return switch (k) {
+            case REAPER -> Form.SAIGO;
+            case WAKEFUL -> Form.HAKUYOKU;
+            case HOLLOW, BEARER -> Form.GATTAI;
+            case UNMASKED, KEEPSAKER -> Form.CHO;
+            default -> null;
+        };
+    }
+
+    /** Ticks until their blade will answer to anything again. */
+    public static long silent(ServerPlayer sp) {
+        return sp.isCreative() ? 0 : Math.max(0, tag(sp).getLong("silent") - now(sp));
+    }
+
+    /** Says so, if it won't. */
+    static boolean hushed(ServerPlayer sp) {
+        long left = silent(sp);
+        if (left > 0) {
+            sp.displayClientMessage(Component.translatable("form.ssbleach.silent", (left + 1199) / 1200), true);
+        }
+        return left > 0;
     }
 
     /** One slot of the key: see {@link Moves#press}. */
@@ -133,7 +183,7 @@ public final class Forms {
         return t.getLong(UNTIL) > now(sp) ? named(t.getString(IS)) : null;
     }
 
-    static Form named(String id) {
+    public static Form named(String id) {
         for (Form f : Form.values()) {
             if (f.id().equals(id)) {
                 return f;
@@ -152,6 +202,7 @@ public final class Forms {
             case VASTO_LORDE -> masked(sp) && Power.steps(sp) >= STEPS;
             case HELL -> Realms.done(sp, "omoshi");
             case SEGUNDA -> Kindred.of(sp) == Kin.UNMASKED && Power.steps(sp) >= STEPS;
+            default -> once(Kindred.of(sp)) == f && Realms.done(sp, "toi"); // whoever's heard the last question
         };
     }
 
@@ -174,6 +225,7 @@ public final class Forms {
             tag(sp).remove("rest_" + f.id());
         }
         tag(sp).remove(NEXT);
+        tag(sp).remove("silent");
     }
 
     // ---- the key
@@ -189,6 +241,9 @@ public final class Forms {
                 return true;
             }
             return blow(sp, f);
+        }
+        if (hushed(sp)) {
+            return false;
         }
         List<Form> own = new ArrayList<>();
         for (Form o : Form.values()) {
@@ -217,7 +272,7 @@ public final class Forms {
         }
         long left = rest(sp, pick);
         if (left > 0 && !sp.isCreative()) {
-            sp.displayClientMessage(Component.translatable("form.ssbleach.resting", pick.title(), (left + 19) / 20), true);
+            sp.displayClientMessage(left > 2400 ? Component.translatable("form.ssbleach.resting.long", pick.title(), (left + 1199) / 1200) : Component.translatable("form.ssbleach.resting", pick.title(), (left + 19) / 20), true);
             return false;
         }
         if (Clash.open(sp) || Clash.in(sp) || Ace.on(sp)) {
@@ -225,6 +280,13 @@ public final class Forms {
             return false;
         }
         if (Voice.blocks(sp, ID)) {
+            return false;
+        }
+        if (pick.once() && now(sp) - ASKED.getOrDefault(sp.getUUID(), -9999L) > SURE) { // not by accident
+            ASKED.put(sp.getUUID(), now(sp));
+            sp.displayClientMessage(Component.translatable("form.ssbleach.sure", pick.title(), Component.keybind("key.ssbleach.form")).withStyle(ChatFormatting.GOLD), true);
+            sp.sendSystemMessage(Component.translatable(pick == Form.SAIGO ? "form.ssbleach.sure.saigo" : "form.ssbleach.sure.long", pick.title()).withStyle(ChatFormatting.GRAY));
+            sp.playNotifySound(Sounds.HEARTBEAT.get(), SoundSource.PLAYERS, 1.2f, 0.8f);
             return false;
         }
         if (!sp.isCreative()) {
@@ -241,6 +303,10 @@ public final class Forms {
         return true;
     }
 
+    static void sure(ServerPlayer sp) {
+        ASKED.put(sp.getUUID(), now(sp));
+    }
+
     /** Whether it's still growing over them. */
     public static boolean coming(ServerPlayer sp) {
         return COMING.containsKey(sp.getUUID());
@@ -249,6 +315,7 @@ public final class Forms {
     /** It grows over them where they stand, in less than a second. What it does, it does from the moment it's there. */
     static void begin(ServerPlayer sp, Form f) {
         COMING.put(sp.getUUID(), f);
+        ASKED.remove(sp.getUUID());
         tag(sp).putLong("rest_" + f.id(), now(sp) + f.rests);
         Ongoing.stop(sp, WORK);
         if (gather <= 0) {
@@ -257,27 +324,51 @@ public final class Forms {
         }
         ServerLevel w = sp.serverLevel();
         sp.displayClientMessage(Component.translatable("scene.ssbleach.says." + f.id()).withStyle(s -> s.withColor(f.color).withItalic(true)), true);
-        sound(sp, sp.position(), Sounds.BANKAI_RISE.get(), 1.3f, f == Form.SEGUNDA ? 1.4f : 0.9f);
+        sound(sp, sp.position(), Sounds.BANKAI_RISE.get(), 1.3f, f == Form.SEGUNDA || f == Form.HAKUYOKU ? 1.4f : f == Form.CHO ? 0.6f : 0.9f);
+        if (f.once()) { // everybody ought to know. It won't happen again for a while
+            sp.server.getPlayerList().broadcastSystemMessage(Component.translatable(f.key() + ".seen", sp.getDisplayName()).withStyle(s -> s.withColor(f.color)), false);
+        }
+        int takes = f.gathers();
+        if (f == Form.CHO) {
+            set(sp, Attributes.MOVEMENT_SPEED, -0.95, Operation.MULTIPLY_TOTAL);
+        }
         boolean[] there = {false};
         Ongoing.start(sp, WORK, n -> {
             if (COMING.get(sp.getUUID()) != f) {
                 return false;
             }
-            double r = 2.6 * (1 - n / (double) gather) + 0.4;
+            if (f == Form.CHO && n >= 8) { // it's busy in there
+                sp.setDeltaMovement(0, Math.min(0, sp.getDeltaMovement().y), 0);
+                sp.hurtMarked = n % 4 == 0;
+                if (n % 5 == 0) {
+                    sp.heal(sp.getMaxHealth() * 0.05f);
+                }
+                if (n % 24 == 8) {
+                    sound(sp, sp.position(), Sounds.HEARTBEAT.get(), 1.8f, 0.7f + n * 0.006f);
+                    ripple(sp, sp.position(), 2 + n * 0.05, f.color);
+                }
+                if (n % 6 == 0) {
+                    w.sendParticles(Spark.glow(n % 12 == 0 ? 0xFFFFFF : f.color, 1.5f), sp.getX(), sp.getY() + 1.1, sp.getZ(), 4, 0.7, 1, 0.7, 0.02);
+                }
+                there[0] = n >= takes;
+                return !there[0];
+            }
+            double r = 2.6 * (1 - n / (double) takes) + 0.4;
             for (int i = 0; i < 5; i++) { // from all round, inward and up
                 double a = n * 0.55 + i * Math.PI * 0.4;
-                w.sendParticles(f == Form.HELL && i % 2 == 0 ? Spark.flame(1.5f) : Spark.glow(i == 0 ? 0xFFFFFF : f.color, 1.7f), sp.getX() + Math.cos(a) * r, sp.getY() + 0.1 + 1.9 * n / gather, sp.getZ() + Math.sin(a) * r, 1, 0.05, 0.1, 0.05, 0.01);
+                w.sendParticles(f == Form.HELL && i % 2 == 0 ? Spark.flame(1.5f) : Spark.glow(i == 0 ? 0xFFFFFF : f.color, 1.7f), sp.getX() + Math.cos(a) * r, sp.getY() + 0.1 + 1.9 * n / takes, sp.getZ() + Math.sin(a) * r, 1, 0.05, 0.1, 0.05, 0.01);
             }
             if (n % 6 == 0) {
                 ripple(sp, sp.position(), 1.5 + n * 0.16, f.color);
             }
-            there[0] = n >= gather;
+            there[0] = n >= takes;
             return !there[0];
         }, () -> {
             if (there[0] && sp.isAlive()) {
                 open(sp, f);
             } else {
                 COMING.remove(sp.getUUID(), f);
+                body(sp, null);
             }
         });
     }
@@ -297,14 +388,19 @@ public final class Forms {
         if (f == Form.HELL) {
             sp.clearFire();
         }
-        if (f == Form.SEGUNDA && !sp.getAbilities().mayfly) {
+        if ((f == Form.SEGUNDA || f == Form.HAKUYOKU || f == Form.CHO) && !sp.getAbilities().mayfly) {
             t.putBoolean(FLIES, true);
             sp.getAbilities().mayfly = true;
             sp.onUpdateAbilities();
         }
-        List<LivingEntity> near = Foes.around(sp, sp.position(), 7);
+        if (f.once()) {
+            sp.setHealth(sp.getMaxHealth());
+            sp.clearFire();
+            ripple(sp, sp.position(), 12, 0xFFFFFF);
+        }
+        List<LivingEntity> near = Foes.around(sp, sp.position(), f.once() ? 11 : 7);
         near.forEach(e -> Arts.shove(e, Arts.flat(e.position().subtract(sp.position())).scale(1.3).add(0, 0.45, 0)));
-        hit(sp, near, 14);
+        hit(sp, near, f.once() ? 32 : 14);
         sound(sp, sp.position(), Sounds.ULTIMATE.get(), 1.3f, f == Form.SEGUNDA ? 1.2f : 0.7f);
         if (f == Form.VASTO_LORDE) {
             sound(sp, sp.position(), Sounds.HOLLOW_ROAR.get(), 2, 0.6f);
@@ -313,6 +409,9 @@ public final class Forms {
         sp.displayClientMessage(f.title().copy().withStyle(s -> s.withColor(f.color).withBold(true)), true);
         Realms.mark(sp, "form");
         Realms.mark(sp, "form_" + f.id());
+        if (f.once()) {
+            Realms.mark(sp, "form_once");
+        }
         Conjured aura = Conjured.make(w, Conjured.Kind.AURA, sp.position(), 0, sp, f.lasts, 1, null).painted(f.color, 0xFFFFFF, -1); // only what's under their feet: the rest they're wearing
         Ongoing.start(sp, WORK, n -> {
             if (n > 2 && on(sp) != f) {
@@ -334,10 +433,16 @@ public final class Forms {
         t.putLong(UNTIL, 0);
         body(sp, null);
         ground(sp);
+        boolean hard = f == Form.VASTO_LORDE || f.once();
         if (sp.isAlive() && !sp.isRemoved()) {
             if (!sp.isCreative()) {
-                sp.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, f == Form.VASTO_LORDE ? 300 : 160, f == Form.VASTO_LORDE ? 1 : 0, false, false, true));
-                sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, f == Form.VASTO_LORDE ? 300 : 100, f == Form.VASTO_LORDE ? 1 : 0, false, false, true));
+                sp.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, hard ? 300 : 160, hard ? 1 : 0, false, false, true));
+                sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, hard ? 300 : 100, hard ? 1 : 0, false, false, true));
+            }
+            if (f == Form.SAIGO) {
+                tag(sp).putLong("silent", now(sp) + SILENCE);
+                Release.sleep(sp);
+                sp.sendSystemMessage(Component.translatable("form.ssbleach.saigo.quiet", SILENCE / 1200).withStyle(ChatFormatting.GRAY));
             }
             sp.displayClientMessage(Component.translatable(f.key() + ".over"), true);
             sound(sp, sp.position(), Sounds.MASK_ROT.get(), 1.4f, 0.7f);
@@ -378,6 +483,16 @@ public final class Forms {
 
     private static void body(ServerPlayer sp, Form f) {
         boolean v = f == Form.VASTO_LORDE, h = f == Form.HELL, s = f == Form.SEGUNDA;
+        if (f != null && f.once()) {
+            boolean q = f == Form.SAIGO, g = f == Form.GATTAI;
+            set(sp, Attributes.MOVEMENT_SPEED, q ? 0.5 : g ? 0.45 : 0.4, Operation.MULTIPLY_TOTAL);
+            set(sp, Attributes.ATTACK_DAMAGE, q ? 20 : g ? 17 : 14, Operation.ADDITION);
+            set(sp, Attributes.ATTACK_SPEED, 0.4, Operation.MULTIPLY_TOTAL);
+            set(sp, Attributes.ARMOR, g ? 16 : 13, Operation.ADDITION);
+            set(sp, Attributes.ARMOR_TOUGHNESS, g ? 10 : 8, Operation.ADDITION);
+            set(sp, Attributes.KNOCKBACK_RESISTANCE, 1, Operation.ADDITION);
+            return;
+        }
         set(sp, Attributes.MOVEMENT_SPEED, v ? 0.35 : h ? 0.15 : s ? 0.3 : 0, Operation.MULTIPLY_TOTAL);
         set(sp, Attributes.ATTACK_DAMAGE, v ? 12 : h ? 9 : s ? 8 : 0, Operation.ADDITION);
         set(sp, Attributes.ATTACK_SPEED, v ? 0.3 : s ? 0.35 : 0, Operation.MULTIPLY_TOTAL);
@@ -405,7 +520,27 @@ public final class Forms {
         return Conjured.make(sp.serverLevel(), Conjured.Kind.ART, at, yaw, null, life, (float) size, null).art(art, how, f.color, 0xFFFFFF);
     }
 
-    private static final int RIBS = 27, CLAW = 29, CHAINS = 31, PLUME = 32;
+    private static final int MOON = 5, SWORD = 24, RIBS = 27, CLAW = 29, EYE = 30, CHAINS = 31, PLUME = 32;
+
+    /** A cut that goes on going: straight ahead, through everybody it meets, once each. */
+    private static void crescent(ServerPlayer sp, Form f, Vec3 from, Vec3 way, float half, float tall, double fast, int life, float damage, int color) {
+        java.util.Set<UUID> met = new java.util.HashSet<>();
+        Vec3 side = new Vec3(-way.z, 0, way.x).normalize();
+        Conjured c = Conjured.make(sp.serverLevel(), Conjured.Kind.WAVE, from, 0, sp, life, half, k -> {
+            k.setPos(k.position().add(way.scale(fast)));
+            List<LivingEntity> who = new ArrayList<>();
+            for (LivingEntity e : Foes.around(sp, k.position(), half + 3)) {
+                Vec3 d = e.getBoundingBox().getCenter().subtract(k.position());
+                if (Math.abs(d.dot(way)) < fast + 1.2 && Math.abs(d.dot(side)) < half + e.getBbWidth() / 2 && Math.abs(d.y) < Math.max(2.5, tall) + e.getBbHeight() / 2 && met.add(e.getUUID())) {
+                    who.add(e);
+                }
+            }
+            hit(sp, who, damage);
+            who.forEach(e -> Arts.shove(e, way.scale(0.9).add(0, 0.3, 0)));
+            return true;
+        }).painted(color, 0xFFFFFF, tall);
+        c.aim(way);
+    }
 
     private static void line(ServerPlayer sp, Vec3 from, Vec3 to, int life, float wide, int color) {
         Vec3 way = to.subtract(from);
@@ -478,7 +613,83 @@ public final class Forms {
                     hit(sp, who, 5.5f);
                 }
             }
+            case SAIGO -> { // whatever comes near it has already been cut
+                if (n % 16 == 8) {
+                    List<LivingEntity> who = Arts.nearest(sp, 9, 6);
+                    who.forEach(e -> {
+                        Vec3 c = e.getBoundingBox().getCenter(), d = new Vec3(w.random.nextGaussian(), w.random.nextGaussian() * 0.6, w.random.nextGaussian()).normalize().scale(1.6 + e.getBbWidth());
+                        line(sp, c.subtract(d), c.add(d), 7, 0.09f, f.color);
+                    });
+                    if (!who.isEmpty()) {
+                        sound(sp, sp.position(), Sounds.CUT.get(), 1.2f, Sounds.near(1.3f));
+                        hit(sp, who, 8);
+                    }
+                }
+            }
+            case HAKUYOKU -> { // light, out of the ring over it; and whoever's with them is better for it
+                sp.resetFallDistance();
+                if (n % 20 == 10) {
+                    Vec3 ring = sp.position().add(0, 3.1, 0);
+                    List<LivingEntity> who = Arts.nearest(sp, 24, 5);
+                    who.forEach(e -> line(sp, ring, e.getBoundingBox().getCenter(), 8, 0.14f, f.color));
+                    if (!who.isEmpty()) {
+                        sound(sp, ring, SoundEvents.TRIDENT_THROW, 1.1f, Sounds.near(1.6f));
+                        hit(sp, who, 7);
+                    }
+                }
+                if (n % 40 == 20) {
+                    friends(sp, 14).forEach(p -> {
+                        p.heal(p.getMaxHealth() * 0.05f);
+                        w.sendParticles(Spark.glow(f.color, 1.4f), p.getX(), p.getY() + 1, p.getZ(), 5, 0.4, 0.6, 0.4, 0.02);
+                    });
+                }
+            }
+            case GATTAI -> { // they still take turns at one thing
+                if (n % 20 == 0) {
+                    sp.heal(sp.getMaxHealth() * 0.02f);
+                }
+                if (n % 22 == 11) {
+                    boolean his = n / 22 % 2 == 0;
+                    List<LivingEntity> who = Arts.nearest(sp, his ? 12 : 10, his ? 3 : 4);
+                    who.forEach(e -> {
+                        if (his) {
+                            Vec3 back = Arts.flat(e.position().subtract(sp.position())).scale(-1.2 - 0.4 * e.getBbWidth());
+                            piece(sp, f, CLAW, Conjured.RISE, Arts.floor(w, e.position().add(back), 6), (float) Math.toDegrees(Math.atan2(back.x, -back.z)), 18, Math.max(1, e.getBbWidth()));
+                        } else {
+                            piece(sp, f, SWORD, Conjured.DROP, Arts.floor(w, e.position(), 8), w.random.nextFloat() * 360, 18, 0.7);
+                        }
+                    });
+                    if (!who.isEmpty()) {
+                        sound(sp, who.get(0).position(), his ? Sounds.SLASH_HEAVY.get() : Sounds.SLASH.get(), 1, Sounds.near(his ? 0.6f : 1.2f));
+                        hit(sp, who, his ? 11 : 9);
+                    }
+                }
+            }
+            case CHO -> { // dust off its wings. Things forget who they were angry with
+                sp.resetFallDistance();
+                if (n % 4 == 0) {
+                    w.sendParticles(Spark.glow(n % 8 == 0 ? 0xFFD28A : f.color, 1.3f), sp.getX(), sp.getY() + 1.6, sp.getZ(), 5, 1.8, 0.9, 1.8, 0.01);
+                }
+                if (n % 30 == 15) {
+                    List<LivingEntity> who = Arts.nearest(sp, 16, 6);
+                    for (int i = 0; i < who.size(); i++) {
+                        LivingEntity e = who.get(i);
+                        w.sendParticles(Spark.glow(f.color, 2), e.getX(), e.getY() + e.getBbHeight(), e.getZ(), 6, 0.4, 0.2, 0.4, 0.02);
+                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), sp);
+                        e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0), sp);
+                        if (who.size() > 1 && !Captains.strong(e) && e instanceof net.minecraft.world.entity.Mob m) {
+                            m.setTarget(who.get((i + 1) % who.size()));
+                        }
+                    }
+                    hit(sp, who, 7);
+                }
+            }
         }
+    }
+
+    /** Everybody near who's on their side, and them. */
+    private static List<ServerPlayer> friends(ServerPlayer sp, double r) {
+        return sp.serverLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.distanceTo(sp) < r && (p == sp || !Foes.is(sp, p))).toList();
     }
 
     /** The key again. It's what each of them is for. */
@@ -605,6 +816,109 @@ public final class Forms {
                     return t < 6;
                 }, () -> { });
             }
+            case SAIGO -> { // one, and then there isn't anything it hasn't been through
+                Vec3 look = sp.getLookAngle(), way = new Vec3(look.x, Mth.clamp(look.y, -0.35, 0.35), look.z).normalize();
+                sound(sp, sp.position(), Sounds.DRAW_STEEL.get(), 2, 0.5f);
+                Ongoing.start(sp, work, t -> {
+                    if (t < 14) {
+                        double a = t * 0.45;
+                        w.sendParticles(Spark.glow(t % 3 == 0 ? 0xFFFFFF : 0x101422, 2.2f), sp.getX() + Math.cos(a) * 1.8, sp.getY() + 1.1, sp.getZ() + Math.sin(a) * 1.8, 3, 0.05, 0.6, 0.05, 0);
+                    }
+                    if (t == 14) {
+                        crescent(sp, f, sp.getEyePosition().add(way).add(0, -0.3, 0), way, 15, 1.6f, 2.6, 20, STROKE, f.color);
+                        for (int i = -4; i <= 4; i++) { // and the ground knows about it
+                            Vec3 d = way.yRot(i * 0.16f), end = Arts.floor(w, sp.position().add(d.x * 26, 2, d.z * 26), 8);
+                            line(sp, Arts.floor(w, sp.position().add(d.x * 3, 1, d.z * 3), 4).add(0, 0.2, 0), end.add(0, 0.2, 0), 12, i == 0 ? 0.5f : 0.14f, i % 2 == 0 ? f.color : 0x141A2C);
+                        }
+                        sound(sp, sp.position(), Sounds.LAST_BLOW.get(), 2, 0.8f);
+                        sound(sp, sp.position(), Sounds.WAVE.get(), 2, 0.5f);
+                    }
+                    return t < 15;
+                }, () -> { });
+            }
+            case HAKUYOKU -> {
+                Vec3 mid = Arts.floor(w, Arts.aim(sp, 32), 12);
+                Conjured.make(w, Conjured.Kind.MARK, mid.add(0, 0.05, 0), 0, null, 70, 12, null).painted(f.color, 0xFFFFFF, 0);
+                sound(sp, mid, Sounds.MOONLIGHT.get(), 2, 1.3f);
+                friends(sp, 24).forEach(p -> p.heal(p.getMaxHealth() * 0.3f));
+                Ongoing.start(sp, work, t -> {
+                    if (t >= 10 && t % 2 == 0 && t < 62) {
+                        double a = w.random.nextDouble() * Math.PI * 2, r = 12 * Math.sqrt(w.random.nextDouble());
+                        Vec3 at = Arts.floor(w, mid.add(Math.cos(a) * r, 3, Math.sin(a) * r), 10);
+                        line(sp, at.add(-2.5, 24, 1.5), at, 7, 0.22f, f.color);
+                        w.sendParticles(Spark.glow(0xFFFFFF, 1.8f), at.x, at.y + 0.2, at.z, 4, 0.2, 0.2, 0.2, 0.04);
+                    }
+                    if (t % 12 == 10 && t < 60) {
+                        List<LivingEntity> who = Foes.around(sp, mid, 12);
+                        who.forEach(e -> line(sp, e.position().add(-2, 20, 1), e.getBoundingBox().getCenter(), 9, 0.4f, 0xFFFFFF));
+                        hit(sp, who, RAIN);
+                        sound(sp, mid, SoundEvents.TRIDENT_THUNDER, 0.9f, 1.8f);
+                    }
+                    if (t == 64) {
+                        line(sp, mid.add(0, 40, 0), mid, 18, 3.4f, f.color);
+                        List<LivingEntity> who = Foes.around(sp, mid, 12);
+                        hit(sp, who, RAIN * 1.6f);
+                        who.forEach(e -> Arts.shove(e, new Vec3(0, 0.7, 0)));
+                        ripple(sp, mid, 13, f.color);
+                        sound(sp, mid, Sounds.BLAST.get(), 2, 1.2f);
+                    }
+                    return t < 65;
+                }, () -> { });
+            }
+            case GATTAI -> { // his, and then the other one's
+                Ongoing.start(sp, work, t -> {
+                    if (t == 5 || t == 13) {
+                        boolean his = t == 5;
+                        Vec3 look = sp.getLookAngle(), way = new Vec3(look.x, Mth.clamp(look.y, -0.4, 0.4), look.z).normalize(), side = new Vec3(-way.z, 0, way.x).normalize().scale(his ? 2.4 : -2.4);
+                        crescent(sp, f, sp.getEyePosition().add(way).add(side), way.subtract(side.scale(0.055)).normalize(), 5.5f, 4.5f, 2, 18, WOUND, his ? 0xF4ECDC : 0x2A1A38);
+                        sound(sp, sp.position(), his ? Sounds.HOLLOW_ROAR.get() : Sounds.WAVE.get(), 2, his ? 0.8f : 0.7f);
+                    }
+                    if (t == 22) { // where they cross
+                        Vec3 end = Arts.floor(w, Arts.aim(sp, 26), 8);
+                        List<LivingEntity> who = Foes.around(sp, end, 6);
+                        hit(sp, who, WOUND * 0.7f);
+                        for (int i = 0; i < 4; i++) {
+                            double a = Math.PI / 4 + i * Math.PI / 2;
+                            line(sp, end.add(0, 0.3, 0), end.add(Math.cos(a) * 8, 0.3, Math.sin(a) * 8), 16, 0.7f, i % 2 == 0 ? f.color : 0xFFFFFF);
+                        }
+                        piece(sp, f, RIBS, Conjured.RISE, end, sp.getYRot(), 34, 1.3);
+                        ripple(sp, end, 8, f.color);
+                        sound(sp, end, Sounds.BLAST.get(), 2, 0.7f);
+                    }
+                    return t < 23;
+                }, () -> { });
+            }
+            case CHO -> { // everybody's asleep. Then it's time to get up
+                Vec3 mid = sp.position();
+                List<LivingEntity> asleep = new ArrayList<>(Foes.around(sp, mid, 18));
+                sound(sp, mid, Sounds.CLOCK.get(), 2, 0.5f);
+                sound(sp, mid, Sounds.BUTTERFLY.get(), 2, 0.6f);
+                ripple(sp, mid, 18, f.color);
+                asleep.forEach(e -> {
+                    Captains.bind(sp, e, 70);
+                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0), sp);
+                });
+                for (int i = 0; i < 6; i++) {
+                    double a = i * Math.PI / 3;
+                    piece(sp, f, EYE, Conjured.RISE, Arts.floor(w, mid.add(Math.cos(a) * 9, 1, Math.sin(a) * 9), 7), 90 + (float) Math.toDegrees(a), 74, 1.1);
+                }
+                Ongoing.start(sp, work, t -> {
+                    if (t % 6 == 0) {
+                        asleep.stream().filter(LivingEntity::isAlive).forEach(e -> w.sendParticles(Spark.glow(f.color, 1.6f), e.getX(), e.getY() + e.getBbHeight() + 0.4, e.getZ(), 3, 0.3, 0.2, 0.3, 0.01));
+                    }
+                    if (t == 60) {
+                        List<LivingEntity> who = asleep.stream().filter(e -> e.isAlive() && e.level() == w && e.distanceTo(sp) < 40).toList();
+                        who.forEach(e -> {
+                            line(sp, e.position().add(0, 18, 0), e.position(), 14, 0.9f, f.color);
+                            e.removeEffect(MobEffects.BLINDNESS);
+                        });
+                        hit(sp, who, WAKING);
+                        sound(sp, sp.position(), Sounds.GONG.get(), 2, 1.2f);
+                        sound(sp, sp.position(), Sounds.BLAST.get(), 1.6f, 1.1f);
+                    }
+                    return t < 61;
+                }, () -> { });
+            }
         }
         return true;
     }
@@ -613,18 +927,18 @@ public final class Forms {
 
     /** How much harder they hit, and what still gets through to them. */
     static float hits(ServerPlayer sp, Form f) {
-        return f == Form.VASTO_LORDE ? 1.35f : f == Form.HELL && deep(sp) ? 1.35f : 1.2f;
+        return f.once() ? 1.6f : f == Form.VASTO_LORDE ? 1.35f : f == Form.HELL && deep(sp) ? 1.35f : 1.2f;
     }
 
     static float takes(ServerPlayer sp, Form f) {
-        return f == Form.VASTO_LORDE ? 0.6f : f == Form.HELL ? deep(sp) ? 0.62f : 0.72f : 0.75f;
+        return f == Form.CHO && coming(sp) ? SHELL : f.once() ? 0.5f : f == Form.VASTO_LORDE ? 0.6f : f == Form.HELL ? deep(sp) ? 0.62f : 0.72f : 0.75f;
     }
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent e) {
         if (e.getSource().getEntity() instanceof ServerPlayer sp && e.getEntity() != sp) {
             Form f = on(sp);
-            if (f != null) {
+            if (f != null && !coming(sp)) {
                 e.setAmount(e.getAmount() * hits(sp, f));
                 if (f == Form.HELL && e.getSource().getDirectEntity() == sp) {
                     e.getEntity().setSecondsOnFire(4);
@@ -738,6 +1052,7 @@ public final class Forms {
     @SubscribeEvent
     public static void onStop(net.minecraftforge.event.server.ServerStoppedEvent e) {
         COMING.clear();
+        ASKED.clear();
     }
 
     @SubscribeEvent

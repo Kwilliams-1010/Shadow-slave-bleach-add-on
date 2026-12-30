@@ -172,6 +172,7 @@ public final class Scenes {
 
     private static final Map<String, Role> ROLES = Map.ofEntries(
             Map.entry("vasto_lorde", new Role(Element.STONE, 27, 8, Forms.Form.VASTO_LORDE.color, 2, "")), Map.entry("hell", new Role(Element.FLAME, 31, 8, Forms.Form.HELL.color, 0, "")), Map.entry("segunda", new Role(Element.SHADOW, 32, 8, Forms.Form.SEGUNDA.color, 1, "")),
+            Map.entry("saigo", new Role(Element.WIND, 24, 8, Forms.Form.SAIGO.color, 0, "")), Map.entry("hakuyoku", new Role(Element.MOON, 32, 8, Forms.Form.HAKUYOKU.color, 1, "")), Map.entry("gattai", new Role(Element.STONE, 29, 8, Forms.Form.GATTAI.color, 2, "")), Map.entry("cho", new Role(Element.MOON, 30, 8, Forms.Form.CHO.color, 3, "")),
             Map.entry("ichigo", new Role(Element.SHADOW, 4, 8, 0xD02038, 3, "tensa_zangetsu")), Map.entry("byakuya", new Role(Element.BLOOD, 6, 8, 0xFFA8CC, 1, "senbonzakura_kageyoshi")),
             Map.entry("hitsugaya", new Role(Element.ICE, 1, 1, 0x9BE3FF, 2, "daiguren_hyorinmaru")), Map.entry("yamamoto", new Role(Element.FLAME, 0, 0, 0xFF7A2A, 0, "zanka_no_tachi")),
             Map.entry("aizen", new Role(Element.MOON, 8, 8, 0xC9A8FF, 3, "hogyoku_form")), Map.entry("lamplighter", new Role(Element.FLAME, 15, 8, 0xFFC76A, 0, "lane_of_a_thousand_lamps")),

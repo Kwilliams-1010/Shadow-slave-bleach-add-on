@@ -102,6 +102,9 @@ public final class Moves {
             return;
         }
         PRESSED.put(sp.getUUID(), sp.tickCount);
+        if (what != KEY_AWAY && what != Forms.KEY && Forms.on(sp) != Forms.Form.SAIGO && Forms.hushed(sp)) { // it said everything it had to say
+            return;
+        }
         if (what == KEY_SHIKAI) {
             Release.toggle(sp);
         } else if (what == KEY_AWAY) {

@@ -148,7 +148,7 @@ public final class Clash {
         } else {
             var held = sp.getMainHandItem();
             boolean blade = ZanpakutoItem.ownedBy(held, sp);
-            own = (blade ? Bond.power(held) * (1 + 0.05f * Rarity.of(held).ordinal()) : 1) * (Ace.real(sp) ? 1.5f : 1);
+            own = Forms.on(sp) != null && Forms.on(sp).once() ? 2.2f : (blade ? Bond.power(held) * (1 + 0.05f * Rarity.of(held).ordinal()) : 1) * (Ace.real(sp) ? 1.5f : 1);
         }
         float health = sp.getHealth() / sp.getMaxHealth(), essence = Mth.clamp(PlayerSoulApi.essence(sp) / Math.max(1, PlayerSoulApi.maxEssence(sp)), 0, 1);
         return 100 * Power.scale(sp) * own * (0.6f + 0.4f * Mth.clamp(health, 0, 1)) * (0.85f + 0.15f * essence);

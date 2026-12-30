@@ -34,6 +34,9 @@ final class Shed {
         return world > Scenes.CALLINGS.length && world <= Scenes.WORLDS.length ? Scenes.WORLDS[world - 1] : null;
     }
 
+    /** In these their own face still shows. In the rest there's something else where it was. */
+    static final java.util.Set<String> OPEN = java.util.Set.of("hell", "segunda", "hakuyoku", "cho");
+
     /** Their new body, read before it's needed. @return whether it's all there */
     static boolean ready(String form) {
         boolean all = true;
@@ -42,7 +45,7 @@ final class Shed {
                 all &= Fine.here(SsBleach.id("textures/entity/" + n + ".png"));
             }
         }
-        return all;
+        return all && (!form.equals("cho") || Fine.here(SsBleach.id("textures/entity/garb_cho_cocoon.png")));
     }
 
     /** Whether the new body has taken over: a little after it starts growing, and until it has nearly rotted away. */
@@ -53,7 +56,7 @@ final class Shed {
         if (now != null && !ready(now)) { // on a slow computer, better their old one than none
             return null;
         }
-        return java.util.Objects.equals(now, was) ? now : now != null ? c.far(partial) > 0.62f ? now : null : c.far(partial) < 0.3f ? was : null;
+        return java.util.Objects.equals(now, was) ? now : now != null ? c.far(partial) > (now.equals("cho") ? KinLayer.SPUN : 0.62f) ? now : null : c.far(partial) < 0.3f ? was : null;
     }
 
     /** Whether they have a coat of their own Bankai's on, and their robes ought to lie flat. */
@@ -85,7 +88,9 @@ final class Shed {
             return;
         }
         PlayerModel<AbstractClientPlayer> m = e.getRenderer().getModel();
-        boolean face = !form.equals("vasto_lorde") && m.head.visible;
+        ClientKin.Change c = ClientKin.changing(e.getEntity().getUUID());
+        boolean shut = c != null && form.equals("cho") && c.far(e.getPartialTick()) < KinLayer.OUT; // still in there
+        boolean face = !shut && OPEN.contains(form) && m.head.visible;
         m.setAllVisible(false);
         m.head.visible = face;
         m.hat.visible = face;

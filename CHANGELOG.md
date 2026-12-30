@@ -2,6 +2,22 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.18.0 (2026-12-30): Only once
+
+**Four new forms, one for each kind of player.** You get yours for hearing the last question at the top of the Soul King's Palace. They're the strongest thing in the add-on, so each lasts one minute and then won't come back for **three hours**. It asks if you're sure first, and everybody on the server hears about it.
+
+- **Saigo no Sugata (The Last Shape)**, for a Soul Reaper: you become the sword. Anything within 9 blocks of you gets cut. **Owari no Ittō (The Last Stroke)** is one cut, 30 blocks wide, that goes on for 50. Afterwards your zanpakutō is silent for ten minutes: no Shikai, no Bankai, no moves.
+- **Hakuyoku (White Wings)**, for a Wakeful: four wings and a broken ring of light. You fly, light strikes the nearest enemies, and friends near you heal. **Shiroi Ame (White Rain)** rains light on one place for three seconds.
+- **Gattai (The Two as One)**, for a Hollow or a Maskbearer: you and the other one at the same time, half white and half black, with one horn. **Futatsu no Kizu (Two Wounds)** is a cut from each hand, and it goes off where they cross.
+- **Yume no Chō (The Butterfly of the Dream)**, for an Unmasked or a Keepsaker: first a cocoon for five seconds, which almost nothing gets through, and then wings with eyes on them. You fly, and the dust turns enemies on each other. **Yume no Owari (The End of the Dream)** puts everything near you to sleep, and then wakes it up.
+
+- Each has its own body, sky and ground.
+- All four start you at full health, halve the damage you take, and can't be knocked back. You're very weak for 15 seconds afterwards.
+- New quest, **Only Once**, and new handbook pages under Past Bankai.
+- `/bleach form give` knows the four new ones, `/bleach max` gives you the one for your race, and `/bleach rest` makes it ready again.
+
+Everybody on a server needs the same version as the server.
+
 ## 2.17.1 (2026-12-30): The wild Vasto Lorde
 
 - **The Vasto Lorde in Hueco Mundo has the new body too:** white armor, a horned skull, a long mane, claws, a tail, and a hole through the chest. The light in it is violet, where a player's is green, and it stands a little taller, so you can tell which one you're looking at.

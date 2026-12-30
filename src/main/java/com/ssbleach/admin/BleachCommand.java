@@ -144,6 +144,9 @@ public final class BleachCommand {
             Mastery.set(sp, Mastery.LAST);
         }
         Forms.give(sp, Forms.Form.HELL, true);
+        if (Forms.once(Kindred.of(sp)) != null) {
+            Forms.give(sp, Forms.once(Kindred.of(sp)), true);
+        }
         rest(sp);
         return say(blade ? Squads.of(sp) != null ? "max" : "max.squad" : "max.blade");
     }
