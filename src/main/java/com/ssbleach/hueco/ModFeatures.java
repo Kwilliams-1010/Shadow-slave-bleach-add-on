@@ -35,6 +35,11 @@ public final class ModFeatures {
     public static final RegistryObject<Feature<?>> CLUSTERS = FEATURES.register("reishi_clusters", com.ssbleach.forest.ForestFeatures.Clusters::new);
     public static final RegistryObject<Feature<?>> CAMP = FEATURES.register("lost_camp", com.ssbleach.forest.ForestFeatures.Camp::new);
 
+    public static final RegistryObject<Feature<?>> WIDE_TRUNKS = FEATURES.register("broken_trunks", com.ssbleach.wide.WideFeatures.Trunks::new);
+    public static final RegistryObject<Feature<?>> GREAT_CRYSTALS = FEATURES.register("great_crystals", com.ssbleach.wide.WideFeatures.Crystals::new);
+    public static final RegistryObject<Feature<?>> WIDE_CLUSTERS = FEATURES.register("open_clusters", com.ssbleach.wide.WideFeatures.Clusters::new);
+    public static final RegistryObject<Feature<?>> SINKHOLE = FEATURES.register("sinkhole", com.ssbleach.wide.WideFeatures.Sinkhole::new);
+
     public static final RegistryObject<Feature<?>> COURT = FEATURES.register("court_of_zero", com.ssbleach.court.CourtFeature::new);
 
     public static final RegistryObject<Feature<?>> SEAM = FEATURES.register("the_seam", com.ssbleach.seam.SeamFeature::new);

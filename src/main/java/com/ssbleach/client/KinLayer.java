@@ -31,6 +31,7 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
     }
 
     static void add(EntityRenderersEvent.AddLayers e) {
+        Pair.add(e);
         for (String skin : e.getSkins()) {
             if (e.getSkin(skin) instanceof PlayerRenderer r) {
                 r.addLayer(new KinLayer(r));

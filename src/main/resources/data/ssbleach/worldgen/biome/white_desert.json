@@ -40,6 +40,24 @@
         "weight": 60,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "ssbleach:prowler",
+        "weight": 26,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "ssbleach:coiler",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "ssbleach:crusher",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [],
@@ -58,6 +76,22 @@
     "ssbleach:winged_hollow": {
       "charge": 0.7,
       "energy_budget": 0.3
+    },
+    "ssbleach:prowler": {
+      "charge": 0.8,
+      "energy_budget": 0.27
+    },
+    "ssbleach:coiler": {
+      "charge": 1.2,
+      "energy_budget": 0.27
+    },
+    "ssbleach:crusher": {
+      "charge": 1.4,
+      "energy_budget": 0.27
+    },
+    "ssbleach:skitter": {
+      "charge": 0.8,
+      "energy_budget": 0.27
     }
   },
   "carvers": {},

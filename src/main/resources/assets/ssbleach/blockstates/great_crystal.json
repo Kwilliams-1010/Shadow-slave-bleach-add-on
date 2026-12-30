@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "kind=0,turn=0": {
+      "model": "ssbleach:block/crystal/0"
+    },
+    "kind=0,turn=1": {
+      "model": "ssbleach:block/crystal/0",
+      "y": 90
+    },
+    "kind=0,turn=2": {
+      "model": "ssbleach:block/crystal/0",
+      "y": 180
+    },
+    "kind=0,turn=3": {
+      "model": "ssbleach:block/crystal/0",
+      "y": 270
+    },
+    "kind=1,turn=0": {
+      "model": "ssbleach:block/crystal/1"
+    },
+    "kind=1,turn=1": {
+      "model": "ssbleach:block/crystal/1",
+      "y": 90
+    },
+    "kind=1,turn=2": {
+      "model": "ssbleach:block/crystal/1",
+      "y": 180
+    },
+    "kind=1,turn=3": {
+      "model": "ssbleach:block/crystal/1",
+      "y": 270
+    },
+    "kind=2,turn=0": {
+      "model": "ssbleach:block/crystal/2"
+    },
+    "kind=2,turn=1": {
+      "model": "ssbleach:block/crystal/2",
+      "y": 90
+    },
+    "kind=2,turn=2": {
+      "model": "ssbleach:block/crystal/2",
+      "y": 180
+    },
+    "kind=2,turn=3": {
+      "model": "ssbleach:block/crystal/2",
+      "y": 270
+    },
+    "kind=3,turn=0": {
+      "model": "ssbleach:block/crystal/3"
+    },
+    "kind=3,turn=1": {
+      "model": "ssbleach:block/crystal/3",
+      "y": 90
+    },
+    "kind=3,turn=2": {
+      "model": "ssbleach:block/crystal/3",
+      "y": 180
+    },
+    "kind=3,turn=3": {
+      "model": "ssbleach:block/crystal/3",
+      "y": 270
+    }
+  }
+}

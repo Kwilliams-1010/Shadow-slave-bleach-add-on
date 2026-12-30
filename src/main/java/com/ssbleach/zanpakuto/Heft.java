@@ -36,12 +36,14 @@ public enum Heft {
     FANG_0(1.08f, 0, 0.3, Swing.CUT, Edge.BLEED), FANG_1(1.15f, -0.25, 1, Swing.SWEEP, Edge.SWEEP), BLOOM_0(0.85f, 0.5, 0, Swing.SWEEP, Edge.SWEEP), BLOOM_1(0.85f, 0.45, 0.3, Swing.LIGHT, Edge.TWICE),
     STEP_0(0.78f, 0.85, 0.3, Swing.THRUST, Edge.QUICK), STEP_1(1.32f, -0.5, 1.2, Swing.SWEEP, Edge.SWEEP), WARD_0(1.3f, -0.5, 0.3, Swing.HEAVY, Edge.GUARD), WARD_1(1.35f, -0.5, 0, Swing.HEAVY, Edge.CRUSH),
     LASH_0(0.95f, 0.15, 1, Swing.LIGHT, Edge.PULL), LASH_1(0.92f, 0.15, 1.6, Swing.SWEEP, Edge.PULL), SWARM_0(0.82f, 0.6, 0, Swing.THRUST, Edge.BLEED), SWARM_1(0.92f, 0.35, 0.3, Swing.CUT, Edge.BLEED),
-    ECHO_0(1.02f, 0.05, 0.3, Swing.CUT, Edge.TWICE), ECHO_1(0.95f, 0.3, 0.6, Swing.SPIN, Edge.TWICE), FALL_0(1.65f, -0.75, 0.4, Swing.SLAM, Edge.CRUSH), FALL_1(1.5f, -0.65, 0.5, Swing.SLAM, Edge.SWEEP),
+    ECHO_0(1.02f, 0.05, 0.3, Swing.PAIR, Edge.TWICE), ECHO_1(0.95f, 0.3, 0.6, Swing.SPIN, Edge.TWICE), FALL_0(1.65f, -0.75, 0.4, Swing.SLAM, Edge.CRUSH), FALL_1(1.5f, -0.65, 0.5, Swing.SLAM, Edge.SWEEP),
     CLAW(0.9f, 0.4, 0, Swing.LIGHT, Edge.BLEED), BOW(0.7f, 0, 0, Swing.LIGHT, Edge.NONE);
 
     /** How it moves. Drawn by client/Stance.java. */
     public enum Swing {
-        CUT(true), SWEEP(true), HEAVY(true), SLAM(true), SPIN(true), THRUST(false), LIGHT(false);
+        CUT(true), SWEEP(true), HEAVY(true), SLAM(true), SPIN(true), THRUST(false), LIGHT(false),
+        /** One in each hand, if the other one's empty. */
+        PAIR(false);
 
         /** Both hands, if the other one's empty. */
         public final boolean both;
@@ -85,6 +87,11 @@ public enum Heft {
             return null;
         }
         return ZanpakutoItem.form(s) == ZanpakutoItem.BLADE_FORM && ZanpakutoItem.released(s) == 0 ? KATANA : awake(s);
+    }
+
+    /** Two swords, and not one. */
+    public boolean pair() {
+        return swing == Swing.PAIR;
     }
 
     /** What it is once it's released, whether or not it is now. Only for somebody's blade. */

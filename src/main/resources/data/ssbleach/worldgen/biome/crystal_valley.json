@@ -1,0 +1,124 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 462882,
+    "fog_color": 1848660,
+    "water_color": 4152448,
+    "water_fog_color": 659488,
+    "particle": {
+      "options": {
+        "type": "minecraft:end_rod"
+      },
+      "probability": 0.0006
+    },
+    "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
+    "mood_sound": {
+      "sound": "minecraft:ambient.soul_sand_valley.mood",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "ssbleach:skitter",
+        "weight": 40,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "ssbleach:prowler",
+        "weight": 34,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "ssbleach:winged_hollow",
+        "weight": 24,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "ssbleach:coiler",
+        "weight": 18,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "ssbleach:adjuchas",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "ssbleach:vasto_lorde",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {
+    "ssbleach:lesser_hollow": {
+      "charge": 0.7,
+      "energy_budget": 0.27
+    },
+    "ssbleach:winged_hollow": {
+      "charge": 0.7,
+      "energy_budget": 0.3
+    },
+    "ssbleach:prowler": {
+      "charge": 0.8,
+      "energy_budget": 0.27
+    },
+    "ssbleach:coiler": {
+      "charge": 1.2,
+      "energy_budget": 0.27
+    },
+    "ssbleach:crusher": {
+      "charge": 1.4,
+      "energy_budget": 0.27
+    },
+    "ssbleach:skitter": {
+      "charge": 0.8,
+      "energy_budget": 0.27
+    },
+    "ssbleach:adjuchas": {
+      "charge": 1.4,
+      "energy_budget": 0.27
+    },
+    "ssbleach:vasto_lorde": {
+      "charge": 1.0,
+      "energy_budget": 0.27
+    }
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "ssbleach:great_crystals"
+    ],
+    [],
+    [
+      "ssbleach:reishi_ore"
+    ],
+    [],
+    [],
+    [
+      "ssbleach:open_clusters"
+    ]
+  ]
+}

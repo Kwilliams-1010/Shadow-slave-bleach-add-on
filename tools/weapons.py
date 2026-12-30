@@ -226,12 +226,16 @@ def swarm_1(g):                                                                 
     [f.blade([p for p in P], (-13, 4), (13, 60), 0.36, 0.40, wide=9, z=z) for P, z in zip(polys, (-0.42, 0, 0.42))]; core = curve([(0, 6, 0), (0, 20, 0), (-1.2, 34, 0), (-4.6 if g else -3.6, top - 4, 0)], 14); f.rod(core, (0.34, 0.26, 0.05), IRON); f.light(B, lambda p, C=curve([(0, 7, 0), (0, 20, 0), (-1.2, 34, 0), (-3.2, top - 7, 0)], 12): np.minimum.reduce([cone(tuple(a), 0.40, tuple(b), 0.40)(p) for a, b in zip(C[:-1], C[1:])]))
     for m in (1, -1): f.rod(curve([(0.4 * m, 4.0, 0), (4.2 * m, 3.4, 0), (5.2 * m, 6.4, 0), (3.6 * m, 9.6, 0)], 12), (0.95, 0.85, 0.62, 0.05), IRON); f.rod(curve([(0.4 * m, 4.0, 0), (3.6 * m, 4.0, 0), (6.2 * m, 2.6, 0), (7.2 * m, -0.6, 0)], 12), (0.8, 0.66, 0.42, 0.04), GOLD)
     bulb(f, (0, 4.6), 0.62, 1.25); return f, (-12, -10, -2), (12, 58, 2)
-def echo_0(g):                                                                                   # two of the same blade, side by side
-    f = Weapon(); hilt(f, -7.8, 3.4, 1.12); L = 52 if g else 48
-    for m in (1, -1):
-        x = 3.1 * m; t = (x + 4.0 * m, L + (0 if m < 0 else 2)); out = curve([(x + 1.35 * m, 6.4), (x + 1.9 * m, 20), (x + 1.4 * m, 36), t], 44); f.blade([path(*map(tuple, jag(out, (0.18, 0.30, 0.42) if g else (0.16,), 2.6 if g else 1.6, side=-m)), [t, (x - 0.6 * m, 38), (x - 1.0 * m, 22), (x - 1.35 * m, 6.4)])], (-13, 3), (13, 57), 0.42, 0.36, cuts=[(curve([(x, 9), (x + 0.2 * m, 20), (x + 0.3 * m, 32), (x + 1.6 * m, 41)], 30), 0.12)], glow=[([(x - 0.6 * m, y0), (x - 0.5 * m, y0 + 3.4)], 0.05) for y0 in (12, 17, 22)][:0] or [([[(x + 0.55 * m, y0), (x + 0.65 * m, y0 + 3.2)] for y0 in (11, 16, 21, 26, 31)], 0.06)], wide=0.86, groove=0.14)
-        f.rod(curve([(0.4 * m, 4.2, 0), (3.6 * m, 3.4, 0), (5.6 * m, 5.6, 0), (3.2 * m, 7.8, 0)], 12), (1.0, 0.95, 0.8, 0.7), IRON); f.wear(B, lambda p, x=x: np.maximum.reduce([np.abs(p[:, 0] - x) - 1.6, np.abs(p[:, 2]) - 0.72, np.abs(p[:, 1] - 7.2) - 0.95]) - 0.1, GOLD); g and f.blade([path([(m * 2.0, 3.4), (m * 5.6, 0), (m * 6.4, -6), (m * 4.6, -13)], [(m * 4.6, -13), (m * 8.0, -6), (m * 7.6, 1), (m * 4.4, 4.6)])], (-10, -15), (10, 7), 0.4, 0.36, wide=0.8)
-    bulb(f, (0, 5.0), 0.72, 1.25); f.wear(B, cone((-3.0, 14.4, 0), 0.4, (3.0, 14.4, 0), 0.4), GOLD); return f, (-12.5, -14 if g else -10, -2), (12.5, 56, 2)
+def twin(g, L, short):                                                                          # one of a pair: broad and curved, a notch near the point, rings through its back
+    f = Weapon(); hilt(f, -7.8, 3.4, 1.05); k = L / 48; w = 1.0 if short else 1.12; m = -1 if short else 1
+    back = curve([(-1.5 * w * m, 6.2), (-2.3 * w * m, 20 * k), (-1.0 * w * m, 36 * k), ((3.2 if g else 2.4) * m, L)], 44); belly = curve([((4.2 if g else 3.2) * m, L - 1.5), (5.4 * w * m, 41 * k), (3.7 * w * m, 24 * k), (1.7 * w * m, 6.2)], 30); tip = [((6.4 if g else 5.0) * m, L + (3.6 if g else 2.2))]
+    f.blade([path(*map(tuple, jag(back, (0.24, 0.40, 0.56, 0.72) if g else (0.62,), 2.7 if g else 1.7, side=m)), tip, list(map(tuple, belly)))], (-13, 3), (13, L + 7), 0.50, 0.38, cuts=[(curve([(0.1 * m, 9), (0.0, 20 * k), (0.9 * m, 33 * k), (2.6 * m, 42 * k)], 30), 0.15)], glow=[([[(1.55 * w * m, y0 * k), (1.75 * w * m, (y0 + 3.0) * k)] for y0 in (11, 16, 21, 26, 31)], 0.06)], wide=1.05, groove=0.17)
+    for y0 in ((15, 24, 33) if not short else (15, 25)): a = np.array([np.interp(y0 * k, back[:, 1], back[:, 0]), y0 * k]); f.wear(B, lambda p, a=a: np.hypot(np.hypot(p[:, 0] - a[0] + 0.5 * m, p[:, 1] - a[1]) - 1.05, p[:, 2]) - 0.24, GOLD)
+    for q in (1, -1): f.rod(curve([(0.4 * q, 4.2, 0), (3.2 * q, 3.8, 0), (4.6 * q, (6.2 if q == m else 1.6), 0), (3.8 * q, (8.6 if q == m else -1.2), 0)], 12), (1.0, 0.9, 0.62, 0.05), IRON)
+    e = links(f, [(0, -8.8, 0), (-2.4 * m, -11.4, 0.3), (-1.8 * m, -14.6, 0)], 4, 0.6, 0.2); f.wear(B, cone(tuple(e), 0.35, tuple(e + A(0, -3.6, 0)), 1.0), CORD); g and f.blade([path([(1.0 * m, 3.2), (4.8 * m, 0), (5.6 * m, -6), (3.6 * m, -12)], [(3.6 * m, -12), (7.2 * m, -6), (6.8 * m, 1), (3.4 * m, 4.6)])], (-9, -14), (9, 6), 0.4, 0.36, wide=0.8)
+    bulb(f, (0, 4.8), 0.66, 1.2); return f, (-12, -20, -2), (12, L + 7, 2)
+def echo_0(g): return twin(g, 50 if g else 47, False)                                            # two swords that were always one: the long one
+def mate(g): return twin(g, 38 if g else 35, True)                                               # and the short one, for the other hand
 def echo_1(g):                                                                                   # a blade at each end, one the other's reflection
     f = Weapon(); f.grip(-7.4, 7.4, 1.05, turns=1.3); [f.ring(y, 1.25, 0.5, GOLD, flat=0.85) for y in (-7.8, 7.8)]
     for m in (1, -1):
@@ -303,7 +307,7 @@ def guard(n):
     f.wear(B, g, GOLD); f.wear(B, lambda p: np.hypot((np.hypot(p[:, 0], p[:, 2] / 0.8) - 1.4), np.abs(p[:, 1]) - 0.34) - 0.17, GOLD); return f, (-5.4, -0.9, -5.4), (5.4, 0.9, 5.4)
 
 ARMS = ("fang_0", "fang_1", "bloom_0", "bloom_1", "step_0", "step_1", "ward_0", "ward_1", "lash_0", "lash_1", "swarm_0", "swarm_1", "echo_0", "echo_1", "fall_0", "fall_1"); ELEMENTS = ("flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone")
-ALL = {**{a: (lambda a=a: globals()[a](False), 0.2, 6400, 1536, STEEL_ := ((66, 72, 84), (206, 214, 226))) for a in ARMS}, **{a + "_g": (lambda a=a: globals()[a](True), 0.22, 8400, 1536, BLACK) for a in ARMS}, "claw": (claw, 0.18, 5200, 1024, STEEL_), "bow": (bow, 0.18, 5200, 1024, STEEL_),
+ALL = {**{a: (lambda a=a: globals()[a](False), 0.2, 6400, 1536, STEEL_ := ((66, 72, 84), (206, 214, 226))) for a in ARMS}, **{a + "_g": (lambda a=a: globals()[a](True), 0.22, 8400, 1536, BLACK) for a in ARMS}, "mate": (lambda: mate(False), 0.2, 5600, 1024, STEEL_), "mate_g": (lambda: mate(True), 0.22, 7000, 1024, BLACK), "claw": (claw, 0.18, 5200, 1024, STEEL_), "bow": (bow, 0.18, 5200, 1024, STEEL_),
  **{"orn_" + e: (lambda e=e: ornament(e), 0.17, 2600, 512, STEEL_) for e in ELEMENTS}, **{"guard_" + n: (lambda n=n: guard(n), 0.11, 2400, 512, STEEL_) for n in GUARDS}}
 S_ = 0.62; H = math.sqrt(0.5); KINDS = {"body": (STEEL, IRON, WOOD, BONE), "trim": (GOLD,), "wrap": (CORD, HIDE), "light": ()}
 def item(P, c=(8.2, 23.8)):

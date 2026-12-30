@@ -30,18 +30,26 @@ final class HollowRenderers {
     abstract static class Body<T extends Hollow> extends EntityModel<T> implements Drawn {
         private final String name;
 
+        private String now;
+
         Body(String name) {
             super(Fine::skin);
-            this.name = name;
+            this.name = now = name;
+        }
+
+        /** The mesh and picture for this one: most kinds have only one. */
+        String look(T e) {
+            return name;
         }
 
         @Override
         public final SkinnedMesh mesh() {
-            return SkinnedMesh.get(name);
+            return SkinnedMesh.get(now);
         }
 
         @Override
         public final void setupAnim(T e, float walk, float speed, float age, float headYaw, float headPitch) {
+            now = look(e);
             SkinnedMesh m = mesh();
             if (m != null) {
                 m.rest();
@@ -112,11 +120,8 @@ final class HollowRenderers {
 
     /** Eyes and the lure shine in the dark. */
     static final class Glow<T extends Hollow> extends RenderLayer<T, Body<T>> {
-        private final RenderType type;
-
-        Glow(RenderLayerParent<T, Body<T>> parent, String name) {
+        Glow(RenderLayerParent<T, Body<T>> parent) {
             super(parent);
-            type = Fine.lit(SsBleach.id("textures/entity/" + name + "_glow.png"));
         }
 
         @Override
@@ -124,21 +129,21 @@ final class HollowRenderers {
             if (!e.isInvisible()) {
                 SkinnedMesh m = getParentModel().mesh();
                 if (m != null) {
-                    m.draw(pose, buffers, type, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+                    m.draw(pose, buffers, Fine.lit(SsBleach.id("textures/entity/" + getParentModel().look(e) + "_glow.png")), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
                 }
             }
         }
     }
 
     abstract static class Base<T extends Hollow> extends MobRenderer<T, Body<T>> {
-        private final ResourceLocation texture;
+        private final Body<T> body;
 
         Base(EntityRendererProvider.Context c, Body<T> body, float shadow) {
             super(c, body, shadow);
-            texture = SsBleach.id("textures/entity/" + body.name + ".png");
-            addLayer(new Skin<>(this, e -> Fine.skin(texture)));
+            this.body = body;
+            addLayer(new Skin<>(this, e -> Fine.skin(getTextureLocation(e))));
             addLayer(new Held<>(this, e -> body.name));
-            addLayer(new Glow<>(this, body.name));
+            addLayer(new Glow<>(this));
         }
 
         @Override
@@ -148,7 +153,7 @@ final class HollowRenderers {
 
         @Override
         public ResourceLocation getTextureLocation(T e) {
-            return texture;
+            return SsBleach.id("textures/entity/" + body.look(e) + ".png");
         }
     }
 
@@ -157,9 +162,20 @@ final class HollowRenderers {
         return t <= 0 ? 0 : t < 0.35f ? Mth.sin(t / 0.35f * Mth.HALF_PI) : Mth.cos((t - 0.35f) / 0.65f * Mth.HALF_PI);
     }
 
+    /** One of a kind's three faces. */
+    static String of(String kind, Hollow e) {
+        int n = e.face(3);
+        return n == 0 ? kind : kind + "_" + n;
+    }
+
     static final class Lesser extends Base<Hollow> {
         Lesser(EntityRendererProvider.Context c) {
             super(c, new Body<>("lesser_hollow") {
+                @Override
+                String look(Hollow e) {
+                    return of("lesser_hollow", e);
+                }
+
                 @Override
                 void move(Hollow e, SkinnedMesh m, float walk, float speed, float age, float yaw, float pitch) {
                     float breath = Mth.sin(age * 0.09f), w = walk * 0.62f;
@@ -200,6 +216,11 @@ final class HollowRenderers {
     static final class Winged extends Base<Hollow> {
         Winged(EntityRendererProvider.Context c) {
             super(c, new Body<>("winged_hollow") {
+                @Override
+                String look(Hollow e) {
+                    return of("winged_hollow", e);
+                }
+
                 @Override
                 void move(Hollow e, SkinnedMesh m, float walk, float speed, float age, float yaw, float pitch) {
                     boolean dive = e instanceof WingedHollow w && w.isDiving();

@@ -1,0 +1,118 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 197640,
+    "fog_color": 1184798,
+    "water_color": 4152448,
+    "water_fog_color": 659488,
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.012
+    },
+    "ambient_sound": "minecraft:ambient.warped_forest.loop",
+    "mood_sound": {
+      "sound": "minecraft:ambient.soul_sand_valley.mood",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "ssbleach:lesser_hollow",
+        "weight": 40,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "ssbleach:crusher",
+        "weight": 26,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "ssbleach:skitter",
+        "weight": 24,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "ssbleach:adjuchas",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "ssbleach:menos_grande",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {
+    "ssbleach:lesser_hollow": {
+      "charge": 0.7,
+      "energy_budget": 0.27
+    },
+    "ssbleach:winged_hollow": {
+      "charge": 0.7,
+      "energy_budget": 0.3
+    },
+    "ssbleach:prowler": {
+      "charge": 0.8,
+      "energy_budget": 0.27
+    },
+    "ssbleach:coiler": {
+      "charge": 1.2,
+      "energy_budget": 0.27
+    },
+    "ssbleach:crusher": {
+      "charge": 1.4,
+      "energy_budget": 0.27
+    },
+    "ssbleach:skitter": {
+      "charge": 0.8,
+      "energy_budget": 0.27
+    },
+    "ssbleach:menos_grande": {
+      "charge": 1.6,
+      "energy_budget": 0.26
+    },
+    "ssbleach:adjuchas": {
+      "charge": 1.2,
+      "energy_budget": 0.26
+    }
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "ssbleach:sinkhole"
+    ],
+    [],
+    [
+      "ssbleach:reishi_ore"
+    ],
+    [],
+    [],
+    [
+      "ssbleach:broken_trunks"
+    ]
+  ]
+}

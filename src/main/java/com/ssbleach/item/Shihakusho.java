@@ -89,6 +89,8 @@ public final class Shihakusho extends ArmorItem {
     public static final int MOST_RIVETS = 3;
     private static final String RIVETS = "ssbleach_rivets";
 
+    private static final String SQUAD = "ssbleach_squad";
+
     private final boolean haori;
 
     public Shihakusho(Type type, boolean haori, Item.Properties p) {
@@ -152,9 +154,51 @@ public final class Shihakusho extends ArmorItem {
         }
     }
 
+    /** Whose captain it was made for, or null for one off the forge. */
+    @Nullable
+    public static com.ssbleach.squad.Squad squad(ItemStack s) {
+        return s.is(ModItems.CAPTAINS_HAORI.get()) && s.hasTag() ? com.ssbleach.squad.Squad.named(s.getTag().getString(SQUAD)) : null;
+    }
+
+    /** From now on it's that squad's coat: its color, its sign on the back, and it doesn't wear out. */
+    public static ItemStack of(ItemStack s, com.ssbleach.squad.Squad q) {
+        s.getOrCreateTag().putString(SQUAD, q.id());
+        s.setDamageValue(0);
+        return s;
+    }
+
+    @Override
+    public boolean isDamageable(ItemStack s) {
+        return squad(s) == null && super.isDamageable(s);
+    }
+
+    @Override
+    public boolean isDamaged(ItemStack s) {
+        return squad(s) == null && super.isDamaged(s);
+    }
+
+    /** A captain who puts on a plain one makes it their squad's, and one who has changed squads changes the coat. */
+    @Override
+    public void onArmorTick(ItemStack s, Level level, net.minecraft.world.entity.player.Player p) {
+        if (haori && !level.isClientSide && p.tickCount % 40 == 7 && p instanceof net.minecraft.server.level.ServerPlayer sp && s.is(ModItems.CAPTAINS_HAORI.get())) {
+            com.ssbleach.squad.Squad q = com.ssbleach.squad.Squads.of(sp);
+            if (q != null && com.ssbleach.squad.Squads.seat(sp) == com.ssbleach.squad.Squads.CAPTAIN && q != squad(s)) {
+                of(s, q);
+                s.resetHoverName();
+                sp.displayClientMessage(Component.translatable("item.ssbleach.captains_haori.made", q.title()), true);
+            }
+        }
+    }
+
+    @Override
+    public Component getName(ItemStack s) {
+        com.ssbleach.squad.Squad q = squad(s);
+        return q == null ? super.getName(s) : Component.translatable("item.ssbleach.captains_haori.of", q.title());
+    }
+
     @Override
     public String getArmorTexture(ItemStack s, Entity e, EquipmentSlot slot, @Nullable String type) {
-        return "ssbleach:textures/models/armor/" + (s.is(ModItems.CLOAK_OF_THREADS.get()) ? "cloak" : haori ? "haori" : slot == EquipmentSlot.LEGS ? "hakama" : "robe") + ".png";
+        return "ssbleach:textures/models/armor/" + (s.is(ModItems.CLOAK_OF_THREADS.get()) ? "cloak" : haori ? "haori" + (squad(s) == null ? "" : "_" + squad(s).id()) : slot == EquipmentSlot.LEGS ? "hakama" : "robe") + ".png";
     }
 
     @Override

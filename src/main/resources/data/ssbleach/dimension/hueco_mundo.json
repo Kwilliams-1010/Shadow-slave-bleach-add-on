@@ -4,8 +4,54 @@
     "type": "minecraft:noise",
     "settings": "ssbleach:hueco_mundo",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "ssbleach:white_desert"
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "ssbleach:crystal_valley",
+          "parameters": {
+            "temperature": [
+              -2,
+              -0.26
+            ],
+            "humidity": 0,
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "ssbleach:white_desert",
+          "parameters": {
+            "temperature": [
+              -0.26,
+              0.24
+            ],
+            "humidity": 0,
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "ssbleach:menos_wood",
+          "parameters": {
+            "temperature": [
+              0.24,
+              2
+            ],
+            "humidity": 0,
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        }
+      ]
     }
   }
 }

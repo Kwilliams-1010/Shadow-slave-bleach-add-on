@@ -22,6 +22,14 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<WingedHollow>> WINGED_HOLLOW = TYPES.register("winged_hollow", () -> EntityType.Builder.<WingedHollow>of(WingedHollow::new, MobCategory.MONSTER).sized(1.5f, 1.3f).clientTrackingRange(10).updateInterval(2).build("winged_hollow"));
     public static final RegistryObject<EntityType<GrandFisher>> GRAND_FISHER = TYPES.register("grand_fisher", () -> EntityType.Builder.<GrandFisher>of(GrandFisher::new, MobCategory.MONSTER).sized(3.6f, 3.1f).clientTrackingRange(12).fireImmune().build("grand_fisher"));
 
+    // Out in the wide desert
+    public static final RegistryObject<EntityType<WildHollow>> PROWLER = wild("prowler", 1.2f, 1.5f), CRUSHER = wild("crusher", 1.9f, 2.7f), COILER = wild("coiler", 1.2f, 1.9f), SKITTER = wild("skitter", 1.4f, 1.2f);
+    public static final RegistryObject<EntityType<VastoLorde>> VASTO_LORDE = TYPES.register("vasto_lorde", () -> EntityType.Builder.<VastoLorde>of(VastoLorde::new, MobCategory.MONSTER).sized(0.75f, 2.2f).clientTrackingRange(12).updateInterval(2).fireImmune().build("vasto_lorde"));
+
+    private static RegistryObject<EntityType<WildHollow>> wild(String name, float wide, float tall) {
+        return TYPES.register(name, () -> EntityType.Builder.<WildHollow>of(WildHollow::new, MobCategory.MONSTER).sized(wide, tall).clientTrackingRange(8).updateInterval(2).build(name));
+    }
+
     /** Aizen's copy of himself. */
     public static final RegistryObject<EntityType<com.ssbleach.captain.Decoy>> DECOY = TYPES.register("decoy", () -> EntityType.Builder.<com.ssbleach.captain.Decoy>of(com.ssbleach.captain.Decoy::new, MobCategory.MISC).sized(0.6f, 1.8f).clientTrackingRange(8).noSave().noSummon().build("decoy"));
 
@@ -64,6 +72,11 @@ public final class ModEntities {
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(LESSER_HOLLOW.get(), Hollow.attributes().build());
             e.put(WINGED_HOLLOW.get(), WingedHollow.attributes().build());
+            e.put(PROWLER.get(), WildHollow.Kind.PROWLER.attributes().build());
+            e.put(CRUSHER.get(), WildHollow.Kind.CRUSHER.attributes().build());
+            e.put(COILER.get(), WildHollow.Kind.COILER.attributes().build());
+            e.put(SKITTER.get(), WildHollow.Kind.SKITTER.attributes().build());
+            e.put(VASTO_LORDE.get(), VastoLorde.attributes().build());
             e.put(GRAND_FISHER.get(), GrandFisher.attributes().build());
             e.put(MENOS_GRANDE.get(), MenosGrande.attributes().build());
             e.put(ADJUCHAS.get(), Adjuchas.attributes().build());
@@ -85,6 +98,10 @@ public final class ModEntities {
         });
         bus.addListener((SpawnPlacementRegisterEvent e) -> {
             e.register(LESSER_HOLLOW.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+            for (var wild : java.util.List.of(PROWLER, CRUSHER, COILER, SKITTER)) {
+                e.register(wild.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+            }
+            e.register(VASTO_LORDE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VastoLorde::maySpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
             e.register(MENOS_GRANDE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
             e.register(ADJUCHAS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
             e.register(WINGED_HOLLOW.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);

@@ -21,6 +21,7 @@ final class Stance {
     }
 
     private static final java.util.Map<Heft.Swing, Moves> MOVES = new java.util.EnumMap<>(java.util.Map.of(
+            Heft.Swing.PAIR, new Moves(new float[] {-0.55f, 0.10f, 0.12f, 0.12f}, new float[] {-2.30f, 0.55f, 0.45f, 0.40f}, new float[] {-0.45f, -0.90f, -0.15f, -0.35f}),
             Heft.Swing.CUT, new Moves(new float[] {-0.62f, -0.42f, 0.05f, 0.06f}, new float[] {-2.45f, 0.25f, 0.25f, 0.45f}, new float[] {-0.25f, -0.95f, -0.10f, -0.45f}),
             Heft.Swing.SWEEP, new Moves(new float[] {-0.70f, -0.40f, 0.10f, 0.16f}, new float[] {-0.78f, 1.05f, 0.35f, 0.80f}, new float[] {-0.62f, -1.15f, -0.20f, -0.80f}),
             Heft.Swing.HEAVY, new Moves(new float[] {-0.80f, -0.45f, 0, 0.10f}, new float[] {-2.60f, 0.45f, 0.20f, 0.55f}, new float[] {-0.40f, -0.85f, 0, -0.45f}),
@@ -91,7 +92,12 @@ final class Stance {
         arm.xRot = v[0] + look + (t > 0 ? 0 : walk * 0.12f);
         arm.yRot = v[1] * o + turn;
         arm.zRot = v[2] * o;
-        if (both) { // the other hand follows it, a little lower on the grip
+        if (h.pair() && who.getOffhandItem().isEmpty()) { // the other sword a moment behind the first, from the other side
+            float[] u = at(MOVES.get(h.swing), Math.max(0, (t - 0.16f) / 0.84f));
+            other.xRot = u[0] + look + (t > 0 ? 0 : 0.12f);
+            other.yRot = -u[1] * o + turn;
+            other.zRot = -u[2] * o;
+        } else if (both) { // the other hand follows it, a little lower on the grip
             other.xRot = v[0] + look - 0.12f;
             other.yRot = -(v[1] * -0.35f - 0.78f) * o + turn + (v[1] + 0.42f) * 0.55f * o;
             other.zRot = v[2] * o * 0.4f;
@@ -107,7 +113,7 @@ final class Stance {
     /** Through their own eyes. @return false to leave it to the game */
     static boolean own(PoseStack pose, LocalPlayer who, HumanoidArm side, ItemStack s, float equip, float swing) {
         Heft h = Heft.of(s);
-        if (h == null || h == Heft.BOW || who.isUsingItem() || side != who.getMainArm()) {
+        if (h == null || h == Heft.BOW || who.isUsingItem() || side != who.getMainArm() && !Pair.isMate(s)) {
             return false;
         }
         float o = side == HumanoidArm.RIGHT ? 1 : -1, back = SceneView.ease(0, 0.2f, swing) * (1 - SceneView.ease(0.2f, 0.55f, swing)), cut = SceneView.ease(0.18f, 0.55f, swing) * (1 - SceneView.ease(0.6f, 1, swing));

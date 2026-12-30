@@ -125,7 +125,20 @@ public final class HuecoMundo {
         return true;
     }
 
+    /** Nobody's first steps should be among the Menos: they come down in the desert, however far off that is. */
+    private static BlockPos desert(ServerLevel w, int x, int z) {
+        BlockPos at = new BlockPos(x, 80, z);
+        if (w.getBiomeManager().getNoiseBiomeAtPosition(at).is(com.ssbleach.wide.WideFeatures.DESERT)) {
+            return at;
+        }
+        var near = w.findClosestBiome3d(b -> b.is(com.ssbleach.wide.WideFeatures.DESERT), at, 3000, 32, 200);
+        return near == null ? at : near.getFirst();
+    }
+
     private static Vec3 landing(ServerLevel w, int x, int z) {
+        BlockPos in = desert(w, x, z);
+        x = in.getX();
+        z = in.getZ();
         for (int ring = 0; ring < 6; ring++) {
             for (int i = 0; i < Math.max(1, ring * 6); i++) {
                 double a = i * Math.PI * 2 / Math.max(1, ring * 6);

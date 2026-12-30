@@ -93,6 +93,7 @@ public final class ModItems {
     });
     public static final RegistryObject<Item> LESSER_EGG = egg("lesser_hollow", ModEntities.LESSER_HOLLOW, 0x2B333C, 0xECE5D0);
     public static final RegistryObject<Item> WINGED_EGG = egg("winged_hollow", ModEntities.WINGED_HOLLOW, 0x3A2C48, 0x8C3044);
+    public static final RegistryObject<Item> PROWLER_EGG = egg("prowler", ModEntities.PROWLER, 0x2B333C, 0xC9683A), CRUSHER_EGG = egg("crusher", ModEntities.CRUSHER, 0x1F3A2B, 0xECE5D0), COILER_EGG = egg("coiler", ModEntities.COILER, 0xB09A74, 0x5C3A1E), SKITTER_EGG = egg("skitter", ModEntities.SKITTER, 0x4A2A5C, 0xE66EFF), LORD_EGG = egg("vasto_lorde", ModEntities.VASTO_LORDE, 0xECEEF2, 0x4A3A96);
     public static final RegistryObject<Item> FISHER_EGG = egg("grand_fisher", ModEntities.GRAND_FISHER, 0x16343C, 0xAAF0FF);
 
     public static final RegistryObject<Item> MENOS_EGG = egg("menos_grande", ModEntities.MENOS_GRANDE, 0x1C1C26, 0xE6DDC4);

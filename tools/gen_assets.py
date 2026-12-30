@@ -114,11 +114,13 @@ L[Z+"none"] = "You don't have a zanpakutō yet. Type /ssbleach quiz to find its 
 L["itemGroup.ssbleach"] = "Shadow Slave: Bleach"
 for k,n in {"mask_shard":"Mask Shard","reishi_dust":"Reishi Dust","menos_cloth":"Menos Cloth","intact_mask":"Intact Mask","soul_candy":"Soul Candy","shihakusho_robe":"Shihakushō Robe","shihakusho_hakama":"Shihakushō Hakama","shihakusho_sandals":"Shihakushō Sandals","captains_haori":"Captain's Haori"}.items(): L["item.ssbleach."+k]=n
 L["item.ssbleach.shihakusho.set"] = "Full set: Flash Step is ready again a quarter sooner."
+L["item.ssbleach.captains_haori.of"] = "Captain's Haori: %s"; L["item.ssbleach.captains_haori.made"] = "The coat is %s's now. It won't wear out."
 L["item.ssbleach.captains_haori.desc"] = "A captain's Bankai drains half as much. Your own Bankai lasts half again as long. Counts as the robe."
 L["item.ssbleach.soul_candy.desc"] = "Restores %s essence."
 L["item.ssbleach.soul_candy.full"] = "Your soul is already full."
-import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, admin, heft, drops
+import world, town, captains, forest, elders, court, watch, plummet, palace, kin, offices, story, ace, squads, spells, moves, invasion, study, rematch, clash, forms, admin, heft, drops, wide
 L.update(clash.TEXT)
+L.update(wide.TEXT); world.CHAPTER["entries"][3:3] = wide.PAGES
 L.update(forms.TEXT)
 L.update(admin.TEXT)
 L.update(heft.TEXT)
@@ -297,6 +299,7 @@ town.build(sys.argv[1])
 captains.build(sys.argv[1])
 elders.build(sys.argv[1])
 forest.build(sys.argv[1])
+wide.build(sys.argv[1])
 court.build(sys.argv[1]); watch.build(sys.argv[1]); plummet.build(sys.argv[1]); palace.build(sys.argv[1]); kin.build(sys.argv[1]); squads.build(sys.argv[1]); spells.build(sys.argv[1]); invasion.build(sys.argv[1]); forms.build(sys.argv[1]); rematch.build(sys.argv[1]); drops.build(sys.argv[1])
 for b, m in (("seireitei", "seireitei"), ("white_desert", "white_desert")):                       # what's heard there when nothing is happening
     p = os.path.join(sys.argv[1], f"data/ssbleach/worldgen/biome/{b}.json"); j = json.load(open(p)); j["effects"]["music"] = {"sound": "ssbleach:music." + m, "min_delay": 300 if b == "seireitei" else 600, "max_delay": 1200 if b == "seireitei" else 2400, "replace_current_music": True}; json.dump(j, open(p, "w"), indent=2)

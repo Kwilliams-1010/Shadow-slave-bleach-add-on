@@ -68,6 +68,8 @@ final class BladeModels {
                 new Part("icon_grip", PLAIN), new Part("icon_wrap_" + l.weave, WRAP), new Part("icon_metal_" + name(l.style), FITTINGS));
     }
 
+    /** In place of a style's first or second weapon: the short sword of the pair. */
+    private static final int MATE = 2;
     private static final String[] KINDS = {"body", "trim", "wrap", "light"};
 
     /** Something out of tools/weapons.py: steel that's always steel, and the parts that carry its owner's colours. */
@@ -136,12 +138,12 @@ final class BladeModels {
 
     /** The weapon it turns into, and what its element grows on it. In Bankai it's another weapon again: the same idea in black steel, with nothing left out. */
     private static List<Layer> released(Map<ResourceLocation, BakedModel> models, Look l, boolean icon) {
-        String n = l.form == 0 ? name(l.style) + "_" + l.arm + (l.out >= 2 ? "_g" : "") : l.form == ZanpakutoItem.BOW_FORM ? "bow" : "claw";
+        String n = l.form == 0 ? (l.arm == MATE ? "mate" : name(l.style) + "_" + l.arm) + (l.out >= 2 ? "_g" : "") : l.form == ZanpakutoItem.BOW_FORM ? "bow" : "claw";
         List<Layer> out = new ArrayList<>();
         // in the hand it stands where the sword's grip was, leaning the way the sword did
         Matrix4f all = icon ? new Matrix4f() : place(GRIP_X, GRIP_Y, LEAN, 1.12f, FIST_X / 32, 1 - FIST_Y / 32);
         if (!icon && l.out > 0) {
-            Spot s = l.form == 0 ? SPOTS[l.style.ordinal() * 2 + l.arm] : new Spot(l.form == ZanpakutoItem.BOW_FORM ? 0.6f : 4.6f, 0, 0.5f);
+            Spot s = l.form == 0 ? SPOTS[l.style.ordinal() * 2 + l.arm % 2] : new Spot(l.form == ZanpakutoItem.BOW_FORM ? 0.6f : 4.6f, 0, 0.5f);
             Spot at = new Spot(s.u, s.turn, s.size * (l.out == 3 ? 1.6f : l.out == 2 ? 1.3f : 1));
             out.addAll(moved(gather(models, ornament(l.element), false), new Matrix4f(all).mul(at.on(FIST_X, FIST_Y)), false));
         }
@@ -192,7 +194,7 @@ final class BladeModels {
     }
 
     static void ask(ModelEvent.RegisterAdditional e) {
-        List<String> all = new ArrayList<>(List.of("bow", "claw"));
+        List<String> all = new ArrayList<>(List.of("bow", "claw", "mate", "mate_g"));
         for (Style s : Style.values()) {
             for (int i = 0; i < Design.ARMS; i++) {
                 all.add(name(s) + "_" + i);
@@ -240,7 +242,7 @@ final class BladeModels {
                     }
                     Design d = Design.of(z);
                     int form = ZanpakutoItem.form(s), out = Math.min(3, ZanpakutoItem.released(s));
-                    BakedModel m = parts(z, d, form, out);
+                    BakedModel m = parts(s, z, d, form, out);
                     if (form == ZanpakutoItem.BOW_FORM) {
                         return new Held(m, BOW, d.size() * BOW.size(out), GRIP_X, GRIP_Y);
                     }
@@ -251,13 +253,13 @@ final class BladeModels {
                     return new Held(m, h, d.size() * h.size(out), GRIP_X, GRIP_Y);
                 }
 
-                private BakedModel parts(Zanpakuto z, Design d, int form, int out) {
+                private BakedModel parts(ItemStack s, Zanpakuto z, Design d, int form, int out) {
                     if (form != ZanpakutoItem.BLADE_FORM) {
                         boolean bow = form == ZanpakutoItem.BOW_FORM;
                         return made.computeIfAbsent(new Look(Style.FANG, out > 0 ? z.element() : Element.FLAME, 0, 0, 0, 0, form, 0, out), l -> new Finished(models.getOrDefault(new ModelResourceLocation(SsBleach.id(bow ? "sleepless" : "deadweight"), "inventory"), blank), released(models, l, false), released(models, l, true)));
                     }
                     if (out > 0) {
-                        return made.computeIfAbsent(new Look(z.style(), z.element(), 0, 0, 0, 0, 0, d.arm(), out), l -> new Finished(blank, released(models, l, false), released(models, l, true)));
+                        return made.computeIfAbsent(new Look(z.style(), z.element(), 0, 0, 0, 0, 0, Pair.isMate(s) ? MATE : d.arm(), out), l -> new Finished(blank, released(models, l, false), released(models, l, true)));
                     }
                     return made.computeIfAbsent(new Look(z.style(), z.element(), d.grain(), d.carving(), d.cut(), d.weave(), 0, 0, 0), l -> new Finished(blank, gather(models, solid(l), false), gather(models, flat(l), true)));
                 }

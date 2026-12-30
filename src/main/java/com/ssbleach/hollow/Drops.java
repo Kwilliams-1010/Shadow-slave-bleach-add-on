@@ -28,7 +28,7 @@ public final class Drops {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDrops(LivingDropsEvent e) {
         var id = EntityType.getKey(e.getEntity().getType());
-        if (e.getEntity() instanceof Player || !id.getNamespace().equals(SsBleach.ID) || Scenes.bosses().contains(id.getPath())) {
+        if (e.getEntity() instanceof Player || !id.getNamespace().equals(SsBleach.ID) || Scenes.bosses().contains(id.getPath()) || e.getEntity() instanceof VastoLorde) {
             return;
         }
         if (e.getEntity() instanceof Hollow h && h.eaten(e.getSource())) {

@@ -84,7 +84,7 @@ public class Hollow extends Monster {
         }.setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, com.ssbleach.squad.Comrade.class, true));
-        if (wildness() > 0) {
+        if (wildness() > 0 && wildness() < 5) { // the last of them isn't hungry any more
             targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Hollow.class, 60, true, false, h -> preys((Hollow) h)) {
                 @Override
                 protected double getFollowDistance() {
@@ -106,6 +106,11 @@ public class Hollow extends Monster {
     /** They eat each other, but only at home. Anywhere else they hunt together. */
     private boolean preyOn(Hollow h) {
         return h != this && level().dimension() == com.ssbleach.hueco.HuecoMundo.LEVEL && wildness() > 0 && h.wildness() > 0 && !echo() && !h.echo() && (wildness() != h.wildness() || lineage() != h.lineage());
+    }
+
+    /** Which of its kind's faces it wears, out of this many. The same for everybody who looks, and for as long as it lives. */
+    public final int face(int of) {
+        return Math.floorMod(getUUID().hashCode() * 31 >> 3, of);
     }
 
     /** Kinds of the same strength, told apart. */

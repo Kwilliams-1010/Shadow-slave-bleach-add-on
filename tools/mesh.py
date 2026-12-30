@@ -442,6 +442,35 @@ def robes(root):
         d.c.save(); d.c.translate(256, 92); d.c.scale(1, 1); d.circle(0, 0, 6).fill((255,255,255), (214,220,234), a=(0,0), r=7); d.c.restore()
         for x, m in ((0, 1), (512, -1)): d.path(f"M {x+m*8} 0 L {x+m*8} 384").pen((255,255,255), 16); d.path(f"M {x+m*17} 0 L {x+m*17} 384").pen((140,150,176), 2)
     region(img, 0, 640, 512, 384, fabric(512, 384, *W, 32, 0.1), coat); region(img, 640, 512, 64, 64, flat(64, 64, (150,158,180), (150,158,180))); finish(img, "haori.png")
+    # one for each squad's captain: its color along every edge and inside, and its own sign on the back
+    SQUADS = {"gate": (143,180,232), "lantern": (240,190,92), "road": (112,206,142), "whetstone": (150,158,178), "ledger": (176,136,246), "fire": (244,120,66)}
+    def sign(d, n, c, dk):                                   # drawn about (0, 0), some 60 across
+        P = lambda p, w=9: (d.path(p).pen(dk, w + 5), d.path(p).pen(c, w))
+        if n == "gate": P("M -46 -34 C -20 -44 20 -44 46 -34", 11); P("M -36 -14 L 36 -14"); P("M -24 -34 L -28 50", 10); P("M 24 -34 L 28 50", 10); P("M 0 -34 L 0 -14", 7)
+        elif n == "lantern": P("M -16 -46 L 16 -46"); P("M -26 -36 C -46 -12 -46 14 -26 38 L 26 38 C 46 14 46 -12 26 -36 Z"); P("M 0 -12 C -16 6 -10 24 0 24 C 10 24 16 6 0 -12 Z", 6); P("M -12 50 L 12 50")
+        elif n == "road": P("M -40 50 C 10 34 -46 6 0 -8 C 34 -18 6 -38 34 -50", 13); P("M -44 -30 L -30 -52 L -14 -30", 7); P("M 20 40 L 44 40", 7); P("M 24 22 L 40 22", 7)
+        elif n == "whetstone": P("M -46 34 L 46 34 L 36 52 L -36 52 Z", 7); P("M -34 20 L 30 -44 C 40 -52 48 -44 42 -34 L -16 24", 8); P("M -40 4 L -20 28", 8)
+        elif n == "ledger": P("M 0 -34 C -16 -46 -36 -44 -48 -38 L -48 38 C -36 32 -16 32 0 44 C 16 32 36 32 48 38 L 48 -38 C 36 -44 16 -46 0 -34 Z", 8); P("M 0 -32 L 0 40", 6); P("M -36 -18 L -14 -14", 5); P("M -36 0 L -14 4", 5); P("M 36 -18 L 14 -14", 5); P("M 36 0 L 14 4", 5)
+        else: P("M 0 -54 C 8 -26 40 -14 34 20 C 30 44 12 52 0 52 C -14 52 -34 42 -34 16 C -34 0 -22 -6 -20 -22 C -10 -14 -6 -30 0 -54 Z", 9); P("M 0 6 C 12 18 12 34 0 38 C -12 34 -12 20 0 6 Z", 6)
+    for qn, qc in SQUADS.items():
+        dk = tuple(int(v * 0.42) for v in qc); two = (tuple(min(255, int(v * 1.12)) for v in qc), tuple(int(v * 0.62) for v in qc)); black = qn in ("whetstone", "fire")                # two of them wear it without sleeves: the robe's own show
+        img = np.zeros((1024, 1024, 4), np.float32); robe_parts(img)
+        def edge(y0, y1, w, two=two, dk=dk, qn=qn):
+            def draw(d):
+                d.path(f"M 0 {y0+8} L {w} {y0+8} L {w} {y1} L 0 {y1} Z").fill(*two, a=(0, y0), b=(0, y1), line=dk, lw=2.5); d.path(f"M 0 {y0-3} L {w} {y0-3}").pen(two[1], 3.5); m = (y0 + 8 + y1) / 2
+                for k in range(16):
+                    x = (k + .5) * w / 16
+                    if qn in ("gate", "ledger"): d.path(f"M {x-9} {m} L {x} {m-9} L {x+9} {m} L {x} {m+9} Z").pen((255,255,255), 2.5)
+                    elif qn == "fire": d.path(f"M {x-10} {y1-3} C {x-8} {m} {x-2} {m-2} {x} {y0+13} C {x+3} {m} {x+9} {m+2} {x+10} {y1-3}").pen((255,240,214), 2.5)
+                    elif qn == "road": d.path(f"M {x-14} {m+5} C {x-5} {m-10} {x+5} {m+10} {x+14} {m-5}").pen((255,255,255), 2.5)
+                    elif qn == "lantern": d.circle(x, m, 5.5).fill((255,250,226), (255,232,170), a=(x,m), r=6)
+                    else: d.path(f"M {x-7} {m+8} L {x+7} {m-8}").pen((255,255,255), 2.5)
+            return draw
+        region(img, 512, 0, 512, 512, fabric(512, 512, *B, 14, 0.1) if black else fabric(512, 512, *W, 31, 0.09), seams(496) if black else edge(446, 512, 512))
+        def back(d, two=two, dk=dk, qn=qn, qc=qc):
+            edge(336, 384, 512)(d); d.c.save(); d.c.translate(256, 150); d.c.scale(0.92, 0.92); sign(d, qn, qc, dk); d.c.restore()
+            for x, m in ((0, 1), (512, -1)): d.path(f"M {x+m*9} 0 L {x+m*9} 384").pen(two[0], 18); d.path(f"M {x+m*19} 0 L {x+m*19} 384").pen(dk, 2.5)
+        region(img, 0, 640, 512, 384, fabric(512, 384, *W, 32, 0.1), back); region(img, 640, 512, 64, 64, flat(64, 64, two[1], two[1])); finish(img, f"haori_{qn}.png")
     # the Cloak of Five Threads: ivory, a lapis edge, and five colours woven round the hem
     img = np.zeros((1024, 1024, 4), np.float32); robe_parts(img); FIVE = ((222,84,82), (92,130,226), (246,206,116), (150,206,150), (58,54,78)); LAP = ((92,124,214), (34,52,128)); IV = ((252,246,234), (255,253,246), (222,208,192))
     def bands(y0, y1, w):

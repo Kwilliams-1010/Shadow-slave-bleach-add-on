@@ -3,6 +3,10 @@ import json, os
 B = "ssbleach:"
 # chance of anything at all; then one of these: (how likely against the others, what, fewest, most)
 ORDINARY = {
+ "prowler": (.40, [(12, "mask_shard", 1, 2), (6, "reishi_dust", 1, 2), (1, "intact_mask", 1, 1)]),
+ "skitter": (.40, [(8, "mask_shard", 1, 2), (10, "reishi_dust", 1, 2), (1, "intact_mask", 1, 1)]),
+ "coiler": (.50, [(8, "mask_shard", 1, 3), (8, "menos_cloth", 1, 2), (2, "intact_mask", 1, 1)]),
+ "crusher": (.55, [(10, "mask_shard", 2, 4), (6, "reishi_dust", 2, 3), (2, "intact_mask", 1, 1)]),
  "lesser_hollow": (.35, [(20, "mask_shard", 1, 1), (1, "intact_mask", 1, 1)]),
  "winged_hollow": (.40, [(10, "mask_shard", 1, 2), (8, "reishi_dust", 1, 1), (4, "menos_cloth", 1, 1), (1, "intact_mask", 1, 1)]),
  "adjuchas": (.50, [(5, "mask_shard", 2, 3), (4, "reishi_dust", 1, 3), (2, "intact_mask", 1, 1)]),

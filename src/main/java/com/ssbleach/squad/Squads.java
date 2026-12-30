@@ -200,7 +200,7 @@ public final class Squads {
                 default -> {
                     ItemStack coat = new ItemStack(ModItems.CAPTAINS_HAORI.get());
                     if (q != null) {
-                        coat.setHoverName(Component.translatable(K + "coat", q.title()).withStyle(c -> c.withItalic(false)));
+                        com.ssbleach.item.Shihakusho.of(coat, q);
                     }
                     if (!sp.getInventory().add(coat)) {
                         sp.drop(coat, false);

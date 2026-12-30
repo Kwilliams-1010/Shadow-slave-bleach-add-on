@@ -63,6 +63,7 @@ public final class SceneView {
         MinecraftForge.EVENT_BUS.addListener(SceneView::tick);
         MinecraftForge.EVENT_BUS.addListener(SceneView::write);
         MinecraftForge.EVENT_BUS.addListener((RenderHandEvent e) -> e.setCanceled(mine != null || e.isCanceled()));
+        MinecraftForge.EVENT_BUS.addListener(Pair::onHand);
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderNameTagEvent e) -> {
             if (mine != null) {
                 e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);

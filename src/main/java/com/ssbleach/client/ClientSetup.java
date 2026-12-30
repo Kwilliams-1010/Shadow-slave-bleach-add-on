@@ -58,6 +58,11 @@ public final class ClientSetup {
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.LESSER_HOLLOW.get(), HollowRenderers.Lesser::new);
             e.registerEntityRenderer(ModEntities.WINGED_HOLLOW.get(), HollowRenderers.Winged::new);
+            e.registerEntityRenderer(ModEntities.PROWLER.get(), WildRenderers.Prowler::new);
+            e.registerEntityRenderer(ModEntities.CRUSHER.get(), WildRenderers.Crusher::new);
+            e.registerEntityRenderer(ModEntities.COILER.get(), WildRenderers.Coiler::new);
+            e.registerEntityRenderer(ModEntities.SKITTER.get(), WildRenderers.Skitter::new);
+            e.registerEntityRenderer(ModEntities.VASTO_LORDE.get(), WildRenderers.Lord::new);
             e.registerEntityRenderer(ModEntities.GRAND_FISHER.get(), HollowRenderers.Fisher::new);
             e.registerEntityRenderer(ModEntities.TOWNSFOLK.get(), FolkRenderers.Folk::new);
             e.registerEntityRenderer(ModEntities.COMRADE.get(), FolkRenderers.Folk::new);

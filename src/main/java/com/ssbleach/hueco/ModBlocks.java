@@ -37,6 +37,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> REISHI_ORE = add("reishi_ore", () -> new DropExperienceBlock(stone().lightLevel(s -> 5), UniformInt.of(1, 4)));
     public static final RegistryObject<Block> DEAD_QUARTZ = add("dead_quartz", () -> new DeadQuartz(Properties.of().mapColor(MapColor.QUARTZ).strength(1.6f, 3).sound(SoundType.CALCITE).noOcclusion()));
 
+    // Past the White Desert
+    public static final RegistryObject<Block> CRYSTAL_SAND = add("crystal_sand", () -> new Block(Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.5f).sound(SoundType.SAND).lightLevel(s -> 2)));
+    public static final RegistryObject<Block> GREAT_CRYSTAL = add("great_crystal", () -> new com.ssbleach.wide.GreatCrystal(Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.2f).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s -> 13)));
+    public static final RegistryObject<Block> CRYSTAL_CORE = BLOCKS.register("crystal_core", () -> new com.ssbleach.wide.GreatCrystal.Core(Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.2f).noLootTable().sound(SoundType.AMETHYST).noOcclusion().lightLevel(s -> 8).isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
+    public static final RegistryObject<Block> HOLLOW_WAY = BLOCKS.register("hollow_way", () -> new com.ssbleach.wide.HollowWay(Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().noCollission().noOcclusion().lightLevel(s -> 4)));
+
     // The Forest of Menos
     public static final RegistryObject<Block> MENOS_WOOD = add("menos_wood", () -> new com.ssbleach.forest.MenosTrunk.Heart(Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.5f, 4).sound(SoundType.NETHER_WOOD)));
     public static final RegistryObject<Block> MENOS_TRUNK = BLOCKS.register("menos_trunk", () -> new com.ssbleach.forest.MenosTrunk(Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.5f, 4).sound(SoundType.NETHER_WOOD).noOcclusion()));
