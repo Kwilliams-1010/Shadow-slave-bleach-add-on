@@ -10,7 +10,7 @@
      "lines": [
       "This book covers **Shadow Slave: Bleach**, an unofficial fan add-on. It grows with the add-on.",
       "",
-      "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, 20 Aspects with their Bankai, some for every rank, and a zanpakutō of your own that lives in your Soul Sea. More realms come later.",
+      "**In this version:** the Seireitei, Hueco Mundo's White Desert, the Forest of Menos under it, the Court of Zero where the count is kept, the timed run through the Seam, the Long Watch, the Plummet at the very bottom, the Falling Palace where the story ends, 26 Aspects with their Bankai, some for every rank, and a zanpakutō of your own that lives in your Soul Sea. More realms come later.",
       "",
       "**First steps:** put down five Lesser Hollows at night, then follow the **Hell Butterfly** to the Seireitei. Your quest journal shows what comes next."
      ]
@@ -374,6 +374,12 @@
       "- **Puppeteer:** **Kuroko** (the Stagehand's Black), on a stage with somebody very large above it",
       "- **Bone Colossus:** **Karimono no Hone** (the Borrowed Ribs), and whoever they were borrowed from",
       "- **Night Terror:** **Sumi no Nanika** (the Thing in the Corner), and everything looking at you",
+      "- **Chainwarden:** **Arayuru Jō** (Every Lock There Is), outside a gate that isn't going to open",
+      "- **Harvester:** **Saigo no Shūkaku** (the Last Harvest), under a very big moon",
+      "- **Winterkill:** **Tachi Gōri** (the Coat That Froze Standing), on the day it stopped",
+      "- **Leviathan:** **Ami ni Kakatta Mono** (What the Nets Brought Up), with all of the sea on top",
+      "- **Faultwalker:** **Ugoku Daichi** (the Moving Ground), and the bits of it that left",
+      "- **Faceless:** **Men no Ma** (the Hall of Faces), and all of them watching",
       "",
       "The first time you use its fifth ability in each Bankai, it's filmed."
      ]
@@ -1967,14 +1973,14 @@
     {
      "title": "Every Aspect",
      "lines": [
-      "This add-on has 20 Aspects, spread over all of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.",
+      "This add-on has 26 Aspects, spread over all of Shadow Slave's seven ranks. When the Spell gives you an Aspect it picks a rank first, and the higher ranks come up much less often. **/aspects** lists the chances.",
       "",
       "- **Dormant:** Starcaller, Plaguekeeper, Impaler",
-      "- **Awakened:** Headtaker, Banshee, Swordstorm",
+      "- **Awakened:** Headtaker, Banshee, Swordstorm, Chainwarden",
       "- **Ascended:** Bloodspinner, Wirewalker, Hydra, Puppeteer",
-      "- **Transcendent:** Byakuya, Hitsugaya",
-      "- **Supreme:** Ichigo, Tidewright",
-      "- **Sacred:** Yamamoto, Singularity, Bone Colossus",
+      "- **Transcendent:** Byakuya, Hitsugaya, Winterkill, Faultwalker",
+      "- **Supreme:** Ichigo, Tidewright, Harvester, Faceless",
+      "- **Sacred:** Yamamoto, Singularity, Bone Colossus, Leviathan",
       "- **Divine:** Aizen, Void Eater, Night Terror",
       "",
       "Of the ones below, the higher ones also hit a little harder. If you already have an Aspect, nothing changes."
@@ -2268,6 +2274,117 @@
       "- 30% faster, 20% faster swings, 8 more attack damage and 6 more armor",
       "",
       "**Flaw, Somebody Turned the Light On:** In very bright light, you deal 12% less damage. Your Bankai lifts this."
+     ]
+    },
+    {
+     "title": "Chainwarden (Awakened)",
+     "lines": [
+      "Somebody has to mind the gate. Mostly that means going out to get the ones who'd like to leave.",
+      "",
+      "1. **Tsukamaeta** (Got You; Dormant): A burning chain catches the enemy you look at, up to 22 blocks away, and pulls it to you.",
+      "2. **Kusari Watari** (Swing Across; Awakened): Throw a chain at whatever you look at and go after it, up to 26 blocks. You hit everyone on the way and don't take fall damage.",
+      "3. **Ashikase** (Shackles; Ascended): Chains come up where you look. Everyone in them is held for 2.5 seconds and burns.",
+      "4. **Hikizuri Komi** (Drag Under; Transcendent): Chains the 6 nearest enemies, drags them together in front of you and slams them into the ground.",
+      "5. **Zenjō** (Every Door Locked; Supreme): Everyone within 14 blocks is chained where they stand. The chains get tighter 5 times, and then they go down.",
+      "",
+      "**Bankai, Mon wa Tojita** (The Gate Is Shut; Transcendent):",
+      "- Every second, two enemies within 14 blocks are hit, burned and pulled towards you",
+      "- 8 more armor and 5 more attack damage, and you're hard to push",
+      "",
+      "**Flaw, As Far as They Reach:** Enemies more than 10 blocks away take 20% less damage from you. Your Bankai lifts this."
+     ]
+    },
+    {
+     "title": "Harvester (Supreme)",
+     "lines": [
+      "It isn't personal. It's only that time of the year.",
+      "",
+      "1. **Ōnagi** (Wide Sweep; Dormant): One long swing at everyone in front of you, up to 6 blocks away.",
+      "2. **Omukae** (Called For; Awakened): You're next to the enemy you look at, up to 22 blocks away, and you've already swung. It hits much harder below 30% health.",
+      "3. **Nagegama** (Thrown Scythe; Ascended): It goes out turning, and then it comes back to you. It cuts everyone both ways.",
+      "4. **Toriire** (Bring Them In; Transcendent): Hooks everyone within 12 blocks, pulls them in and cuts them all at once. You heal for each one.",
+      "5. **Chūshū no Tsuki** (Harvest Moon; Supreme): Five swings, each wider than the last. Then one more that takes everyone within 15 blocks, and heals you for each of them.",
+      "",
+      "**Bankai, Karidoki no Hara** (The Field Is Ready; Transcendent):",
+      "- Every 1.2 seconds, the scythe goes round you by itself and cuts everyone within 7 blocks",
+      "- Kills heal you 4 instead of 1",
+      "- 25% faster, 7 more attack damage and 5 more armor",
+      "",
+      "**Flaw, An Empty Barn:** You deal 8% less damage with no souls brought in. Every kill brings one in, up to 10, and each one gives you 2.5% more damage. You lose one every 15 seconds. Your Bankai lifts the 8%, and keeps the rest."
+     ]
+    },
+    {
+     "title": "Winterkill (Transcendent)",
+     "lines": [
+      "There was one very cold day. For some people it still hasn't finished.",
+      "",
+      "1. **Kanpa** (Cold Snap; Dormant): Ice bursts up where you look. Everyone near it is hurt and slowed.",
+      "2. **Usugōri** (Black Ice; Awakened): Slide 13 blocks and leave ice behind you. Enemies who touch it are hurt once and stay slow.",
+      "3. **Kōrizuke** (Frozen Solid; Ascended): Shuts the enemy you look at in a block of ice for 2 seconds. Then it breaks, and everyone near gets some of it.",
+      "4. **Fubuki** (Whiteout; Transcendent): A snowstorm goes with you for 5.5 seconds. Enemies within 9 blocks are hurt, slow and can't see.",
+      "5. **Zettai Reido** (Absolute Zero; Supreme): Everyone within 15 blocks stops, each in their own block of ice. Then all of it breaks at once.",
+      "",
+      "**Bankai, Tokenakatta Hi** (The Day It Never Thawed; Transcendent):",
+      "- Every second, two enemies within 13 blocks freeze, get hurt and slow down",
+      "- 10 more armor, 6 more attack damage and 10% faster",
+      "",
+      "**Flaw, Too Warm for It:** In hot places, like deserts and the Nether, you deal 20% less damage. Your Bankai lifts this."
+     ]
+    },
+    {
+     "title": "Leviathan (Sacred)",
+     "lines": [
+      "It's been down there a very long time. It only came up because you asked.",
+      "",
+      "1. **Ippon Me** (First Arm; Dormant): An arm comes up under the enemy you look at, squeezes, and leaves it very slow.",
+      "2. **Hikinami** (Undertow; Awakened): Dash 11 blocks and take everyone within 7 blocks along. More arms are waiting where you stop.",
+      "3. **Suiatsu** (Crushing Depth; Ascended): For 5 seconds, it's the bottom of the sea where you look. Enemies there are crushed, and can hardly move or swing.",
+      "4. **Fujō** (It Comes Up; Transcendent): You get a moment's warning, where you look. Then so do they.",
+      "5. **Shinkai** (Deep Water; Supreme): A whirlpool drags in everyone within 15 blocks while arms come up all over it. Then the rest of it comes up.",
+      "",
+      "**Bankai, Chihiro no Soko** (A Thousand Fathoms; Transcendent):",
+      "- Every 1.3 seconds, arms grab two enemies within 14 blocks",
+      "- You breathe water and swim very fast",
+      "- 10 more hearts, 10 more armor and 7 more attack damage",
+      "",
+      "**Flaw, A Long Way From Home:** On dry land you deal 7% less damage. Your Bankai lifts this. In water or in the rain, or against someone in water, you always deal 15% more."
+     ]
+    },
+    {
+     "title": "Faultwalker (Transcendent)",
+     "lines": [
+      "Wherever you've been standing, it's cracked now. You used to think that was a coincidence.",
+      "",
+      "1. **Hibi** (Hairline Crack; Dormant): The ground splits in a line in front of you, 12 blocks long.",
+      "2. **Ryūki** (Upheaval; Awakened): The ground throws you up and forward. It hurts everyone where you leave and more where you land.",
+      "3. **Kanbotsu** (Sinkhole; Ascended): The ground gives way where you look for 3.5 seconds. Enemies are held at first, and keep sliding back to the middle.",
+      "4. **Yoshin** (Tremor; Transcendent): Four waves go out from you, each further than the last. Anyone close to the ground is hurt, slowed and knocked up.",
+      "5. **Daijishin** (The Big One; Supreme): Everything within 15 blocks shakes 6 times. Then it opens, from one end to the other.",
+      "",
+      "**Bankai, Yuruganu Mono Nashi** (Nothing Stays Put; Transcendent):",
+      "- Every 1.3 seconds, the ground breaks and hurts everyone within 8 blocks",
+      "- Nothing pushes you",
+      "- 12 more armor and 6 more attack damage",
+      "",
+      "**Flaw, Both Feet on It:** While you're off the ground, you deal 25% less damage. Your Bankai lifts this."
+     ]
+    },
+    {
+     "title": "Faceless (Supreme)",
+     "lines": [
+      "You've been a lot of people. They'd all like it back.",
+      "",
+      "1. **Kaohagi** (Take a Face; Dormant): Rips the face off the enemy you look at. You get its good effects, it gets weaker, and you heal a little.",
+      "2. **Betsujin** (Somebody Else; Awakened): Dash 12 blocks, unseen for 3 seconds, and leave your face behind. Enemies go to look at it. Then it breaks.",
+      "3. **Karimono no Chikara** (Borrowed Strength; Ascended): Wear the face of the strongest enemy within 18 blocks for 8 seconds. You deal 20% more damage, take 20% less and heal. It gets weak and slow.",
+      "4. **Kochira o Miro** (Look at Me; Transcendent): A mask looks right at each of the 6 nearest enemies. They can't move or see. Then the masks break.",
+      "5. **Dare demo Nai** (Nobody Left to Be; Supreme): Masks stand all round you, and everyone within 15 blocks loses their face, bit by bit. Then there's one big one.",
+      "",
+      "**Bankai, Senmen** (A Thousand Faces; Transcendent):",
+      "- Every second, an enemy within 13 blocks loses its face and its good effects, and you heal 1",
+      "- 25% faster, 15% faster swings, 6 more attack damage and 7 more armor",
+      "",
+      "**Flaw, Nobody Underneath:** While you have more than 95% of your health, you take 40% more damage. Your Bankai doesn't lift this."
      ]
     }
    ]

@@ -69,6 +69,7 @@ minecraft {
                 if (project.hasProperty('admin')) { property 'ssbleach.admin', 'true' }
                 if (project.hasProperty('fixes')) { property 'ssbleach.fixes', 'true' }
                 if (project.hasProperty('nine')) { property 'ssbleach.nine', 'true' }
+                if (project.hasProperty('six')) { property 'ssbleach.six', 'true' }
                 if (project.hasProperty('heft')) { property 'ssbleach.heft', 'true' }
                 if (project.hasProperty('rematch')) { property 'ssbleach.rematch', 'true' }
                 if (project.hasProperty('domain')) { property 'ssbleach.domain', project.property('domain') }

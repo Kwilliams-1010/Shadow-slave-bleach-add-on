@@ -46,6 +46,7 @@ import org.joml.Matrix4f;
 final class Domain {
     static final String[] ELEMENTS = {"flame", "ice", "storm", "wind", "shadow", "moon", "blood", "stone",
             "ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless", "impaler", "swordstorm", "hydra", "puppeteer", "bone_colossus", "night_terror",
+            "chainwarden", "harvester", "winterkill", "leviathan", "faultwalker", "faceless",
             "vasto_lorde", "hell", "segunda", "saigo", "hakuyoku", "gattai", "cho"}; // eight elements, and then an Aspect each
     /** How far the ground reaches, how near you have to be for all of it, and where it's gone. */
     private static final int REACH = 24;
@@ -59,16 +60,18 @@ final class Domain {
     /** What the sky does to the light on the land: it's multiplied by this. */
     private static final float[][] TINT = {{0.80f, 0.46f, 0.36f}, {0.86f, 0.97f, 1.0f}, {0.46f, 0.47f, 0.64f}, {0.94f, 1.0f, 0.94f}, {0.34f, 0.29f, 0.50f}, {0.42f, 0.50f, 0.80f}, {0.86f, 0.46f, 0.52f}, {0.98f, 0.84f, 0.62f}, {0.54f, 0.36f, 0.44f}, {0.98f, 0.85f, 0.90f}, {0.42f, 0.66f, 0.76f}, {0.74f, 0.66f, 0.62f}, {0.92f, 0.87f, 1.0f}, {0.56f, 0.48f, 0.66f}, {0.56f, 0.64f, 0.38f}, {0.62f, 0.34f, 0.36f}, {0.52f, 0.72f, 0.82f}, {0.62f, 0.30f, 0.36f}, {0.46f, 0.47f, 0.47f}, {0.42f, 0.66f, 0.84f}, {0.44f, 0.40f, 0.66f}, {0.62f, 0.36f, 0.62f},
             {0.68f, 0.44f, 0.38f}, {0.84f, 0.92f, 1.0f}, {0.46f, 0.70f, 0.58f}, {0.86f, 0.62f, 0.58f}, {0.86f, 0.72f, 0.58f}, {0.32f, 0.32f, 0.52f},
+            {0.72f, 0.46f, 0.38f}, {0.80f, 0.74f, 0.60f}, {0.86f, 0.95f, 1.0f}, {0.34f, 0.60f, 0.68f}, {0.76f, 0.60f, 0.48f}, {0.78f, 0.64f, 0.62f},
             {0.50f, 0.74f, 0.64f}, {0.82f, 0.46f, 0.36f}, {0.42f, 0.50f, 0.86f}, {0.62f, 0.68f, 0.80f}, {1.0f, 0.96f, 0.84f}, {0.72f, 0.60f, 0.56f}, {0.80f, 0.60f, 0.86f}};
     /** The far edge of it. */
     private static final int[] FOG = {0xC8501C, 0xE2F0FA, 0x5C5A7C, 0xE6EED4, 0x1C1236, 0x46609E, 0xE4707A, 0xE8C78A, 0x2C1424, 0xE6C6C6, 0xB4D6DA, 0x9C7E6C, 0xF0EAFC, 0x3A2440, 0x7C8432, 0x7A1A22, 0x8CC4CC, 0x74101E, 0x34322C, 0x3C84A0, 0x2A1C50, 0x7E1C5C,
             0x9A4634, 0xCCDAEC, 0x3E8464, 0x5A2A30, 0xDCB088, 0x20203E,
+            0x8A3418, 0xB08A4C, 0xD8ECF6, 0x0E4454, 0x9A6A44, 0x6A3440,
             0x8CB09C, 0x8C2C14, 0x3458C0, 0xA8B4C4, 0xFFF0CC, 0x7A5A50, 0xB870C0};
     private static final float[] BRIGHT = {0.95f, 1, 0.9f, 1, 1, 0.95f, 0.92f, 0.95f, 0.95f, 0.92f, 0.95f, 0.9f, 0.92f, 1, 0.92f, 0.95f, 0.9f, 0.95f, 0.95f, 0.95f, 0.94f, 0.95f,
-            0.95f, 0.95f, 0.95f, 0.92f, 0.94f, 1, 0.92f, 1, 1, 0.95f, 0.88f, 0.95f, 0.95f};
+            0.95f, 0.95f, 0.95f, 0.92f, 0.94f, 1, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.92f, 1, 1, 0.95f, 0.88f, 0.95f, 0.95f};
 
     /** How fast what's over the sky goes round. */
-    private static final float[] ROUND = {0.018f, 0.010f, 0, 0.11f, 0.012f, 0.016f, 0.07f, 0.03f, 0.012f, 0.02f, 0.010f, 0.05f, 0.06f, 0.015f, 0.03f, 0, 0, 0, 0.30f, 0.05f, 0, 0, 0.03f, 0, 0.03f, 0.01f, 0.03f, 0, 0.010f, 0, 0.020f, 0.012f, 0.03f, 0.02f, 0.02f};
+    private static final float[] ROUND = {0.018f, 0.010f, 0, 0.11f, 0.012f, 0.016f, 0.07f, 0.03f, 0.012f, 0.02f, 0.010f, 0.05f, 0.06f, 0.015f, 0.03f, 0, 0, 0, 0.30f, 0.05f, 0, 0, 0.03f, 0, 0.03f, 0.01f, 0.03f, 0, 0, 0.02f, 0.012f, 0.015f, 0.02f, 0, 0.010f, 0, 0.020f, 0.012f, 0.03f, 0.02f, 0.02f};
 
     private static final class State {
         int element;
@@ -579,6 +582,7 @@ final class Domain {
     /** How many, how big, how fast across, how fast up, how much they turn. */
     private static final float[][] AIR = {{90, 0.10f, 0.012f, 0.055f, 2}, {110, 0.10f, 0.014f, -0.035f, 2.5f}, {34, 0.26f, 0.0f, 0.02f, 0}, {70, 0.17f, 0.16f, 0.008f, 9}, {80, 0.15f, 0.004f, 0.010f, 0}, {46, 0.13f, 0.006f, 0.018f, 1}, {120, 0.12f, 0.035f, -0.030f, 6}, {46, 0.15f, 0.004f, 0.028f, 2}, {60, 0.13f, 0.006f, 0.07f, 1}, {38, 0.20f, 0.030f, -0.016f, 3}, {130, 0.07f, 0.010f, -0.022f, 0}, {110, 0.09f, 0.020f, -0.030f, 4}, {46, 0.15f, 0.004f, 0.014f, 3}, {80, 0.10f, 0.022f, -0.05f, 1}, {110, 0.075f, 0.030f, 0.006f, 14}, {40, 0.13f, 0.004f, -0.075f, 1}, {34, 0.24f, 0.012f, 0.030f, 0.6f}, {46, 0.20f, 0.006f, -0.014f, 1.5f}, {60, 0.14f, 0.0f, 0.012f, 0}, {80, 0.11f, 0.006f, 0.045f, 0}, {80, 0.13f, 0.030f, 0.030f, 5}, {40, 0.20f, 0.006f, 0.016f, 2},
             {44, 0.13f, 0.004f, 0.060f, 0.5f}, {46, 0.20f, 0.003f, -0.110f, 0}, {70, 0.10f, 0.006f, -0.060f, 0}, {26, 0.26f, 0.006f, -0.014f, 0.8f}, {60, 0.13f, 0.030f, 0.016f, 5}, {36, 0.17f, 0.006f, 0.010f, 0.5f},
+            {70, 0.12f, 0.010f, 0.050f, 2}, {90, 0.10f, 0.026f, 0.014f, 3}, {120, 0.11f, 0.014f, -0.020f, 2}, {70, 0.14f, 0.008f, 0.045f, 0.5f}, {60, 0.17f, 0.006f, 0.034f, 2}, {34, 0.24f, 0.012f, -0.012f, 0.8f},
             {60, 0.12f, 0.004f, 0.050f, 1.5f}, {110, 0.09f, 0.010f, 0.060f, 1}, {46, 0.18f, 0.016f, -0.022f, 1.2f},
             {54, 0.15f, 0.030f, -0.030f, 1.0f}, {60, 0.20f, 0.012f, -0.026f, 1.2f}, {46, 0.13f, 0.004f, 0.034f, 0.8f}, {48, 0.22f, 0.034f, 0.010f, 0.4f}};
 

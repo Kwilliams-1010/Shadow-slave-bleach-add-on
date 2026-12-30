@@ -2,6 +2,21 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.21.0 (2026-12-30): Six more Aspects
+
+**26 Aspects now.** Each new one has five abilities, a weakness, and a Bankai with its own outfit, sky, ground and cutscene.
+
+- **Chainwarden** (Awakened): burning chains. Pulls enemies to you, swings you across gaps, and holds a crowd where it stands. Weaker against anyone more than 10 blocks away. Bankai: *Mon wa Tojita*, The Gate Is Shut
+- **Winterkill** (Transcendent): shuts enemies in blocks of ice, then breaks them. Weaker in hot places, like deserts and the Nether. Bankai: *Tokenakatta Hi*, The Day It Never Thawed
+- **Faultwalker** (Transcendent): splits the ground, opens sinkholes and shakes everyone off their feet. Weaker while you're in the air. Bankai: *Yuruganu Mono Nashi*, Nothing Stays Put
+- **Harvester** (Supreme): a giant scythe that comes back when you throw it. Every kill brings in a soul, up to 10, and each soul makes you hit harder. Weak until you have some. Bankai: *Karidoki no Hara*, The Field Is Ready
+- **Faceless** (Supreme): steals an enemy's face and its good effects with it, or wears the strongest one's for a while. The first hit always hurts more. Bankai: *Senmen*, A Thousand Faces
+- **Leviathan** (Sacred): arms from the bottom of the sea, whirlpools and crushing water. Stronger in water and rain, weaker on dry land. Bankai: *Chihiro no Soko*, A Thousand Fathoms
+
+You get them like the others: from the Spell, or by choosing with an Asauchi or a Grain of Zero. They're all in the handbook, under Aspects by Rank.
+
+**Everybody on a server has to update together.**
+
 ## 2.20.0 (2026-12-30): The Nine Pieces
 
 **A new side story in two halves:** who made the Hōgyoku, why he broke it into nine, and who's been eating the pieces. It stands beside the main story, so nothing you've already done changes. Ask Captain Amane about *the ones who walk* to begin.

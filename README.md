@@ -1,6 +1,6 @@
 # Shadow Slave: Bleach (unofficial add-on)
 
-Version 2.20.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
+Version 2.21.0, for Minecraft 1.20.1 and Forge 47+. A fan project, not affiliated with the authors or publishers of Shadow Slave or Bleach.
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -8,11 +8,11 @@ What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
 - **Your own zanpakutō**, made from a quiz the first time you go in: Shikai, 32 kinds of Bankai, True Bankai, and it levels up with you. Each blade has 11 moves: 2 sealed, 4 in Shikai and 5 in Bankai.
 - **Sixteen weapons a blade can turn into, each with a second shape in Bankai**, and its own damage, speed, reach, stance, swing and special hit.
-- **Bankai that changes the world**: each of the eight elements and each of the 20 Aspects has its own outfit, sky, ground and cutscene.
+- **Bankai that changes the world**: each of the eight elements and each of the 26 Aspects has its own outfit, sky, ground and cutscene.
 - **Three forms past Bankai**: Vasto Lorde, which gets up when you ought to have died; the Shape of Hell, from the bottom of the Plummet; and Segunda Etapa, the second mask under the first. Each is a whole new body that grows over you in under a second.
 - **The Hōgyoku**: collect fragments from bosses and strong Hollows, make one, and evolve your race three times. Each race gets something different, and it shows.
 - **Four forms that come once**, one for each kind of player, after the last question at the top of the palace: the Last Shape, White Wings, the Two as One and the Butterfly of the Dream. One minute, and then not again for three hours.
-- **20 Aspects**: five captains and fighters you'll recognise, and fifteen of our own, with falling stars, plague, guillotines, a banshee, a blood spider, lightning, the tide, black holes, something that eats the sky, iron spikes, a storm of swords, a hydra, a puppeteer, a giant made of bones and a nightmare.
+- **26 Aspects**: five captains and fighters you'll recognise, and twenty-one of our own, with falling stars, plague, guillotines, a banshee, a blood spider, lightning, the tide, black holes, something that eats the sky, iron spikes, a storm of swords, a hydra, a puppeteer, a giant made of bones, a nightmare, burning chains, a scythe that collects souls, deep ice, something from the bottom of the sea, earthquakes and stolen faces.
 - **Six races**: Reaper, Hollow, Unmasked, Wakeful, Keepsaker, and Maskbearer, which has to be earned.
 - **Masks** that grow as you get used to them, until they stay on for good.
 - **Spells**: 14 to learn and say out loud.
@@ -58,7 +58,7 @@ On a server, both the server and every player need the add-on.
     /ss aspect set @s ssbleach:hitsugaya
     /ss aspect set @s ssbleach:yamamoto
     /ss aspect set @s ssbleach:aizen
-    /ss aspect set @s ssbleach:lamplighter     (Starcaller; also gravekeeper: Plaguekeeper, kite_runner: Headtaker, bell_ringer: Banshee, thornwright: Bloodspinner, wirewalker, tidewright, weighmaster: Singularity, wordless: Void Eater, impaler, swordstorm, hydra, puppeteer, bone_colossus, night_terror. The first ids are their old names, so that old saves keep working.)
+    /ss aspect set @s ssbleach:lamplighter     (Starcaller; also gravekeeper: Plaguekeeper, kite_runner: Headtaker, bell_ringer: Banshee, thornwright: Bloodspinner, wirewalker, tidewright, weighmaster: Singularity, wordless: Void Eater, impaler, swordstorm, hydra, puppeteer, bone_colossus, night_terror, chainwarden, harvester, winterkill, leviathan, faultwalker, faceless. The first ids are their old names, so that old saves keep working.)
     /ss memory give @s ssbleach:zangetsu
     /ssbleach seireitei  (go to the Seireitei, or back)
     /ssbleach hueco      (go to Hueco Mundo, or back)

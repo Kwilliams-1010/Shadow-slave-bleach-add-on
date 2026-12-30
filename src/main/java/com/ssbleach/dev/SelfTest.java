@@ -145,6 +145,7 @@ public final class SelfTest {
     }
 
     private static float[] keep = new float[4];
+    private static final int[] WALLED = new int[2];
     private static LivingEntity a, b, c;
 
     private static void plan(MinecraftServer server) {
@@ -199,6 +200,10 @@ public final class SelfTest {
         });
         if (Boolean.getBoolean("ssbleach.nine")) {
             NineTest.plan();
+            return;
+        }
+        if (Boolean.getBoolean("ssbleach.six")) {
+            SixTest.plan();
             return;
         }
         if (Boolean.getBoolean("ssbleach.rematch")) {
@@ -546,7 +551,7 @@ public final class SelfTest {
         return e;
     }
 
-    private static void become(net.minecraft.resources.ResourceLocation aspect, boolean bankai) {
+    static void become(net.minecraft.resources.ResourceLocation aspect, boolean bankai) {
         fresh();
         com.ssbleach.combat.Ongoing.stop(sp, null);
         TransformationApi.end(sp, "test");
@@ -2629,6 +2634,9 @@ public final class SelfTest {
                 if (boss != null && boss.isAlive()) {
                     boss.setTarget(c);
                     SEEN.add(boss.state());
+                    boolean under = boss.state() == GrandFisher.State.UNDER || boss.state() == GrandFisher.State.DIGGING || boss.state() == GrandFisher.State.RISING;
+                    WALLED[0] = boss.isInWall() && !under ? WALLED[0] + 1 : 0;
+                    WALLED[1] = Math.max(WALLED[1], WALLED[0]);
                     if (k > 900) {
                         keep[3] = Math.max(keep[3], hueco.getEntitiesOfClass(Hollow.class, boss.getBoundingBox().inflate(80), h -> !(h instanceof GrandFisher)).size());
                     }
@@ -2648,7 +2656,7 @@ public final class SelfTest {
             check("it used every move", SEEN.containsAll(List.of(GrandFisher.State.RISING, GrandFisher.State.HUNTING, GrandFisher.State.SWIPE, GrandFisher.State.LEAP, GrandFisher.State.DIGGING, GrandFisher.State.UNDER, GrandFisher.State.ROAR)), SEEN);
             check("and they hurt", keep[2] > 40, keep[2] + " in 45 seconds");
             check("at half health it calls two Hollows", keep[3] >= 2, keep[3]);
-            check("it's still in the open air", !boss.isInWall(), boss.blockPosition());
+            check("it never stays in a wall", WALLED[1] < 60, WALLED[1] + " ticks at most, now " + boss.state() + " " + boss.isInWall());
             sp.moveTo(boss.getX() + 4, boss.getY(), boss.getZ(), 0, 0);
             sp.getInventory().clearContent();
         });

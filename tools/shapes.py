@@ -518,3 +518,4 @@ ALL["form_unmasked"] = (armour, BODY, 0.18, 10000, 1024); ALL["splinters"] = (sp
 if __name__ == "__main__":
     for n in sys.argv[2:] or ALL:
         make, (lo, hi), step, tris, size = ALL[n]; f = make(); d = sculpt(f, paint(1700 + sum(map(ord, n)))(f), lo, hi, step, tris, size, sys.argv[1] + "/assets/ssbleach/", n); [preview(d, f"/tmp/{n}_{y}.png", y, 420) for y in (24, 150)]
+        if n in ("art_mask", "art_tomb"): import cv2; p = f"{sys.argv[1]}/assets/ssbleach/textures/entity/{n}.png"; cv2.imwrite(p, np.clip(cv2.imread(p, -1).astype(np.float32) * 1.4, 0, 255).astype(np.uint8))  # porcelain and ice, not lead

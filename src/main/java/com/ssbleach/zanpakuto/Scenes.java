@@ -182,14 +182,20 @@ public final class Scenes {
             Map.entry("weighmaster", new Role(Element.MOON, 19, 8, 0xA488FF, 2, "court_of_even_hands")), Map.entry("wordless", new Role(Element.SHADOW, 20, 8, 0xE8479E, 3, "a_page_with_nothing_on_it")),
             Map.entry("impaler", new Role(Element.STONE, 23, 8, 0xD8705A, 0, "field_of_iron")), Map.entry("swordstorm", new Role(Element.STONE, 24, 8, 0xA9CBFF, 1, "sky_full_of_swords")),
             Map.entry("hydra", new Role(Element.BLOOD, 25, 8, 0x4FE093, 2, "swamp_that_breathes")), Map.entry("puppeteer", new Role(Element.SHADOW, 26, 8, 0xFF93A8, 3, "everybodys_strings")),
-            Map.entry("bone_colossus", new Role(Element.STONE, 27, 8, 0xF0DFB8, 2, "giant_underneath")), Map.entry("night_terror", new Role(Element.SHADOW, 29, 8, 0x8088FF, 3, "one_that_doesnt_sleep")));
+            Map.entry("bone_colossus", new Role(Element.STONE, 27, 8, 0xF0DFB8, 2, "giant_underneath")), Map.entry("night_terror", new Role(Element.SHADOW, 29, 8, 0x8088FF, 3, "one_that_doesnt_sleep")),
+            Map.entry("chainwarden", new Role(Element.FLAME, 31, 8, 0xFF7440, 0, "gate_is_shut")),
+            Map.entry("harvester", new Role(Element.WIND, 33, 8, 0xDCCB7C, 1, "field_is_ready")),
+            Map.entry("winterkill", new Role(Element.ICE, 34, 8, 0xC4EEFF, 2, "day_it_never_thawed")),
+            Map.entry("leviathan", new Role(Element.MOON, 35, 8, 0x3CC4DA, 2, "thousand_fathoms")),
+            Map.entry("faultwalker", new Role(Element.STONE, 36, 8, 0xDE9650, 0, "nothing_stays_put")),
+            Map.entry("faceless", new Role(Element.SHADOW, 37, 8, 0xF4E9DA, 3, "thousand_faces")));
 
     public static java.util.Set<String> aspects() {
         return java.util.Set.of(CALLINGS);
     }
 
     /** In this order everywhere: what an Aspect's world is counted by, from 1. The pictures and outfits are named after them. */
-    public static final String[] CALLINGS = {"ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless", "impaler", "swordstorm", "hydra", "puppeteer", "bone_colossus", "night_terror"};
+    public static final String[] CALLINGS = {"ichigo", "byakuya", "hitsugaya", "yamamoto", "aizen", "lamplighter", "gravekeeper", "kite_runner", "bell_ringer", "thornwright", "wirewalker", "tidewright", "weighmaster", "wordless", "impaler", "swordstorm", "hydra", "puppeteer", "bone_colossus", "night_terror", "chainwarden", "harvester", "winterkill", "leviathan", "faultwalker", "faceless"};
     /** Those, and then what's past a Bankai: see {@link Forms}. */
     public static final String[] WORLDS = java.util.stream.Stream.concat(java.util.Arrays.stream(CALLINGS), java.util.Arrays.stream(Forms.Form.values()).map(Forms.Form::id)).toArray(String[]::new);
     private static final Map<String, Integer> FORMS = new java.util.HashMap<>();
