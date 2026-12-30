@@ -809,11 +809,7 @@ final class SquadShots {
                 double is = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(30)).stream().mapToDouble(h -> h.distanceTo(sp)).average().orElse(0);
                 say(n + " pushes them back", is > far[0] + 1.5, far[0] + " -> " + is);
             });
-            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-            client(1, mc -> mc.options.hideGui = true);
-            shot(6, "dom_" + n + "_front");
-            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-            shot(6, "dom_" + n + "_back");
+            poses("dom_" + n);
             client(1, mc -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.options.hideGui = false;
@@ -857,11 +853,7 @@ final class SquadShots {
             shot(9, "dom_" + n + "_c");
             shot(9, "dom_" + n + "_d");
             server(20, sp -> say(n + " has its world", com.ssbleach.zanpakuto.Scenes.worn(sp) == world, com.ssbleach.zanpakuto.Scenes.worn(sp)));
-            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-            client(1, mc -> mc.options.hideGui = true);
-            shot(6, "dom_" + n + "_front");
-            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-            shot(6, "dom_" + n + "_back");
+            poses("dom_" + n);
             client(1, mc -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.options.hideGui = false;
@@ -911,20 +903,17 @@ final class SquadShots {
                 } else {
                     Forms.press(sp);
                 }
-                say(n + " opens", Forms.on(sp) == f && com.ssbleach.zanpakuto.Scenes.in(sp), "");
+                say(n + " opens, with no scene", Forms.on(sp) == f && !com.ssbleach.zanpakuto.Scenes.in(sp), "");
             });
-            shot(24, "form_" + n + "_a");
-            shot(40, "form_" + n + "_b");
-            shot(9, "form_" + n + "_c");
-            shot(9, "form_" + n + "_d");
-            server(20, sp -> say(n + " has its world", com.ssbleach.zanpakuto.Scenes.worn(sp) == com.ssbleach.zanpakuto.Scenes.CALLINGS.length + 1 + f.ordinal(), ""));
             client(1, mc -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 mc.options.hideGui = true;
+                mc.options.fov().set(40);
             });
-            shot(6, "form_" + n + "_front");
-            client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-            shot(6, "form_" + n + "_back");
+            shot(8, "form_" + n + "_a");
+            shot(6, "form_" + n + "_b");
+            server(20, sp -> say(n + " has its world", com.ssbleach.zanpakuto.Scenes.worn(sp) == com.ssbleach.zanpakuto.Scenes.CALLINGS.length + 1 + f.ordinal(), ""));
+            poses("form_" + n);
             server(1, sp -> say(n + " strikes", Forms.press(sp), ""));
             shot(f == Form.VASTO_LORDE ? 24 : f == Form.HELL ? 22 : 11, "form_" + n + "_blow");
             client(1, mc -> {
@@ -935,6 +924,39 @@ final class SquadShots {
             server(50, sp -> com.ssbleach.zanpakuto.DevAccess.endForm(sp));
         }
         client(10, Minecraft::stop);
+    }
+
+    /** Standing, running, crouching, and from behind. */
+    private static void poses(String n) {
+        server(1, sp -> sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(60)).forEach(net.minecraft.world.entity.Entity::discard));
+        client(1, mc -> {
+            mc.options.fov().set(34);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            mc.options.hideGui = true;
+        });
+        shot(10, n + "_front");
+        client(1, mc -> {
+            mc.options.keyUp.setDown(true);
+            mc.options.keySprint.setDown(true);
+        });
+        shot(11, n + "_run1");
+        shot(3, n + "_run2");
+        client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        shot(3, n + "_run3");
+        client(1, mc -> {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+            mc.options.keyShift.setDown(true);
+        });
+        shot(14, n + "_low1");
+        client(1, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shot(6, n + "_low2");
+        client(1, mc -> {
+            mc.options.keyShift.setDown(false);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        });
+        shot(10, n + "_back");
+        client(1, mc -> mc.options.fov().set(70));
     }
 
     private static void moves() {

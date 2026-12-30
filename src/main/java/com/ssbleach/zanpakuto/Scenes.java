@@ -244,12 +244,6 @@ public final class Scenes {
         return r != null && begin(sp, new Act(98, r.shots, r.way, r.art, r.seal, r.color, sp, "transformation.ssbleach." + r.form, "aspect.ssbleach." + who, "scene.ssbleach.says." + who, "transformation.ssbleach.bankai", 0xFFFFFF), shields, null);
     }
 
-    /** What's past a Bankai. */
-    static boolean form(ServerPlayer sp, Forms.Form f, Runnable then) {
-        Role r = ROLES.get(f.id());
-        return begin(sp, new Act(98, r.shots, r.way, r.art, r.seal, r.color, sp, f.key(), f.key() + ".meaning", "scene.ssbleach.says." + f.id(), "form.ssbleach.tag", f.color), true, then);
-    }
-
     // ---- bosses
 
     private record Entrance(int length, int shots, int color, double from) {

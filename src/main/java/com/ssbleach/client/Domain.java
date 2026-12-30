@@ -124,6 +124,7 @@ final class Domain {
 
     /** They're large, and read off to one side: ask before they're needed. */
     static void ready(int element) {
+        Shed.ready(ELEMENTS[element]); // the body first: it's looked at first
         for (String n : new String[] {"sky_", "over_", "ground_", "lines_", "mote_", "glyph_"}) {
             picture(n + ELEMENTS[element]);
         }

@@ -78,6 +78,10 @@ public final class ClientKin {
             if (was != null && mc.level != null && (masked(was) != masked(is) || masked(is) && (was[1] / com.ssbleach.kin.Kindred.PART & 7) != (look / com.ssbleach.kin.Kindred.PART & 7))) {
                 CHANGING.put(who, new Change(was, mc.level.getGameTime(), masked(is) ? FORMS : ROTS));
             }
+            String form = Shed.form(is);
+            if (was != null && mc.level != null && !java.util.Objects.equals(Shed.form(was), form)) { // over them, or off them again
+                CHANGING.put(who, new Change(was, mc.level.getGameTime(), form != null ? com.ssbleach.zanpakuto.Forms.GATHER : ROTS));
+            }
         }
     }
 
@@ -105,6 +109,9 @@ public final class ClientKin {
     private static void ash(Minecraft mc) {
         CHANGING.entrySet().removeIf(e -> e.getValue().far(0) >= 1);
         CHANGING.forEach((id, c) -> {
+            if (!masked(of(id)) && !masked(c.was())) {
+                return;
+            }
             var who = mc.level.getPlayerByUUID(id);
             if (who == null || who == mc.player && mc.options.getCameraType().isFirstPerson()) {
                 return;

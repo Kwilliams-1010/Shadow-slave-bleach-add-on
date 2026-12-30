@@ -39,6 +39,8 @@ public final class RobeModel extends HumanoidModel<LivingEntity> {
             new Loft(12, SOFT, 0, BOW, new Ring(9.4f, 0, -2.95f, 0.3f, 0.1f), new Ring(9.7f, 0, -3.1f, 1, 0.42f), new Ring(10.6f, 0, -3.1f, 1, 0.42f), new Ring(10.9f, 0, -2.95f, 0.3f, 0.1f))};
     private static final Loft COAT_CLOTH = coat(COAT, 0), COAT_LINING = coat(COAT_INSIDE, -0.07f);
 
+    /** Under the coat a Bankai brings, the robes lie close and have no skirts of their own. */
+    boolean under;
     private final Piece piece;
     private final Loft[] sleeves, cuffs;
 
@@ -121,7 +123,24 @@ public final class RobeModel extends HumanoidModel<LivingEntity> {
             }
         }
         Pen pen = new Pen();
-        switch (piece) {
+        if (under) {
+            on(body, pose, p -> {
+                p.scale(0.85f, 1, 0.86f);
+                if (piece == Piece.HAKAMA) {
+                    pen.draw(p, null, HAKAMA_WAIST);
+                } else {
+                    pen.draw(p, null, ROBE_BODY, SASH_BAND);
+                }
+            });
+            if (piece == Piece.HAKAMA) {
+                for (ModelPart leg : new ModelPart[] {rightLeg, leftLeg}) {
+                    on(leg, pose, p -> {
+                        p.scale(0.88f, 1, 0.8f);
+                        pen.draw(p, null, HAKAMA_LEG, HAKAMA_HEM);
+                    });
+                }
+            }
+        } else switch (piece) {
             case ROBE -> on(body, pose, p -> {
                 pen.draw(p, null, ROBE_BODY, SASH_BAND, BACK_KNOT);
                 pen.draw(p, legs(), ROBE_SKIRT, SKIRT_LINING);

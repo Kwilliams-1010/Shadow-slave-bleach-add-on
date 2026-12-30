@@ -86,6 +86,7 @@ final class FormTest {
     static void plan() {
         step(1, () -> { // as it is after everything else has been tested
             Realms.mark(sp, "omoshi");
+            DevAccess.gather(false);
             PlayerSoulApi.setCooldown(sp, com.ssbleach.SsBleach.id("own_bankai"), 2000);
         });
         step(3, () -> {
@@ -179,6 +180,28 @@ final class FormTest {
             DevAccess.bankai(sp, DevAccess.of(sp.getMainHandItem()));
             DevAccess.giveHell(sp, true);
             check("a Bankai's already enough", Release.inBankai(sp) && !Forms.press(sp) && Forms.on(sp) == null, "");
+        });
+        step(8, () -> { // the way it really comes
+            as(Kin.REAPER, Rank.SUPREME);
+            DevAccess.gather(true);
+            DevAccess.scenes(true);
+            Scenes.want(sp, true);
+            DevAccess.giveHell(sp, true);
+            check("it grows over them with no scene", Forms.press(sp) && Forms.coming(sp) && !Scenes.in(sp) && Scenes.worn(sp) == Scenes.CALLINGS.length + 2 && sp.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 0.5, Forms.on(sp));
+            check("and the key waits until it has", !Forms.press(sp), "");
+        });
+        step(16, () -> check("it isn't there yet", Forms.coming(sp), ""));
+        step(24, () -> {
+            check("and then it is, in under a second", !Forms.coming(sp) && Forms.on(sp) == Form.HELL && sp.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1, Forms.on(sp));
+            DevAccess.endForm(sp);
+            DevAccess.scenes(false);
+            as(Kin.HOLLOW, Rank.SUPREME);
+            check("the same for the one that comes by itself", blow(100000) == 0 && Forms.coming(sp) && blow(100000) == 0, "");
+        });
+        step(22, () -> {
+            check("which keeps them alive until it's there, and after", Forms.on(sp) == Form.VASTO_LORDE && !Forms.coming(sp) && sp.isAlive(), sp.getHealth());
+            DevAccess.endForm(sp);
+            DevAccess.gather(false);
         });
         step(3, () -> {
             as(Kin.REAPER, Rank.SUPREME);

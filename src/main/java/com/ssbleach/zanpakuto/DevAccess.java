@@ -258,6 +258,11 @@ public final class DevAccess {
         Clash.say(sp, yes);
     }
 
+    /** Whether forms take their time to grow, or are there at once. */
+    public static void gather(boolean yes) {
+        Forms.gather = yes ? Forms.GATHER : 0;
+    }
+
     public static void formsRest(ServerPlayer sp) {
         for (Forms.Form f : Forms.Form.values()) {
             Forms.tag(sp).remove("rest_" + f.id());

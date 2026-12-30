@@ -571,7 +571,7 @@ public final class Kindred {
         if (world != tag(sp).getInt("world")) { // it shows itself at the height of the scene, not before
             tag(sp).putInt("world", world);
             sync(sp);
-            if (world > 0) {
+            if (world > 0 && com.ssbleach.zanpakuto.Forms.on(sp) == null) { // a form does that itself, once it's there
                 com.ssbleach.zanpakuto.Scenes.opened(sp, world);
             }
         }

@@ -2,6 +2,23 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.17.0 (2026-12-29): New bodies
+
+**The three forms past Bankai have been made again: Vasto Lorde, Jigoku no Sugata (The Shape of Hell) and Segunda Etapa.**
+
+- **No cutscene.** A form grows over you in less than a second, and you keep control the whole time.
+- **It's your body now, not a costume over it.** Your own body and armor aren't drawn underneath, so nothing sinks in or sticks out. Your armor still protects you.
+- **Vasto Lorde** is white armor from head to foot, with claws, a hole through the chest, ribs, a tail, a long mane, and a horned skull where your face was.
+- **The Shape of Hell** is burnt black and still glowing in the cracks, with ram's horns, shackles, and two chains out of its back.
+- **Segunda Etapa** has two great wings that move, horns, talons, and feathers down its shoulders and legs.
+- In first person, an empty hand is the form's hand too.
+
+**Every outfit moves with you.** That's the 8 elements' Bankai, the 20 Aspects' and the races' own forms.
+
+- Coats and skirts are split over each leg. When a leg swings, it pushes the cloth in front of it, and the rest hangs straight down, crouching as well.
+- Arms don't sink into chest plates.
+- Robes lie flat under a Bankai's coat, so they don't poke through it.
+
 ## 2.16.1 (2026-12-29): Half the size
 
 **The download is about 215 MB. It was over 400.** Pictures are packed much tighter, the bodies of creatures take a third of the space, and the few pictures that were far larger than anyone could see have come down in size. The game has a little less to load as well.

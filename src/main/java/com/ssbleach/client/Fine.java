@@ -119,6 +119,12 @@ final class Fine extends RenderType {
         return at;
     }
 
+    /** Whether it has been read yet. If it hasn't, it's on its way from now on. */
+    static boolean here(ResourceLocation at) {
+        know(at, false);
+        return KNOWN.get(at).here;
+    }
+
     /** Reads them all again, larger or smaller than before. Each stays as it is until the new one's ready. */
     static void again() {
         LATER.clear();
@@ -182,6 +188,7 @@ final class Fine extends RenderType {
     private static final class Picture extends AbstractTexture {
         private final ResourceLocation at;
         private final boolean bare;
+        private boolean here;
 
         Picture(ResourceLocation at, boolean bare) {
             this.at = at;
@@ -225,6 +232,7 @@ final class Fine extends RenderType {
         }
 
         private void now(NativeImage[] sizes) {
+            here = true;
             TextureUtil.prepareImage(getId(), sizes.length - 1, sizes[0].getWidth(), sizes[0].getHeight());
             for (int i = 0; i < sizes.length; i++) {
                 sizes[i].upload(i, 0, 0, 0, 0, sizes[i].getWidth(), sizes[i].getHeight(), true, true, true, true);

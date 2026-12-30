@@ -135,7 +135,15 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
             back = true;
         }
         int world = k[1] / Kindred.WORLD;
-        if (world > 0) { // an Aspect's, and nothing else
+        String form = Shed.form(k);
+        if (form != null) { // nothing over them: this is them
+            out.removeIf(p -> form.equals("vasto_lorde") || p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
+            int light = bright(com.ssbleach.zanpakuto.Scenes.color(world));
+            out.add(new Piece("garb_" + form, WHITE, light, 1));
+            out.add(new Piece("garb_" + form + "_limbs", WHITE, light, 1));
+            crest = 0;
+            back = false;
+        } else if (world > 0) { // an Aspect's, and nothing else
             out.removeIf(p -> p.mesh().startsWith("form_") || p.mesh().startsWith("growth_"));
             out.add(new Piece("garb_" + Domain.ELEMENTS[7 + world], WHITE, bright(com.ssbleach.zanpakuto.Scenes.color(world)), 1));
             crest = 0;
@@ -164,6 +172,35 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         b.xRot = p.xRot;
         b.yRot = p.yRot;
         b.zRot = p.zRot;
+    }
+
+    /** Cloth over one leg. The leg pushes whatever's on the side it swings to; the rest hangs straight down, however far they lean. */
+    private static void cloth(SkinnedMesh m, String side, ModelPart leg, ModelPart body, float speed, float flow, float age) {
+        float hang = -body.xRot, stir = flow + Mth.sin(age * 0.11f) * 0.015f;
+        Bone front = m.bone("cloth_" + side + "f"), back = m.bone("cloth_" + side + "b");
+        front.xRot = Mth.clamp(leg.xRot, -1.5f, 0) * 0.98f + Math.max(0, leg.xRot) * 0.12f + hang + stir;
+        back.xRot = Mth.clamp(leg.xRot, 0, 1.2f) * 0.98f + 0.08f * speed + hang + stir;
+        front.zRot = back.zRot = leg.zRot;
+        front.yRot = back.yRot = leg.yRot * 0.6f;
+        float set = body.xRot > 0.2f ? leg.z - 12 * Mth.sin(body.xRot) : 0; // crouching, the legs stand further back than the hips
+        front.z = back.z = set;
+    }
+
+    /** One arm of what they are now, for their own eyes. */
+    static void hand(int[] kin, PlayerModel<?> body, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
+        SkinnedMesh m = SkinnedMesh.get("garb_" + Shed.form(kin) + "_limbs");
+        if (m == null) {
+            return;
+        }
+        m.rest();
+        for (String n : new String[] {"head", "mane", "right_leg", "left_leg", left ? "right_arm" : "left_arm"}) {
+            m.bone(n).scale = 0;
+        }
+        Bone b = m.bone(left ? "left_arm" : "right_arm");
+        b.zRot = left ? -0.05f : 0.05f;
+        m.bend();
+        String n = "garb_" + Shed.form(kin) + "_limbs";
+        m.draw(pose, buffers, Fine.skin(SsBleach.id("textures/entity/" + n + ".png")), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
     }
 
     @Override
@@ -211,6 +248,8 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         follow(m, "body", body.body);
         follow(m, "right_arm", body.rightArm);
         follow(m, "left_arm", body.leftArm);
+        follow(m, "right_leg", body.rightLeg);
+        follow(m, "left_leg", body.leftLeg);
         if (p.size != 1) { // smaller, but still sitting on the head
             Bone h = m.bone("head");
             h.scale = p.size;
@@ -224,7 +263,17 @@ final class KinLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstr
         float flow = Mth.sin(age * 0.07f) * 0.03f;
         m.bone("coat_l").xRot = body.leftLeg.xRot * 0.55f + 0.12f * speed + flow;
         m.bone("coat_r").xRot = body.rightLeg.xRot * 0.55f + 0.12f * speed + flow;
-        m.bone("coat_b").xRot = Math.max(0, Math.max(body.leftLeg.xRot, body.rightLeg.xRot)) * 0.6f + 0.15f * speed + flow;
+        m.bone("coat_b").xRot = Mth.clamp(Math.max(body.leftLeg.xRot, body.rightLeg.xRot), 0, 1.1f) * 0.9f + 0.1f * speed + flow - body.body.xRot;
+        cloth(m, "l", body.leftLeg, body.body, speed, flow, age);
+        cloth(m, "r", body.rightLeg, body.body, speed, flow, age + 40);
+        Bone mane = m.bone("mane"); // hair hangs down, wherever they look
+        mane.xRot = Mth.clamp(-body.head.xRot, -0.5f, 1.1f) + 0.3f * speed + 0.03f + Mth.sin(age * 0.05f) * 0.03f;
+        mane.zRot = Mth.sin(walk * 0.6662f) * 0.06f * speed + Mth.sin(age * 0.037f) * 0.02f;
+        float beat = Mth.sin(age * 0.09f) * 0.07f + Mth.sin(walk * 0.4f) * 0.06f * speed, fold = 0.22f * speed;
+        m.bone("wing_l").yRot = -beat - fold;
+        m.bone("wing_r").yRot = beat + fold;
+        m.bone("wing_l").zRot = beat * 0.7f;
+        m.bone("wing_r").zRot = -beat * 0.7f;
         if (p.mesh.startsWith("back_")) { // it breathes
             m.bone("body").xRot += Mth.sin(age * 0.05f) * 0.02f;
             m.bone("body").y += Mth.sin(age * 0.06f) * 0.35f;

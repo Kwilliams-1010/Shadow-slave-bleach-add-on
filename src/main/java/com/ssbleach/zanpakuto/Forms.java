@@ -100,7 +100,10 @@ public final class Forms {
     /** How well somebody without a mask heals, down there. */
     static final float SLOW = 0.4f;
     private static final String TAG = "ssbleach_forms", IS = "is", UNTIL = "until", NEXT = "next", FLIES = "flies", WORK = "form";
-    /** While the scene's on, it's coming: nothing else may. */
+    /** Ticks from the key to the moment it's there. They can move all the while. */
+    public static final int GATHER = 18;
+    static int gather = GATHER;
+    /** While it's growing over them, it's coming: nothing else may. */
     private static final Map<UUID, Form> COMING = new HashMap<>();
 
     private Forms() {
@@ -176,7 +179,7 @@ public final class Forms {
     // ---- the key
 
     public static boolean press(ServerPlayer sp) {
-        if (sp.isSpectator() || !sp.isAlive() || Scenes.in(sp)) {
+        if (sp.isSpectator() || !sp.isAlive() || Scenes.in(sp) || coming(sp)) {
             return false;
         }
         Form f = on(sp);
@@ -238,13 +241,45 @@ public final class Forms {
         return true;
     }
 
-    /** From the first beat of its scene. What it does, it does from the moment it opens. */
+    /** Whether it's still growing over them. */
+    public static boolean coming(ServerPlayer sp) {
+        return COMING.containsKey(sp.getUUID());
+    }
+
+    /** It grows over them where they stand, in less than a second. What it does, it does from the moment it's there. */
     static void begin(ServerPlayer sp, Form f) {
         COMING.put(sp.getUUID(), f);
         tag(sp).putLong("rest_" + f.id(), now(sp) + f.rests);
-        if (!Scenes.form(sp, f, () -> open(sp, f))) {
+        Ongoing.stop(sp, WORK);
+        if (gather <= 0) {
             open(sp, f);
+            return;
         }
+        ServerLevel w = sp.serverLevel();
+        sp.displayClientMessage(Component.translatable("scene.ssbleach.says." + f.id()).withStyle(s -> s.withColor(f.color).withItalic(true)), true);
+        sound(sp, sp.position(), Sounds.BANKAI_RISE.get(), 1.3f, f == Form.SEGUNDA ? 1.4f : 0.9f);
+        boolean[] there = {false};
+        Ongoing.start(sp, WORK, n -> {
+            if (COMING.get(sp.getUUID()) != f) {
+                return false;
+            }
+            double r = 2.6 * (1 - n / (double) gather) + 0.4;
+            for (int i = 0; i < 5; i++) { // from all round, inward and up
+                double a = n * 0.55 + i * Math.PI * 0.4;
+                w.sendParticles(f == Form.HELL && i % 2 == 0 ? Spark.flame(1.5f) : Spark.glow(i == 0 ? 0xFFFFFF : f.color, 1.7f), sp.getX() + Math.cos(a) * r, sp.getY() + 0.1 + 1.9 * n / gather, sp.getZ() + Math.sin(a) * r, 1, 0.05, 0.1, 0.05, 0.01);
+            }
+            if (n % 6 == 0) {
+                ripple(sp, sp.position(), 1.5 + n * 0.16, f.color);
+            }
+            there[0] = n >= gather;
+            return !there[0];
+        }, () -> {
+            if (there[0] && sp.isAlive()) {
+                open(sp, f);
+            } else {
+                COMING.remove(sp.getUUID(), f);
+            }
+        });
     }
 
     private static void open(ServerPlayer sp, Form f) {
@@ -274,6 +309,8 @@ public final class Forms {
         if (f == Form.VASTO_LORDE) {
             sound(sp, sp.position(), Sounds.HOLLOW_ROAR.get(), 2, 0.6f);
         }
+        Scenes.opened(sp, Scenes.worn(sp));
+        sp.displayClientMessage(f.title().copy().withStyle(s -> s.withColor(f.color).withBold(true)), true);
         Realms.mark(sp, "form");
         Realms.mark(sp, "form_" + f.id());
         Conjured aura = Conjured.make(w, Conjured.Kind.AURA, sp.position(), 0, sp, f.lasts, 1, null).painted(f.color, 0xFFFFFF, -1); // only what's under their feet: the rest they're wearing
