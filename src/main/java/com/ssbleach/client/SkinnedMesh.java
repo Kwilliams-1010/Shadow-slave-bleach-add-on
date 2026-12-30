@@ -45,8 +45,12 @@ final class SkinnedMesh {
     private final byte[] bone;
     private final int[] corners;
 
+    /** What a packed one starts with, where another has its number of bones. */
+    private static final int PACKED = -2;
+
     private SkinnedMesh(DataInputStream in) throws IOException {
-        bones = new Bone[in.readInt()];
+        int first = in.readInt();
+        bones = new Bone[first == PACKED ? in.readInt() : first];
         for (int i = 0; i < bones.length; i++) {
             String name = in.readUTF();
             bones[i] = new Bone(in.readInt(), in.readFloat(), in.readFloat(), in.readFloat());
@@ -59,6 +63,48 @@ final class SkinnedMesh {
         uv = new float[n * 2];
         bone = new byte[n * 3];
         weight = new float[n * 3];
+        if (first == PACKED) {
+            for (int k = 0; k < 3; k++) {
+                spread(in, points, k, 3, n);
+            }
+            for (int k = 0; k < 2; k++) {
+                spread(in, uv, k, 2, n);
+            }
+            for (int k = 0; k < 3; k++) {
+                byte[] b = in.readNBytes(n);
+                for (int i = 0; i < n; i++) {
+                    normals[i * 3 + k] = b[i] / 127f;
+                }
+            }
+            for (int k = 0; k < 3; k++) {
+                byte[] b = in.readNBytes(n);
+                for (int i = 0; i < n; i++) {
+                    bone[i * 3 + k] = b[i];
+                }
+            }
+            for (int k = 0; k < 3; k++) {
+                byte[] b = in.readNBytes(n);
+                for (int i = 0; i < n; i++) {
+                    weight[i * 3 + k] = (b[i] & 255) / 255f;
+                }
+            }
+            for (int i = 0; i < n * 3; i += 3) {
+                float w = weight[i] + weight[i + 1] + weight[i + 2], l = (float) Math.sqrt(normals[i] * normals[i] + normals[i + 1] * normals[i + 1] + normals[i + 2] * normals[i + 2]);
+                for (int k = i; k < i + 3; k++) {
+                    weight[k] /= w;
+                    normals[k] /= Math.max(1e-6f, l);
+                }
+            }
+            moved = new float[n * 3];
+            turned = new float[n * 3];
+            corners = new int[in.readInt() * 3];
+            byte[][] b = {in.readNBytes(corners.length), in.readNBytes(corners.length), in.readNBytes(corners.length)};
+            for (int i = 0, was = 0; i < corners.length; i++) {
+                int z = (b[0][i] & 255) << 16 | (b[1][i] & 255) << 8 | b[2][i] & 255;
+                corners[i] = was += z >>> 1 ^ -(z & 1);
+            }
+            return;
+        }
         for (int i = 0; i < n; i++) {
             read(in, points, i * 3, 3);
             read(in, normals, i * 3, 3);
@@ -71,6 +117,16 @@ final class SkinnedMesh {
         corners = new int[in.readInt() * 3];
         for (int i = 0; i < corners.length; i++) {
             corners[i] = in.readInt();
+        }
+    }
+
+    /** One column of numbers as tools/slim.py packs them: where they start, how far apart they can be, and how much each differs from the last. */
+    private static void spread(DataInputStream in, float[] to, int at, int every, int n) throws IOException {
+        float low = in.readFloat(), step = in.readFloat();
+        byte[] high = in.readNBytes(n), rest = in.readNBytes(n);
+        for (int i = 0, v = 0; i < n; i++) {
+            v = v + ((high[i] & 255) << 8 | rest[i] & 255) & 0xFFFF;
+            to[at + i * every] = low + step * v;
         }
     }
 

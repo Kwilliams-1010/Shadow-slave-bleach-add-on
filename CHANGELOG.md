@@ -2,6 +2,10 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.16.1 (2026-12-29): Half the size
+
+**The download is about 215 MB. It was over 400.** Pictures are packed much tighter, the bodies of creatures take a third of the space, and the few pictures that were far larger than anyone could see have come down in size. The game has a little less to load as well.
+
 ## 2.16.0 (2026-12-29): The wide desert, and a list of fixes
 
 A list of fixes from somebody who has played it on the server.
