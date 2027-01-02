@@ -409,8 +409,8 @@ public final class Arts {
                     show(sp, z, floor(w, mid.add(Math.cos(a) * r, 0, Math.sin(a) * r), 4), 70, 0.62 * size);
                 }
                 sound(w, mid, Sounds.STONE.get(), 1.6f, Sounds.near(0.5f));
-                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 70, 1));
-                sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, size > 1 ? 2 : 1));
+                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 70, 1, false, false, true));
+                sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, size > 1 ? 2 : 1, false, false, true));
                 Ongoing.start(sp, name, t -> {
                     if (t % 5 == 0 && t < 60) {
                         Foes.around(sp, mid, r + 0.6).forEach(e -> shove(e, flat(e.position().subtract(mid)).scale(0.7).add(0, 0.12, 0)));
@@ -911,7 +911,7 @@ public final class Arts {
                 show(sp, z, Element.WIND.ordinal(), Conjured.SPIN, p, 18, small * 1.2);
                 strike(sp, z, List.of(e), 3 * power);
                 shove(e, new Vec3(0, 0.75, 0));
-                sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1));
+                sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, false, false, true));
             }
             case SHADOW -> {
                 strike(sp, z, List.of(e), 6 * power); // the same cut again, from its own shadow
@@ -926,7 +926,7 @@ public final class Arts {
             case STONE -> {
                 strike(sp, z, List.of(e), 3 * power);
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1), sp);
-                sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120, 0));
+                sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120, 0, false, false, true));
                 sound(w, p, Sounds.STONE.get(), 1.2f, Sounds.near(0.7f));
             }
             default -> { }

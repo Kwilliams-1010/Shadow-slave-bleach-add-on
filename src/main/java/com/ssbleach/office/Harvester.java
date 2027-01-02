@@ -179,6 +179,11 @@ final class Harvester extends Calling {
     }
 
     @Override
+    void forget() {
+        SOULS.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         SOULS.remove(sp.getUUID());

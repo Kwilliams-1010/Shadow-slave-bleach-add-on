@@ -202,6 +202,11 @@ final class Starcaller extends Calling {
     }
 
     @Override
+    void forget() {
+        STARS.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         STARS.remove(sp.getUUID());

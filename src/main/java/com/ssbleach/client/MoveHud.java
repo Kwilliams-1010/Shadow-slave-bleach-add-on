@@ -185,67 +185,86 @@ public final class MoveHud {
         }
     }
 
+    /** And how far across it goes: an ability's name can be long, and so can a key's. */
+    private static int side(Font f, Minecraft mc) {
+        int far = 0;
+        try {
+            var mine = com.shadowslavemod.api.soul.PlayerSoulApi.aspect(mc.player);
+            for (int i = 0; mine != null && i < 5; i++) {
+                String k = com.shadowslavemod.aspect.Aspects.abilityKey(mine, i);
+                if (k != null) {
+                    Component c = Component.literal("[").append(com.shadowslavemod.client.KeyBindings.forSlot(i).getTranslatedKeyMessage()).append("] ").append(Component.translatable(k));
+                    far = Math.max(far, 12 + f.width(c) + f.width(Component.translatable("hud.shadowslave.ability.ready")));
+                }
+            }
+        } catch (LinkageError e) {
+            return 0;
+        }
+        return far;
+    }
+
     private static void draw(Minecraft mc, GuiGraphics g, float partial, int w, int h) {
         Font f = mc.font;
         ItemStack s = mc.player.getMainHandItem();
         Zanpakuto z = sword(mc) ? ZanpakutoItem.of(s) : null;
-        int x = 4;
+        int x = 4, wide = WIDE;
         boolean list = !spells && z != null && v.length > 7;
         int state = list ? (int) Mth.clamp(v[0], 0, 2) : 0;
         List<Moves.Move> set = Moves.set(state);
         int rows = list ? Math.min(set.size(), v.length - 7) : 0, said = spells ? SpellHud.rows() + 1 : 0;
         int y = Math.max(59, bottom() + 7), tall = 11 + (rows + said + (list ? 1 : 0)) * ROW; // under what Shadow Slave says about the core and the Aspect, and clear of its quests on the right
         if (y > 59 && y + tall > (w / 2 < 232 ? h - 94 : h - 4)) { // no room under it in a small window: beside it, then
-            x = 142;
+            x = Math.max(142, side(f, mc) + 6);
             y = 59;
+            wide = Math.max(100, Math.min(WIDE, w - 158 - x)); // as far as its quests, on the right
         }
         float now = mc.level.getGameTime() + partial;
         int color = z == null ? 0x9FC4FF : FastColor.ARGB32.lerp(0.5f, 0xFF000000 | z.color(), 0xFFFFFFFF) & 0xFFFFFF;
         float strong = held && !spells ? 1 : 0.72f;
-        g.fillGradient(x, y - 3, x + WIDE, y + 10, (int) (0x90 * strong) << 24 | 0x060810, (int) (0x90 * strong) << 24 | 0x060810);
+        g.fillGradient(x, y - 3, x + wide, y + 10, (int) (0x90 * strong) << 24 | 0x060810, (int) (0x90 * strong) << 24 | 0x060810);
         // which of the three it's in, and how long that lasts
         Component title = Component.translatable(!list ? spells ? "move.ssbleach.spells" : "move.ssbleach.sword" : v[1] == 1 ? "move.ssbleach.state.3" : "move.ssbleach.state." + state);
         g.drawString(f, title, x + 4, y, 0xFF000000 | color);
         String side = list && v[5] > now ? (int) ((v[5] - now + 19) / 20) + "s" : "[" + name(SWITCH).getString() + "] " + Component.translatable(spells ? "move.ssbleach.sword" : "move.ssbleach.spells").getString();
-        side = fit(f, side, WIDE - 12 - f.width(title));
-        g.drawString(f, side, x + WIDE - 4 - f.width(side), y, 0xFFA8B2C4);
+        side = fit(f, side, wide - 12 - f.width(title));
+        g.drawString(f, side, x + wide - 4 - f.width(side), y, 0xFFA8B2C4);
         if (spells) {
-            SpellHud.list(g, f, x, y + 11, WIDE, ROW, strong);
+            SpellHud.list(g, f, x, y + 11, wide, ROW, strong);
         }
         for (int i = 0; i < rows; i++) {
             int top = y + 11 + i * ROW;
             boolean open = (v[2] >> i & 1) == 1;
             float left = Math.max(0, v[7 + i] - now);
             boolean can = open && left <= 0;
-            g.fill(x, top, x + WIDE, top + ROW - 1, (int) (0x78 * strong) << 24 | 0x060810);
+            g.fill(x, top, x + wide, top + ROW - 1, (int) (0x78 * strong) << 24 | 0x060810);
             if (left > 0 && open) { // it fills up again
                 float full = Math.max(left, Moves.rest(set.get(i), v[1] == 1));
-                g.fill(x, top, x + Math.round(WIDE * (1 - left / full)), top + ROW - 1, 0x50000000 | color);
+                g.fill(x, top, x + Math.round(wide * (1 - left / full)), top + ROW - 1, 0x50000000 | color);
             } else if (can) {
                 g.fill(x, top, x + 2, top + ROW - 1, 0xFF000000 | color);
             }
             String num = OWN[i].isUnbound() ? String.valueOf(i + 1) : name(OWN[i]).getString();
             g.drawString(f, num, x + 6, top + 2, can ? held ? 0xFFFFFFFF : 0xFF000000 | color : 0xFF6A7280);
             String end = !open ? "" : left > 0 ? left > 200 ? (int) (left / 20) + "" : String.format(java.util.Locale.ROOT, "%.1f", left / 20) : "";
-            int room = WIDE - 14 - f.width(num) - (end.isEmpty() ? 0 : f.width(end) + 6);
+            int room = wide - 14 - f.width(num) - (end.isEmpty() ? 0 : f.width(end) + 6);
             String what = open ? Component.translatable(Moves.key(s, z, state, i, v[1] == 1)).getString() : Component.translatable("move.ssbleach.locked").getString();
             g.drawString(f, fit(f, what, room), x + 10 + f.width(num), top + 2, can ? 0xFFF4F0E4 : 0xFF7C8492);
             if (!end.isEmpty()) {
-                g.drawString(f, end, x + WIDE - 4 - f.width(end), top + 2, 0xFFC8D0E0);
+                g.drawString(f, end, x + wide - 4 - f.width(end), top + 2, 0xFFC8D0E0);
             }
         }
         if (list) { // and how to get to the others
             int top = y + 11 + rows * ROW;
-            g.fill(x, top, x + WIDE, top + ROW - 1, (int) (0x90 * strong) << 24 | 0x060810);
+            g.fill(x, top, x + wide, top + ROW - 1, (int) (0x90 * strong) << 24 | 0x060810);
             String a = "[" + name(SHIKAI).getString() + "] " + Component.translatable(state == Moves.SHIKAI ? "move.ssbleach.seal" : "move.ssbleach.state.1").getString();
             float rest = Math.max(0, v[4] - now);
             String b = "[" + name(BANKAI).getString() + "] " + (rest > 0 ? (int) ((rest + 19) / 20) + "s" : Component.translatable("move.ssbleach.state.2").getString());
             if (state == Moves.BANKAI) {
                 String c = "[" + name(ClientKin.ART).getString() + "] + 1-5";
-                g.drawString(f, fit(f, c, WIDE - 8), x + 4, top + 2, 0xFFA8B2C4);
+                g.drawString(f, fit(f, c, wide - 8), x + 4, top + 2, 0xFFA8B2C4);
             } else {
                 g.drawString(f, a, x + 4, top + 2, 0xFFD8DEEA);
-                g.drawString(f, b, x + WIDE - 4 - f.width(b), top + 2, v[6] == 1 && rest <= 0 ? 0xFFFFD98A : 0xFF6A7280);
+                g.drawString(f, b, x + wide - 4 - f.width(b), top + 2, v[6] == 1 && rest <= 0 ? 0xFFFFD98A : 0xFF6A7280);
             }
         }
     }

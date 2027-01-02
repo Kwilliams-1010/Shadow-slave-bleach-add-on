@@ -75,4 +75,10 @@ public final class Offices {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         SWUNG.remove(e.getEntity().getUUID());
     }
+
+    @SubscribeEvent
+    public static void onStopped(net.minecraftforge.event.server.ServerStoppedEvent e) {
+        SWUNG.clear();
+        ALL.forEach(Calling::forget);
+    }
 }

@@ -171,8 +171,8 @@ public final class Release {
             }
             case WARD -> {
                 double r = 4 * size;
-                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, bankai ? 1 : 0));
-                sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, bankai ? 1 : 0));
+                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, bankai ? 1 : 0, false, false, true));
+                sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, bankai ? 1 : 0, false, false, true));
                 List<LivingEntity> near = Foes.around(sp, sp.position(), r);
                 hit(sp, z, near, 4 * power);
                 near.forEach(e -> e.knockback(1.2, sp.getX() - e.getX(), sp.getZ() - e.getZ()));
@@ -402,7 +402,7 @@ public final class Release {
             case BLOOD -> give(sp, e, MobEffects.WITHER, 80, 1);
             case STONE -> {
                 give(sp, e, MobEffects.DIG_SLOWDOWN, 80, 1);
-                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0));
+                sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0, false, false, true));
             }
         }
     }

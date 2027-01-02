@@ -31,7 +31,15 @@ public final class Ongoing {
         }
 
         boolean go() {
-            return !owner.isRemoved() && owner.isAlive() && owner.level() == level && tick.test(age++);
+            if (owner.isRemoved() || !owner.isAlive() || owner.level() != level) {
+                return false;
+            }
+            try {
+                return tick.test(age++);
+            } catch (RuntimeException e) { // one move going wrong shouldn't take the whole server with it
+                SsBleach.LOG.error("{} stopped early", name, e);
+                return false;
+            }
         }
     }
 

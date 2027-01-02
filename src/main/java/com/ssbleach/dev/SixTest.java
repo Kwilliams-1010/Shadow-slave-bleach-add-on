@@ -190,6 +190,24 @@ final class SixTest {
             var mine = sp.getEffect(MobEffects.DAMAGE_BOOST);
             check("but not all of it, and not for ever", mine != null && mine.getAmplifier() == 2 && mine.getDuration() <= 400, mine);
         });
+        step(3, () -> {
+            be("faceless");
+            sp.removeAllEffects();
+            a = husk(4, 0, 1000);
+            a.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0));
+            use(0);
+            var mine = sp.getEffect(MobEffects.DAMAGE_RESISTANCE);
+            check("even what never ran out runs out on you", mine != null && !mine.isInfiniteDuration() && mine.getDuration() <= 400, mine);
+            check("and it doesn't swirl in front of your eyes", mine != null && !mine.isVisible() && mine.showIcon(), mine);
+            sp.removeAllEffects();
+        });
+        step(2, () -> {
+            com.ssbleach.combat.Ongoing.start(sp, "broken on purpose", t -> {
+                throw new IllegalStateException("on purpose");
+            }, () -> F[3] = 77);
+            F[3] = 0;
+        });
+        step(3, () -> check("a move that goes wrong ends by itself, and nothing else does", F[3] == 77, F[3]));
         step(2, () -> {
             be("faceless");
             sp.setHealth(sp.getMaxHealth());

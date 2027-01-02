@@ -70,7 +70,7 @@ final class Chainwarden extends Calling {
                 lasting(sp, "swing", t -> { // and whoever's in the way of it
                     sp.resetFallDistance();
                     strike(sp, foes(sp, sp.position(), 2.4).stream().filter(e -> met.add(e.getUUID())).toList(), 7);
-                    return t < 40 && !(t > 5 && sp.onGround());
+                    return t < 100 && !(t > 5 && (sp.onGround() || sp.isInWater()));
                 }, () -> { });
             }
             case 2 -> {

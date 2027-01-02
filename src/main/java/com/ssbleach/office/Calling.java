@@ -114,6 +114,10 @@ public abstract class Calling implements AspectPassive {
         Ongoing.stop(sp, null);
     }
 
+    /** The world's been closed. Times from it mean nothing in the next one. */
+    void forget() {
+    }
+
     boolean released(ServerPlayer sp) {
         return bankai.equals(TransformationApi.current(sp));
     }
@@ -152,7 +156,8 @@ public abstract class Calling implements AspectPassive {
     }
 
     static void give(LivingEntity e, MobEffect what, int ticks, int level) {
-        e.addEffect(new MobEffectInstance(what, ticks, level));
+        boolean self = e instanceof ServerPlayer; // swirls belong round somebody else: round you, they're all you can see
+        e.addEffect(new MobEffectInstance(what, ticks, level, false, !self, true));
     }
 
     static void say(ServerPlayer sp, String key) {

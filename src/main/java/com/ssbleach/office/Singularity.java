@@ -189,6 +189,11 @@ final class Singularity extends Calling {
     }
 
     @Override
+    void forget() {
+        BALANCE.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         BALANCE.remove(sp.getUUID());

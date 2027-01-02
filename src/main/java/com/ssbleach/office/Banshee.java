@@ -163,6 +163,12 @@ final class Banshee extends Calling {
     }
 
     @Override
+    void forget() {
+        HITS.clear();
+        LISTENING.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         HITS.remove(sp.getUUID());

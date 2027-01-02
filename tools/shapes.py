@@ -21,7 +21,7 @@ def paint(seed, glow=(255, 255, 255)):
             for k in (BONE, TOOTH):
                 b = (kind == 1) & (s == k)
                 if b.any(): c[b] = bone(f, p[b], n[b], seed, k == TOOTH)
-            c[(kind == 1) & (s == VOID)] = (5, 4, 7); m = kind == 2; c[m] = 255; g[m] = glow; return c, g
+            c[(kind == 1) & (s == VOID)] = (5, 4, 7); m = kind == 2; c[m] = 255; g[m] = glow; return f.tint(p, kind, c, g, seed) if getattr(f, 'tint', None) else (c, g)
         return go
     return paints
 def bone(f, p, n, seed, tooth=False):
@@ -477,8 +477,8 @@ def art(e):
             for m in (1, -1): f.light(B, lambda p, m=m, o=o, d=d, sd=sd, n=n, h=h, w=w: (lambda q: (lambda v, u: np.maximum.reduce([np.abs(np.abs(u) - 0.62 * w * np.clip(np.minimum(v / h * 5, (1 - v / h) * 2.1), 0.02, 1)) - 0.13, np.abs(q @ n) - 0.34, v - 0.86 * h, 0.2 * h - v]))(q @ d, q @ sd - 1.6 * np.sin(np.clip(q @ d / h, 0, 1) * 2.6)))(p - o))
     elif e == "scythe":                                                                                          # it's done this before
         S = [A(8.5, -10, 0), A(6.8, 2, 0), A(6.2, 14, 0), A(4.4, 26, 0), A(1.4, 37, 0), A(0.6, 40.5, 0)]; tube(f, B, S, (0.75, 0.85, 0.85, 0.9, 1.0, 0.85), PALE, 6); tube(f, B, [A(6.4, 11, 0), A(9.2, 12.4, 0), A(11.4, 11.4, 0)], (0.62, 0.55, 0.5), PALE, 5); f.wear(B, cone((8.5, -10, 0), 1.1, (9.0, -14.5, 0), 0.05), PALE)
-        def cres(p): x, y, z = p[:, 0], p[:, 1], p[:, 2]; outer = np.hypot(x + 2.2, y - 13.8) - 25.0; inner = 24.4 - np.hypot(x + 0.6, y - 5.6); w = np.maximum(-inner, 0) * 0 + np.clip((24.6 - np.hypot(x + 0.6, y - 5.6)) * -1, 0, 8); return np.maximum.reduce([outer, inner, x - 2.6, 15.5 - y, np.abs(z) - 0.16 - 0.17 * np.clip(w, 0, 5)]) * 0.75
-        f.wear(B, cres, PALE); f.wear(B, ball((1.2, 35.6, 0), (2.3, 2.6, 1.9)), PALE); f.wear(B, cone((2.0, 36.6, 0), 1.0, (7.4, 40.4, 0), 0.05), PALE); f.light(B, lambda p: np.maximum.reduce([np.abs(np.hypot(p[:, 0] + 0.6, p[:, 1] - 5.6) - 25.0) - 0.42, p[:, 0] - 0.4, 17 - p[:, 1], np.abs(p[:, 2]) - 0.36])); f.light(B, ball((1.2, 35.6, -1.6), (0.95, 0.95, 0.7)))
+        def cres(p): x, y, z = p[:, 0], p[:, 1], p[:, 2]; outer = np.hypot(x + 2.2, y - 13.8) - 25.0; inner = 24.4 - np.hypot(x + 0.6, y - 5.6); w = np.maximum(-inner, 0) * 0 + np.clip((24.6 - np.hypot(x + 0.6, y - 5.6)) * -1, 0, 8); return np.maximum.reduce([outer, inner, x - 2.6, 2.5 - y, np.where(x > -10, 15.5 - y, -9), np.abs(z) - 0.16 - 0.17 * np.clip(w, 0, 5)]) * 0.75
+        f.wear(B, cres, PALE); f.wear(B, ball((1.2, 35.6, 0), (2.3, 2.6, 1.9)), PALE); f.wear(B, cone((2.0, 36.6, 0), 1.0, (7.4, 40.4, 0), 0.05), PALE); f.light(B, lambda p: np.maximum.reduce([np.abs(np.hypot(p[:, 0] + 0.6, p[:, 1] - 5.6) - 25.0) - 0.42, p[:, 0] - 0.4, np.where(p[:, 0] > -10, 17, 5) - p[:, 1], np.abs(p[:, 2]) - 0.36])); f.light(B, ball((1.2, 35.6, -1.6), (0.95, 0.95, 0.7)))
         for y in (3, 6, 9, 17, 20): f.wear(B, (lambda p, y=y: np.maximum(np.hypot(p[:, 0] - np.interp(y, [2, 14, 26], [6.8, 6.2, 4.4]), p[:, 2]) - 1.15, np.abs(p[:, 1] - y) - 0.5)), PALE)
     elif e == "tomb":                                                                                            # there's somebody in there
         r = np.random.default_rng(43); f.wear(B, lambda p: np.maximum.reduce([np.abs(p[:, 0]) - 6.6 + 0.10 * np.abs(p[:, 1] - 14) + 0.5 * noise3(p, 5, 61, 2), np.abs(p[:, 2]) - 5.4 + 0.12 * np.abs(p[:, 1] - 14) + 0.5 * noise3(p, 5, 62, 2), np.abs(p[:, 0]) * 0.72 + np.abs(p[:, 2]) * 0.72 - 7.2, np.abs(p[:, 1] - 13.4) - 16.6 + 0.5 * np.abs(p[:, 0]), -np.maximum(np.minimum.reduce([ball((0, 23.4, -5.4), (2.1, 2.5, 2.2))(p), np.maximum(np.abs(p[:, 0]) - 2.9 + 0.12 * np.abs(p[:, 1] - 17), np.abs(p[:, 1] - 16.2) - 4.4), np.maximum(np.abs(np.abs(p[:, 0] + 0.3) - 1.5) - 1.05, np.abs(p[:, 1] - 7.6) - 5.0), np.maximum(np.abs(np.abs(p[:, 0]) - 4.0 - 0.12 * (20 - p[:, 1])) - 0.85, np.abs(p[:, 1] - 17.4) - 3.6)]), p[:, 2] + 3.4)]) * 0.75, PALE); f.light(B, block((0, 14, -3.4), (4.6, 12.4, 0.5), (0, 0, 0), 0.2))
@@ -506,6 +506,30 @@ def art(e):
         f.wear(B, lambda p: np.maximum.reduce([np.hypot(p[:, 0], p[:, 1] - 16) - 12.4 - 2.6 * np.abs(np.sin(4 * np.arctan2(p[:, 1] - 16, p[:, 0]) + 0.05 * np.hypot(p[:, 0], p[:, 1] - 16))), 9.2 - np.hypot(p[:, 0], p[:, 1] - 16), np.abs(p[:, 2]) - 1.3 * np.clip((15.4 - np.hypot(p[:, 0], p[:, 1] - 16)) / 5, 0.15, 1)]), PALE); f.light(B, lambda p: torus((0, 16, 0), 10.3, 0.55)(p) - 0.9)
     return f
 
+def tint_mask(p, kind, c, g, seed):
+    """Porcelain, with somebody's paint still on it. The inside's lacquer, and it isn't quite out."""
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]; k = c.max(1) / 255; c = R((168, 146, 126), (255, 250, 238), np.clip((k - 0.35) / 0.6, 0, 1)); v = np.abs(noise3(p, 1.6, seed + 31, 2)); c = mix(c, (150, 122, 100), 0.5 * (1 - smooth(0, 0.018, v)))
+    front = z < 0.5; c = mix(c, (236, 122, 110), 0.55 * front * np.exp(-((np.abs(x) - 5.6) ** 2 + (y - 13.6) ** 2) / 3.6))
+    smile = np.abs(y - 10.4 - 0.10 * x ** 2); c = mix(c, (176, 22, 34), front * smooth(2.3, 1.9, smile) * smooth(6.6, 6.0, np.abs(x)) * (z < -2)); c = mix(c, (24, 18, 26), (z < -3.3) * (np.abs(y - 22.8 - 0.36 * (np.abs(x) - 3.7)) < 1.0) * (np.abs(np.abs(x) - 3.7) < 3.0))
+    c = mix(c, (176, 22, 34), front * smooth(0.55, 0.4, np.abs(x) / np.clip((26.5 - y) / 3.4, 0.05, 1) * 0.62) * (y > 21.6) * (y < 26.5)); edge = np.abs(x * 0.55 + y - 26.0 + 0.9 * np.sin(x * 1.7) + 0.5 * np.sin(x * 4.1)); c = mix(c, (228, 176, 84), (x > 1.2) * smooth(0.75, 0.55, edge) * (z < 3))
+    c = mix(c, (150, 24, 36), ((np.abs(x) > 9.3) | (z > 3.2)) * 1.0); g = c * 0.42; lit = kind == 2; c[lit] = (34, 8, 14); g[lit] = (226, 52, 44); return c, g
+def tint_scythe(p, kind, c, g, seed):
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]; k = np.clip((c.max(1) / 255 - 0.3) / 0.7, 0, 1); blade = (x < 1.6) & ((y > 15) | (x < -10)) & (np.abs(z) < 1.5) & (np.hypot(x - 1.2, y - 35.6) > 2.7); grain = noise3(p * A(3, 0.25, 3), 0.7, seed + 31, 3)
+    c2 = R((52, 34, 26), (150, 106, 70), np.clip(0.15 + 0.6 * k + 0.22 * grain, 0, 1)); ring = (np.min([np.abs(y - q) for q in (3, 6, 9, 17, 20)], 0) < 0.62) & (np.hypot(x - np.interp(y, [2, 14, 26], [6.8, 6.2, 4.4]), z) > 0.98) | (y < -9.6) | (y > 33) & ~blade; c2 = np.where(ring[:, None], R((112, 74, 30), (255, 224, 150), k), c2)
+    wave = noise3(p * A(0.5, 0.5, 1), 1.6, seed + 32, 2); rim = np.hypot(x + 0.6, y - 5.6); steel = R((74, 88, 112), (236, 246, 255), np.clip(0.25 + 0.55 * k + 0.5 * np.exp(-np.abs(rim - 25.6 - 0.35 * wave) / 0.9) - 0.3 * smooth(26.5, 31, rim), 0, 1)); c = np.where(blade[:, None], steel, c2); g = np.where(blade[:, None], c * 0.34, c * 0.16); lit = kind == 2; c[lit] = 255; g[lit] = (214, 240, 255); return c, g
+def tint_tomb(p, kind, c, g, seed):
+    k = np.clip((c.max(1) / 255 - 0.30) / 0.66, 0, 1) ** 1.9; v = np.abs(noise3(p * A(1, 0.55, 1), 2.1, seed + 31, 2)); c = np.where((k < 0.5)[:, None], R((22, 74, 132), (112, 190, 232), k * 2), R((112, 190, 232), (246, 254, 255), k * 2 - 1)); c = mix(c, (255, 255, 255), 0.75 * (1 - smooth(0, 0.03, v))) * A(0.78, 0.93, 1.0); g = c * 0.44; lit = kind == 2; c[lit] = (20, 60, 110); g[lit] = (120, 214, 255); return c, g
+
+def tint_sword(p, kind, c, g, seed):
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]; k = np.clip((c.max(1) / 255 - 0.3) / 0.7, 0, 1); mid = np.abs(x + 0.003 * (y - 16) ** 2); wave = mid - 1.05 - 0.16 * np.sin(y * 2.1) - 0.1 * np.sin(y * 4.7); blade = y < 29.2; steel = mix(R((84, 104, 138), (206, 222, 244), k), (250, 253, 255), 0.9 * smooth(-0.06, 0.10, wave))
+    brass = R((112, 74, 28), (255, 222, 146), k); wrap = np.where((np.hypot(x - 0.05 * (y - 32), z) > 1.02)[:, None], R((20, 30, 66), (92, 124, 196), k), R((196, 186, 168), (255, 250, 238), k)); c = np.where(blade[:, None], steel, np.where(((y < 32.9) | (y > 42.5))[:, None], brass, wrap)); g = np.where(blade[:, None], c * 0.36, c * 0.16); lit = kind == 2; c[lit] = 255; g[lit] = (191, 224, 255); return c, g
+def tint_guillotine(p, kind, c, g, seed):
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]; k = np.clip((c.max(1) / 255 - 0.3) / 0.7, 0, 1); up = y - 2.0 - (x + 9.5) * 0.52; blade = (y < 23.8); n = noise3(p * A(1.6, 0.35, 1), 1.5, seed + 31, 3); steel = R((62, 70, 88), (206, 216, 232), np.clip(0.2 + 0.7 * k + 0.14 * n, 0, 1)); steel = mix(steel, (248, 252, 255), 0.85 * smooth(3.0, 2.5, up)); steel = mix(steel, (58, 52, 64), 0.6 * smooth(0.0, 0.5, n + 0.9 - 0.16 * up) * (up > 0.6))
+    wood = R((44, 24, 20), (132, 82, 54), np.clip(0.2 + 0.6 * k + 0.25 * noise3(p * A(0.3, 3, 3), 0.8, seed + 32, 3), 0, 1)); iron = R((34, 36, 44), (156, 164, 180), k); brass = R((112, 74, 28), (255, 222, 146), k); rivet = (np.abs(z) > 2.45) & (np.min([np.hypot(x - q, y - 26.4) for q in (-8, -4, 4, 8)], 0) < 1.0); c = np.where(blade[:, None], steel, np.where(rivet[:, None], brass, np.where((y < 28.4)[:, None], wood, iron))); g = np.where(blade[:, None], c * 0.30, c * 0.15); lit = kind == 2; c[lit] = (150, 16, 22); g[lit] = (255, 80, 76); return c, g
+def tint_spikes(p, kind, c, g, seed):
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]; k = np.clip((c.max(1) / 255 - 0.3) / 0.7, 0, 1); n = noise3(p, 1.7, seed + 31, 3); iron = R((26, 30, 42), (170, 182, 206), np.clip(0.12 + 0.62 * k + 0.012 * y, 0, 1)); rust = R((50, 28, 24), (132, 78, 54), np.clip(0.3 + 0.6 * k, 0, 1)); c = mix(iron, rust, 0.9 * smooth(-0.2, 0.5, n + 0.75 - 0.085 * y)); rock = (y < 2.6) & (np.hypot(x, z) > 6.4); c = np.where(rock[:, None], R((48, 38, 34), (140, 116, 98), k), c); g = c * 0.24; lit = kind == 2; c[lit] = (190, 60, 30); g[lit] = (255, 138, 96); return c, g
+def tint_storm(p, kind, c, g, seed): c = np.full_like(c, 255); return c, np.full_like(c, 255)
+
 FACE = ((-7.2, 21.2, -7.2), (7.0, 35.2, -2.6)); HEAD = ((-9, 21.5, -8.5), (9, 38, 4)); CREST = ((-13.5, 20, -8), (13.5, 45.5, 16)); WIDE = ((-25, 0, -7), (25, 42, 14)); BODY = ((-13, 0.5, -9), (13, 42, 9)); GROW = ((-12.5, 5, -7), (12.5, 29, 21.5))
 ALL = {}
 for s in STYLES:
@@ -517,5 +541,4 @@ for r in ("reaper", "wakeful", "keepsaker"): ALL[f"form_{r}"] = (lambda r=r: for
 ALL["form_unmasked"] = (armour, BODY, 0.18, 10000, 1024); ALL["splinters"] = (splinters, CREST, 0.2, 2500, 512); ALL["growth_2"] = (lambda: growth(2), GROW, 0.18, 8000, 1024); ALL["growth_3"] = (lambda: growth(3), GROW, 0.18, 12000, 1024)
 if __name__ == "__main__":
     for n in sys.argv[2:] or ALL:
-        make, (lo, hi), step, tris, size = ALL[n]; f = make(); d = sculpt(f, paint(1700 + sum(map(ord, n)))(f), lo, hi, step, tris, size, sys.argv[1] + "/assets/ssbleach/", n); [preview(d, f"/tmp/{n}_{y}.png", y, 420) for y in (24, 150)]
-        if n in ("art_mask", "art_tomb"): import cv2; p = f"{sys.argv[1]}/assets/ssbleach/textures/entity/{n}.png"; cv2.imwrite(p, np.clip(cv2.imread(p, -1).astype(np.float32) * 1.4, 0, 255).astype(np.uint8))  # porcelain and ice, not lead
+        make, (lo, hi), step, tris, size = ALL[n]; f = make(); tint = globals().get("tint_" + n[4:]) if n.startswith("art_") else None; f.tint = tint; d = sculpt(f, paint(1700 + sum(map(ord, n)))(f), lo, hi, step, tris, size, sys.argv[1] + "/assets/ssbleach/", n); [preview(d, f"/tmp/{n}_{y}.png", y, 420) for y in (24, 150)]

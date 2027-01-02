@@ -34,13 +34,20 @@ final class Faceless extends Calling {
         Conjured.make(sp.serverLevel(), Conjured.Kind.ART, at, looking, null, life, (float) size, null).art(MASK, Conjured.RISE, 0xFFFFFF, 0xFFFFFF);
     }
 
+    /** Over somebody's face, and looking at you. */
+    private void on(ServerPlayer sp, LivingEntity e, int life) {
+        Vec3 to = Arts.flat(sp.position().subtract(e.position()));
+        double size = Math.max(0.6, e.getBbWidth() * 0.7);
+        mask(sp, e.position().add(to.scale(0.4 + 0.5 * e.getBbWidth())).add(0, e.getBbHeight() * 0.87 - 1.04 * size, 0), (float) Math.toDegrees(Math.atan2(to.x, -to.z)), life, size);
+    }
+
     /** Whatever good it was doing them, it does you now. */
     private static int steal(ServerPlayer sp, LivingEntity e) {
         int n = 0;
         for (var x : e.getActiveEffects().stream().filter(x -> x.getEffect().isBeneficial()).toList()) {
             e.removeEffect(x.getEffect());
             if (!x.getEffect().isInstantenous()) {
-                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(x.getEffect(), Math.min(400, x.getDuration()), Math.min(2, x.getAmplifier())));
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(x.getEffect(), x.isInfiniteDuration() ? 400 : Math.min(400, x.getDuration()), Math.min(2, x.getAmplifier()), false, false, true));
                 n++;
             }
         }
@@ -57,7 +64,7 @@ final class Faceless extends Calling {
                     nobody(sp);
                     return false;
                 }
-                mask(sp, e.position().add(f.scale(-0.8 - 0.5 * e.getBbWidth())).add(0, e.getBbHeight() * 0.35, 0), sp.getYRot(), 20, Math.max(0.6, e.getBbWidth() * 0.7));
+                on(sp, e, 20);
                 line(sp, middle(e), sp.position().add(0, 1.3, 0), 9, 0.08f);
                 sound(sp, e.position(), Sounds.SLASH.get(), 1, Sounds.near(0.7f));
                 sound(sp, e.position(), SoundEvents.ARMOR_EQUIP_LEATHER, 2, 0.5f);
@@ -117,7 +124,7 @@ final class Faceless extends Calling {
                     nobody(sp);
                     return false;
                 }
-                who.forEach(e -> mask(sp, e.position().add(Arts.flat(e.getLookAngle()).scale(1.5 + e.getBbWidth())).add(0, 0.2, 0), e.getYRot(), 34, Math.max(0.8, e.getBbWidth())));
+                who.forEach(e -> on(sp, e, 34)); // and then it's the only one they've got
                 sound(sp, mid, SoundEvents.EVOKER_CAST_SPELL, 1.4f, 0.6f);
                 strike(sp, who, 9);
                 who.forEach(e -> {
@@ -137,7 +144,7 @@ final class Faceless extends Calling {
                 mark(sp, mid, 64, 15);
                 for (int i = 0; i < 14; i++) {
                     double a = i * Math.PI / 7;
-                    mask(sp, floor(sp, round(mid, a, 11)).add(0, 0.4 + 1.6 * (i % 2), 0), (float) Math.toDegrees(a) + 90, 66, 1.7);
+                    mask(sp, floor(sp, round(mid, a, 11)).add(0, 0.4 + 1.6 * (i % 2), 0), (float) Math.toDegrees(a) - 90, 66, 1.7);
                 }
                 sound(sp, mid, SoundEvents.EVOKER_PREPARE_WOLOLO, 1.4f, 0.5f);
                 who.forEach(e -> {
@@ -177,7 +184,7 @@ final class Faceless extends Calling {
             List<LivingEntity> who = foes(sp, sp.position(), 13);
             if (!who.isEmpty()) {
                 LivingEntity e = who.get(sp.getRandom().nextInt(who.size()));
-                mask(sp, e.position().add(Arts.flat(sp.position().subtract(e.position())).scale(0.8 + 0.5 * e.getBbWidth())).add(0, e.getBbHeight() * 0.35, 0), Arts.flat(e.position().subtract(sp.position())).lengthSqr() > 0 ? (float) Math.toDegrees(Math.atan2(sp.getX() - e.getX(), e.getZ() - sp.getZ())) : 0, 18, Math.max(0.6, e.getBbWidth() * 0.7));
+                on(sp, e, 18);
                 sound(sp, e.position(), SoundEvents.ARMOR_EQUIP_LEATHER, 1.6f, 0.6f);
                 strike(sp, List.of(e), 6.2f);
                 steal(sp, e);
@@ -196,6 +203,11 @@ final class Faceless extends Calling {
     public float onTakeDamage(ServerPlayer sp, DamageSource s, float amount) {
         float in = WEARING.getOrDefault(sp.getUUID(), 0L) > sp.level().getGameTime() ? amount * 0.8f : amount;
         return sp.getHealth() > sp.getMaxHealth() * 0.95f ? in * 1.4f : in;
+    }
+
+    @Override
+    void forget() {
+        WEARING.clear();
     }
 
     @Override

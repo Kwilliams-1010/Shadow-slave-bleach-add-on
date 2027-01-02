@@ -104,6 +104,10 @@ final class Fine extends RenderType {
         return of(at, Mode.LIT);
     }
 
+    static RenderType light(ResourceLocation at) {
+        return of(at, Mode.LIGHT);
+    }
+
     /** Does it shine by itself? */
     static boolean gives(RenderType t) {
         return LITS.contains(t);

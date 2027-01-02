@@ -172,6 +172,11 @@ final class Wirewalker extends Calling {
     }
 
     @Override
+    void forget() {
+        HELD.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         HELD.remove(sp.getUUID());
         super.onRemoved(sp);

@@ -618,7 +618,7 @@ public final class Ace {
                         }
                         Arts.mark(sp, z, at, 46, 10);
                         sound(sp, at, Sounds.STONE.get(), 2, Sounds.near(0.4f));
-                        sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 4));
+                        sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 4, false, false, true));
                     }
                     if (t < 46 && t % 5 == 0) {
                         Foes.around(sp, at, 12).forEach(e -> Arts.shove(e, Arts.flat(at.subtract(e.position())).scale(Math.min(0.5, e.position().distanceTo(at) * 0.07))));

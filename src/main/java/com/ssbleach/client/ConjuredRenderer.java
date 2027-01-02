@@ -339,6 +339,13 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         int[] own = OWN.get(name);
         int how = (int) e.tilt(), rgb = own == null ? e.edge() : own[0], core = own == null ? e.core() : own[1];
         float s = e.size(), k = presence(e, age, how == Conjured.STRIKE ? 1.5f : 6), alpha = 1;
+        if (s > 1.4f && how != Conjured.FLAT && how != Conjured.FALL) { // not when you'd be looking out from inside it
+            var eye = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            double up = eye.y - e.getY();
+            if (Math.hypot(eye.x - e.getX(), eye.z - e.getZ()) < 0.85 * s && up > -0.5 && up < 2.3 * s) {
+                return;
+            }
+        }
         pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, e.yRotO, e.getYRot())));
         if (e.edge() != 0xFFFFFFFF && !Quality.low()) {
             Flourish.round(e, age, pose, buffers);
@@ -379,7 +386,12 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
         pose.pushPose();
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.5f, 0);
-        boolean bright = name.equals("art_storm") || name.equals("art_flame") || name.equals("art_moon") || name.equals("art_wind");
+        if (name.equals("art_storm")) { // light has no dark side
+            m.draw(pose, buffers.getBuffer(Fine.light(SsBleach.id("textures/entity/art_storm_glow.png"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha);
+            pose.popPose();
+            return;
+        }
+        boolean bright = name.equals("art_flame") || name.equals("art_moon") || name.equals("art_wind");
         RenderType skin = how == Conjured.STRIKE || name.equals("art_wind") || name.equals("art_wail") ? Fine.sheer(SsBleach.id("textures/entity/" + name + ".png")) : Fine.skin(SsBleach.id("textures/entity/" + name + ".png"));
         m.draw(pose, buffers, skin, bright ? LightTexture.FULL_BRIGHT : lit, OverlayTexture.NO_OVERLAY, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, name.equals("art_wind") || name.equals("art_wail") ? 0.72f : alpha);
         if (LIT_ARTS.contains(name) && !Quality.low()) {
@@ -390,13 +402,13 @@ final class ConjuredRenderer extends EntityRenderer<Conjured> {
 
     /** Things that are their own colour, whoever they belong to: what they're made of, and the light in them. */
     private static final java.util.Map<String, int[]> OWN = java.util.Map.ofEntries(
-            java.util.Map.entry("art_star", new int[] {0x6E5B60, 0xFFC470}), java.util.Map.entry("art_guillotine", new int[] {0xAEB6C2, 0xFF5A56}), java.util.Map.entry("art_boil", new int[] {0x69723A, 0xD2FF5A}),
+            java.util.Map.entry("art_star", new int[] {0x6E5B60, 0xFFC470}), java.util.Map.entry("art_guillotine", new int[] {0xFFFFFF, 0xFFFFFF}), java.util.Map.entry("art_boil", new int[] {0x69723A, 0xD2FF5A}),
             java.util.Map.entry("art_hole", new int[] {0x07060C, 0xFFA24A}), java.util.Map.entry("art_maw", new int[] {0x9A3568, 0xFF5AB4}), java.util.Map.entry("art_legs", new int[] {0x4A1A26, 0xFF4656}),
-            java.util.Map.entry("art_web", new int[] {0x8E2434, 0xFF8088}), java.util.Map.entry("art_spikes", new int[] {0x8C909A, 0xFF8A60}), java.util.Map.entry("art_sword", new int[] {0xC8D4E8, 0xBFE0FF}),
+            java.util.Map.entry("art_web", new int[] {0x8E2434, 0xFF8088}), java.util.Map.entry("art_spikes", new int[] {0xFFFFFF, 0xFFFFFF}), java.util.Map.entry("art_sword", new int[] {0xFFFFFF, 0xFFFFFF}),
             java.util.Map.entry("art_serpents", new int[] {0x3C9068, 0xE6FF7A}), java.util.Map.entry("art_puppet", new int[] {0xE4B684, 0xFF9CB0}), java.util.Map.entry("art_ribs", new int[] {0xECE1C4, 0xFFB060}),
             java.util.Map.entry("art_bonehand", new int[] {0xECE1C4, 0xFFB060}), java.util.Map.entry("art_claw", new int[] {0x211E38, 0xB8C4FF}), java.util.Map.entry("art_eye", new int[] {0x2E2A50, 0xFFE08A}),
             java.util.Map.entry("art_chains", new int[] {0x5C5658, 0xFF8A3A}), java.util.Map.entry("art_plume", new int[] {0x34489A, 0xB4CCFF}),
-            java.util.Map.entry("art_scythe", new int[] {0xB4BCC6, 0xDFF2FF}), java.util.Map.entry("art_tomb", new int[] {0xBFE4F4, 0xFFFFFF}), java.util.Map.entry("art_tentacles", new int[] {0x2F6072, 0xF09AB4}), java.util.Map.entry("art_fault", new int[] {0x6E5A4C, 0xFF8A3A}), java.util.Map.entry("art_mask", new int[] {0xF4EDE0, 0xFFC766}));
+            java.util.Map.entry("art_scythe", new int[] {0xFFFFFF, 0xFFFFFF}), java.util.Map.entry("art_tomb", new int[] {0xFFFFFF, 0xFFFFFF}), java.util.Map.entry("art_tentacles", new int[] {0x2F6072, 0xF09AB4}), java.util.Map.entry("art_fault", new int[] {0x6E5A4C, 0xFF8A3A}), java.util.Map.entry("art_mask", new int[] {0xFFFFFF, 0xFFFFFF}));
     private static final java.util.Set<String> LIT_ARTS = java.util.Set.of("art_flame", "art_moon", "art_stone", "art_ring", "art_lantern", "art_grave", "art_kite", "art_bell", "art_scales", "art_page", "art_star", "art_guillotine", "art_boil", "art_wail", "art_hole", "art_maw", "art_legs", "art_web", "art_spikes", "art_sword", "art_serpents", "art_puppet", "art_ribs", "art_bonehand", "art_claw", "art_eye", "art_chains", "art_plume", "art_scythe", "art_tomb", "art_tentacles", "art_fault", "art_mask");
 
     private static void mesh(String name, PoseStack pose, MultiBufferSource buffers, int light, float alpha) {

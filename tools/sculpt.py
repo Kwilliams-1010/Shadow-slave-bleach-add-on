@@ -107,7 +107,7 @@ def build(fig, paint, lo, hi, step, tris, size, out, name):
     i = ndimage.distance_transform_edt(~hit, return_distances=False, return_indices=True); img, em = img[i[0], i[1]], em[i[0], i[1]]           # no seams at the edges of the pieces
     os.makedirs(out + "textures/entity", exist_ok=True); os.makedirs(out + "meshes", exist_ok=True)
     cv2.imwrite(out + f"textures/entity/{name}.png", img[..., ::-1].astype(np.uint8))
-    if fig.glow and not getattr(fig, "matte", False): cv2.imwrite(out + f"textures/entity/{name}_glow.png", shine(em))
+    if (fig.glow or getattr(fig, "tint", None)) and not getattr(fig, "matte", False): cv2.imwrite(out + f"textures/entity/{name}_glow.png", shine(em))
     if more: em2 = np.zeros((size, size, 3)); em2[hit] = np.clip(more[0], 0, 255); cv2.imwrite(out + f"textures/entity/{name}_wrath.png", shine(em2[i[0], i[1]]))   # shown when it's angry
     idx, w = fig.weights(P); names = [b[0] for b in fig.bones]
     with open(out + f"meshes/{name}.bin", "wb") as o:

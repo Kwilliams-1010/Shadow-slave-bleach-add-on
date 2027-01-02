@@ -177,6 +177,11 @@ final class Hydra extends Calling {
     }
 
     @Override
+    void forget() {
+        GROWING.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         GROWING.remove(sp.getUUID());

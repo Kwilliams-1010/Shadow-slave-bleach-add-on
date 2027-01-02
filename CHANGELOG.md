@@ -2,6 +2,28 @@
 
 Everything in Shadow Slave: Bleach, newest first. Each version gets an entry here when it's finished.
 
+## 2.21.1 (2027-01-01): Touch-ups
+
+**Looks**
+
+- **Winterkill** looks like ice now, not grey stone: the coat, the spikes on its back and the blocks it shuts enemies in
+- **Harvester's** scythe has a wooden handle, brass fittings and a steel blade that comes to a point
+- **Faceless** masks are painted porcelain with red ribbons and a broken edge mended in gold. They go over an enemy's face and look at you; before, you mostly saw the backs of them
+- **Swordstorm's** swords have wrapped handles and gold guards, **Headtaker's** blades hang from wooden beams, and **Impaler's** spikes are rusty iron
+- Lightning is bright, instead of looking like a stick
+- Your own powers don't fill your view with potion swirls any more. The icons are still there
+- Big things an ability puts on the ground don't block your camera when it's inside them
+
+**Fixes**
+
+- **Faceless** could keep an effect for ever, if the enemy it was stolen from had one that never runs out. Now it's 20 seconds at most
+- On a small screen or with a large GUI scale, the list of sword moves was drawn over long ability names. It moves over now
+- Leaving a world in the middle of some abilities could leave them on in the next world you opened
+- **Chainwarden**: swinging a long way with Kusari Watari doesn't hurt when you land
+- If one ability goes wrong, it stops by itself and writes what happened in the log, instead of closing the server
+
+**Everybody on a server has to update together.**
+
 ## 2.21.0 (2026-12-30): Six more Aspects
 
 **26 Aspects now.** Each new one has five abilities, a weakness, and a Bankai with its own outfit, sky, ground and cutscene.

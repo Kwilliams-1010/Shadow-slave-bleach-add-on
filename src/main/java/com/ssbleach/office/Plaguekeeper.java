@@ -216,6 +216,12 @@ final class Plaguekeeper extends Calling {
     }
 
     @Override
+    void forget() {
+        SICK.clear();
+        UNDER.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         UNDER.remove(sp.getUUID());

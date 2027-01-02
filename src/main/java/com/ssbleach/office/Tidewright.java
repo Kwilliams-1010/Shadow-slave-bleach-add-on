@@ -154,6 +154,11 @@ final class Tidewright extends Calling {
     }
 
     @Override
+    void forget() {
+        OUT.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         OUT.remove(sp.getUUID());

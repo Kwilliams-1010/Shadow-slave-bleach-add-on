@@ -154,6 +154,11 @@ final class BoneColossus extends Calling {
     }
 
     @Override
+    void forget() {
+        INSIDE.clear();
+    }
+
+    @Override
     public void onRemoved(ServerPlayer sp) {
         super.onRemoved(sp);
         INSIDE.remove(sp.getUUID());
